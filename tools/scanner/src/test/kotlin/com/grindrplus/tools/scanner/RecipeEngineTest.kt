@@ -1,0 +1,238 @@
+package com.grindrplus.tools.scanner
+
+import com.grindrplus.tools.scanner.dex.DexIndex
+import com.grindrplus.tools.scanner.fingerprint.Fingerprints
+import com.grindrplus.tools.scanner.io.CatalogKey
+import com.grindrplus.tools.scanner.io.Pin
+import com.grindrplus.tools.scanner.io.ResolvedEntry
+import com.grindrplus.tools.scanner.recipe.EngineResult
+import com.grindrplus.tools.scanner.recipe.Recipe
+import com.grindrplus.tools.scanner.recipe.RecipeEngine
+import com.grindrplus.tools.scanner.recipe.Recipes
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Small helpers shared by the recipe engine, fingerprint and scan tests. */
+internal object EngineFixtures {
+    /** Class `p.x`: one method holding the text "shared/path". */
+    val SHARED_X = """
+        .class public Lp/x;
+        .super Ljava/lang/Object;
+
+        .method public a()Ljava/lang/String;
+            .registers 2
+            const-string v0, "shared/path"
+            return-object v0
+        .end method
+    """.trimIndent()
+
+    /** Class `p.y`: the same text as `p.x`, so a recipe on that text matches both. */
+    val SHARED_Y = """
+        .class public Lp/y;
+        .super Ljava/lang/Object;
+
+        .method public a()Ljava/lang/String;
+            .registers 2
+            const-string v0, "shared/path"
+            return-object v0
+        .end method
+    """.trimIndent()
+
+    /** `albums.service` = the class holding "v1/albums/red-dot" (`a.b` in [TestDex.CLASS_B]). */
+    const val ALBUM_SERVICE = """{"key": "albums.service", "kind": "class", "where": [{"string": "v1/albums/red-dot"}]}"""
+
+    fun index(vararg classes: String): DexIndex = DexIndex(listOf(TestDex.assemble(*classes)))
+
+    fun catalog(vararg keys: Pair<String, String>): List<CatalogKey> =
+        keys.map { (key, kind) -> CatalogKey(key, kind, listOf("Test feature"), "") }
+
+    fun recipes(vararg recipes: String): List<Recipe> =
+        Recipes.parse("{\"schema\": 1, \"recipes\": [" + recipes.joinToString(",") + "]}", "test.json")
+
+    fun pin(key: String, value: String) = Pin(key, value, "test", "test")
+
+    fun run(
+        index: DexIndex,
+        catalog: List<CatalogKey>,
+        recipes: List<Recipe>,
+        pins: List<Pin> = emptyList(),
+        previous: Fingerprints? = null,
+    ): EngineResult = RecipeEngine(index, recipes, pins, previous).run(catalog)
+}
+
+class RecipeEngineTest {
+    private val albumIndex = EngineFixtures.index(TestDex.CLASS_B, TestDex.CLASS_D)
+
+    @Test
+    fun uniqueMatchResolves() {
+        val result = EngineFixtures.run(
+            albumIndex,
+            EngineFixtures.catalog("albums.service" to "class"),
+            EngineFixtures.recipes(EngineFixtures.ALBUM_SERVICE),
+        )
+        assertEquals(ResolvedEntry("class", "a.b", "resolved", "recipe"), result.entries["albums.service"])
+        assertTrue(result.events.isEmpty())
+        assertTrue(result.fingerprints.byKey.containsKey("albums.service"))
+    }
+
+    @Test
+    fun twoMatchesAreUnresolved() {
+        val result = EngineFixtures.run(
+            EngineFixtures.index(EngineFixtures.SHARED_X, EngineFixtures.SHARED_Y),
+            EngineFixtures.catalog("k.shared" to "class"),
+            EngineFixtures.recipes("""{"key": "k.shared", "kind": "class", "where": [{"string": "shared/path"}]}"""),
+        )
+        assertEquals(
+            ResolvedEntry("class", "", "unresolved", "recipe", "Recipe matched 2 classes"),
+            result.entries["k.shared"],
+        )
+    }
+
+    @Test
+    fun methodMustBelongToOwnerClass() {
+        val result = EngineFixtures.run(
+            EngineFixtures.index(TestDex.CLASS_B, EngineFixtures.SHARED_X),
+            EngineFixtures.catalog(
+                "k.album" to "class",
+                "k.album.path" to "method",
+                "k.other" to "class",
+                "k.other.path" to "method",
+                "k.other.pinned" to "method",
+            ),
+            EngineFixtures.recipes(
+                """{"key": "k.album", "kind": "class", "where": [{"string": "v1/albums/red-dot"}]}""",
+                """{"key": "k.album.path", "kind": "method", "owner": "k.album", "where": [{"name": "path"}]}""",
+                """{"key": "k.other", "kind": "class", "where": [{"string": "shared/path"}]}""",
+                """{"key": "k.other.path", "kind": "method", "owner": "k.other", "where": [{"name": "path"}]}""",
+            ),
+            listOf(EngineFixtures.pin("k.other.pinned", "path")),
+        )
+        // a.b has path(); p.x does not, so the same recipe finds nothing there
+        assertEquals(ResolvedEntry("method", "path", "resolved", "recipe"), result.entries["k.album.path"])
+        assertEquals(
+            ResolvedEntry("method", "", "unresolved", "recipe", "Recipe matched 0 methods"),
+            result.entries["k.other.path"],
+        )
+        // a pin is checked against the class of the key it is named under
+        assertEquals(
+            ResolvedEntry("method", "", "unresolved", "manual", "A person set this name, but it failed a check: p.x has no method named path"),
+            result.entries["k.other.pinned"],
+        )
+    }
+
+    @Test
+    fun pinWinsOverRecipeAndConflictIsReported() {
+        val result = EngineFixtures.run(
+            albumIndex,
+            EngineFixtures.catalog("albums.service" to "class"),
+            EngineFixtures.recipes(EngineFixtures.ALBUM_SERVICE),
+            listOf(EngineFixtures.pin("albums.service", "a.d")),
+        )
+        assertEquals(ResolvedEntry("class", "a.d", "resolved", "manual"), result.entries["albums.service"])
+        assertEquals(listOf("Conflict on albums.service: the recipe says a.b, the pin says a.d"), result.events)
+    }
+
+    @Test
+    fun failingPinIsNotApplied() {
+        val result = EngineFixtures.run(
+            albumIndex,
+            EngineFixtures.catalog("albums.service" to "class"),
+            EngineFixtures.recipes(EngineFixtures.ALBUM_SERVICE),
+            listOf(EngineFixtures.pin("albums.service", "a.zzz")),
+        )
+        assertEquals(
+            ResolvedEntry("class", "", "unresolved", "manual", "A person set this name, but it failed a check: there is no class named a.zzz"),
+            result.entries["albums.service"],
+        )
+        // the recipe's answer is not used in its place either
+        assertFalse(result.fingerprints.byKey.containsKey("albums.service"))
+    }
+
+    @Test
+    fun argIndexFromStoredToField() {
+        val result = EngineFixtures.run(
+            EngineFixtures.index(TestDex.CLASS_B),
+            EngineFixtures.catalog(
+                "x.album" to "class",
+                "x.album.viewableUntil" to "field",
+                "ctor.album.viewableUntil" to "arg",
+            ),
+            EngineFixtures.recipes(
+                """{"key": "x.album", "kind": "class", "where": [{"string": "v1/albums/red-dot"}]}""",
+                """{"key": "x.album.viewableUntil", "kind": "field", "owner": "x.album", "where": [{"toStringLabel": "viewableUntil="}]}""",
+                """{"key": "ctor.album.viewableUntil", "kind": "arg", "owner": "x.album", "method": "<init>", "where": [{"storedToField": "x.album.viewableUntil"}]}""",
+            ),
+        )
+        assertEquals(ResolvedEntry("field", "c", "resolved", "recipe"), result.entries["x.album.viewableUntil"])
+        assertEquals(ResolvedEntry("arg", "2", "resolved", "recipe"), result.entries["ctor.album.viewableUntil"])
+    }
+
+    @Test
+    fun dependencyCycleIsAnError() {
+        val recipes = EngineFixtures.recipes(
+            """{"key": "k.a", "kind": "class", "where": [{"extends": {"key": "k.b"}}]}""",
+            """{"key": "k.b", "kind": "class", "where": [{"extends": {"key": "k.a"}}]}""",
+        )
+        val e = assertThrows(IllegalArgumentException::class.java) {
+            EngineFixtures.run(albumIndex, EngineFixtures.catalog("k.a" to "class", "k.b" to "class"), recipes)
+        }
+        assertTrue(e.message, e.message!!.contains("k.a -> k.b -> k.a"))
+    }
+
+    @Test
+    fun pinOnlyKeyNeedsAPerson() {
+        val catalog = listOf(CatalogKey("ads.event", "readable", listOf("Test feature"), "pin-only: part of a class name"))
+        val withoutPin = EngineFixtures.run(albumIndex, catalog, emptyList())
+        assertEquals(
+            ResolvedEntry("readable", "", "unresolved", "manual", "A person must set this name"),
+            withoutPin.entries["ads.event"],
+        )
+        val withPin = EngineFixtures.run(albumIndex, catalog, emptyList(), listOf(EngineFixtures.pin("ads.event", "a.b")))
+        assertEquals(ResolvedEntry("readable", "a.b", "resolved", "manual"), withPin.entries["ads.event"])
+        assertThrows(IllegalArgumentException::class.java) {
+            EngineFixtures.run(
+                albumIndex,
+                catalog,
+                EngineFixtures.recipes("""{"key": "ads.event", "kind": "class", "where": [{"name": "a.b"}]}"""),
+            )
+        }
+    }
+
+    @Test
+    fun anchorResolvesButStaysOutOfTheTable() {
+        val result = EngineFixtures.run(
+            EngineFixtures.index(TestDex.CLASS_B),
+            EngineFixtures.catalog("x.album.viewableUntil" to "field"),
+            EngineFixtures.recipes(
+                """{"key": "anchor.album", "kind": "class", "where": [{"string": "v1/albums/red-dot"}]}""",
+                """{"key": "x.album.viewableUntil", "kind": "field", "owner": "anchor.album", "where": [{"toStringLabel": "viewableUntil="}]}""",
+            ),
+        )
+        assertEquals(setOf("x.album.viewableUntil"), result.entries.keys)
+        assertEquals("c", result.entries.getValue("x.album.viewableUntil").value)
+        assertEquals(ResolvedEntry("class", "a.b", "resolved", "recipe"), result.anchors["anchor.album"])
+        assertTrue(result.fingerprints.byKey.containsKey("anchor.album"))
+    }
+
+    @Test
+    fun recipeForKeyOutsideCatalogIsAnError() {
+        val recipes = EngineFixtures.recipes("""{"key": "albums.other", "kind": "class", "where": [{"string": "v1/albums/red-dot"}]}""")
+        val e = assertThrows(IllegalArgumentException::class.java) {
+            EngineFixtures.run(albumIndex, EngineFixtures.catalog("albums.service" to "class"), recipes)
+        }
+        assertTrue(e.message, e.message!!.contains("albums.other"))
+    }
+
+    @Test
+    fun unknownConditionNamesFileAndKey() {
+        val e = assertThrows(IllegalArgumentException::class.java) {
+            EngineFixtures.recipes("""{"key": "albums.service", "kind": "class", "where": [{"strng": "v1"}]}""")
+        }
+        assertTrue(e.message, e.message!!.contains("test.json"))
+        assertTrue(e.message, e.message!!.contains("albums.service"))
+        assertTrue(e.message, e.message!!.contains("strng"))
+    }
+}

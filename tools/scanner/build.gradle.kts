@@ -26,3 +26,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(testFixtures(project(":tools:common")))
 }
+
+// The 26.0.1 baseline test indexes a full Grindr bundle.
+tasks.test { maxHeapSize = "3g" }
