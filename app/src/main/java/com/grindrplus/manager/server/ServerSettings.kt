@@ -2,6 +2,7 @@ package com.grindrplus.manager.server
 
 import android.content.Context
 import android.content.SharedPreferences
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Where the manager downloads Grindr from: the address of the server's `published/` folder,
@@ -42,8 +43,8 @@ class ServerSettings(context: Context) {
 
         const val ADDRESS_RULE = "The address must start with https://"
 
-        /** True for `https://` followed by at least a host name. */
+        /** True for a well-formed `https://` address (checked the way OkHttp will read it). */
         fun isHttpsAddress(value: String): Boolean =
-            value.startsWith("https://", ignoreCase = true) && value.length > "https://".length
+            value.startsWith("https://", ignoreCase = true) && value.toHttpUrlOrNull()?.isHttps == true
     }
 }

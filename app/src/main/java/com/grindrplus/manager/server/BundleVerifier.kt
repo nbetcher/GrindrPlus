@@ -9,8 +9,16 @@ import java.io.File
 import java.io.IOException
 import java.util.zip.ZipFile
 
-/** A downloaded bundle that passed every check; its APKs are in the work folder. */
-data class VerifiedBundle(val versionName: String, val versionCode: Long, val tableJson: String)
+/**
+ * A downloaded bundle that passed every check. [folder] is the folder `verify` made for it
+ * inside the work folder; it holds `base.apk`, the `split_*.apk` files, the note and the table.
+ */
+data class VerifiedBundle(
+    val versionName: String,
+    val versionCode: Long,
+    val tableJson: String,
+    val folder: File,
+)
 
 /**
  * Checks a bundle zip downloaded from the server before anything is patched: the zip matches
@@ -26,16 +34,32 @@ object BundleVerifier {
     private const val NO_TABLE = "This download has no name table"
     private const val WRONG_VERSION = "The name table is for a different Grindr version"
 
+    /** The only split names the bundle format allows: `split_<name>.apk`. */
+    private val SPLIT_NAME = Regex("^split_[A-Za-z0-9._-]+\\.apk$")
+
+    /** The folder `verify` unpacks an entry into: a child of [workDir] that `verify` owns. */
+    fun folderFor(workDir: File, versionCode: Long): File = File(workDir, "verify-$versionCode")
+
     /**
-     * Verifies [zip] against its index [entry] and unpacks it into [workDir].
-     * [workDir] is emptied first; afterwards it holds the bundle's APKs and table.
+     * Verifies [zip] against its index [entry] and unpacks it into [folderFor] (`workDir/verify-<versionCode>`).
+     * Only that child folder is emptied and written; nothing else in [workDir] is touched.
+     * The zip itself must not be inside that child folder. Every failure is a [BundleRejected].
      */
-    fun verify(zip: File, entry: IndexEntry, workDir: File, officialSha1: String = Grindr.CERT_SHA1): VerifiedBundle {
+    fun verify(zip: File, entry: IndexEntry, workDir: File, officialSha1: String = Grindr.CERT_SHA1): VerifiedBundle =
+        try {
+            verifyInto(zip, entry, folderFor(workDir, entry.versionCode), officialSha1)
+        } catch (e: BundleRejected) {
+            throw e
+        } catch (e: Exception) {
+            throw BundleRejected(DAMAGED)
+        }
+
+    private fun verifyInto(zip: File, entry: IndexEntry, folder: File, officialSha1: String): VerifiedBundle {
         if (!zip.isFile || !ApkFacts.sha256Hex(zip).equals(entry.sha256, ignoreCase = true)) {
             throw BundleRejected(DAMAGED)
         }
 
-        val files = unpack(zip, workDir)
+        val files = unpack(zip, folder)
         val noteFile = files[NOTE] ?: throw BundleRejected(DAMAGED)
         val note = readJson(noteFile) ?: throw BundleRejected(DAMAGED)
         val listed = readNoteFiles(note)
@@ -54,7 +78,13 @@ object BundleVerifier {
 
         val apks = files.filterKeys { it.endsWith(".apk", ignoreCase = true) }.toSortedMap()
         if (BASE !in apks) throw BundleRejected("This download has no main Grindr file")
-        val facts = apks.mapValues { (_, apk) -> ApkFacts.of(apk) }
+        val facts = apks.mapValues { (name, apk) ->
+            try {
+                ApkFacts.of(apk)
+            } catch (e: Exception) {
+                throw BundleRejected("A file in the download is damaged: $name")
+            }
+        }
         for ((name, fact) in facts) {
             if (fact.certSha1s != setOf(officialSha1.lowercase())) throw BundleRejected("Not signed by Grindr: $name")
             if (fact.packageName != Grindr.PACKAGE) throw BundleRejected("Not a Grindr file: $name")
@@ -78,24 +108,38 @@ object BundleVerifier {
             throw BundleRejected(WRONG_VERSION)
         }
 
-        return VerifiedBundle(versionName = base.versionName, versionCode = base.versionCode, tableJson = tableJson)
+        return VerifiedBundle(
+            versionName = base.versionName,
+            versionCode = base.versionCode,
+            tableJson = tableJson,
+            folder = folder,
+        )
     }
 
-    /** Extracts every top-level entry into a fresh [workDir]; refuses folders, paths and repeats. */
-    private fun unpack(zip: File, workDir: File): Map<String, File> {
-        workDir.deleteRecursively()
-        if (!workDir.mkdirs() && !workDir.isDirectory) throw BundleRejected("Could not unpack the download on this phone")
+    /** True for the names the bundle format allows: base, splits, note, table. */
+    private fun isBundleFile(name: String): Boolean =
+        name == BASE || name == NOTE || name == TABLE || SPLIT_NAME.matches(name)
+
+    /**
+     * Extracts every entry into [folder], which is emptied first (it is verify's own child folder).
+     * Refuses any name outside the bundle format (so no folders, paths or `..`) and repeated names.
+     */
+    private fun unpack(zip: File, folder: File): Map<String, File> {
+        val folderPath = folder.canonicalPath + File.separator
+        if (zip.canonicalPath.startsWith(folderPath)) {
+            throw BundleRejected("Could not unpack the download on this phone")
+        }
+        folder.deleteRecursively()
+        if (!folder.mkdirs() && !folder.isDirectory) throw BundleRejected("Could not unpack the download on this phone")
         val out = sortedMapOf<String, File>()
         try {
             ZipFile(zip).use { archive ->
                 for (item in archive.entries()) {
                     val name = item.name
-                    if (item.isDirectory || name.isEmpty() || name.contains('/') || name.contains('\\') ||
-                        name == "." || name == ".." || name in out
-                    ) {
+                    if (item.isDirectory || !isBundleFile(name) || name in out) {
                         throw BundleRejected("The download holds a file it should not: $name")
                     }
-                    val target = File(workDir, name)
+                    val target = File(folder, name)
                     archive.getInputStream(item).use { input -> target.outputStream().use { input.copyTo(it) } }
                     out[name] = target
                 }

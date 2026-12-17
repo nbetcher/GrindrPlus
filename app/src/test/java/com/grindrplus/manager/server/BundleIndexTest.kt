@@ -61,4 +61,15 @@ class BundleIndexTest {
         """.trimIndent()
         assertThrows(IllegalArgumentException::class.java) { BundleIndex.parse(json) }
     }
+
+    @Test
+    fun rejectsEscapedFileName() {
+        val json = """
+            { "schema": 1, "versions": [ {
+              "file": "%2e%2e%2fstaging%2fgrindr-1.zip", "sha256": "00", "size": 1,
+              "tableRevision": 1, "versionCode": 1, "versionName": "1"
+            } ] }
+        """.trimIndent()
+        assertThrows(IllegalArgumentException::class.java) { BundleIndex.parse(json) }
+    }
 }

@@ -20,8 +20,11 @@ class ServerException(message: String) : IOException(message)
  */
 class ServerClient(
     private val settings: ServerSettings,
-    private val http: OkHttpClient = OkHttpClient(),
+    http: OkHttpClient = OkHttpClient(),
 ) {
+    // Never follow a redirect from https to plain http: such an answer fails as a server error instead.
+    private val http: OkHttpClient = http.newBuilder().followSslRedirects(false).build()
+
     /** The versions in `index.json`, newest first. */
     suspend fun listVersions(): List<IndexEntry> = withContext(Dispatchers.IO) {
         val text = execute("index.json").use { response ->
@@ -83,11 +86,16 @@ class ServerClient(
     /** Runs a GET for [path] under the server address; returns only successful HTTPS answers. */
     private fun execute(path: String): Response {
         if (!settings.isConfigured) throw ServerException(NOT_SET_UP)
-        val request = Request.Builder()
-            .url(join(settings.baseUrl, path))
-            .header("Authorization", Credentials.basic(settings.user, settings.password, Charsets.UTF_8))
-            .get()
-            .build()
+        val request = try {
+            Request.Builder()
+                .url(join(settings.baseUrl, path))
+                .header("Authorization", Credentials.basic(settings.user, settings.password, Charsets.UTF_8))
+                .get()
+                .build()
+        } catch (e: IllegalArgumentException) {
+            throw ServerException(BAD_ADDRESS)
+        }
+        if (!request.url.isHttps) throw ServerException(NOT_SECURE)
         val response = try {
             http.newCall(request).execute()
         } catch (e: IOException) {
@@ -104,6 +112,7 @@ class ServerClient(
                 when (code) {
                     401, 403 -> WRONG_LOGIN
                     404 -> NOT_FOUND
+                    in 300..399 -> NOT_SECURE
                     else -> "The server had a problem (error $code). Try again later."
                 }
             )
@@ -117,6 +126,7 @@ class ServerClient(
         const val WRONG_LOGIN = "The server refused the user name or password"
         private const val NOT_SET_UP = "Set the Grindr server address, user name and password in Settings first"
         private const val UNREACHABLE = "Could not reach the server. Check the address and your connection."
+        private const val BAD_ADDRESS = "The server address is not valid. Check it in Settings."
         private const val NOT_SECURE = "The server tried to switch to an unsafe connection"
         private const val NOT_FOUND = "The server does not have that file"
         private const val UNREADABLE_LIST = "The server's version list could not be read"

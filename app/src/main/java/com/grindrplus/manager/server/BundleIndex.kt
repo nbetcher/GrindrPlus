@@ -44,8 +44,12 @@ object BundleIndex {
         return out.sortedByDescending { it.versionCode }
     }
 
-    /** A bare file name: no folders, no `..`, nothing that could point outside `published/`. */
+    private val PLAIN_NAME = Regex("^[A-Za-z0-9._-]+$")
+
+    /**
+     * A bare file name made only of letters, digits, `.`, `_` and `-`, with no `..`:
+     * nothing (not even `%`-escapes) that could point outside `published/`.
+     */
     private fun isPlainFileName(name: String): Boolean =
-        name.isNotEmpty() && name.none { it == '/' || it == '\\' || it == '?' || it == '#' || it.isWhitespace() } &&
-            name != "." && name != ".."
+        PLAIN_NAME.matches(name) && !name.contains("..") && name != "."
 }

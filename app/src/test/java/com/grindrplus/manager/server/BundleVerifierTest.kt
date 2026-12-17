@@ -50,6 +50,7 @@ class BundleVerifierTest {
         splitKey: TestKey = TestKey.A,
         tableCode: Long? = code,
         tamperAfterNote: Boolean = false,
+        unlisted: Map<String, ByteArray> = emptyMap(),
     ): Pair<File, IndexEntry> {
         val apkDir = tmp.newFolder()
         val base = TestApks.build(apkDir, "base.apk", versionName = name, versionCode = code, key = TestKey.A)
@@ -73,6 +74,7 @@ class BundleVerifierTest {
         ).toByteArray(Charsets.UTF_8)
         if (tamperAfterNote) contents[split] = contents.getValue(split) + byteArrayOf(0)
         contents[BundleVerifier.NOTE] = note
+        contents.putAll(unlisted)
 
         val zip = File(tmp.newFolder(), "grindr-$code.zip")
         ZipOutputStream(zip.outputStream()).use { out ->
@@ -139,8 +141,44 @@ class BundleVerifierTest {
         assertEquals(name, result.versionName)
         assertEquals(code, result.versionCode)
         assertEquals(String(table(code), Charsets.UTF_8), result.tableJson)
-        assertTrue(File(work, "base.apk").isFile)
-        assertTrue(File(work, split).isFile)
+        assertEquals(BundleVerifier.folderFor(work, code), result.folder)
+        assertTrue(File(result.folder, "base.apk").isFile)
+        assertTrue(File(result.folder, split).isFile)
+    }
+
+    @Test
+    fun leavesOtherFilesInWorkDirAlone() {
+        val (zip, entry) = bundle()
+        val work = tmp.newFolder("work")
+        val keep = File(work, "keystore.jks").apply { writeText("keep me") }
+
+        BundleVerifier.verify(zip, entry, work, officialSha1 = official)
+
+        assertEquals("keep me", keep.readText())
+    }
+
+    @Test
+    fun refusesZipInsideItsOwnUnpackFolder() {
+        val (built, entry) = bundle()
+        val work = File(tmp.root, "work")
+        val folder = BundleVerifier.folderFor(work, code).apply { mkdirs() }
+        val zip = built.copyTo(File(folder, built.name))
+
+        rejection(zip, entry)
+        assertTrue(zip.isFile)
+    }
+
+    @Test
+    fun rejectsEntryLeavingTheFolder() {
+        val (zip, entry) = bundle(unlisted = mapOf("../evil" to byteArrayOf(1)))
+        assertEquals("The download holds a file it should not: ../evil", rejection(zip, entry))
+        assertTrue(!File(tmp.root, "evil").exists())
+    }
+
+    @Test
+    fun rejectsFileOutsideTheBundleFormat() {
+        val (zip, entry) = bundle(unlisted = mapOf("readme.txt" to byteArrayOf(1)))
+        assertEquals("The download holds a file it should not: readme.txt", rejection(zip, entry))
     }
 
     @Test
