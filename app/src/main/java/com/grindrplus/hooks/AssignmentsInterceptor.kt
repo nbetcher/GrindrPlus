@@ -1,5 +1,6 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.FeatureDefinitions
 import com.grindrplus.core.Logger
@@ -20,7 +21,9 @@ class AssignmentsInterceptor : Hook(
     "Spoof server feature flag assignments"
 ) {
     private val webSocketClientImpl = "com.grindrapp.android.network.websocket.WebSocketClientImpl"
-    private val reconnectStrategy = "d30.b" // exponential backoff counter from c
+
+    @Volatile
+    private var appSettledMarked = false
 
     override fun init() {
         injectHttpInterceptor()
@@ -64,26 +67,28 @@ class AssignmentsInterceptor : Hook(
                     val code = callMethod(response, "code") as? Int ?: return@hook
 
                     if (code == 403) {
-                        logd("WebSocket got 403 - forcing extended backoff")
-
-                        //  inflate  the backoff so the reconnect loop stops
-
-                        try {
-                            val backoffClass = findClass(reconnectStrategy)
-                            // The counter field 'a' controls the delay calculation
-                            // delay = min(2500 * 2 * count, 180000) / 2
-                            val counterField = backoffClass.getDeclaredField("a")
-                            counterField.isAccessible = true
-
-                        } catch (_: Exception) {}
-
-                        Thread.sleep(15_000)
-                        logd("WebSocket 403 cooldown complete, allowing reconnect")
+                        logd("WebSocket got 403, leaving reconnect timing to Grindr")
                     }
                 } catch (e: Exception) {
                     loge("Error in WebSocket 403 handler: ${e.message}")
                 }
             }
+    }
+
+    /**
+     * Grindr's first grid load ends the server line's startup hold. The line may not exist yet
+     * (it is created once the user session is up), so only count it once the line got the signal.
+     */
+    private fun markAppSettledOnce() {
+        if (appSettledMarked) return
+        val line = try {
+            GrindrPlus.serverLine
+        } catch (_: UninitializedPropertyAccessException) {
+            null
+        } ?: return
+        appSettledMarked = true
+        line.markAppSettled()
+        logd("First cascade response seen, server line released")
     }
 
     private val assignmentPaths = setOf("/v3/assignment", "/public/v1/public-features")
@@ -120,6 +125,7 @@ class AssignmentsInterceptor : Hook(
 
         val isCascadePath = path.contains("/cascade")
         if (isCascadePath) {
+            markAppSettledOnce()
             return try {
                 val body = callMethod(response, "body") ?: return response as Any
                 val contentType = callMethod(body, "contentType")

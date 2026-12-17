@@ -38,7 +38,7 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                     .setPositiveButton("OK", null)
                     .setNegativeButton("Disable") { _, _ ->
                         Config.put("forced_coordinates", "")
-                        GrindrPlus.bridgeClient.deleteForcedLocation(packageName)
+                        GrindrPlus.managerLink.deleteForcedLocation(packageName)
                         GrindrPlus.showToast(
                             Toast.LENGTH_LONG,
                             "Forced coordinates disabled"
@@ -292,11 +292,11 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
         val geohash = coordsToGeoHash(lat, lon)
 
         GrindrPlus.executeAsync {
-            try {
-                GrindrPlus.httpClient.updateLocation(geohash)
-            } catch (e: Exception) {
-                Logger.e("Error sending geohash to API: ${e.message}")
-            }
+            val success = GrindrPlus.httpClient.updateLocation(geohash)
+            GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                if (success) "Location updated successfully" else "Failed to update location"
+            )
         }
 
         if (!silent)

@@ -2,6 +2,7 @@ package com.grindrplus.hooks
 
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.Toast
 import com.grindrplus.GrindrPlus
 import com.grindrplus.ui.Utils.getId
 import com.grindrplus.utils.Hook
@@ -26,7 +27,7 @@ class QuickBlock : Hook(
             val toolbarMenu = callMethod(profileToolbar, "getMenu") as Menu
             val menuActions = getId("menu_actions", "id", GrindrPlus.context)
             val actionsMenuItem = callMethod(toolbarMenu, "findItem", menuActions) as MenuItem
-            actionsMenuItem.setOnMenuItemClickListener { GrindrPlus.httpClient.blockUser(profileId as String); true }
+            actionsMenuItem.setOnMenuItemClickListener { blockUser(profileId as String); true }
         }
 
         findClass(blockViewModel).hook("R", HookStage.BEFORE) { param ->
@@ -40,8 +41,18 @@ class QuickBlock : Hook(
                     } catch (e: Exception) { null }
                 }
                 .firstOrNull { it.isNotEmpty() && it.all { char -> char.isDigit() } }
-            GrindrPlus.httpClient.blockUser(profileId as String)
+            blockUser(profileId as String)
             param.setResult(null)
+        }
+    }
+
+    private fun blockUser(profileId: String) {
+        GrindrPlus.executeAsync {
+            val success = GrindrPlus.httpClient.blockUser(profileId)
+            GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                if (success) "User blocked successfully" else "Failed to block user"
+            )
         }
     }
 }
