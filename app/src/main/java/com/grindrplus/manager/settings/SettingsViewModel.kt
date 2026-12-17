@@ -18,7 +18,11 @@ import com.grindrplus.core.FeatureDefinitions
 import com.grindrplus.core.SettingsSource
 import com.grindrplus.manager.DATA_URL
 import com.grindrplus.manager.fetchRemoteSpoof
+import com.grindrplus.manager.server.ServerClient
+import com.grindrplus.manager.server.ServerException
+import com.grindrplus.manager.server.ServerSettings
 import com.grindrplus.manager.settings.SettingsUtils.testMapsApiKey
+import com.grindrplus.manager.ui.HttpClient
 import com.grindrplus.manager.utils.AppIconManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,6 +76,60 @@ class SettingsViewModel(
     }
 
     private var isInitialLoad = true
+
+    // Kept in the manager's own private storage, never in Config (the patched Grindr can read Config).
+    private val serverSettings = ServerSettings(context)
+
+    private fun grindrServerSettings(): List<Setting> = listOf(
+        TextSetting(
+            id = "grindr_server_address",
+            title = "Address",
+            description = "Where to download Grindr from. Starts with https://",
+            value = serverSettings.baseUrl,
+            onValueChange = {
+                try {
+                    serverSettings.baseUrl = it
+                } catch (e: IllegalArgumentException) {
+                    Toast.makeText(context, ServerSettings.ADDRESS_RULE, Toast.LENGTH_SHORT).show()
+                }
+            },
+            validator = { input ->
+                val trimmed = input.trim()
+                if (trimmed.isEmpty() || ServerSettings.isHttpsAddress(trimmed)) null else ServerSettings.ADDRESS_RULE
+            }
+        ),
+        TextSetting(
+            id = "grindr_server_user",
+            title = "User name",
+            value = serverSettings.user,
+            onValueChange = { serverSettings.user = it }
+        ),
+        TextSetting(
+            id = "grindr_server_password",
+            title = "Password",
+            value = serverSettings.password,
+            onValueChange = { serverSettings.password = it },
+            keyboardType = KeyboardType.Password
+        ),
+        ButtonSetting(
+            id = SERVER_TEST_ID,
+            title = "Test connection",
+            onClick = {
+                viewModelScope.launch {
+                    Toast.makeText(context, "Testing connection…", Toast.LENGTH_SHORT).show()
+                    val message = try {
+                        val count = ServerClient(serverSettings, HttpClient.instance).listVersions().size
+                        "Connected: $count versions available"
+                    } catch (e: ServerException) {
+                        e.message ?: "Could not reach the server"
+                    } catch (e: Exception) {
+                        "Could not reach the server"
+                    }
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                }
+            }
+        ),
+    )
 
     init {
         loadSettings()
@@ -540,6 +598,12 @@ class SettingsViewModel(
                         collapsable = false
                     ),
                     SettingGroup(
+                        id = SERVER_GROUP_ID,
+                        title = "Grindr server",
+                        settings = grindrServerSettings(),
+                        collapsable = false
+                    ),
+                    SettingGroup(
                         id = "feature_flags_debug",
                         title = "Feature Flags Debug",
                         defaultCollapsed = true,
@@ -555,6 +619,12 @@ class SettingsViewModel(
         }
     }
 }
+
+/** The "Grindr server" group: saved on the phone straight away, not in the shared settings. */
+const val SERVER_GROUP_ID = "grindr_server"
+
+/** The "Test connection" button; the screen labels its button "Test". */
+const val SERVER_TEST_ID = "grindr_server_test"
 
 class SettingsViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")

@@ -61,6 +61,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -79,6 +81,8 @@ import com.grindrplus.manager.settings.TextSetting
 import com.grindrplus.manager.settings.TextSettingWithButtons
 import com.grindrplus.manager.settings.TriStateSetting
 import com.grindrplus.manager.settings.FeatureState
+import com.grindrplus.manager.settings.SERVER_GROUP_ID
+import com.grindrplus.manager.settings.SERVER_TEST_ID
 import com.grindrplus.manager.settings.rememberViewModel
 import com.grindrplus.manager.settings.settingChangedMessage
 import com.grindrplus.manager.ui.components.PackageSelector
@@ -304,7 +308,11 @@ fun SettingsScreen(
                             group = group,
                             onSettingChanged = {
                                 scope.launch {
-                                    snackbarHostState.showSnackbar(settingChangedMessage(Config.source))
+                                    // Server settings live on the phone and are always saved straight away.
+                                    snackbarHostState.showSnackbar(
+                                        if (group.id == SERVER_GROUP_ID) "Setting updated"
+                                        else settingChangedMessage(Config.source)
+                                    )
                                 }
                             }
                         )
@@ -772,6 +780,8 @@ fun ImprovedTextSetting(
     var isExpanded by remember { mutableStateOf(false) }
     var text by remember(setting.value) { mutableStateOf(setting.value) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    // Passwords are never shown: dots in the field, a fixed row of dots in the summary.
+    val isPassword = setting.keyboardType == KeyboardType.Password
 
     Column(
         modifier = Modifier
@@ -811,7 +821,7 @@ fun ImprovedTextSetting(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
                         Text(
-                            text = text,
+                            text = if (isPassword) "••••••••" else text,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(8.dp),
@@ -847,6 +857,7 @@ fun ImprovedTextSetting(
                         errorMessage = setting.validator?.invoke(value)
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
                     isError = errorMessage != null,
                     supportingText = {
                         if (errorMessage != null) {
@@ -961,6 +972,8 @@ fun ImprovedTextSettingWithButtons(
     var isExpanded by remember { mutableStateOf(false) }
     var text by remember(setting.value) { mutableStateOf(setting.value) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    // Passwords are never shown: dots in the field, a fixed row of dots in the summary.
+    val isPassword = setting.keyboardType == KeyboardType.Password
 
     Column(
         modifier = Modifier
@@ -1000,7 +1013,7 @@ fun ImprovedTextSettingWithButtons(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
                         Text(
-                            text = text,
+                            text = if (isPassword) "••••••••" else text,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(8.dp),
@@ -1036,6 +1049,7 @@ fun ImprovedTextSettingWithButtons(
                         errorMessage = setting.validator?.invoke(value)
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
                     isError = errorMessage != null,
                     supportingText = {
                         if (errorMessage != null) {
@@ -1192,7 +1206,7 @@ fun ImprovedButtonSetting(setting: ButtonSetting) {
             ),
             modifier = Modifier.padding(start = 16.dp)
         ) {
-            Text("Open")
+            Text(if (setting.id == SERVER_TEST_ID) "Test" else "Open")
         }
     }
 }
