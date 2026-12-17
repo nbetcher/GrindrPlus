@@ -2126,6 +2126,9 @@
     }
   },
   "features": {
+    "Age verification notice": [
+      "ageVerification.ageVerificationActivity"
+    ],
     "Always Online": [
       "location.grindrLocationProvider",
       "location.grindrLocationProvider.lastLocation"
@@ -2350,6 +2353,9 @@
     "Location spoofer": [
       "chat.chatBottomToolbar"
     ],
+    "Maps key prompt": [
+      "browse.browseExploreMapActivity"
+    ],
     "Notification Alerts": [
       "notifications.reminderManager",
       "notifications.reminderManager.showWarning"
@@ -2554,8 +2560,6 @@
       "chat.individualChatNavViewModel.isTalkBefore"
     ],
     "core": [
-      "ageVerification.ageVerificationActivity",
-      "browse.browseExploreMapActivity",
       "device.deviceInfo",
       "device.deviceInfo.deviceInfoLazy",
       "http.userAgent",

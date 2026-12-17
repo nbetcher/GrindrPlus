@@ -53,7 +53,7 @@
       "key": "ageVerification.ageVerificationActivity",
       "kind": "readable",
       "owners": [
-        "core"
+        "Age verification notice"
       ]
     },
     {
@@ -989,7 +989,7 @@
       "key": "browse.browseExploreMapActivity",
       "kind": "readable",
       "owners": [
-        "core"
+        "Maps key prompt"
       ]
     },
     {
@@ -2030,7 +2030,7 @@
       ]
     },
     {
-      "hint": "search for 'R.string.profile_time_online_minutes_ago'",
+      "hint": "",
       "key": "presence.profileUtilsV2",
       "kind": "readable",
       "owners": [
@@ -2038,7 +2038,7 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "search for 'R.string.profile_time_online_minutes_ago'",
       "key": "presence.profileUtilsV2.onlineText",
       "kind": "method",
       "owners": [
