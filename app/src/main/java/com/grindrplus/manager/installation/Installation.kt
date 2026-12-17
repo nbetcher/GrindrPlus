@@ -2,15 +2,23 @@ package com.grindrplus.manager.installation
 
 import android.content.Context
 import android.widget.Toast
+import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.manager.installation.steps.ApplyMapsApiKeyStep
+import com.grindrplus.manager.installation.steps.BakeNameTableStep
 import com.grindrplus.manager.installation.steps.CheckStorageSpaceStep
 import com.grindrplus.manager.installation.steps.CloneGrindrStep
-import com.grindrplus.manager.installation.steps.DownloadStep
 import com.grindrplus.manager.installation.steps.ExtractBundleStep
 import com.grindrplus.manager.installation.steps.InstallApkStep
+import com.grindrplus.manager.installation.steps.OwnModStep
 import com.grindrplus.manager.installation.steps.PatchApkStep
+import com.grindrplus.manager.installation.steps.SelectSplitsStep
+import com.grindrplus.manager.installation.steps.ServerDownloadStep
 import com.grindrplus.manager.installation.steps.SignClonedGrindrApk
+import com.grindrplus.manager.installation.steps.TakeVerifiedApksStep
+import com.grindrplus.manager.server.IndexEntry
+import com.grindrplus.manager.server.VerifiedBundle
 import com.grindrplus.manager.utils.KeyStoreUtils
+import com.grindrplus.tools.common.ApkFacts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,11 +30,16 @@ import kotlin.system.measureTimeMillis
 
 typealias Print = (String) -> Unit
 
+/**
+ * Installs or clones Grindr with this app as the mod.
+ *
+ * [entry] is the Grindr version picked from the server (needed for [install] and [cloneGrindr]);
+ * it is `null` for [installCustom], which takes the Grindr bundle the user picked.
+ */
 class Installation(
     private val context: Context,
     val version: String,
-    modUrl: String,
-    grindrUrl: String,
+    private val entry: IndexEntry?,
     private val mapsApiKey: String?
 ) {
     private val keyStoreUtils = KeyStoreUtils(context)
@@ -37,20 +50,33 @@ class Installation(
     private val modFile = File(folder, "mod-$version.zip")
     private val bundleFile = File(folder, "grindr-$version.zip")
 
+    /** Set by the server download once the bundle passed every check. */
+    @Volatile
+    private var verifiedBundle: VerifiedBundle? = null
+
     private val installStep = InstallApkStep(outputDir)
-    private val commonSteps = listOf(
-        // Order matters
-        CheckStorageSpaceStep(folder, bundleFile),
-        DownloadStep(bundleFile, grindrUrl, "Grindr bundle"),
-        DownloadStep(modFile, modUrl, "mod"),
-        // Again, now that the bundle's size is known.
-        CheckStorageSpaceStep(folder, bundleFile),
-        ExtractBundleStep(bundleFile, unzipFolder),
-    )
+
+    /** Download from the server, check it, take this app as the mod, keep only this phone's parts. */
+    private fun serverSteps(): List<Step> {
+        val serverEntry = entry
+            ?: throw IOException("Pick a Grindr version from your server first")
+        verifiedBundle = null
+        return listOf(
+            // Order matters
+            CheckStorageSpaceStep(folder, bundleFile),
+            ServerDownloadStep(serverEntry, bundleFile, { verifiedBundle = it }),
+            OwnModStep(modFile),
+            TakeVerifiedApksStep(unzipFolder) { verifiedBundle },
+            SelectSplitsStep(unzipFolder),
+        )
+    }
+
+    private fun serverTable(): String? = verifiedBundle?.tableJson
 
     suspend fun install(print: Print) = performOperation(
-        steps = commonSteps + listOf(
+        steps = serverSteps() + listOf(
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            BakeNameTableStep(unzipFolder, ::serverTable),
             PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
             installStep
         ),
@@ -65,15 +91,17 @@ class Installation(
         embedLSpatch: Boolean,
         print: Print,
     ) = performOperation(
-        steps = commonSteps + listOf(
+        steps = serverSteps() + listOf(
             CloneGrindrStep(
                 folder = unzipFolder,
                 packageName = packageName,
                 appName = appName,
                 debuggable = debuggable,
             ),
-            // The Maps key must go in before signing: without LSPatch nothing signs again.
+            // The Maps key and the name table must go in before signing:
+            // without LSPatch nothing signs again.
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            BakeNameTableStep(unzipFolder, ::serverTable),
             SignClonedGrindrApk(keyStoreUtils, unzipFolder),
             PatchApkStep(unzipFolder, outputDir, modFile,
                 keyStoreUtils.keyStore, embedLSpatch),
@@ -83,15 +111,21 @@ class Installation(
         print = print,
     )
 
+    /** Installs a Grindr bundle the user picked, with the name table built into this app. */
     suspend fun installCustom(
         bundleFile: File,
-        modFile: File,
         print: Print
     ) = performOperation(
         steps = listOf(
             CheckStorageSpaceStep(folder, bundleFile),
+            OwnModStep(modFile),
             ExtractBundleStep(bundleFile, unzipFolder),
+            SelectSplitsStep(unzipFolder),
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            BakeNameTableStep(unzipFolder) {
+                val code = ApkFacts.of(BakeNameTableStep.findBaseApk(unzipFolder)).versionCode
+                NameTableLoader.builtInJson(code, javaClass.classLoader, null)
+            },
             PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
             InstallApkStep(outputDir)
         ),
@@ -134,6 +168,9 @@ class Installation(
         try {
             unzipFolder.listFiles()?.forEach { it.delete() }
             outputDir.listFiles()?.forEach { it.delete() }
+
+            verifiedBundle?.folder?.deleteRecursively()
+            verifiedBundle = null
 
             if (bundleFile.exists() && bundleFile.length() <= 100) bundleFile.delete()
             if (modFile.exists() && modFile.length() <= 100) modFile.delete()

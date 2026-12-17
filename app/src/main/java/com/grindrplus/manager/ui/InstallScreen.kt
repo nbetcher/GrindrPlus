@@ -38,24 +38,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grindrplus.core.Config
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.core.Logger
-import com.grindrplus.manager.DATA_URL
 import com.grindrplus.manager.MainActivity
 import com.grindrplus.manager.ManagerProcess
 import com.grindrplus.manager.TAG
 import com.grindrplus.manager.installation.Installation
 import com.grindrplus.manager.installation.Print
+import com.grindrplus.manager.server.IndexEntry
 import com.grindrplus.manager.ui.components.BannerType
 import com.grindrplus.manager.ui.components.CloneDialog
 import com.grindrplus.manager.ui.components.MessageBanner
@@ -90,6 +83,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     // 1. State from ViewModel
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val serverConfigured by viewModel.serverConfigured.collectAsState()
     val versionData = viewModel.versionData
 
     // Long-running work must not hold on to this screen.
@@ -110,13 +104,10 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     var useCustomFiles by remember { mutableStateOf(false) }
     var customVersionName by remember { mutableStateOf("custom") }
     var customBundleUri by remember { mutableStateOf<Uri?>(null) }
-    var customModUri by remember { mutableStateOf<Uri?>(null) }
 
     // 3. Side Effects
-    val manifestUrl = (Config.get("custom_manifest", DATA_URL) as String).ifBlank { DATA_URL }
-
     LaunchedEffect(Unit) {
-        viewModel.loadVersionData(manifestUrl)
+        viewModel.loadVersionData(appContext)
     }
 
     // Creates a background task to auto-select the latest version
@@ -128,12 +119,12 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     }
 
     LaunchedEffect(selectedVersion) {
-        val version = selectedVersion ?: return@LaunchedEffect
+        val entry = selectedVersion?.entry ?: return@LaunchedEffect
         installation = null
 
         // Building it may create the signing key: slow, and it can fail. Not on the main thread.
         installation = try {
-            createInstallation(appContext, version.modVer, version.modUrl, version.grindrUrl)
+            createInstallation(appContext, entry.versionCode.toString(), entry)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -152,9 +143,8 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
 
     fun startCustomInstallation() {
         val bundleUri = customBundleUri
-        val modUri = customModUri
-        if (bundleUri == null || modUri == null) {
-            showToast(context, "Please select both bundle and mod files")
+        if (bundleUri == null) {
+            showToast(context, "Please pick a Grindr bundle first")
             return
         }
         val versionName = customVersionName
@@ -164,22 +154,14 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
 
         ManagerProcess.scope.launch {
             var bundleFile: File? = null
-            var modFile: File? = null
             try {
                 bundleFile = createTempFileFromUri(appContext, bundleUri, "grindr-$versionName.zip")
-                modFile = createTempFileFromUri(appContext, modUri, "mod-$versionName.zip")
 
-                val customInstallation = createInstallation(
-                    appContext,
-                    versionName,
-                    modFile.absolutePath,
-                    bundleFile.absolutePath
-                )
+                val customInstallation = createInstallation(appContext, versionName, null)
 
                 withContext(Dispatchers.IO) {
                     customInstallation.installCustom(
                         bundleFile,
-                        modFile,
                         print
                     )
                 }
@@ -195,7 +177,6 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                 // The copies in filesDir are only needed for this install.
                 withContext(NonCancellable + Dispatchers.IO) {
                     bundleFile?.delete()
-                    modFile?.delete()
                 }
                 InstallJobState.isInstalling = false
             }
@@ -209,8 +190,8 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
             onStartCloning = { packageName, appName, debuggable, embedLSPatch ->
                 showCloneDialog = false
                 val cloneInstallation = installation
-                if (cloneInstallation == null) {
-                    showToast(context, "Not ready yet. Pick a version and try again.")
+                if (cloneInstallation == null || useCustomFiles) {
+                    showToast(context, "Pick a Grindr version from your server first.")
                     return@CloneDialog
                 }
                 InstallJobState.isCloning = true
@@ -249,14 +230,13 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         FileDialog(
             context = context,
             onDismiss = { showCustomFileDialog = false },
-            onSelect = { versionName, bundleUri, modUri ->
+            onSelect = { versionName, bundleUri ->
                 customVersionName = versionName
                 customBundleUri = bundleUri
-                customModUri = modUri
                 useCustomFiles = true
                 showCustomFileDialog = false
                 addLog("Custom files selected. Version: $versionName", LogType.INFO)
-                addLog("Bundle: ${bundleUri.lastPathSegment}, Mod: ${modUri.lastPathSegment}", LogType.INFO)
+                addLog("Bundle: ${bundleUri.lastPathSegment}", LogType.INFO)
             }
         )
     }
@@ -271,7 +251,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
             LoadingScreen()
         } else if (errorMessage != null) {
             ErrorScreen(errorMessage!!) {
-                viewModel.loadVersionData(manifestUrl.toString())
+                viewModel.loadVersionData(appContext)
             }
         } else {
             MessageBanner(
@@ -294,25 +274,16 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                 )
             }
 
-            MessageBanner(
-                text = buildAnnotatedString {
-                    append("Heads up: remote install fetches the Grindr base APK from a third-party server that I don't own or control (Thanks to ")
-                    withLink(LinkAnnotation.Url("https://github.com/imaoreo")) {
-                        withStyle(SpanStyle(
-                            color = Color(0xFF2196F3),
-                            textDecoration = TextDecoration.Underline
-                        )) {
-                            append("@Jay")
-                        }
-                    }
-                    append("). If it fails due to unavailable network errors, please use the 'Use Custom Files...' option below.")
-                },
-                isVisible = infoBannerVisible,
-                isPulsating = false,
-                modifier = Modifier.fillMaxWidth(),
-                type = BannerType.INFO,
-                onDismiss = { infoBannerVisible = false }
-            )
+            if (!serverConfigured) {
+                MessageBanner(
+                    text = "Add your Grindr server in Settings to install from it",
+                    isVisible = infoBannerVisible,
+                    isPulsating = false,
+                    modifier = Modifier.fillMaxWidth(),
+                    type = BannerType.INFO,
+                    onDismiss = { infoBannerVisible = false }
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -339,6 +310,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                     },
                     isEnabled = !isInstalling && !isCloning,
                     modifier = Modifier.fillMaxWidth(),
+                    label = "Select a Grindr version",
                     customOption = "Use Custom Files..."
                 )
             }
@@ -362,7 +334,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
             ) {
                 OutlinedButton(
                     onClick = {
-                        val keepVersion = selectedVersion?.modVer
+                        val keepVersion = selectedVersion?.entry?.versionCode?.toString()
                         ManagerProcess.scope.launch {
                             try {
                                 withContext(Dispatchers.IO) {
@@ -404,7 +376,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                         if (installationSuccessful) {
                             launchGrindr(context)
                         } else {
-                            if (useCustomFiles && customBundleUri != null && customModUri != null) {
+                            if (useCustomFiles && customBundleUri != null) {
                                 startCustomInstallation()
                             } else {
                                 if (selectedVersion == null) {
@@ -420,7 +392,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                             }
                         }
                     },
-                    enabled = ((selectedVersion != null || (useCustomFiles && customBundleUri != null && customModUri != null)) ||
+                    enabled = ((selectedVersion != null || (useCustomFiles && customBundleUri != null)) ||
                             installationSuccessful) && !isInstalling && !isCloning,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -530,15 +502,17 @@ fun ErrorScreen(errorMessage: String, onRetry: () -> Unit) {
     }
 }
 
-/** Builds an [Installation] off the main thread (it may create the signing key). */
+/**
+ * Builds an [Installation] off the main thread (it may create the signing key).
+ * [entry] is the server version to install; `null` for the custom install.
+ */
 private suspend fun createInstallation(
     appContext: Context,
     version: String,
-    modUrl: String,
-    grindrUrl: String,
+    entry: IndexEntry?,
 ): Installation = withContext(Dispatchers.IO) {
     val mapsApiKey = (Config.get("maps_api_key", "") as String).ifBlank { null }
-    Installation(appContext, version, modUrl, grindrUrl, mapsApiKey)
+    Installation(appContext, version, entry, mapsApiKey)
 }
 
 private fun startInstallation(
@@ -548,15 +522,16 @@ private fun startInstallation(
 ) {
     InstallJobState.isInstalling = true
 
-    addLog("Starting installation for version ${version.modVer}...", LogType.INFO)
+    addLog("Starting installation of ${version.modVer}...", LogType.INFO)
 
     ManagerProcess.scope.launch {
         try {
+            val entry = version.entry
+                ?: throw IOException("Pick a Grindr version from your server first")
             val installation = createInstallation(
                 appContext,
-                version.modVer,
-                version.modUrl,
-                version.grindrUrl
+                entry.versionCode.toString(),
+                entry
             )
 
             withContext(Dispatchers.IO) {
@@ -649,8 +624,14 @@ private fun isGrindrInstalled(context: Context): Boolean {
     }
 }
 
+/**
+ * One choice in the version list. [modVer] is the label shown ("Grindr 26.0.1", or "custom"
+ * for the custom-install entry); [entry] is the server version behind it. [grindrUrl] and
+ * [modUrl] are no longer used (kept so the version picker's "custom" entry still builds).
+ */
 data class Data(
     val modVer: String,
     val grindrUrl: String,
     val modUrl: String,
+    val entry: IndexEntry? = null,
 )

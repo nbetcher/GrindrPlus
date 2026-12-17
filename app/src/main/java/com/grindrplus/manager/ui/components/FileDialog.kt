@@ -34,19 +34,14 @@ import androidx.compose.ui.window.Dialog
 fun FileDialog(
     context: Context,
     onDismiss: () -> Unit,
-    onSelect: (versionName: String, bundleUri: Uri, modUri: Uri) -> Unit
+    onSelect: (versionName: String, bundleUri: Uri) -> Unit
 ) {
     var customVersionName by remember { mutableStateOf("custom") }
     var bundleUri by remember { mutableStateOf<Uri?>(null) }
-    var modUri by remember { mutableStateOf<Uri?>(null) }
 
     val bundleFilePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri -> uri?.let { bundleUri = it } }
-
-    val modFilePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri -> uri?.let { modUri = it } }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -79,14 +74,6 @@ fun FileDialog(
                     Text(bundleUri?.lastPathSegment ?: "Select Grindr Bundle")
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedButton(
-                    onClick = { modFilePicker.launch("*/*") },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(modUri?.lastPathSegment ?: "Select Mod File")
-                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -102,11 +89,11 @@ fun FileDialog(
 
                     Button(
                         onClick = {
-                            if (bundleUri != null && modUri != null) {
-                                onSelect(customVersionName, bundleUri!!, modUri!!)
+                            if (bundleUri != null) {
+                                onSelect(customVersionName, bundleUri!!)
                             }
                         },
-                        enabled = bundleUri != null && modUri != null
+                        enabled = bundleUri != null
                     ) {
                         Text("Select Files")
                     }

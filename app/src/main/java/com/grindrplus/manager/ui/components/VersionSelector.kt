@@ -140,7 +140,7 @@ fun VersionSelector(
                 versions.forEach { version ->
                     if (version.modVer != "custom") {
                         DropdownMenuItem(
-                            text = { Text("Version ${version.modVer}") },
+                            text = { Text(version.modVer) },
                             onClick = {
                                 onVersionSelected(version)
                                 expanded = false
