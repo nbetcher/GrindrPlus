@@ -4,6 +4,8 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
 import com.grindrplus.GrindrPlus
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.ui.Utils.getId
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
@@ -15,15 +17,16 @@ class QuickBlock : Hook(
     "Quick block",
     "Ability to block users quickly"
 ) {
-    private val blockViewModel = "gc0.b" // search for '("STATUS_BLOCK_DIALOG_SHOWN", 1)'
-    private val profileViewHolder = "com.grindrapp.android.ui.profileV2.g" // search for 'com.grindrapp.android.ui.profileV2.ProfileViewHolder$onBind$3'
+    // Names are read when the hook starts: the name table may not be installed when the hook is created.
+    private val blockViewModel get() = GrindrNames.name(K.BLOCK_BLOCK_VIEW_MODEL) // search for '("STATUS_BLOCK_DIALOG_SHOWN", 1)'
+    private val profileViewHolder get() = GrindrNames.name(K.PROFILE_PROFILE_VIEW_HOLDER_BINDER) // search for 'com.grindrapp.android.ui.profileV2.ProfileViewHolder$onBind$3'
 
     override fun init() {
-        findClass(profileViewHolder).hook("y", HookStage.AFTER) { param ->
-            val arg0 = param.arg(0) as Any
-            val profileId = param.args().getOrNull(1) ?: return@hook
-            val viewBinding = getObjectField(arg0, "b")
-            val profileToolbar = getObjectField(viewBinding, "p")
+        findClass(profileViewHolder).hook(GrindrNames.name(K.PROFILE_PROFILE_VIEW_HOLDER_BINDER_BIND), HookStage.AFTER) { param ->
+            val arg0 = param.arg(GrindrNames.arg(K.PROFILE_PROFILE_VIEW_HOLDER_BINDER_BIND_HOLDER)) as Any
+            val profileId = param.args().getOrNull(GrindrNames.arg(K.PROFILE_PROFILE_VIEW_HOLDER_BINDER_BIND_PROFILE_ID)) ?: return@hook
+            val viewBinding = getObjectField(arg0, GrindrNames.name(K.PROFILE_PROFILE_VIEW_HOLDER_BINDING))
+            val profileToolbar = getObjectField(viewBinding, GrindrNames.name(K.PROFILE_PROFILE_VIEW_BINDING_TOOLBAR))
             val toolbarMenu = callMethod(profileToolbar, "getMenu") as Menu
             val menuActions = getId("menu_actions", "id", GrindrPlus.context)
             val actionsMenuItem = callMethod(toolbarMenu, "findItem", menuActions) as MenuItem
@@ -37,7 +40,7 @@ class QuickBlock : Hook(
             }
         }
 
-        findClass(blockViewModel).hook("R", HookStage.BEFORE) { param ->
+        findClass(blockViewModel).hook(GrindrNames.name(K.BLOCK_BLOCK_VIEW_MODEL_BLOCK), HookStage.BEFORE) { param ->
             val profileId = param.thisObject().javaClass.declaredFields
                 .asSequence()
                 .filter { it.type == String::class.java }

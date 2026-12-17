@@ -3,6 +3,8 @@ package com.grindrplus.hooks
 import android.widget.Toast
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hookConstructor
@@ -16,10 +18,11 @@ import kotlinx.coroutines.CancellationException
 class FlushSession : Hook("Flush session", "Allows instant session refresh after teleporting.") {
     companion object {
         var refreshSessionUseCases: Any? = null
-        private const val CLASS_REFRESH_SESSION = "rz.o3"
+        // Looked up when used: the name table is not installed yet when this class is loaded.
+        private val CLASS_REFRESH_SESSION get() = GrindrNames.name(K.SESSION_REFRESH_SESSION_USE_CASES)
         //search RefreshSessionUseCases.Param.JoinPreviousOrRun
-        private const val CLASS_JOIN_PREVIOUS_OR_RUN = "rz.o3\$a\$b"
-        private const val METHOD_EXECUTE = "a"
+        private val CLASS_JOIN_PREVIOUS_OR_RUN get() = GrindrNames.name(K.SESSION_REFRESH_SESSION_PARAM_JOIN_PREVIOUS_OR_RUN)
+        private val METHOD_EXECUTE get() = GrindrNames.name(K.SESSION_REFRESH_SESSION_USE_CASES_EXECUTE)
 
         fun refresh() {
             val useCases = refreshSessionUseCases

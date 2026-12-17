@@ -4,6 +4,8 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.Utils.openProfile
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.loge
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
@@ -18,17 +20,17 @@ class UnlimitedProfiles : Hook(
     "Allow unlimited profiles"
 ) {
     private val function2 = "kotlin.jvm.functions.Function2"
-    private val onProfileClicked = "com.grindrapp.android.ui.browse.e0" // search for 'com.grindrapp.android.ui.browse.ServerDrivenCascadeViewModel$onProfileClicked$1'
-    private val profileWithPhoto = "com.grindrapp.android.persistence.pojo.ProfileWithPhoto"
-    private val serverDrivenCascadeCachedState =
-        "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCacheState"
-    private val serverDrivenCascadeCachedProfile =
-        "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile"
-    private val profileTagCascadeFragment = "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment"
+    // Names are read when the hook starts: the name table may not be installed when the hook is created.
+    private val onProfileClicked
+        get() = GrindrNames.name(K.BROWSE_ON_PROFILE_CLICKED_LAMBDA) // search for 'com.grindrapp.android.ui.browse.ServerDrivenCascadeViewModel$onProfileClicked$1'
+    private val profileWithPhoto get() = GrindrNames.name(K.PROFILE_PROFILE_WITH_PHOTO)
+    private val serverDrivenCascadeCachedState get() = GrindrNames.name(K.CASCADE_CACHE_STATE)
+    private val serverDrivenCascadeCachedProfile get() = GrindrNames.name(K.CASCADE_CACHED_PROFILE)
+    private val profileTagCascadeFragment get() = GrindrNames.name(K.BROWSE_PROFILE_TAG_CASCADE_FRAGMENT)
 
     override fun init() {
         findClass(serverDrivenCascadeCachedState)
-            .hook("getItems", HookStage.AFTER) { param ->
+            .hook(GrindrNames.name(K.CASCADE_CACHE_STATE_GET_ITEMS), HookStage.AFTER) { param ->
                 val items = (param.getResult() as List<*>).filter {
                     it?.javaClass?.name == serverDrivenCascadeCachedProfile
                 }
@@ -37,39 +39,41 @@ class UnlimitedProfiles : Hook(
             }
 
         findClass(profileTagCascadeFragment) // search for 'new StringBuilder("cascadeClickEvent/position=");'
-            .hook("R", HookStage.BEFORE) { param ->
+            .hook(GrindrNames.name(K.BROWSE_PROFILE_TAG_CASCADE_FRAGMENT_IS_PROFILE_CLICK_ALLOWED), HookStage.BEFORE) { param ->
                 param.setResult(true)
             }
 
         findClass(serverDrivenCascadeCachedProfile)
-            .hook("getUpsellType", HookStage.BEFORE) { param ->
+            .hook(GrindrNames.name(K.CASCADE_CACHED_PROFILE_GET_UPSELL_TYPE), HookStage.BEFORE) { param ->
                 param.setResult(null)
             }
 
         findClass(serverDrivenCascadeCachedProfile)
-            .hook("getIsPartialProfile", HookStage.BEFORE) { param ->
+            .hook(GrindrNames.name(K.CASCADE_CACHED_PROFILE_GET_IS_PARTIAL_PROFILE), HookStage.BEFORE) { param ->
                 param.setResult(false)
             }
         findClass(serverDrivenCascadeCachedProfile)
-            .hook("isPartialProfile", HookStage.BEFORE) { param ->
+            .hook(GrindrNames.name(K.CASCADE_CACHED_PROFILE_IS_PARTIAL_PROFILE), HookStage.BEFORE) { param ->
                 param.setResult(false)
             }
 
-        findClass("com.grindrapp.android.ui.storeV2.UpsellBottomBarView")
-            .hook("a", HookStage.BEFORE) { param ->
-                val view = param.arg<Any>(0)
+        findClass(GrindrNames.name(K.STORE_UPSELL_BOTTOM_BAR_VIEW))
+            .hook(GrindrNames.name(K.STORE_UPSELL_BOTTOM_BAR_VIEW_SHOW), HookStage.BEFORE) { param ->
+                val view = param.arg<Any>(GrindrNames.arg(K.STORE_UPSELL_BOTTOM_BAR_VIEW_SHOW_VIEW))
                 callMethod(view, "setVisibility", 8)
                 param.setResult(null)
             }
 
-        val profileClass = findClass("com.grindrapp.android.persistence.model.Profile")
+        val profileClass = findClass(GrindrNames.name(K.PROFILE_PROFILE))
         val profileWithPhotoClass = findClass(profileWithPhoto)
         val function2Class = findClass(function2)
         val flowKtClass = findClass("kotlinx.coroutines.flow.FlowKt")
-        val profileRepoClass = findClass("com.grindrapp.android.persistence.repository.ProfileRepo")
+        val profileRepoClass = findClass(GrindrNames.name(K.PROFILE_PROFILE_REPO))
 
-        profileRepoClass.hook("getProfilesWithPhotosFlow", HookStage.AFTER) { param ->
-            val requestedProfileIds = param.arg<List<String>>(0)
+        profileRepoClass.hook(GrindrNames.name(K.PROFILE_PROFILE_REPO_GET_PROFILES_WITH_PHOTOS_FLOW), HookStage.AFTER) { param ->
+            val requestedProfileIds = param.arg<List<String>>(
+                GrindrNames.arg(K.PROFILE_PROFILE_REPO_GET_PROFILES_WITH_PHOTOS_FLOW_PROFILE_IDS)
+            )
             if (requestedProfileIds.isEmpty()) return@hook
 
             val originalFlow = param.getResult()
@@ -86,8 +90,8 @@ class UnlimitedProfiles : Hook(
                     val profileIds = ArrayList<String>(profilesWithPhoto.size)
 
                     for (profileWithPhoto in profilesWithPhoto) {
-                        val profile = callMethod(profileWithPhoto, "getProfile")
-                        profileIds.add(callMethod(profile, "getProfileId") as String)
+                        val profile = callMethod(profileWithPhoto, GrindrNames.name(K.PROFILE_PROFILE_WITH_PHOTO_GET_PROFILE))
+                        profileIds.add(callMethod(profile, GrindrNames.name(K.PROFILE_PROFILE_GET_PROFILE_ID)) as String)
                     }
 
                     val profileIdSet = profileIds.toHashSet()
@@ -96,9 +100,9 @@ class UnlimitedProfiles : Hook(
                     for (profileId in requestedProfileIds) {
                         if (profileId !in profileIdSet) {
                             val profile = profileConstructor.newInstance()
-                            callMethod(profile, "setProfileId", profileId)
-                            callMethod(profile, "setRemoteUpdatedTime", 1L)
-                            callMethod(profile, "setLocalUpdatedTime", 0L)
+                            callMethod(profile, GrindrNames.name(K.PROFILE_PROFILE_SET_PROFILE_ID), profileId)
+                            callMethod(profile, GrindrNames.name(K.PROFILE_PROFILE_SET_REMOTE_UPDATED_TIME), 1L)
+                            callMethod(profile, GrindrNames.name(K.PROFILE_PROFILE_SET_LOCAL_UPDATED_TIME), 0L)
                             missingProfiles.add(
                                 profileWithPhotoConstructor.newInstance(profile, emptyList<Any>())
                             )
@@ -141,9 +145,9 @@ class UnlimitedProfiles : Hook(
         findClass(onProfileClicked).hook("invokeSuspend", HookStage.BEFORE) { param ->
             if (Config.get("disable_profile_swipe", false) as Boolean) {
                 getObjectField(param.thisObject(), param.thisObject().javaClass.declaredFields
-                    .firstOrNull { it.type.name.contains("ServerDrivenCascadeCachedProfile") }?.name
+                    .firstOrNull { it.type.name.contains(GrindrNames.name(K.CASCADE_CACHED_PROFILE_SIMPLE_NAME)) }?.name
                 )?.let { cachedProfile ->
-                    runCatching { getObjectField(cachedProfile, "profileIdLong").toString() }
+                    runCatching { getObjectField(cachedProfile, GrindrNames.name(K.CASCADE_CACHED_PROFILE_PROFILE_ID_LONG)).toString() }
                         .onSuccess { profileId ->
                             openProfile(profileId)
                             param.setResult(null)

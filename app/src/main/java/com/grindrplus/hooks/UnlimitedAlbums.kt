@@ -4,6 +4,8 @@ import android.widget.Toast
 import androidx.room.withTransaction
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
@@ -41,17 +43,13 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 
 class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlimited albums") {
-    private val albumsService = "tk.a" // search for 'v1/albums/red-dot'
-    private val albumModel = "com.grindrapp.android.chat.domain.model.Album"
-    private val filteredSpankBankAlbumContent =
-        "com.grindrapp.android.albums.spankbank.domain.model.FilteredSpankBankAlbumContent"
-    private val spankBankAlbumModel =
-        "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbum"
-    private val spankBankAlbumContentModel =
-        "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContent"
-    private val httpExceptionResponse = "com.grindrapp.android.network.http.HttpExceptionResponse"
-    private val sharedAlbumsBrief = "com.grindrapp.android.model.albums.SharedAlbumsBrief"
-    private val albumsList = "com.grindrapp.android.model.AlbumsList"
+    // Names are read when used: the name table may not be installed when the hook is created.
+    private val albumsService get() = GrindrNames.name(K.ALBUMS_SERVICE) // search for 'v1/albums/red-dot'
+    private val albumModel get() = GrindrNames.name(K.ALBUMS_ALBUM)
+    private val spankBankAlbumModel get() = GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM)
+    private val spankBankAlbumContentModel get() = GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_CONTENT)
+    private val sharedAlbumsBrief get() = GrindrNames.name(K.ALBUMS_SHARED_ALBUMS_BRIEF)
+    private val albumsList get() = GrindrNames.name(K.ALBUMS_ALBUMS_LIST)
 
     override fun init() {
         val albumsServiceClass = findClass(albumsService)
@@ -85,58 +83,61 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             try {
                 // The real expiry (viewableUntil) is left alone: the album backup needs it to
                 // tell untimed shares from timed and view-once ones.
-                setObjectField(param.thisObject(), "albumViewable", true)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_ALBUM_ALBUM_VIEWABLE), true)
             } catch (e: Exception) {
                 loge("Error making album viewable: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
             }
         }
 
-        findClass(albumModel).hook("getAlbumViewable", HookStage.BEFORE) { param ->
+        findClass(albumModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_GET_ALBUM_VIEWABLE), HookStage.BEFORE) { param ->
             param.setResult(true)
         }
 
-        val albumBodyUiData = "com.grindrapp.android.chat.presentation.model.BodyUiData\$AlbumBodyUiData"
-        findClass(albumBodyUiData).hook("isViewable", HookStage.BEFORE) { param ->
+        val albumBodyUiData = GrindrNames.name(K.ALBUMS_ALBUM_BODY_UI_DATA)
+        findClass(albumBodyUiData).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_UI_DATA_IS_VIEWABLE), HookStage.BEFORE) { param ->
             param.setResult(true)
         }
 
-        findClass("com.grindrapp.android.chat.ui.model.AlbumClickEvent").hook("isViewable", HookStage.BEFORE) { param ->
+        findClass(GrindrNames.name(K.ALBUMS_ALBUM_CLICK_EVENT)).hook(GrindrNames.name(K.ALBUMS_ALBUM_CLICK_EVENT_IS_VIEWABLE), HookStage.BEFORE) { param ->
             param.setResult(true)
         }
 
-        val albumBodyModel = "com.grindrapp.android.chat.data.model.messagebody.AlbumBody"
+        val albumBodyModel = GrindrNames.name(K.ALBUMS_ALBUM_BODY)
         findClass(albumBodyModel).hookConstructor(HookStage.AFTER) { param ->
             try {
-                setObjectField(param.thisObject(), "isViewable", true)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_ALBUM_BODY_IS_VIEWABLE_FIELD), true)
             } catch (e: Exception) {
                 loge("Error making AlbumBody viewable: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
             }
         }
 
-        findClass(albumBodyModel).hook("isViewable", HookStage.BEFORE) { param ->
+        findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_IS_VIEWABLE), HookStage.BEFORE) { param ->
             param.setResult(true)
         }
 
-        findClass(albumBodyModel).hook("getIsViewable", HookStage.BEFORE) { param ->
+        findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE), HookStage.BEFORE) { param ->
             param.setResult(true)
         }
 
         findClass(spankBankAlbumModel).hookConstructor(HookStage.AFTER) { param ->
             try {
-                setObjectField(param.thisObject(), "albumViewable", true)
-                setObjectField(param.thisObject(), "expiresAt", Long.MAX_VALUE)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_ALBUM_VIEWABLE), true)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_EXPIRES_AT), Long.MAX_VALUE)
             } catch (e: Exception) {
                 loge("Error making album viewable: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
             }
         }
 
-        listOf(spankBankAlbumContentModel, filteredSpankBankAlbumContent).forEach { clazz ->
-            findClass(clazz).hookConstructor(HookStage.AFTER) { param ->
+        listOf(
+            K.ALBUMS_SPANK_BANK_ALBUM_CONTENT to K.ALBUMS_SPANK_BANK_ALBUM_CONTENT_ALBUM_VIEWABLE,
+            K.ALBUMS_FILTERED_SPANK_BANK_ALBUM_CONTENT to K.ALBUMS_FILTERED_SPANK_BANK_ALBUM_CONTENT_ALBUM_VIEWABLE
+        ).forEach { (classKey, albumViewableKey) ->
+            findClass(GrindrNames.name(classKey)).hookConstructor(HookStage.AFTER) { param ->
                 try {
-                    setObjectField(param.thisObject(), "albumViewable", true)
+                    setObjectField(param.thisObject(), GrindrNames.name(albumViewableKey), true)
                 } catch (e: Exception) {
                     loge("Error making album viewable: ${e.message}")
                     Logger.writeRaw(e.stackTraceToString())
@@ -144,9 +145,9 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             }
         }
 
-        findClass("com.grindrapp.android.albums.data.model.Album").hookConstructor(HookStage.AFTER) { param ->
+        findClass(GrindrNames.name(K.ALBUMS_DATA_ALBUM)).hookConstructor(HookStage.AFTER) { param ->
             try {
-                setObjectField(param.thisObject(), "albumViewable", true)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_DATA_ALBUM_ALBUM_VIEWABLE), true)
             } catch (e: Exception) {
                 loge("Error making fresh album viewable: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
@@ -155,24 +156,24 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
         
         // v3/pressie-albums/feed responds with server paywalls, but the client can be tricked
         // and avoid it by constructing a fake spankbank model from `paywalledAlbums` URLs
-        val spankBankResponseModel = "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumForProfileResponse"
+        val spankBankResponseModel = GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_FOR_PROFILE_RESPONSE)
         findClass(spankBankResponseModel).hookConstructor(HookStage.AFTER) { param ->
             try {
-                val contentList = getObjectField(param.thisObject(), "content") as? List<*> ?: return@hookConstructor
-                val paywalledAlbums = getObjectField(param.thisObject(), "paywalledAlbums") as? Map<*, *>
+                val contentList = getObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_FOR_PROFILE_RESPONSE_CONTENT)) as? List<*> ?: return@hookConstructor
+                val paywalledAlbums = getObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_FOR_PROFILE_RESPONSE_PAYWALLED_ALBUMS)) as? Map<*, *>
 
                 if (contentList.isEmpty() && !paywalledAlbums.isNullOrEmpty()) {
                     val albumContentClass = findClass(spankBankAlbumContentModel)
-                    val contentTypeClass = findClass("com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContentType")
-                    val imageType = de.robv.android.xposed.XposedHelpers.getStaticObjectField(contentTypeClass, "AlbumImage")
-                    val videoType = de.robv.android.xposed.XposedHelpers.getStaticObjectField(contentTypeClass, "AlbumMp4Video")
+                    val contentTypeClass = findClass(GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_CONTENT_TYPE))
+                    val imageType = de.robv.android.xposed.XposedHelpers.getStaticObjectField(contentTypeClass, GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_CONTENT_TYPE_ALBUM_IMAGE))
+                    val videoType = de.robv.android.xposed.XposedHelpers.getStaticObjectField(contentTypeClass, GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_CONTENT_TYPE_ALBUM_MP4_VIDEO))
 
                     val newContent = mutableListOf<Any>()
 
                     paywalledAlbums.values.forEach { paywallContent ->
                         if (paywallContent == null) return@forEach
-                        val albumId = callMethod(paywallContent, "getAlbumId") as Long
-                        val urls = callMethod(paywallContent, "getPaywallUrls") as List<*>
+                        val albumId = callMethod(paywallContent, GrindrNames.name(K.ALBUMS_PAYWALLED_ALBUM_GET_ALBUM_ID)) as Long
+                        val urls = callMethod(paywallContent, GrindrNames.name(K.ALBUMS_PAYWALLED_ALBUM_GET_PAYWALL_URLS)) as List<*>
 
                         urls.forEachIndexed { index, urlObj ->
                             val url = urlObj?.toString() ?: return@forEachIndexed
@@ -194,7 +195,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                     }
 
                     if (newContent.isNotEmpty()) {
-                        setObjectField(param.thisObject(), "content", newContent)
+                        setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_FOR_PROFILE_RESPONSE_CONTENT), newContent)
                     }
                 }
             } catch (e: Throwable) {
@@ -203,29 +204,29 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             }
         }
 
-        findClass("com.grindrapp.android.albums.data.model.fresh.FreshContent").hookConstructor(HookStage.AFTER) { param ->
+        findClass(GrindrNames.name(K.ALBUMS_FRESH_CONTENT)).hookConstructor(HookStage.AFTER) { param ->
             try {
-                setObjectField(param.thisObject(), "albumViewable", true)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_CONTENT_ALBUM_VIEWABLE), true)
             } catch (e: Exception) {
                 loge("Error making fresh album content viewable: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
             }
         }
 
-        findClass("com.grindrapp.android.albums.data.model.fresh.FreshFeedContent").hookConstructor(HookStage.AFTER) { param ->
+        findClass(GrindrNames.name(K.ALBUMS_FRESH_FEED_CONTENT)).hookConstructor(HookStage.AFTER) { param ->
             try {
-                val allowStatus = findClass("com.grindrapp.android.albums.data.model.fresh.FreshPaywallStatus").getField("Allow").get(null)
-                setObjectField(param.thisObject(), "paywallStatus", allowStatus)
+                val allowStatus = findClass(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA)).getField(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA_ALLOW)).get(null)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_FEED_CONTENT_PAYWALL_STATUS), allowStatus)
             } catch (e: Exception) {
                 loge("Error marking fresh feed content allowed: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
             }
         }
 
-        findClass("com.grindrapp.android.albums.domain.model.FreshData").hookConstructor(HookStage.AFTER) { param ->
+        findClass(GrindrNames.name(K.ALBUMS_FRESH_DATA)).hookConstructor(HookStage.AFTER) { param ->
             try {
-                val unlockedStatus = findClass("com.grindrapp.android.albums.domain.model.FreshPaywallStatus").getField("Unlocked").get(null)
-                setObjectField(param.thisObject(), "paywallStatus", unlockedStatus)
+                val unlockedStatus = findClass(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN)).getField(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN_UNLOCKED)).get(null)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_DATA_PAYWALL_STATUS), unlockedStatus)
             } catch (e: Exception) {
                 loge("Error marking fresh data unlocked: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
@@ -233,10 +234,10 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
         }
         
         // suppress client's paywall to allow navigation in the albums feed
-        val onFreshItemClicked = "com.grindrapp.android.albums.presentation.model.fresh.FreshCarouselEvent\$OnFreshItemClicked"
+        val onFreshItemClicked = GrindrNames.name(K.ALBUMS_ON_FRESH_ITEM_CLICKED)
         findClass(onFreshItemClicked).hookConstructor(HookStage.AFTER) { param ->
             try {
-                setObjectField(param.thisObject(), "isLocked", false)
+                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_ON_FRESH_ITEM_CLICKED_IS_LOCKED), false)
             } catch (e: Throwable) {
                 loge("Error bypassing pressie lock: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
@@ -245,8 +246,8 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
 
         // suppress "Unlock this album" banner in the client with an empty map
         // needs checking; i believe it is stable and also makes the UI cleaner...
-        val fullScreenUiState = "com.grindrapp.android.albums.spankbank.domain.model.FullScreenUiState"
-        findClass(fullScreenUiState).hook("getContentToPaywall", HookStage.BEFORE) { param ->
+        val fullScreenUiState = GrindrNames.name(K.ALBUMS_FULL_SCREEN_UI_STATE)
+        findClass(fullScreenUiState).hook(GrindrNames.name(K.ALBUMS_FULL_SCREEN_UI_STATE_GET_CONTENT_TO_PAYWALL), HookStage.BEFORE) { param ->
             try {
                 val extensionsClass = findClass("kotlinx.collections.immutable.ExtensionsKt")
                 val emptyMap = extensionsClass.getMethod("persistentMapOf").invoke(null)
@@ -257,7 +258,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             }
         }
 
-        findClass(albumModel).hook("isValid", HookStage.BEFORE) { param -> param.setResult(true) }
+        findClass(albumModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_IS_VALID), HookStage.BEFORE) { param -> param.setResult(true) }
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -268,7 +269,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             val dbAlbum = grindrAlbum.asAlbumToAlbumEntity()
             dao.upsertAlbum(dbAlbum)
 
-            val grindrAlbumContent = getObjectField(grindrAlbum, "content") as? List<Any> ?: return
+            val grindrAlbumContent = getObjectField(grindrAlbum, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT)) as? List<Any> ?: return
             grindrAlbumContent.forEach {
                 try {
                     val dbAlbumContent = it.toAlbumContentEntity(dbAlbum.id)
@@ -287,7 +288,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
     /** Album IDs in a successful "shared with me" answer from Grindr, or null if unreadable. */
     @Suppress("UNCHECKED_CAST")
     private fun sharedAlbumIds(result: Any): Set<Long>? = try {
-        (getObjectField(result.getSuccessValue(), "albums") as? List<Any>)
+        (getObjectField(result.getSuccessValue(), GrindrNames.name(K.ALBUMS_SHARED_ALBUMS_BRIEF_ALBUMS)) as? List<Any>)
             ?.map { it.asAlbumBriefToAlbumEntity().id }
             ?.toSet()
     } catch (e: Exception) {
@@ -297,7 +298,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
 
     private fun handleRemoveAlbumShares(args: Array<Any?>, result: Any) =
         withSuspendResult(args, result) { args, result ->
-            val albumId = args[0] as? Long ?: return@withSuspendResult result
+            val albumId = args[GrindrNames.arg(K.ALBUMS_SERVICE_REMOVE_ALBUM_SHARES_ALBUM_ID)] as? Long ?: return@withSuspendResult result
             logi("Removing album shares for ID: $albumId")
 
             if (result.isFail()) {
@@ -333,7 +334,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
      */
     private fun handleGetAlbumsViewAlbumId(args: Array<Any?>, result: Any) =
         withSuspendResult(args, result) { args, result ->
-            val albumId = args[0] as? Long ?: return@withSuspendResult result
+            val albumId = args[GrindrNames.arg(K.ALBUMS_SERVICE_VIEW_ALBUM_ALBUM_ID)] as? Long ?: return@withSuspendResult result
             if (!result.isFail()) return@withSuspendResult result
 
             when (AlbumBackup.inspectFailure(result.getFailValue())) {
@@ -358,7 +359,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
      */
     private fun handleGetAlbum(args: Array<Any?>, result: Any) =
         withSuspendResult(args, result) { args, result ->
-            val albumId = args[0] as? Long ?: return@withSuspendResult result
+            val albumId = args[GrindrNames.arg(K.ALBUMS_SERVICE_GET_ALBUM_ALBUM_ID)] as? Long ?: return@withSuspendResult result
 
             if (result.isSuccess()) {
                 try {
@@ -393,7 +394,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
         withSuspendResult(args, result) { _, result ->
             if (result.isSuccess()) {
                 try {
-                    val albums = getObjectField(result.getSuccessValue(), "albums") as? List<Any>
+                    val albums = getObjectField(result.getSuccessValue(), GrindrNames.name(K.ALBUMS_ALBUMS_LIST_ALBUMS)) as? List<Any>
                     if (albums != null) {
                         runBlocking {
                             GrindrPlus.database.withTransaction {
@@ -455,13 +456,13 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                         GrindrPlus.database.withTransaction {
                             val dao = GrindrPlus.database.albumDao()
                             val albumBriefs =
-                                getObjectField(result.getSuccessValue(), "albums") as? List<Any>
+                                getObjectField(result.getSuccessValue(), GrindrNames.name(K.ALBUMS_SHARED_ALBUMS_BRIEF_ALBUMS)) as? List<Any>
                             albumBriefs?.forEach { albumBrief ->
                                 try {
                                     val albumEntity = albumBrief.asAlbumBriefToAlbumEntity()
                                     dao.upsertAlbum(albumEntity)
 
-                                    val grindrAlbumContent = getObjectField(albumBrief, "content")
+                                    val grindrAlbumContent = getObjectField(albumBrief, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_CONTENT))
                                     if (grindrAlbumContent != null) {
                                         val dbAlbumContent =
                                             grindrAlbumContent.toAlbumContentEntity(albumEntity.id)
@@ -533,7 +534,7 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
         withSuspendResult(args, result) { args, result ->
             logd("Fetching shared albums for profile ID")
 
-            val profileId = args[0] as? Long ?: return@withSuspendResult result
+            val profileId = args[GrindrNames.arg(K.ALBUMS_SERVICE_GET_ALBUMS_SHARES_PROFILE_ID)] as? Long ?: return@withSuspendResult result
 
             if (result.isSuccess()) {
                 try {
@@ -541,13 +542,13 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                         GrindrPlus.database.withTransaction {
                             val dao = GrindrPlus.database.albumDao()
                             val albumBriefs =
-                                getObjectField(result.getSuccessValue(), "albums") as? List<Any>
+                                getObjectField(result.getSuccessValue(), GrindrNames.name(K.ALBUMS_SHARED_ALBUMS_BRIEF_ALBUMS)) as? List<Any>
                             albumBriefs?.forEach { albumBrief ->
                                 try {
                                     val albumEntity = albumBrief.asAlbumBriefToAlbumEntity()
                                     dao.upsertAlbum(albumEntity)
 
-                                    val grindrAlbumContent = getObjectField(albumBrief, "content")
+                                    val grindrAlbumContent = getObjectField(albumBrief, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_CONTENT))
                                     if (grindrAlbumContent != null) {
                                         val dbAlbumContent =
                                             grindrAlbumContent.toAlbumContentEntity(albumEntity.id)

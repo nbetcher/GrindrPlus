@@ -1,6 +1,8 @@
 package com.grindrplus.hooks
 
 import com.grindrplus.GrindrPlus
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.persistence.model.SavedPhraseEntity
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
@@ -21,13 +23,13 @@ class LocalSavedPhrases : Hook(
     "Local saved phrases",
     "Save unlimited phrases locally"
 ) {
-    private val phrasesRestService = "sk.j" // search for 'v3/me/prefs'
-    private val createSuccessResult = "g10.a\$b" // search for 'Success(successValue='
-    private val chatRestService = "vn.a" // search for '"v4/chat/conversation/{conversationId}"'
-    private val addSavedPhraseResponse =
-        "com.grindrapp.android.chat.api.model.AddSavedPhraseResponse"
-    private val phrasesResponse = "com.grindrapp.android.model.PhrasesResponse"
-    private val phraseModel = "com.grindrapp.android.persistence.model.Phrase"
+    // Names are read when used: the name table may not be installed when the hook is created.
+    private val phrasesRestService get() = GrindrNames.name(K.PHRASES_REST_SERVICE) // search for 'v3/me/prefs'
+    private val createSuccessResult get() = GrindrNames.name(K.RETROFIT_RESULT_SUCCESS) // search for 'Success(successValue='
+    private val chatRestService get() = GrindrNames.name(K.CHAT_REST_SERVICE) // search for '"v4/chat/conversation/{conversationId}"'
+    private val addSavedPhraseResponse get() = GrindrNames.name(K.CHAT_ADD_SAVED_PHRASE_RESPONSE)
+    private val phrasesResponse get() = GrindrNames.name(K.PHRASES_PHRASES_RESPONSE)
+    private val phraseModel get() = GrindrNames.name(K.PHRASES_PHRASE)
 
     override fun init() {
         logi("Initializing Local Saved Phrases Hook...")
@@ -73,7 +75,10 @@ class LocalSavedPhrases : Hook(
         ) { proxy, method, args ->
             val handled = handleLocally("chat") { when {
                 method.isPOST("v3/me/prefs/phrases") -> {
-                    val phrase = getObjectField(args[0], "phrase") as String
+                    val phrase = getObjectField(
+                        args[GrindrNames.arg(K.CHAT_REST_SERVICE_ADD_SAVED_PHRASE_REQUEST)],
+                        GrindrNames.name(K.CHAT_ADD_SAVED_PHRASE_REQUEST_PHRASE)
+                    ) as String
                     logi("Adding new local phrase: \"$phrase\"")
 
                     runBlocking {
@@ -87,7 +92,7 @@ class LocalSavedPhrases : Hook(
                 }
 
                 method.isDELETE("v3/me/prefs/phrases/{id}") -> {
-                    val id = args[0] as? String ?: "unknown"
+                    val id = args[GrindrNames.arg(K.CHAT_REST_SERVICE_DELETE_SAVED_PHRASE_ID)] as? String ?: "unknown"
                     logi("Deleting local phrase ID: $id")
 
                     runBlocking {
@@ -99,7 +104,7 @@ class LocalSavedPhrases : Hook(
                 }
 
                 method.isPOST("v4/phrases/frequency/{id}") -> {
-                    val id = args[0] as? String ?: "0"
+                    val id = args[GrindrNames.arg(K.CHAT_REST_SERVICE_INCREMENT_PHRASE_FREQUENCY_ID)] as? String ?: "0"
                     logd("Incrementing usage frequency for ID: $id")
 
                     runBlocking {

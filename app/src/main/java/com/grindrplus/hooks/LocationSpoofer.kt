@@ -26,6 +26,8 @@ import androidx.core.graphics.toColorInt
 import androidx.core.view.children
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logw
 import com.grindrplus.persistence.model.TeleportLocationEntity
 import com.grindrplus.ui.Utils
@@ -47,8 +49,8 @@ class LocationSpoofer : Hook(
     "Spoof your location"
 ) {
     private val location = "android.location.Location"
-    private val chatBottomToolbar = "com.grindrapp.android.chat.presentation.ui.view.ChatBottomToolbar"
-    private val appConfiguration = "com.grindrapp.android.platform.config.AppConfiguration"
+    // Read when the hook starts: the name table may not be installed when the hook is created.
+    private val chatBottomToolbar get() = GrindrNames.name(K.CHAT_CHAT_BOTTOM_TOOLBAR)
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
     var gpsLocationLatitude: Double = 0.0

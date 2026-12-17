@@ -3,6 +3,8 @@ package com.grindrplus.hooks
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
@@ -16,9 +18,10 @@ class WebSocketAlive : Hook(
     "Keep Alive WebSocket",
     "Prevents WebSocket disconnections when app goes to background. Causes battery drain, use with caution."
 ) {
-    private val safeDkLifecycleManager = "com.safedk.android.internal.b"
-    private val webSocketClientImpl = "com.grindrapp.android.network.websocket.WebSocketClientImpl"
-    private val webSocketFactory = "Ab.p"
+    // Names are read when used: the name table may not be installed when the hook is created.
+    private val safeDkLifecycleManager get() = GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER)
+    private val webSocketClientImpl get() = GrindrNames.name(K.NETWORK_WEB_SOCKET_CLIENT_IMPL)
+    private val webSocketFactory get() = GrindrNames.name(K.NETWORK_WEB_SOCKET_FACTORY)
 
     override fun init() {
         hookSafeDkBackgroundDetection()
@@ -33,9 +36,9 @@ class WebSocketAlive : Hook(
                 param.setResult(false)
             }
 
-            findClass(safeDkLifecycleManager).hook("a", HookStage.BEFORE) { param ->
+            findClass(safeDkLifecycleManager).hook(GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND), HookStage.BEFORE) { param ->
                 if (param.args().isNotEmpty()) {
-                    val isBackground = param.arg<Boolean>(0)
+                    val isBackground = param.arg<Boolean>(GrindrNames.arg(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND_IS_BACKGROUND))
                     if (isBackground) {
                         logd("Preventing SafeDK from setting background state")
                         param.setResult(null)
@@ -46,7 +49,7 @@ class WebSocketAlive : Hook(
                 }
             }
 
-            findClass(safeDkLifecycleManager).hook("b", HookStage.BEFORE) { param ->
+            findClass(safeDkLifecycleManager).hook(GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_IDENTIFY_BACKGROUND), HookStage.BEFORE) { param ->
                 logd("Preventing SafeDK background identification")
                 param.setResult(null)
             }
@@ -63,7 +66,7 @@ class WebSocketAlive : Hook(
                 if (param.args().isNotEmpty()) {
                     val listener = param.arg<Any>(0)
                     try {
-                        callMethod(listener, "h")
+                        callMethod(listener, GrindrNames.name(K.THIRD_PARTY_SAFE_DK_BACKGROUND_LISTENER_ON_FOREGROUND))
                     } catch (e: Exception) {
                         // that's fine, we just want to ensure the listener is registered
                     }
@@ -76,16 +79,16 @@ class WebSocketAlive : Hook(
 
     private fun hookWebSocketLifecycle() {
         try {
-            findClass(webSocketClientImpl).hook("disconnect", HookStage.BEFORE) { param ->
+            findClass(webSocketClientImpl).hook(GrindrNames.name(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_DISCONNECT), HookStage.BEFORE) { param ->
                 if (isBackgroundTriggeredDisconnect()) {
                     logd("Preventing background-triggered WebSocket disconnect")
                     param.setResult(null)
                 }
             }
 
-            findClass(webSocketClientImpl).hook("d", HookStage.BEFORE) { param ->
-                val code = param.arg<Int>(0)
-                val reason = param.arg<String>(1)
+            findClass(webSocketClientImpl).hook(GrindrNames.name(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_CLOSE), HookStage.BEFORE) { param ->
+                val code = param.arg<Int>(GrindrNames.arg(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_CLOSE_CODE))
+                val reason = param.arg<String>(GrindrNames.arg(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_CLOSE_REASON))
 
                 if (isBackgroundRelatedDisconnect(code, reason)) {
                     logd("Blocking background-related WebSocket disconnect: $reason")
@@ -122,8 +125,8 @@ class WebSocketAlive : Hook(
 
     private fun hookWebSocketFactory() {
         try {
-            findClass(webSocketFactory).hook("a", HookStage.AFTER) { param ->
-                val webSocketUrl = param.arg<String>(0)
+            findClass(webSocketFactory).hook(GrindrNames.name(K.NETWORK_WEB_SOCKET_FACTORY_CREATE), HookStage.AFTER) { param ->
+                val webSocketUrl = param.arg<String>(GrindrNames.arg(K.NETWORK_WEB_SOCKET_FACTORY_CREATE_URL))
                 logd("WebSocket connection created to: $webSocketUrl")
             }
         } catch (e: Exception) {
@@ -138,7 +141,7 @@ class WebSocketAlive : Hook(
 
             val isBackgroundBefore = callMethod(thisObject, "isInBackground") as Boolean
 
-            val backgroundField = thisObject.javaClass.getDeclaredField("g")
+            val backgroundField = thisObject.javaClass.getDeclaredField(GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_IS_BACKGROUND_FLAG))
             backgroundField.isAccessible = true
             val isBackgroundAfter = backgroundField.getBoolean(thisObject)
 
@@ -185,12 +188,12 @@ class WebSocketAlive : Hook(
     private fun scheduleReconnection(webSocketClient: Any, delayMs: Long) {
         Handler(Looper.getMainLooper()).postDelayed({
             try {
-                val urlField = webSocketClient.javaClass.getDeclaredField("c")
+                val urlField = webSocketClient.javaClass.getDeclaredField(GrindrNames.name(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_AUTH_TOKEN))
                 urlField.isAccessible = true
                 val authToken = urlField.get(webSocketClient) as? String
 
                 if (authToken != null) {
-                    callMethod(webSocketClient, "b", authToken)
+                    callMethod(webSocketClient, GrindrNames.name(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_CONNECT), authToken)
                     logi("WebSocket reconnection initiated")
                 } else {
                     logd("Cannot reconnect WebSocket - no auth token found")

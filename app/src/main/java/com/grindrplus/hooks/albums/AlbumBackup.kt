@@ -5,6 +5,8 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
 import com.grindrplus.core.connections.HumanDelay
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.persistence.mappers.asAlbumToAlbumEntity
 import com.grindrplus.persistence.mappers.toAlbumContentEntity
 import com.grindrplus.persistence.mappers.toGrindrAlbumContent
@@ -95,10 +97,10 @@ object AlbumBackup {
      * Grindr's answer are deleted from the save.
      */
     fun onAlbumLoaded(album: Any) {
-        val albumId = (readField(album, "albumId") as? Long) ?: return
-        val contents = (readField(album, "content") as? List<*>).orEmpty().filterNotNull()
-        val viewableUntil = readField(album, "viewableUntil") as? Long
-        val remaining = contents.map { (readField(it, "remainingViews") as? Number)?.toInt() }
+        val albumId = (readField(album, GrindrNames.name(K.ALBUMS_ALBUM_ALBUM_ID)) as? Long) ?: return
+        val contents = (readField(album, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT)) as? List<*>).orEmpty().filterNotNull()
+        val viewableUntil = readField(album, GrindrNames.name(K.ALBUMS_ALBUM_VIEWABLE_UNTIL)) as? Long
+        val remaining = contents.map { (readField(it, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_REMAINING_VIEWS)) as? Number)?.toInt() }
 
         if (!AlbumBackupRules.isUntimedShare(viewableUntil, remaining)) {
             purge(albumId, "share has a time or view limit")
@@ -158,7 +160,7 @@ object AlbumBackup {
 
             store.touch(albumId)
             entity.toGrindrAlbumWithoutContent(viewableUntil = null).also {
-                setObjectField(it, "content", items)
+                setObjectField(it, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT), items)
             }
         }
     } catch (e: Throwable) {

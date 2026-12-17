@@ -1,5 +1,7 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
@@ -12,7 +14,7 @@ class ProfileViews : Hook(
 	"Profile views",
 	"Don't let others know you viewed their profile"
 ) {
-    private val profileRestService = "com.grindrapp.android.api.ProfileRestService"
+    private val profileRestService get() = GrindrNames.name(K.PROFILE_REST_SERVICE)
     private val blacklistedPaths = setOf(
         "v5/views/{profileId}"
     )
