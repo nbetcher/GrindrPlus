@@ -1,0 +1,1585 @@
+{
+  "recipes": [
+    {
+      "key": "anchor.g2.addSavedPhraseRequest",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseRequest"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.alertDialogBuilder",
+      "kind": "class",
+      "where": [
+        {
+          "name": "androidx.appcompat.app.AlertDialog$Builder"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.assignment",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.featureflags.model.Assignment"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.blockedProfilesAdapter",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.recyclerview.widget.RecyclerView$Adapter"
+        },
+        {
+          "string": "blockedProfiles"
+        },
+        {
+          "hasFieldType": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.chatRestService.addSavedPhrase",
+      "kind": "method",
+      "owner": "chat.restService",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.POST",
+            "value": "v3/me/prefs/phrases"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.chatRestService.deleteSavedPhrase",
+      "kind": "method",
+      "owner": "chat.restService",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.DELETE",
+            "value": "v3/me/prefs/phrases/{id}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.chatRestService.incrementPhraseFrequency",
+      "kind": "method",
+      "owner": "chat.restService",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.POST",
+            "value": "v4/phrases/frequency/{id}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profile",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.Profile"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileBarBinding",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "androidx.viewbinding.ViewBinding"
+        },
+        {
+          "hasFieldType": {
+            "key": "profile.profileBarView"
+          }
+        },
+        {
+          "hasFieldType": "android.widget.TextView"
+        },
+        {
+          "not": {
+            "hasFieldType": "com.grindrapp.android.ui.profileV2.ProfileExpandedDetailsView"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewBinding",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "androidx.viewbinding.ViewBinding"
+        },
+        {
+          "hasFieldType": {
+            "key": "profile.profileBarView"
+          }
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.profileV2.ProfileExpandedDetailsView"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.view.ProfileToolbar"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewState",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.webSocketClientImpl",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
+        }
+      ]
+    },
+    {
+      "key": "androidx.alertDialogBuilder.params",
+      "kind": "field",
+      "owner": "anchor.g2.alertDialogBuilder",
+      "where": [
+        {
+          "type": "androidx.appcompat.app.AlertController$AlertParams"
+        }
+      ]
+    },
+    {
+      "key": "block.blockViewModel",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.lifecycle.ViewModel"
+        },
+        {
+          "string": "getBlockedProfileIdsFlow fail on null profile, stay at unblock state"
+        }
+      ]
+    },
+    {
+      "key": "block.blockViewModel.block",
+      "kind": "method",
+      "owner": "block.blockViewModel",
+      "where": [
+        {
+          "params": [
+            "android.content.Context",
+            "com.grindrapp.android.profile.domain.ReferrerType"
+          ]
+        },
+        {
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfile.displayName",
+      "kind": "field",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "toStringLabel": "displayName="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfile.getDisplayName",
+      "kind": "method",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "name": "getDisplayName"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfile.getProfileId",
+      "kind": "method",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "name": "getProfileId"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfileViewHolder.nameText",
+      "kind": "field",
+      "owner": "block.blockedProfileViewHolder",
+      "where": [
+        {
+          "type": "android.widget.TextView"
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfilesObserver",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "androidx.lifecycle.Observer"
+        },
+        {
+          "hasFieldType": {
+            "key": "anchor.g2.blockedProfilesAdapter"
+          }
+        },
+        {
+          "string": "dataList"
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfilesObserver.target",
+      "kind": "field",
+      "owner": "block.blockedProfilesObserver",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.blockedProfilesAdapter"
+          }
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfilesTarget.profileList",
+      "kind": "field",
+      "owner": "anchor.g2.blockedProfilesAdapter",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "browse.profileTagCascadeFragment",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment"
+        }
+      ]
+    },
+    {
+      "key": "browse.profileTagCascadeFragment.isProfileClickAllowed",
+      "kind": "method",
+      "owner": "browse.profileTagCascadeFragment",
+      "where": [
+        {
+          "string": "cascadeClickEvent/position="
+        },
+        {
+          "params": [
+            "int"
+          ]
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cacheState",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCacheState"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cacheState.getItems",
+      "kind": "method",
+      "owner": "cascade.cacheState",
+      "where": [
+        {
+          "name": "getItems"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.getProfileId",
+      "kind": "method",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "name": "getProfileId"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.getUpsellType",
+      "kind": "method",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "name": "getUpsellType"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.isBoosting",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "name": "isBoosting"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.isPartialProfile",
+      "kind": "method",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "name": "isPartialProfile"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.profileIdLong",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "name": "profileIdLong"
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "chat.addSavedPhraseRequest.phrase",
+      "kind": "field",
+      "owner": "anchor.g2.addSavedPhraseRequest",
+      "where": [
+        {
+          "name": "phrase"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.addSavedPhraseResponse",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseResponse"
+        }
+      ]
+    },
+    {
+      "key": "chat.chatBottomToolbar",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.presentation.ui.view.ChatBottomToolbar"
+        }
+      ]
+    },
+    {
+      "key": "chat.restService.addSavedPhrase.request",
+      "kind": "arg",
+      "method": "anchor.g2.chatRestService.addSavedPhrase",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.addSavedPhraseRequest"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.restService.deleteSavedPhrase.id",
+      "kind": "arg",
+      "method": "anchor.g2.chatRestService.deleteSavedPhrase",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.restService.incrementPhraseFrequency.id",
+      "kind": "arg",
+      "method": "anchor.g2.chatRestService.incrementPhraseFrequency",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.distanceUiState.hidePreciseDistance",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "settings.distanceUiState",
+      "where": [
+        {
+          "toStringLabel": "hidePreciseDistance="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.flag.getKey",
+      "kind": "method",
+      "owner": "anchor.g2.assignment",
+      "where": [
+        {
+          "name": "getKey"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.isEnabled",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "com.grindrapp.android.featureflags.IsFeatureFlagEnabled"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.isEnabled.check",
+      "kind": "method",
+      "owner": "featureFlags.isEnabled",
+      "where": [
+        {
+          "params": [
+            "com.grindrapp.android.featureflags.model.Assignment$Flag"
+          ]
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.isEnabled.check.flag",
+      "kind": "arg",
+      "method": "featureFlags.isEnabled.check",
+      "where": [
+        {
+          "type": "com.grindrapp.android.featureflags.model.Assignment$Flag"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.authToken",
+      "kind": "field",
+      "owner": "anchor.g2.webSocketClientImpl",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.close",
+      "kind": "method",
+      "owner": "anchor.g2.webSocketClientImpl",
+      "where": [
+        {
+          "string": "Releasing websocket resources"
+        },
+        {
+          "params": [
+            "int",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.close.code",
+      "kind": "arg",
+      "method": "network.webSocketClientImpl.close",
+      "where": [
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.close.reason",
+      "kind": "arg",
+      "method": "network.webSocketClientImpl.close",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.connect",
+      "kind": "method",
+      "owner": "anchor.g2.webSocketClientImpl",
+      "where": [
+        {
+          "string": "Creating websocket"
+        },
+        {
+          "params": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.disconnect",
+      "kind": "method",
+      "owner": "anchor.g2.webSocketClientImpl",
+      "where": [
+        {
+          "name": "disconnect"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketFactory",
+      "kind": "class",
+      "where": [
+        {
+          "hasFieldType": "okhttp3.OkHttpClient"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.String",
+              "java.lang.String",
+              {
+                "key": "anchor.g2.webSocketClientImpl"
+              }
+            ],
+            "returns": "okhttp3.WebSocket"
+          }
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketFactory.create",
+      "kind": "method",
+      "owner": "network.webSocketFactory",
+      "where": [
+        {
+          "params": [
+            "java.lang.String",
+            "java.lang.String",
+            {
+              "key": "anchor.g2.webSocketClientImpl"
+            }
+          ]
+        },
+        {
+          "returns": "okhttp3.WebSocket"
+        },
+        {
+          "string": "webSocketUrl"
+        }
+      ]
+    },
+    {
+      "key": "notifications.reminderManager",
+      "kind": "class",
+      "where": [
+        {
+          "string": "notification_reminder_time"
+        },
+        {
+          "string": "notification_reminder_trigger"
+        },
+        {
+          "string": "android.permission.POST_NOTIFICATIONS"
+        }
+      ]
+    },
+    {
+      "key": "notifications.reminderManager.showWarning",
+      "kind": "method",
+      "owner": "notifications.reminderManager",
+      "where": [
+        {
+          "string": "notification_reminder_time"
+        },
+        {
+          "params": [
+            "androidx.fragment.app.FragmentManager",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "phrases.phrase",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.Phrase"
+        }
+      ]
+    },
+    {
+      "key": "phrases.phrasesResponse",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.PhrasesResponse"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineIndicatorUtils",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.persistence.model.Profile",
+              "java.lang.String",
+              "boolean",
+              "boolean"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "long"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.persistence.model.Profile",
+              "boolean"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "string": "ownProfileId"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "kind": "method",
+      "owner": "presence.onlineIndicatorUtils",
+      "where": [
+        {
+          "params": [
+            "long"
+          ]
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
+      "kind": "arg",
+      "method": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "presence.profileUtilsV2",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.utils.ProfileUtilsV2"
+        }
+      ]
+    },
+    {
+      "key": "presence.profileUtilsV2.onlineText",
+      "kind": "method",
+      "owner": "presence.profileUtilsV2",
+      "where": [
+        {
+          "params": [
+            "long",
+            "long"
+          ]
+        },
+        {
+          "returns": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.approximateDistance",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "approximateDistance="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.displayName",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "displayName="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.distance",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "distance="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.foundViaRoam",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "foundViaRoam="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.getDisplayName",
+      "kind": "method",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "name": "getDisplayName"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.getDistance",
+      "kind": "method",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "name": "getDistance"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.getLastSeenText",
+      "kind": "method",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "name": "getLastSeenText"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isFavorite",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isFavorite="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isFromViewedMe",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isFromViewedMe="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isJwtBoosting",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isJwtBoosting="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isNew",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isNew="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isRoaming",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isRoaming="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isTopPick",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isTopPick="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isVisiting",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isVisiting="
+        },
+        {
+          "type": "java.lang.Boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.lastSeenText",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "lastSeenText="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.onlineNow",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "onlineNow="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.profileId",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "profileId="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.utils.DistanceUtils"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils.formatDistance",
+      "kind": "method",
+      "owner": "profile.distanceUtils",
+      "where": [
+        {
+          "params": [
+            "boolean",
+            "double",
+            "boolean"
+          ]
+        },
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "calls": "java.lang.Math#max(double,double)double"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils.formatDistance.distance",
+      "kind": "arg",
+      "method": "profile.distanceUtils.formatDistance",
+      "where": [
+        {
+          "type": "double"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.getProfileId",
+      "kind": "method",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "name": "getProfileId"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.setLocalUpdatedTime",
+      "kind": "method",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "name": "setLocalUpdatedTime"
+        },
+        {
+          "params": [
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.setProfileId",
+      "kind": "method",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "name": "setProfileId"
+        },
+        {
+          "params": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.setRemoteUpdatedTime",
+      "kind": "method",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "name": "setRemoteUpdatedTime"
+        },
+        {
+          "params": [
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.ProfileBarView"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView.binding",
+      "kind": "field",
+      "owner": "profile.profileBarView",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.profileBarBinding"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView.setProfile",
+      "kind": "method",
+      "owner": "profile.profileBarView",
+      "where": [
+        {
+          "name": "setProfile"
+        },
+        {
+          "paramCount": 1
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView.setProfile.profile",
+      "kind": "arg",
+      "method": "profile.profileBarView.setProfile",
+      "where": [
+        {
+          "type": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileRepo",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.repository.ProfileRepo"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow",
+      "kind": "method",
+      "owner": "profile.profileRepo",
+      "where": [
+        {
+          "name": "getProfilesWithPhotosFlow"
+        },
+        {
+          "params": [
+            "java.util.List"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow.profileIds",
+      "kind": "arg",
+      "method": "profile.profileRepo.getProfilesWithPhotosFlow",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewBinding.toolbar",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewBinding",
+      "where": [
+        {
+          "type": "com.grindrapp.android.view.ProfileToolbar"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolder.binding",
+      "kind": "field",
+      "owner": "profile.profileViewHolderBinder",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.profileViewBinding"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.recyclerview.widget.RecyclerView$ViewHolder"
+        },
+        {
+          "inPackage": "com.grindrapp.android.ui.profileV2"
+        },
+        {
+          "hasFieldType": {
+            "key": "anchor.g2.profileViewBinding"
+          }
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.profileV2.ProfilesViewModel"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder.bind",
+      "kind": "method",
+      "owner": "profile.profileViewHolderBinder",
+      "where": [
+        {
+          "params": [
+            {
+              "key": "profile.profileViewHolderBinder"
+            },
+            "java.lang.String",
+            "kotlin.coroutines.jvm.internal.ContinuationImpl"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder.bind.holder",
+      "kind": "arg",
+      "method": "profile.profileViewHolderBinder.bind",
+      "where": [
+        {
+          "type": {
+            "key": "profile.profileViewHolderBinder"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder.bind.profileId",
+      "kind": "arg",
+      "method": "profile.profileViewHolderBinder.bind",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.getHeight",
+      "kind": "method",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "name": "getHeight"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.getShouldLockQuickbar",
+      "kind": "method",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "name": "getShouldLockQuickbar"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.getWeight",
+      "kind": "method",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "name": "getWeight"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.profileWithPhoto",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.pojo.ProfileWithPhoto"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileWithPhoto.getProfile",
+      "kind": "method",
+      "owner": "profile.profileWithPhoto",
+      "where": [
+        {
+          "name": "getProfile"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.restService",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.api.ProfileRestService"
+        }
+      ]
+    },
+    {
+      "key": "retrofit.result.success",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Success(successValue="
+        },
+        {
+          "toStringLabel": "successValue="
+        }
+      ]
+    },
+    {
+      "key": "session.refreshSessionParamJoinPreviousOrRun",
+      "kind": "class",
+      "where": [
+        {
+          "string": "JoinPreviousOrRun(name="
+        },
+        {
+          "toStringLabel": "timeout="
+        }
+      ]
+    },
+    {
+      "key": "session.refreshSessionUseCases",
+      "kind": "class",
+      "where": [
+        {
+          "string": "refreshSessionByEmailUseCase"
+        },
+        {
+          "string": "refreshSessionByPhoneUseCase"
+        },
+        {
+          "string": "refreshSessionByThirdPartyUseCase"
+        },
+        {
+          "string": "execute("
+        }
+      ]
+    },
+    {
+      "key": "session.refreshSessionUseCases.execute",
+      "kind": "method",
+      "owner": "session.refreshSessionUseCases",
+      "where": [
+        {
+          "string": "execute("
+        },
+        {
+          "string": ") concurrency issue"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 1
+        }
+      ]
+    },
+    {
+      "key": "settings.distanceUiState",
+      "kind": "class",
+      "where": [
+        {
+          "toStringLabel": "distanceVisibility="
+        },
+        {
+          "toStringLabel": "hidePreciseDistance="
+        }
+      ]
+    },
+    {
+      "key": "store.upsellBottomBarView",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.storeV2.UpsellBottomBarView"
+        }
+      ]
+    },
+    {
+      "key": "store.upsellBottomBarView.show",
+      "kind": "method",
+      "owner": "store.upsellBottomBarView",
+      "where": [
+        {
+          "params": [
+            {
+              "key": "store.upsellBottomBarView"
+            },
+            "com.grindrapp.android.ui.storeV2.UpsellBottomBarView$a",
+            "java.lang.Integer"
+          ]
+        },
+        {
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "key": "store.upsellBottomBarView.show.view",
+      "kind": "arg",
+      "method": "store.upsellBottomBarView.show",
+      "where": [
+        {
+          "type": {
+            "key": "store.upsellBottomBarView"
+          }
+        }
+      ]
+    },
+    {
+      "key": "taps.tap",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.taps.model.Tap"
+        }
+      ]
+    },
+    {
+      "key": "taps.tap.isViewable",
+      "kind": "method",
+      "owner": "taps.tap",
+      "where": [
+        {
+          "name": "isViewable"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "taps.tapsInboxEntity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.taps.data.model.TapsInboxEntity"
+        }
+      ]
+    },
+    {
+      "key": "taps.tapsInboxEntity.isViewable",
+      "kind": "method",
+      "owner": "taps.tapsInboxEntity",
+      "where": [
+        {
+          "name": "isViewable"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "upsell.inserts",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.Inserts"
+        }
+      ]
+    },
+    {
+      "key": "upsell.inserts.getMpuFree",
+      "kind": "method",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "name": "getMpuFree"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "upsell.inserts.getMpuXtra",
+      "kind": "method",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "name": "getMpuXtra"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "upsell.upsellsV8",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.UpsellsV8"
+        }
+      ]
+    },
+    {
+      "key": "upsell.upsellsV8.getMpuFree",
+      "kind": "method",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "name": "getMpuFree"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "upsell.upsellsV8.getMpuXtra",
+      "kind": "method",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "name": "getMpuXtra"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "usersession.feature",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.usersession.model.Feature"
+        }
+      ]
+    },
+    {
+      "key": "usersession.feature.isGranted",
+      "kind": "method",
+      "owner": "usersession.feature",
+      "where": [
+        {
+          "name": "isGranted"
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}
