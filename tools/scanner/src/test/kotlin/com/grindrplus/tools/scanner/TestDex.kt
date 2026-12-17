@@ -110,6 +110,57 @@ object TestDex {
             invoke-virtual {p0, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
             return-void
         .end method
+
+        .method public static b(JLjava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;)V
+            .registers 5
+            invoke-virtual {p2, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            invoke-virtual {p2, p4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            return-void
+        .end method
+    """.trimIndent()
+
+    /** Class `a.k`: `toString` passes a long ahead of the builder, label and field to the helper `a.h.b`. */
+    val CLASS_K = """
+        .class public La/k;
+        .super Ljava/lang/Object;
+
+        .field public final w:Ljava/lang/String;
+
+        .method public toString()Ljava/lang/String;
+            .registers 7
+            iget-object v0, p0, La/k;->w:Ljava/lang/String;
+            new-instance v1, Ljava/lang/StringBuilder;
+            invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+            const-wide/16 v2, 0x7
+            const-string v4, "K(w="
+            invoke-static {v2, v3, v1, v4, v0}, La/h;->b(JLjava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;)V
+            invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+            move-result-object v5
+            return-object v5
+        .end method
+    """.trimIndent()
+
+    /** Class `a.m`: the label goes to one builder and the field to another, so they must not pair. */
+    val CLASS_M = """
+        .class public La/m;
+        .super Ljava/lang/Object;
+
+        .field public final p:Ljava/lang/String;
+
+        .method public toString()Ljava/lang/String;
+            .registers 5
+            new-instance v0, Ljava/lang/StringBuilder;
+            invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+            new-instance v1, Ljava/lang/StringBuilder;
+            invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+            const-string v2, "M(p="
+            invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            iget-object v3, p0, La/m;->p:Ljava/lang/String;
+            invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+            move-result-object v0
+            return-object v0
+        .end method
     """.trimIndent()
 
     /** Class `a.f`: the constructor stores `p1 ?: p2`, so which parameter lands in `s` is not certain. */

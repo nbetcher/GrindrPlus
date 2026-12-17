@@ -28,7 +28,7 @@ data class MethodInfo(
     val invokes: Set<String>,
     /** Constructors only: parameter index (0-based, `this` not counted) → name of the field of this class it is stored into. */
     val paramStores: Map<Int, String>,
-    /** `"label="` strings of a `toString()` body → the field of this class read right after it, in order. */
+    /** `toString()` only: (`"label="`, field of this class appended right after that label), in the order found. */
     internal val toStringPairs: List<Pair<String, String>> = emptyList(),
 )
 
@@ -38,11 +38,16 @@ data class MethodInfo(
  */
 data class AnnotationInfo(val type: String, val value: String?)
 
-/** Labels from the class's `toString()`: `"viewableUntil="` → the field appended right after that text. */
+/**
+ * Labels from the class's `toString()`: `"viewableUntil="` → the field appended right after that text.
+ * A label that pairs with two different fields is unsure and left out.
+ */
 fun ClassInfo.toStringLabels(): Map<String, String> {
     val method = methods.firstOrNull { it.name == "toString" && it.params.isEmpty() && it.returns == "java.lang.String" }
         ?: return emptyMap()
+    val fields = LinkedHashMap<String, MutableSet<String>>()
+    for ((label, field) in method.toStringPairs) fields.getOrPut(label) { LinkedHashSet() } += field
     val out = LinkedHashMap<String, String>()
-    for ((label, field) in method.toStringPairs) out.putIfAbsent(label, field)
+    for ((label, names) in fields) if (names.size == 1) out[label] = names.single()
     return out
 }

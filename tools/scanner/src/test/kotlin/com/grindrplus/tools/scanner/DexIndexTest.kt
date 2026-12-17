@@ -80,4 +80,16 @@ class DexIndexTest {
         assertEquals("java.lang.Object", DexIndex(listOf(second, first)).byName("a.d")!!.superName)
         assertEquals(1, DexIndex(listOf(first, second)).classes.size)
     }
+
+    @Test
+    fun toStringLabelsThroughHelperWithLongArgument() {
+        val k = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_K, TestDex.CLASS_H))).byName("a.k")!!
+        assertEquals(mapOf("w=" to "w"), k.toStringLabels())
+    }
+
+    @Test
+    fun labelAndFieldOnDifferentBuildersDoNotPair() {
+        val m = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_M))).byName("a.m")!!
+        assertEquals(emptyMap<String, String>(), m.toStringLabels())
+    }
 }

@@ -145,9 +145,10 @@ class DexIndex(dexFiles: List<ByteArray>) {
                 ref.parameterTypes.joinToString(",", "(", ")") { javaName(it.toString()) } +
                 javaName(ref.returnType)
 
-        /** Static methods with a StringBuilder parameter: the shared-append helpers R8 makes for toString(). */
+        /** Static methods taking or returning a StringBuilder: the shared-append helpers R8 makes for toString(). */
         private fun isAppendHelper(m: Method) =
-            isStatic(m) && m.implementation != null && m.parameterTypes.any { it.toString() == "Ljava/lang/StringBuilder;" }
+            isStatic(m) && m.implementation != null &&
+                (m.returnType == "Ljava/lang/StringBuilder;" || m.parameterTypes.any { it.toString() == "Ljava/lang/StringBuilder;" })
 
         /**
          * Follows plain register moves from the parameter registers and records `iput param, this, <field of this
@@ -158,6 +159,8 @@ class DexIndex(dexFiles: List<ByteArray>) {
         private fun paramStores(m: Method, registerCount: Int, flow: CodeFlow, owner: String): Map<Int, String> {
             val types = m.parameterTypes.map { it.toString() }
             val entry = CodeFlow.entryRegisters(registerCount, types, isStatic = false) ?: return emptyMap()
+            // values at entry are only certain when nothing jumps back to the first instruction
+            if (flow.entryIsTarget) return emptyMap()
             val firstStretch = flow.stretch.firstOrNull() ?: return emptyMap()
             // register → (parameter index or THIS, stretch where that value was set)
             val alias = HashMap<Int, Pair<Int, Int>>()
