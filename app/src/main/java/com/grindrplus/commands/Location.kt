@@ -160,6 +160,10 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                     when {
                         args.size == 1 -> {
                             val currentAppliedLocation = Config.get("current_location", "") as String
+                            if (currentAppliedLocation.isEmpty() && !isGpsAvailable()) {
+                                GrindrPlus.showToast(Toast.LENGTH_LONG, NOT_AVAILABLE)
+                                return@launch
+                            }
                             currentAppliedLocation.ifEmpty { getGpsLocation() }
                         }
                         args.size == 2 && args[1].contains(",") -> args[1]
@@ -323,10 +327,13 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
         }
     }
 
+    /** True when this Grindr version has the names needed to read the GPS location. */
+    private fun isGpsAvailable(): Boolean =
+        GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER) &&
+            GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
+
     private fun getGpsLocation(): String? {
-        if (!GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER) ||
-            !GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
-        ) {
+        if (!isGpsAvailable()) {
             Logger.w("The GPS location isn't available on this Grindr version")
             return null
         }
@@ -378,6 +385,7 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
     }
 
     private companion object {
+        const val NOT_AVAILABLE = "This isn't available on this Grindr version"
         const val INVALID_COORDINATES =
             "Invalid coordinates: latitude must be -90 to 90 and longitude -180 to 180"
     }

@@ -1,8 +1,11 @@
 package com.grindrplus.core.grindr
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 
 /**
  * No Grindr name may be written into the mod's code: every one goes through [GrindrNames] and a [K]
@@ -22,11 +25,27 @@ class NoLiteralsTest {
     private val obfuscatedClass =
         Regex("^[a-z][a-z0-9]{0,3}(\\.[a-zA-Z0-9]{1,4})+(\\$[a-zA-Z0-9]{1,4})*$")
 
-    /** The name argument of a reflection call given as a one- or two-letter literal. */
-    private val shortNameArgument = Regex(
-        "\\b(?:hook|callMethod|callStaticMethod|getObjectField|setObjectField|findField)\\s*\\(\\s*" +
-            "(?:[^,\"()]*(?:\\([^()]*\\))?[^,\"()]*,\\s*)?\"([A-Za-z]{1,2})\""
-    )
+    /** The reflection calls whose name argument must not be a short literal. */
+    private val reflectionCall =
+        Regex("\\b(?:hook|callMethod|callStaticMethod|getObjectField|setObjectField|findField)\\s*\\(")
+
+    private val shortLiteral = Regex("^\"([A-Za-z]{1,2})\"$")
+
+    /** The finder must look through nested calls in the first argument, not only plain names. */
+    @Test
+    fun shortNameFinderSeesNestedParentheses() {
+        fun found(code: String) = findShortNameArguments(code).map { it.second }
+
+        assertEquals(listOf("x"), found("callMethod(a.b().c(), \"x\")"))
+        assertEquals(listOf("xy"), found("callMethod(a(b(c)), \"xy\")"))
+        assertEquals(listOf("q"), found("getObjectField(f(g(1, 2), h()), \"q\")"))
+        assertEquals(listOf("a"), found("x.hook(\"a\", HookStage.AFTER)"))
+        assertEquals(listOf("e"), found("setObjectField(obj.get(\"long(\"), \"e\", 1)"))
+        assertEquals(emptyList<String>(), found("callMethod(a.b().c(), \"value\")"))
+        assertEquals(emptyList<String>(), found("getObjectField(f(g(\"q\")), name)"))
+        assertEquals(emptyList<String>(), found("hook(\"create\", HookStage.AFTER)"))
+        assertEquals(emptyList<String>(), found("callMethod(a, lookup(key))"))
+    }
 
     private class Literal(val line: Int, val value: String)
 
@@ -55,9 +74,9 @@ class NoLiteralsTest {
                             problems.add("$relative:${literal.line}: \"${literal.value}\" is a Grindr class name")
                     }
                 }
-                for (match in shortNameArgument.findAll(result.code)) {
-                    val line = result.code.substring(0, match.range.first).count { it == '\n' } + 1
-                    problems.add("$relative:$line: \"${match.groupValues[1]}\" is a short name given to a reflection call")
+                for ((offset, name) in findShortNameArguments(result.code)) {
+                    val line = result.code.substring(0, offset).count { it == '\n' } + 1
+                    problems.add("$relative:$line: \"$name\" is a short name given to a reflection call")
                 }
             }
 
@@ -66,6 +85,48 @@ class NoLiteralsTest {
             "Grindr names left in the code (use GrindrNames.name(K.X) instead):\n" + problems.joinToString("\n"),
             problems.isEmpty()
         )
+    }
+
+    /**
+     * Finds calls of [reflectionCall] in [code] whose first or second argument is a one- or two-letter
+     * string literal; returns the offset of each call and the literal. Arguments are split at commas
+     * outside nested parentheses, brackets, braces and strings, so any call can be used as an argument.
+     */
+    private fun findShortNameArguments(code: String): List<Pair<Int, String>> {
+        val found = ArrayList<Pair<Int, String>>()
+        for (match in reflectionCall.findAll(code)) {
+            val arguments = ArrayList<String>()
+            val current = StringBuilder()
+            var depth = 1
+            var p = match.range.last + 1
+            while (p < code.length && depth > 0) {
+                val ch = code[p]
+                when {
+                    ch == '"' -> {
+                        // Copy the whole string; an escaped quote does not end it.
+                        current.append(ch); p++
+                        while (p < code.length && code[p] != '"') {
+                            if (code[p] == '\\' && p + 1 < code.length) { current.append(code[p]); p++ }
+                            current.append(code[p]); p++
+                        }
+                        if (p < code.length) current.append(code[p])
+                    }
+                    ch == '(' || ch == '[' || ch == '{' -> { depth++; current.append(ch) }
+                    ch == ')' || ch == ']' || ch == '}' -> {
+                        depth--
+                        if (depth > 0) current.append(ch)
+                    }
+                    ch == ',' && depth == 1 -> { arguments.add(current.toString()); current.setLength(0) }
+                    else -> current.append(ch)
+                }
+                p++
+            }
+            arguments.add(current.toString())
+            for (argument in arguments.take(2)) {
+                shortLiteral.find(argument.trim())?.let { found.add(match.range.first to it.groupValues[1]) }
+            }
+        }
+        return found
     }
 
     /**
