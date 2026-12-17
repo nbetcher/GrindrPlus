@@ -1,0 +1,1810 @@
+{
+  "recipes": [
+    {
+      "key": "ads.chatInterstitialsCollector",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.presentation.ui.ChatActivityV2"
+        },
+        {
+          "calls": "anchor.g1.chatInterstitialEmitterInit"
+        },
+        {
+          "calls": "kotlinx.coroutines.flow.SharedFlow#collect(kotlinx.coroutines.flow.FlowCollector,kotlin.coroutines.Continuation)java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "ads.persistentBannerContainer",
+      "kind": "class",
+      "note": "View binding of the persistent ad banner (a ConstraintLayout holding one ComposeView)",
+      "where": [
+        {
+          "implements": "androidx.viewbinding.ViewBinding"
+        },
+        {
+          "hasFieldType": "androidx.constraintlayout.widget.ConstraintLayout"
+        },
+        {
+          "hasFieldType": "androidx.compose.ui.platform.ComposeView"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "android.view.View"
+            ]
+          }
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "ads.persistentBannerContainer.bind",
+      "kind": "method",
+      "owner": "ads.persistentBannerContainer",
+      "where": [
+        {
+          "params": [
+            "android.view.View"
+          ]
+        },
+        {
+          "returns": {
+            "key": "ads.persistentBannerContainer"
+          }
+        }
+      ]
+    },
+    {
+      "key": "ads.persistentBannerContainer.bind.rootView",
+      "kind": "arg",
+      "method": "ads.persistentBannerContainer.bind",
+      "where": [
+        {
+          "type": "android.view.View"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.authLoginEmail",
+      "kind": "method",
+      "owner": "auth.service",
+      "where": [
+        {
+          "params": [
+            "java.lang.String",
+            "com.grindrapp.android.model.LoginEmailRequest",
+            "kotlin.coroutines.Continuation"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatInterstitialEmitter",
+      "kind": "class",
+      "note": "Shows a ready interstitial ad inside ChatActivityV2",
+      "where": [
+        {
+          "implements": "kotlinx.coroutines.flow.FlowCollector"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.presentation.ui.ChatActivityV2"
+        },
+        {
+          "string": "GrindrAdsInt"
+        },
+        {
+          "calls": "com.grindrapp.android.ads.feature.interstitial.domain.model.InterstitialAdWrapper#show()void"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatInterstitialEmitterInit",
+      "kind": "method",
+      "owner": "anchor.g1.chatInterstitialEmitter",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatMessage",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.model.ChatMessage"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatMessageContent",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.model.ChatMessageContent"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatMessageMetaData",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.model.ChatMessageMetaData"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.conversationDeleteNotificationIds",
+      "kind": "field",
+      "owner": "chat.conversationDeleteNotification",
+      "where": [
+        {
+          "name": "conversationIds"
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.homeRestartCollector",
+      "kind": "class",
+      "note": "Collector inside the HomeActivity coroutine the mod switches off",
+      "where": [
+        {
+          "implements": "kotlinx.coroutines.flow.FlowCollector"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "string": "postRestartAnimationHandler"
+        },
+        {
+          "not": {
+            "calls": "androidx.compose.ui.platform.ComposeView#setContent(kotlin.jvm.functions.Function2)void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.homeRestartCollectorInit",
+      "kind": "method",
+      "owner": "anchor.g1.homeRestartCollector",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.homeRestartLambdaInner",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "calls": "anchor.g1.homeRestartCollectorInit"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.homeRestartLambdaInnerInit",
+      "kind": "method",
+      "owner": "anchor.g1.homeRestartLambdaInner",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.httpExceptionResponse",
+      "kind": "class",
+      "note": "The fail value of a failed server call",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.http.HttpExceptionResponse"
+        }
+      ]
+    },
+    {
+      "key": "auth.loginFailValue.errorBody",
+      "kind": "field",
+      "owner": "anchor.g1.httpExceptionResponse",
+      "where": [
+        {
+          "toStringLabel": "httpRawErrorBody="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "auth.service",
+      "kind": "class",
+      "note": "The Retrofit auth API (v3/users/password-validation, v3/users/forgot-password, login)",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.model.ValidatePasswordComplexityRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.String",
+              "com.grindrapp.android.model.LoginEmailRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.model.ForgotPwdEmailRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        }
+      ]
+    },
+    {
+      "key": "auth.service.loginEmail.request",
+      "kind": "arg",
+      "method": "anchor.g1.authLoginEmail",
+      "where": [
+        {
+          "type": "com.grindrapp.android.model.LoginEmailRequest"
+        }
+      ]
+    },
+    {
+      "key": "ban.bannedArgs",
+      "kind": "class",
+      "where": [
+        {
+          "string": "BannedArgs(bannedType="
+        },
+        {
+          "toStringLabel": "bannedType="
+        }
+      ]
+    },
+    {
+      "key": "ban.bannedFragment",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.account.banned.BannedFragment"
+        }
+      ]
+    },
+    {
+      "key": "binding.cascadeFragment",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentBrowseCascadeBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "binding.drawerProfileFragment",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/DrawerProfileBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "binding.homeActivity",
+      "kind": "class",
+      "note": "Lazy view binding of HomeActivity; it binds the persistent ad banner inside",
+      "where": [
+        {
+          "implements": "kotlin.jvm.functions.Function0"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "calls": "ads.persistentBannerContainer.bind"
+        },
+        {
+          "calls": "android.view.LayoutInflater#inflate(int,android.view.ViewGroup,boolean)android.view.View"
+        }
+      ]
+    },
+    {
+      "key": "binding.profileTagCascadeFragment",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/ProfileTagCascadeFragmentBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "binding.radarFragment",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentRadarBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "block.individualUnblockViewModel",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.lifecycle.ViewModel"
+        },
+        {
+          "string": "blockInteractor"
+        },
+        {
+          "string": "appConfiguration"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.persistence.repository.ProfileRepo"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.platform.config.AppConfiguration"
+        }
+      ]
+    },
+    {
+      "key": "block.individualUnblockViewModel.unblock",
+      "kind": "method",
+      "owner": "block.individualUnblockViewModel",
+      "where": [
+        {
+          "string": "profileId"
+        },
+        {
+          "params": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState",
+      "kind": "class",
+      "where": [
+        {
+          "string": "DrawerProfileUiState(showBoostMeButton="
+        },
+        {
+          "toStringLabel": "showBoostMeButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.boostButtonState",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "boostButtonState="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.isRightNowAvailable",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "isRightNowAvailable="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.roamButtonState",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "roamButtonState="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showBoostMeButton",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showBoostMeButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showDayPassItem",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showDayPassItem="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showMegaBoost",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showMegaBoost="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showRNBoostCard",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showRNBoostCard="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "unlimitedWeeklySubscriptionItem="
+        }
+      ]
+    },
+    {
+      "key": "boost.fabUiModel",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.boost2.presentation.model.FabUiModel"
+        }
+      ]
+    },
+    {
+      "key": "boost.fabUiModel.isVisible",
+      "kind": "field",
+      "owner": "boost.fabUiModel",
+      "where": [
+        {
+          "name": "isVisible"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "toStringLabel": "isVisible="
+        }
+      ]
+    },
+    {
+      "key": "boost.microsDrawerItemStateUnavailable",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.drawer.model.MicrosDrawerItemState$Unavailable"
+        }
+      ]
+    },
+    {
+      "key": "boost.radarUiModel",
+      "kind": "class",
+      "where": [
+        {
+          "string": "RadarUiModel(boostButton="
+        },
+        {
+          "toStringLabel": "roamButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.radarUiModel.boostButton",
+      "kind": "field",
+      "owner": "boost.radarUiModel",
+      "where": [
+        {
+          "toStringLabel": "boostButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.radarUiModel.roamButton",
+      "kind": "field",
+      "owner": "boost.radarUiModel",
+      "where": [
+        {
+          "toStringLabel": "roamButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.rightnow.presentation.model.RightNowMicrosFabUiModel"
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
+      "kind": "field",
+      "owner": "boost.rightNowMicrosFabUiModel",
+      "where": [
+        {
+          "name": "isBoostFabVisible"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "toStringLabel": "isBoostFabVisible="
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel.isClickEnabled",
+      "kind": "field",
+      "owner": "boost.rightNowMicrosFabUiModel",
+      "where": [
+        {
+          "name": "isClickEnabled"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "toStringLabel": "isClickEnabled="
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel.isFabVisible",
+      "kind": "field",
+      "owner": "boost.rightNowMicrosFabUiModel",
+      "where": [
+        {
+          "name": "isFabVisible"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "toStringLabel": "isFabVisible="
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState",
+      "kind": "class",
+      "where": [
+        {
+          "string": "ShuffleUiState(isShuffleEnabled="
+        },
+        {
+          "toStringLabel": "isDisabledByRightNow="
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isDisabledByFavorites",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isDisabledByFavorites="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isDisabledByRightNow",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isDisabledByRightNow="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isShuffleTopBarVisible",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffleTopBarVisible="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isShuffled",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffled="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isShuffling",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffling="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.showShuffleTooltip",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "showShuffleTooltip="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.showShuffleUpsell",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "showShuffleUpsell="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.shuffleEnabled",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffleEnabled="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.viewState",
+      "kind": "class",
+      "where": [
+        {
+          "string": "ViewState(isRefreshing="
+        },
+        {
+          "toStringLabel": "isRightNowUpsellBannerVisible="
+        },
+        {
+          "hasFieldType": {
+            "key": "browse.shuffleUiState"
+          }
+        }
+      ]
+    },
+    {
+      "key": "browse.viewState.isRightNowUpsellBannerVisible",
+      "kind": "field",
+      "owner": "browse.viewState",
+      "where": [
+        {
+          "toStringLabel": "isRightNowUpsellBannerVisible="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.viewState.shouldShowFloatingRatingBanner",
+      "kind": "field",
+      "owner": "browse.viewState",
+      "where": [
+        {
+          "toStringLabel": "shouldShowFloatingRatingBanner="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "chat.chatMessage.content",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessage",
+      "where": [
+        {
+          "name": "content"
+        },
+        {
+          "type": {
+            "key": "anchor.g1.chatMessageContent"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.conversationDeleteNotification",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.model.ConversationDeleteNotification"
+        }
+      ]
+    },
+    {
+      "key": "chat.deleteConversationPlugin",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Deleting conversations "
+        },
+        {
+          "string": "conversationDeletedHelper"
+        }
+      ]
+    },
+    {
+      "key": "chat.deleteConversationPlugin.deleteConversations",
+      "kind": "method",
+      "owner": "chat.deleteConversationPlugin",
+      "where": [
+        {
+          "string": "Deleting conversations "
+        },
+        {
+          "params": [
+            "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification",
+            "kotlin.coroutines.Continuation"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.model.messagebody.ExpiringImageBody"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.getDuration",
+      "kind": "method",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "name": "getDuration"
+        },
+        {
+          "returns": "long"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.getUrl",
+      "kind": "method",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "name": "getUrl"
+        },
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.getViewsRemaining",
+      "kind": "method",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "name": "getViewsRemaining"
+        },
+        {
+          "returns": "java.lang.Integer"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.mediaId",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "name": "mediaId"
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.url",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "name": "url"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBodyUiData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.presentation.model.BodyUiData$ExpiringImageBodyUiData"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBodyUiData.hasViewsRemaining",
+      "kind": "method",
+      "owner": "chat.expiringImageBodyUiData",
+      "where": [
+        {
+          "name": "hasViewsRemaining"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringPhotoStatusResponse",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoStatusResponse"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringPhotoStatusResponse.getAvailable",
+      "kind": "method",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "name": "getAvailable"
+        },
+        {
+          "returns": "int"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringPhotoStatusResponse.getTotal",
+      "kind": "method",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "name": "getTotal"
+        },
+        {
+          "returns": "int"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.model.messagebody.ExpiringVideoBody"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.getMaxViews",
+      "kind": "method",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "name": "getMaxViews"
+        },
+        {
+          "returns": "java.lang.Integer"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.getUrl",
+      "kind": "method",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "name": "getUrl"
+        },
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.getViewsRemaining",
+      "kind": "method",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "name": "getViewsRemaining"
+        },
+        {
+          "returns": "java.lang.Integer"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.mediaId",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "name": "mediaId"
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.url",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "name": "url"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.inboxDeleteConversations",
+      "kind": "class",
+      "where": [
+        {
+          "string": "chat_read_receipt"
+        },
+        {
+          "string": "deleteConversationUseCase"
+        },
+        {
+          "string": "read_receipts_temp_prefs"
+        }
+      ]
+    },
+    {
+      "key": "chat.inboxDeleteConversations.deleteConversations",
+      "kind": "method",
+      "owner": "chat.inboxDeleteConversations",
+      "where": [
+        {
+          "string": "chat_read_receipt"
+        },
+        {
+          "string": "read_receipts_temp_prefs"
+        },
+        {
+          "paramCount": 2
+        }
+      ]
+    },
+    {
+      "key": "chat.inboxDeleteConversations.deleteConversations.conversationIds",
+      "kind": "arg",
+      "method": "chat.inboxDeleteConversations.deleteConversations",
+      "where": [
+        {
+          "type": "java.util.ArrayList"
+        }
+      ]
+    },
+    {
+      "key": "chat.individualChatNavViewModel",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.lifecycle.ViewModel"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.model.TypingLiveData"
+        },
+        {
+          "string": "videoCallUseCase"
+        }
+      ]
+    },
+    {
+      "key": "chat.individualChatNavViewModel.isTalkBefore",
+      "kind": "method",
+      "owner": "chat.individualChatNavViewModel",
+      "where": [
+        {
+          "params": [
+            "java.lang.String",
+            "java.lang.String",
+            "kotlin.coroutines.jvm.internal.ContinuationImpl"
+          ]
+        },
+        {
+          "returns": "java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageContent.body",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageContent",
+      "where": [
+        {
+          "name": "body"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageContent.recipient",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageContent",
+      "where": [
+        {
+          "name": "recipient"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageContent.sender",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageContent",
+      "where": [
+        {
+          "name": "sender"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageHandler",
+      "kind": "class",
+      "where": [
+        {
+          "string": "chatMessageMetaData"
+        },
+        {
+          "string": "createOutboundChatMessage"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              {
+                "key": "anchor.g1.chatMessageMetaData"
+              }
+            ],
+            "returns": "void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.messageHandler.sendMessage",
+      "kind": "method",
+      "owner": "chat.messageHandler",
+      "where": [
+        {
+          "string": "chatMessageMetaData"
+        },
+        {
+          "returns": "void"
+        },
+        {
+          "params": [
+            {
+              "key": "anchor.g1.chatMessageMetaData"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "chat.messageHandler.sendMessage.metaData",
+      "kind": "arg",
+      "method": "chat.messageHandler.sendMessage",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g1.chatMessageMetaData"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.messageMetaData.chatMessage",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageMetaData",
+      "where": [
+        {
+          "name": "chatMessage"
+        },
+        {
+          "type": {
+            "key": "anchor.g1.chatMessage"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.restService",
+      "kind": "class",
+      "note": "The Retrofit chat API (v4/chat/..., v3/me/prefs/phrases, /v1/wingman/feedback)",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.MessageRateResponseRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.ChatUnsendRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoReportSentRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        }
+      ]
+    },
+    {
+      "key": "config.appConfiguration",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.platform.config.AppConfiguration"
+        }
+      ]
+    },
+    {
+      "key": "config.appConfiguration.appVersion",
+      "kind": "field",
+      "note": "The only String field (the version name)",
+      "owner": "config.appConfiguration",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.code",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "bannedType="
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.dialCode",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "dialCode="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.isBanAutomated",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "isBanAutomated="
+        },
+        {
+          "type": "java.lang.Boolean"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.mail",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "email="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.message",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "bannedReason="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.phoneNumber",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "phoneNumber="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.subReason",
+      "kind": "arg",
+      "method": "<init>",
+      "note": "The String input not printed under another label (toString's last label, bannedSubReason=, is not linked to its field)",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "type": "java.lang.String"
+        },
+        {
+          "not": {
+            "toStringLabel": "bannedReason="
+          }
+        },
+        {
+          "not": {
+            "toStringLabel": "email="
+          }
+        },
+        {
+          "not": {
+            "toStringLabel": "phoneNumber="
+          }
+        },
+        {
+          "not": {
+            "toStringLabel": "dialCode="
+          }
+        }
+      ]
+    },
+    {
+      "key": "ctor.conversationDeleteNotification.conversationIds",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.conversationDeleteNotification",
+      "where": [
+        {
+          "storedToField": "anchor.g1.conversationDeleteNotificationIds"
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "ctor.homeScreenBottomNavigationUiModel.routes",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "home.bottomNavigationUiModel",
+      "where": [
+        {
+          "toStringLabel": "routes="
+        },
+        {
+          "type": "kotlinx.collections.immutable.ImmutableList"
+        }
+      ]
+    },
+    {
+      "key": "device.utility",
+      "kind": "class",
+      "where": [
+        {
+          "string": "android_id"
+        },
+        {
+          "string": "profile_tag_search_history"
+        }
+      ]
+    },
+    {
+      "key": "device.utility.androidId",
+      "kind": "method",
+      "owner": "device.utility",
+      "where": [
+        {
+          "string": "android_id"
+        },
+        {
+          "params": [
+            "android.content.Context"
+          ]
+        },
+        {
+          "returns": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "home.bottomNavigationUiModel",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.home.presentation.model.HomeScreenBottomNavigationUiModel"
+        }
+      ]
+    },
+    {
+      "key": "home.tooltipLambda",
+      "kind": "class",
+      "note": "The HomeActivity coroutine (started in onCreate) that runs the after-restart animation",
+      "where": [
+        {
+          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "calls": "anchor.g1.homeRestartLambdaInnerInit"
+        },
+        {
+          "calls": "androidx.lifecycle.RepeatOnLifecycleKt#repeatOnLifecycle(androidx.lifecycle.Lifecycle,androidx.lifecycle.Lifecycle$State,kotlin.jvm.functions.Function2,kotlin.coroutines.Continuation)java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils",
+      "kind": "class",
+      "where": [
+        {
+          "string": "startStoreActivity: Store is already displaying, ignoring duplicate launch request"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startGlobalChatStore",
+      "kind": "method",
+      "owner": "paywall.utils",
+      "where": [
+        {
+          "string": "global_chat"
+        },
+        {
+          "params": [
+            "androidx.fragment.app.FragmentActivity",
+            "com.grindrapp.android.store.presentation.model.StartGlobalChatType$RemoteProfile",
+            "com.grindrapp.android.store.domain.model.UpsellType"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startGlobalChatStore.startType",
+      "kind": "arg",
+      "method": "paywall.utils.startGlobalChatStore",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.presentation.model.StartGlobalChatType$RemoteProfile"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startGlobalChatStore.upsellType",
+      "kind": "arg",
+      "method": "paywall.utils.startGlobalChatStore",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.domain.model.UpsellType"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startStoreActivity",
+      "kind": "method",
+      "owner": "paywall.utils",
+      "where": [
+        {
+          "string": "startStoreActivity: Store is already displaying, ignoring duplicate launch request"
+        },
+        {
+          "params": [
+            "android.content.Context",
+            "com.grindrapp.android.store.domain.model.StoreEventParams",
+            "com.grindrapp.android.store.domain.model.UpsellType",
+            "boolean",
+            "com.grindrapp.android.chat.presentation.model.StoreToChatRedirectArgs"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startStoreActivity.storeParams",
+      "kind": "arg",
+      "method": "paywall.utils.startStoreActivity",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.domain.model.StoreEventParams"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startStoreActivity.upsellType",
+      "kind": "arg",
+      "method": "paywall.utils.startStoreActivity",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.domain.model.UpsellType"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.Profile"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.component60",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "name": "component60"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.isBlockable",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "name": "isBlockable"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.isChatPaywalled",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "name": "isChatPaywalled"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.fyberNetwork",
+      "kind": "class",
+      "where": [
+        {
+          "inPackage": "com.fyber.inneractive.sdk.network"
+        },
+        {
+          "string": "failed executing network request"
+        },
+        {
+          "string": "server returned error %d"
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.fyberNetwork.send",
+      "kind": "method",
+      "owner": "thirdParty.fyberNetwork",
+      "where": [
+        {
+          "string": "failed executing network request"
+        },
+        {
+          "paramCount": 5
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.playCoreAppUpdateService",
+      "kind": "class",
+      "note": "The play-core task that asks for update info (its no-input method logs requestUpdateInfo(%s))",
+      "where": [
+        {
+          "inPackage": "com.google.android.play.core.appupdate"
+        },
+        {
+          "string": "requestUpdateInfo(%s)"
+        },
+        {
+          "hasFieldType": "com.google.android.gms.tasks.TaskCompletionSource"
+        },
+        {
+          "hasMethod": {
+            "params": [],
+            "returns": "void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.playCoreAppUpdateService.requestUpdateInfo",
+      "kind": "method",
+      "owner": "thirdParty.playCoreAppUpdateService",
+      "where": [
+        {
+          "string": "requestUpdateInfo(%s)"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "key": "update.appUpgradeManager",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "com.google.android.play.core.install.InstallStateUpdatedListener"
+        },
+        {
+          "string": "market://details?id=com.grindrapp.android"
+        },
+        {
+          "hasFieldType": "com.google.android.play.core.appupdate.AppUpdateManager"
+        }
+      ]
+    },
+    {
+      "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
+      "kind": "method",
+      "owner": "update.appUpgradeManager",
+      "where": [
+        {
+          "params": [
+            "androidx.appcompat.app.AppCompatActivity"
+          ]
+        },
+        {
+          "returns": "void"
+        },
+        {
+          "string": "setMessage(...)"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.rolesUpdated",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "string": "roles"
+        },
+        {
+          "string": "grantedFeatures"
+        },
+        {
+          "params": [
+            "java.util.List"
+          ]
+        },
+        {
+          "returns": "com.grindrapp.android.usersession.model.ChangedRoles"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.rolesUpdated.roles",
+      "kind": "arg",
+      "method": "usersession.userSession.rolesUpdated",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}
