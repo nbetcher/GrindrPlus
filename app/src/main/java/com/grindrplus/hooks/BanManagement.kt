@@ -12,6 +12,8 @@ import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.constants.GrindrApiError
 import com.grindrplus.core.constants.GrindrApiError.Companion.getErrorDescription
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
@@ -33,16 +35,17 @@ class BanManagement : Hook(
     "Ban management",
     "Provides comprehensive ban management tools (detailed ban info, etc.)"
 ) {
-    private val authServiceClass = "sk.g" // search for 'v3/users/password-validation'
+    private val authServiceClass get() = GrindrNames.name(K.AUTH_SERVICE) // search for 'v3/users/password-validation'
     private val materialButton = "com.google.android.material.button.MaterialButton"
-    private val bannedFragment = "com.grindrapp.android.ui.account.banned.BannedFragment"
-    private val deviceUtility = "w80.m" // search for 'Settings.Secure.getString(context.getContentResolver(), "android_id")' and 'profile_tag_search_history'
-    private val bannedArgs = "xk.a" // search for 'new StringBuilder("BannedArgs(bannedType=")'
+    private val bannedFragment get() = GrindrNames.name(K.BAN_BANNED_FRAGMENT)
+    private val deviceUtility get() = GrindrNames.name(K.DEVICE_UTILITY) // search for 'Settings.Secure.getString(context.getContentResolver(), "android_id")' and 'profile_tag_search_history'
+    private val bannedArgs get() = GrindrNames.name(K.BAN_BANNED_ARGS) // search for 'new StringBuilder("BannedArgs(bannedType=")'
     private var bannedInfo: JSONObject = JSONObject()
 
     @SuppressLint("DiscouragedApi")
     override fun init() {
         val authService = findClass(authServiceClass)
+        val loginRequestIndex = GrindrNames.arg(K.AUTH_SERVICE_LOGIN_EMAIL_REQUEST)
 
         RetrofitUtils.hookService(
             authService,
@@ -50,8 +53,8 @@ class BanManagement : Hook(
             val result = originalHandler.invoke(proxy, method, args)
 
             try {
-                val isLogin = args.size > 1 && args[1] != null &&
-                        args[1]!!::class.java.name.contains("LoginEmailRequest")
+                val isLogin = args.size > loginRequestIndex && args[loginRequestIndex] != null &&
+                        args[loginRequestIndex]!!::class.java.name.contains(GrindrNames.name(K.AUTH_LOGIN_EMAIL_REQUEST))
                 if (isLogin && result != null) {
                     withSuspendResult(args, result) { _, result ->
                         try {
@@ -72,7 +75,7 @@ class BanManagement : Hook(
         }
 
 		// search for 'Settings.Secure.getString(context.getContentResolver(), "android_id");' in deviceUtility class
-        findClass(deviceUtility).hook("h", HookStage.AFTER) { param ->
+        findClass(deviceUtility).hook(GrindrNames.name(K.DEVICE_UTILITY_ANDROID_ID), HookStage.AFTER) { param ->
             val androidId = Config.get("android_device_id", "") as String
             if (androidId.isNotEmpty()) {
                 param.setResult(androidId)
@@ -82,13 +85,13 @@ class BanManagement : Hook(
         findClass(bannedArgs).hookConstructor(HookStage.AFTER) { param ->
             val args = param.args()
             val json = JSONObject()
-            json.put("code", args[0].toString())
-            json.put("message", args[1])
-            json.put("mail", args[2])
-            json.put("phoneNumber", args[3])
-            json.put("dialCode", args[4])
-            json.put("isBanAutomated", args[5])
-            json.put("subReason", args[6])
+            json.put("code", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_CODE)].toString())
+            json.put("message", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_MESSAGE)])
+            json.put("mail", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_MAIL)])
+            json.put("phoneNumber", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_PHONE_NUMBER)])
+            json.put("dialCode", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_DIAL_CODE)])
+            json.put("isBanAutomated", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_IS_BAN_AUTOMATED)])
+            json.put("subReason", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_SUB_REASON)])
             bannedInfo = json
         }
 
@@ -158,7 +161,7 @@ class BanManagement : Hook(
     private fun handleLoginResult(result: Any) {
         if (result.isFail()) {
             val body = JSONObject(getObjectField(
-                result.getFailValue(), "b") as String)
+                result.getFailValue(), GrindrNames.name(K.AUTH_LOGIN_FAIL_VALUE_ERROR_BODY)) as String)
             if (body.has("reason")) {
                 logi("Intercepted a banned response!")
                 bannedInfo = body

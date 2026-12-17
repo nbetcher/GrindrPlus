@@ -1,5 +1,7 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
@@ -12,7 +14,7 @@ class ChatIndicators : Hook(
     "Chat indicators",
     "Don't show chat markers / indicators to others"
 ) {
-    private val chatRestService = "vn.a" // search for '"(Lcom/grindrapp/android/chat/data/datasource/api/model/MessageRateResponseRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;"'
+    private val chatRestService get() = GrindrNames.name(K.CHAT_REST_SERVICE) // search for '"(Lcom/grindrapp/android/chat/data/datasource/api/model/MessageRateResponseRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;"'
     private val blacklistedPaths = setOf(
         "v4/chatstatus/typing"
     )

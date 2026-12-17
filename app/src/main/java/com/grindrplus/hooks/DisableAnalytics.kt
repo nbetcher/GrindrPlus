@@ -1,5 +1,7 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logi
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
@@ -21,8 +23,8 @@ class DisableAnalytics : Hook(
             }
 
         // Digital Turbine
-        findClass("com.fyber.inneractive.sdk.network.i")
-            .hook("a", HookStage.BEFORE) {
+        findClass(GrindrNames.name(K.THIRD_PARTY_FYBER_NETWORK))
+            .hook(GrindrNames.name(K.THIRD_PARTY_FYBER_NETWORK_SEND), HookStage.BEFORE) {
                 param -> param.setResult(null)
             }
 

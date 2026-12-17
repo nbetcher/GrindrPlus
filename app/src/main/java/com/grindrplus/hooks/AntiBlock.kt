@@ -2,6 +2,8 @@ package com.grindrplus.hooks
 
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.hooks.antiblock.OwnActions
 import com.grindrplus.utils.Hook
@@ -18,23 +20,23 @@ class AntiBlock : Hook(
     NAME,
     "Notifies you when someone blocks or unblocks you"
 ) {
-    private val chatDeleteConversationPlugin = "tn.c" // search for '"com.grindrapp.android.chat.ChatDeleteConversationPlugin",' and use the outer class
-    private val inboxFragmentV2DeleteConversations = "yx.c" // search for '("chat_read_receipt", conversationId, null);'
-    private val individualUnblockActivityViewModel = "vb0.w" // search for 'SnackbarEvent.i.ERROR, R.string.unblock_individual_sync_blocks_failure, null, new SnackbarEvent'
-    private val conversationDeleteNotification = "com.grindrapp.android.chat.model.ConversationDeleteNotification"
+    private val chatDeleteConversationPlugin get() = GrindrNames.name(K.CHAT_DELETE_CONVERSATION_PLUGIN) // search for '"com.grindrapp.android.chat.ChatDeleteConversationPlugin",' and use the outer class
+    private val inboxFragmentV2DeleteConversations get() = GrindrNames.name(K.CHAT_INBOX_DELETE_CONVERSATIONS) // search for '("chat_read_receipt", conversationId, null);'
+    private val individualUnblockActivityViewModel get() = GrindrNames.name(K.BLOCK_INDIVIDUAL_UNBLOCK_VIEW_MODEL) // search for 'SnackbarEvent.i.ERROR, R.string.unblock_individual_sync_blocks_failure, null, new SnackbarEvent'
+    private val conversationDeleteNotification get() = GrindrNames.name(K.CHAT_CONVERSATION_DELETE_NOTIFICATION)
 
     override fun init() {
         // The user unblocking someone makes Grindr delete and re-sync chats; none of that is a block.
         // search for '.setValue(new DialogMessage(116, null, 2, null));'
         findClass(individualUnblockActivityViewModel)
-            .hook("T", HookStage.BEFORE) { _ ->
+            .hook(GrindrNames.name(K.BLOCK_INDIVIDUAL_UNBLOCK_VIEW_MODEL_UNBLOCK), HookStage.BEFORE) { _ ->
                 OwnActions.noteBulkDelete()
             }
 
         if (Config.get("force_old_anti_block_behavior", false) as Boolean) {
             findClass(conversationDeleteNotification)
                 .hookConstructor(HookStage.BEFORE) { param ->
-                    param.setArg(0, emptyList<String>())
+                    param.setArg(GrindrNames.arg(K.CTOR_CONVERSATION_DELETE_NOTIFICATION_CONVERSATION_IDS), emptyList<String>())
                 }
             return
         }
@@ -42,8 +44,8 @@ class AntiBlock : Hook(
         // The user deleting chats from the inbox.
         // search for '("chat_read_receipt", conversationId, null);'
         findClass(inboxFragmentV2DeleteConversations)
-            .hook("b", HookStage.BEFORE) { param ->
-                val ids = param.args().firstOrNull() as? List<*>
+            .hook(GrindrNames.name(K.CHAT_INBOX_DELETE_CONVERSATIONS_DELETE_CONVERSATIONS), HookStage.BEFORE) { param ->
+                val ids = param.args().getOrNull(GrindrNames.arg(K.CHAT_INBOX_DELETE_CONVERSATIONS_DELETE_CONVERSATIONS_CONVERSATION_IDS)) as? List<*>
                 if (ids != null && ids.all { it is String }) {
                     if (ids.isEmpty()) return@hook
                     OwnActions.noteConversationsDeleted(ids.filterIsInstance<String>())
@@ -58,17 +60,18 @@ class AntiBlock : Hook(
         // are emptied earlier, in the ConversationDeleteNotification constructor below.
         // search for 'Deleting conversations'
         findClass(chatDeleteConversationPlugin)
-            .hook("b", HookStage.BEFORE) { _ ->
+            .hook(GrindrNames.name(K.CHAT_DELETE_CONVERSATION_PLUGIN_DELETE_CONVERSATIONS), HookStage.BEFORE) { _ ->
                 logd("Deleting conversations")
             }
 
         // Keep chats with people who blocked us: drop every delete the user can't have made.
         findClass(conversationDeleteNotification)
             .hookConstructor(HookStage.BEFORE) { param ->
-                val ids = param.args().firstOrNull() as? List<*> ?: return@hookConstructor
+                val idsIndex = GrindrNames.arg(K.CTOR_CONVERSATION_DELETE_NOTIFICATION_CONVERSATION_IDS)
+                val ids = param.args().getOrNull(idsIndex) as? List<*> ?: return@hookConstructor
                 val kept = ids.filter { it is String && isOwnDelete(it) }
                 if (kept.size != ids.size) {
-                    param.setArg(0, kept)
+                    param.setArg(idsIndex, kept)
                 }
             }
     }

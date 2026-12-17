@@ -2,6 +2,8 @@ package com.grindrplus.hooks
 
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
@@ -23,67 +25,72 @@ class ExpiringMedia : Hook(
     "Expiring media",
     "Allow unlimited photo/video viewing and save media permanently"
 ) {
-    private val classMap = mapOf(
-        "expiringVideoBody" to "com.grindrapp.android.chat.data.model.messagebody.ExpiringVideoBody",
-        "expiringImageBody" to "com.grindrapp.android.chat.data.model.messagebody.ExpiringImageBody",
-        "expiringImageBodyUiData" to "com.grindrapp.android.chat.presentation.model.BodyUiData\$ExpiringImageBodyUiData",
-        "expiringStatusResponse" to "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoStatusResponse"
-    )
+    private val expiringVideoBody get() = GrindrNames.name(K.CHAT_EXPIRING_VIDEO_BODY)
+    private val expiringImageBody get() = GrindrNames.name(K.CHAT_EXPIRING_IMAGE_BODY)
+    private val expiringImageBodyUiData get() = GrindrNames.name(K.CHAT_EXPIRING_IMAGE_BODY_UI_DATA)
+    private val expiringStatusResponse get() = GrindrNames.name(K.CHAT_EXPIRING_PHOTO_STATUS_RESPONSE)
 
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val filePathCache = ConcurrentHashMap<Long, String>()
     private val downloadsInFlight: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     override fun init() {
-        findClass(classMap["expiringImageBodyUiData"]!!)
-            .hook("hasViewsRemaining", HookStage.BEFORE) { param ->
+        findClass(expiringImageBodyUiData)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_IMAGE_BODY_UI_DATA_HAS_VIEWS_REMAINING), HookStage.BEFORE) { param ->
                 param.setResult(true)
             }
 
-        findClass(classMap["expiringImageBody"]!!)
-            .hook("getDuration", HookStage.BEFORE) { param ->
+        findClass(expiringImageBody)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_IMAGE_BODY_GET_DURATION), HookStage.BEFORE) { param ->
                 param.setResult(Long.MAX_VALUE)
             }
 
-        findClass(classMap["expiringImageBody"]!!)
-            .hook("getViewsRemaining", HookStage.BEFORE) { param ->
+        findClass(expiringImageBody)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_IMAGE_BODY_GET_VIEWS_REMAINING), HookStage.BEFORE) { param ->
                 param.setResult(Int.MAX_VALUE)
             }
 
-        findClass(classMap["expiringVideoBody"]!!)
-            .hook("getMaxViews", HookStage.BEFORE) { param ->
+        findClass(expiringVideoBody)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_VIDEO_BODY_GET_MAX_VIEWS), HookStage.BEFORE) { param ->
                 param.setResult(Int.MAX_VALUE)
             }
 
-        findClass(classMap["expiringVideoBody"]!!)
-            .hook("getViewsRemaining", HookStage.BEFORE) { param ->
+        findClass(expiringVideoBody)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_VIDEO_BODY_GET_VIEWS_REMAINING), HookStage.BEFORE) { param ->
                 param.setResult(Int.MAX_VALUE)
             }
 
-        findClass(classMap["expiringStatusResponse"]!!)
-            .hook("getAvailable", HookStage.BEFORE) { param ->
+        findClass(expiringStatusResponse)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_PHOTO_STATUS_RESPONSE_GET_AVAILABLE), HookStage.BEFORE) { param ->
                 param.setResult(Int.MAX_VALUE)
             }
 
-        findClass(classMap["expiringStatusResponse"]!!)
-            .hook("getTotal", HookStage.BEFORE) { param ->
+        findClass(expiringStatusResponse)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_PHOTO_STATUS_RESPONSE_GET_TOTAL), HookStage.BEFORE) { param ->
                 param.setResult(Int.MAX_VALUE)
             }
 
-        findClass(classMap["expiringImageBody"]!!)
-            .hook("getUrl", HookStage.AFTER) { param ->
+        findClass(expiringImageBody)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_IMAGE_BODY_GET_URL), HookStage.AFTER) { param ->
                 handleGetUrl(param, MediaType.IMAGE)
             }
 
-        findClass(classMap["expiringVideoBody"]!!)
-            .hook("getUrl", HookStage.AFTER) { param ->
+        findClass(expiringVideoBody)
+            .hook(GrindrNames.name(K.CHAT_EXPIRING_VIDEO_BODY_GET_URL), HookStage.AFTER) { param ->
                 handleGetUrl(param, MediaType.VIDEO)
             }
     }
 
     private fun handleGetUrl(param: HookAdapter<*>, mediaType: MediaType) {
-        val mediaId = getObjectField(param.thisObject(), "mediaId") as Long
-        val originalUrl = getObjectField(param.thisObject(), "url")?.toString()
+        val isImage = mediaType == MediaType.IMAGE
+        val mediaIdField = GrindrNames.name(
+            if (isImage) K.CHAT_EXPIRING_IMAGE_BODY_MEDIA_ID else K.CHAT_EXPIRING_VIDEO_BODY_MEDIA_ID
+        )
+        val urlField = GrindrNames.name(
+            if (isImage) K.CHAT_EXPIRING_IMAGE_BODY_URL else K.CHAT_EXPIRING_VIDEO_BODY_URL
+        )
+        val mediaId = getObjectField(param.thisObject(), mediaIdField) as Long
+        val originalUrl = getObjectField(param.thisObject(), urlField)?.toString()
         val mediaTypeStr = if (mediaType == MediaType.IMAGE) "photo" else "video"
 
         filePathCache[mediaId]?.let { cachedPath ->

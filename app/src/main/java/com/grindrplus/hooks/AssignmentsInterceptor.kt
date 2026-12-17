@@ -4,6 +4,8 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.FeatureDefinitions
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.manager.settings.FeatureState
 import com.grindrplus.core.loge
@@ -26,7 +28,7 @@ class AssignmentsInterceptor : Hook(
     "Assignments interceptor",
     "Spoof server feature flag assignments"
 ) {
-    private val webSocketClientImpl = "com.grindrapp.android.network.websocket.WebSocketClientImpl"
+    private val webSocketClientImpl get() = GrindrNames.name(K.NETWORK_WEB_SOCKET_CLIENT_IMPL)
 
     @Volatile
     private var appSettledMarked = false

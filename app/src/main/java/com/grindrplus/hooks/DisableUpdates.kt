@@ -2,6 +2,8 @@ package com.grindrplus.hooks
 
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
 import com.grindrplus.core.logw
@@ -18,9 +20,9 @@ class DisableUpdates : Hook(
 ) {
 
     private val appUpdateInfo = "com.google.android.play.core.appupdate.AppUpdateInfo"
-    private val appUpdateZzm = "com.google.android.play.core.appupdate.zzm" // search for 'requestUpdateInfo(%s)'
-	private val appUpgradeManager = "rz.v" // search for 'Uri.parse("market://details?id=com.grindrapp.android");'
-    private val appConfiguration = "com.grindrapp.android.platform.config.AppConfiguration"
+    private val appUpdateZzm get() = GrindrNames.name(K.THIRD_PARTY_PLAY_CORE_APP_UPDATE_SERVICE) // search for 'requestUpdateInfo(%s)'
+	private val appUpgradeManager get() = GrindrNames.name(K.UPDATE_APP_UPGRADE_MANAGER) // search for 'Uri.parse("market://details?id=com.grindrapp.android");'
+    private val appConfiguration get() = GrindrNames.name(K.CONFIG_APP_CONFIGURATION)
     private var versionCode: Int = 0
     private var versionName: String = ""
 
@@ -37,12 +39,12 @@ class DisableUpdates : Hook(
 
         findClass(appUpgradeManager) // showDeprecatedVersionDialog()
 			// search for '.setMessage(R.string.deprecation_message);'
-            .hook("b", HookStage.BEFORE) { param ->
+            .hook(GrindrNames.name(K.UPDATE_APP_UPGRADE_MANAGER_SHOW_DEPRECATED_VERSION_DIALOG), HookStage.BEFORE) { param ->
                 param.setResult(null)
             }
 
         findClass(appUpdateZzm) // requestUpdateInfo()
-            .hook("zza", HookStage.BEFORE) { param ->
+            .hook(GrindrNames.name(K.THIRD_PARTY_PLAY_CORE_APP_UPDATE_SERVICE_REQUEST_UPDATE_INFO), HookStage.BEFORE) { param ->
                 param.setResult(null)
             }
 
@@ -75,7 +77,7 @@ class DisableUpdates : Hook(
 
         if (comparison > 0) {
             findClass(appConfiguration).hookConstructor(HookStage.AFTER) { param ->
-                setObjectField(param.thisObject(), "d", "$versionName.$versionCode")
+                setObjectField(param.thisObject(), GrindrNames.name(K.CONFIG_APP_CONFIGURATION_APP_VERSION), "$versionName.$versionCode")
             }
 
             findClass(GrindrPlus.userAgent).hookConstructor(HookStage.AFTER) { param ->
