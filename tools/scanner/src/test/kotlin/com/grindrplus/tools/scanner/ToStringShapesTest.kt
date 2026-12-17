@@ -157,6 +157,55 @@ class ToStringShapesTest {
     }
 
     @Test
+    fun textOfOneFieldStandsForTheField() {
+        // String.valueOf, Arrays.toString, Arrays.deepToString and toString() on the field itself
+        val texts = """
+            .class public Ls/t;
+            .super Ljava/lang/Object;
+
+            .field public final a:I
+            .field public final b:[I
+            .field public final c:[[Ljava/lang/String;
+            .field public final d:Ljava/lang/Object;
+
+            .method public toString()Ljava/lang/String;
+                .registers 4
+                new-instance v0, Ljava/lang/StringBuilder;
+                const-string v1, "T(a="
+                invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+                iget v1, p0, Ls/t;->a:I
+                invoke-static {v1}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+                move-result-object v1
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                const-string v1, ", b="
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                iget-object v1, p0, Ls/t;->b:[I
+                invoke-static {v1}, Ljava/util/Arrays;->toString([I)Ljava/lang/String;
+                move-result-object v1
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                const-string v1, ", c="
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                iget-object v1, p0, Ls/t;->c:[[Ljava/lang/String;
+                invoke-static {v1}, Ljava/util/Arrays;->deepToString([Ljava/lang/Object;)Ljava/lang/String;
+                move-result-object v1
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                const-string v1, ", d="
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                iget-object v1, p0, Ls/t;->d:Ljava/lang/Object;
+                invoke-virtual {v1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+                move-result-object v1
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                const-string v1, ")"
+                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+                move-result-object v0
+                return-object v0
+            .end method
+        """.trimIndent()
+        assertEquals(mapOf("a=" to "a", "b=" to "b", "c=" to "c", "d=" to "d"), labelsOf("s.t", texts))
+    }
+
+    @Test
     fun helpersOwnLabelTextIsNotThisClasssLabel() {
         // a helper (not a known text-of call) that prints "PointerId(value=" + its input: neither "value=" nor
         // "id=" may pair with the field
@@ -198,32 +247,71 @@ class ToStringShapesTest {
         assertEquals(emptyMap<String, String>(), labelsOf("s.e", change, pointer))
     }
 
+    /**
+     * Class `s.q`. Its toString makes a builder, appends "Q(x=" and then field `x` read through the `this`
+     * register (p0), all in one straight stretch. After that it overwrites p0 with `next`. [head] goes between a
+     * first plain instruction and that body, [tail] right after it, and [payload] after the return. Whether the pair
+     * may form is decided only by where code can go from [tail]: on and out, or back to the body, where p0 might
+     * hold `next` instead of `this`.
+     */
+    private fun node(head: List<String>, tail: List<String>, payload: List<String> = emptyList()): String =
+        (
+            listOf(
+                ".class public Ls/q;",
+                ".super Ljava/lang/Object;",
+                ".field public final x:Ljava/lang/String;",
+                ".field public final next:Ls/q;",
+                ".method public toString()Ljava/lang/String;",
+                ".registers 4",
+                // a first plain instruction, so the method's start is never a jump target
+                "const/4 v2, 0",
+            ) + head + listOf(
+                "new-instance v0, Ljava/lang/StringBuilder;",
+                "const-string v1, \"Q(x=\"",
+                "invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V",
+                "iget-object v2, p0, Ls/q;->x:Ljava/lang/String;",
+                "invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "iget-object p0, p0, Ls/q;->next:Ls/q;",
+            ) + tail + listOf(
+                "invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;",
+                "move-result-object v0",
+                "return-object v0",
+            ) + payload + ".end method"
+            ).joinToString("\n")
+
+    @Test
+    fun thisIsTrustedUntilItsRegisterIsWrittenWhenCodeOnlyRunsForward() {
+        // the same body with forward branches only: p0 is still `this` when x is read, so the pair forms
+        val forward = node(
+            head = listOf("if-eqz v2, :body", ":body"),
+            tail = listOf("if-nez p0, :done", ":done"),
+        )
+        assertEquals(mapOf("x=" to "x"), labelsOf("s.q", forward))
+    }
+
     @Test
     fun thisIsNotTrustedPastAJumpBackOnceItsRegisterIsWritten() {
-        // after the loop goes round, p0 holds `next`, not `this`
-        val node = """
-            .class public Ls/q;
-            .super Ljava/lang/Object;
+        // Each of these lets code come back to the body after p0 = next, so `x` may be next's field. Every other
+        // value (builder, label, field read) is set in the body's own stretch: only the `this` rule stops the pair.
+        val loop = node(
+            head = listOf(":loop"),
+            tail = listOf("if-nez p0, :loop"),
+        )
+        assertEquals(emptyMap<String, String>(), labelsOf("s.q", loop))
 
-            .field public final x:Ljava/lang/String;
-            .field public final next:Ls/q;
+        // a catch handler ahead of the end of its try range: a throw in the body runs the body again
+        val handler = node(
+            head = listOf("goto :start", ":handler", "move-exception v1", ":start", ":try_start"),
+            tail = listOf(":try_end", ".catchall {:try_start .. :try_end} :handler"),
+        )
+        assertEquals(emptyMap<String, String>(), labelsOf("s.q", handler))
 
-            .method public toString()Ljava/lang/String;
-                .registers 4
-                new-instance v0, Ljava/lang/StringBuilder;
-                invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-                :loop
-                const-string v1, "Q(x="
-                invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-                iget-object v2, p0, Ls/q;->x:Ljava/lang/String;
-                invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-                iget-object p0, p0, Ls/q;->next:Ls/q;
-                if-nez p0, :loop
-                invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-                move-result-object v0
-                return-object v0
-            .end method
-        """.trimIndent()
-        assertEquals(emptyMap<String, String>(), labelsOf("s.q", node))
+        // a switch case that jumps back to the body
+        val switch = node(
+            head = listOf(":loop"),
+            tail = listOf("const/4 v1, 0", "packed-switch v1, :cases"),
+            payload = listOf(":cases", ".packed-switch 0x0", ":loop", ".end packed-switch"),
+        )
+        assertEquals(emptyMap<String, String>(), labelsOf("s.q", switch))
     }
 }

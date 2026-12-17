@@ -114,6 +114,121 @@ class ConditionsTest {
         assertEquals(mapOf(0 to "url", 1 to "token"), t.methods.single { it.name == "send" }.paramNames)
     }
 
+    /**
+     * Class `c.w`: a long field `w` with an instance getter, a static method with the same body (not a getter of
+     * `this`), a static getter of a static field, and `check`, whose null checks name only its last input:
+     * input 0's register is overwritten before its check, input 1's name is loaded before a branch, input 2 is
+     * given two names. Class `c.u`: its constructor `(c.w, int)` stores input 0 in `v` and input 1 in `n`.
+     */
+    private val wide = """
+        .class public Lc/w;
+        .super Ljava/lang/Object;
+
+        .field public final w:J
+        .field public static s:Ljava/lang/String;
+
+        .method public getW()J
+            .registers 3
+            iget-wide v0, p0, Lc/w;->w:J
+            return-wide v0
+        .end method
+
+        .method public static peek(Lc/w;)J
+            .registers 3
+            iget-wide v0, p0, Lc/w;->w:J
+            return-wide v0
+        .end method
+
+        .method public static getS()Ljava/lang/String;
+            .registers 1
+            sget-object v0, Lc/w;->s:Ljava/lang/String;
+            return-object v0
+        .end method
+
+        .method public static check(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+            .registers 5
+            const-string p0, "replaced"
+            const-string v0, "first"
+            invoke-static {p0, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+            const-string v0, "second"
+            if-eqz p1, :checked
+            :checked
+            invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+            const-string v0, "third"
+            invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+            const-string v0, "other"
+            invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+            const-string v0, "fourth"
+            invoke-static {p3, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+            return-void
+        .end method
+    """.trimIndent()
+
+    private val user = """
+        .class public Lc/u;
+        .super Ljava/lang/Object;
+
+        .field public final v:Lc/w;
+        .field public final n:I
+
+        .method public constructor <init>(Lc/w;I)V
+            .registers 3
+            invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+            iput-object p1, p0, Lc/u;->v:Lc/w;
+            iput p2, p0, Lc/u;->n:I
+            return-void
+        .end method
+    """.trimIndent()
+
+    private val wideIndex = EngineFixtures.index(wide, user)
+
+    @Test
+    fun getterOnlyForAnInstanceMethodReturningItsOwnField() {
+        val w = wideIndex.byName("c.w")!!
+        // a long field read and returned with the wide instructions
+        assertEquals("w", w.methods.single { it.name == "getW" }.returnsOwnField)
+        // the same body in a static method reads some other object's field, not this one's
+        assertNull(w.methods.single { it.name == "peek" }.returnsOwnField)
+        // a static field: read (sget) but no getter of `this`
+        assertNull(w.methods.single { it.name == "getS" }.returnsOwnField)
+        assertTrue(w.methods.single { it.name == "getS" }.fieldReads.contains("c.w#s"))
+
+        val result = EngineFixtures.run(
+            wideIndex,
+            EngineFixtures.catalog("k.w" to "class", "k.w.w" to "field", "k.w.getter" to "method"),
+            EngineFixtures.recipes(
+                """{"key": "k.w", "kind": "class", "where": [{"name": "c.w"}]}""",
+                """{"key": "k.w.w", "kind": "field", "owner": "k.w", "where": [{"name": "w"}]}""",
+                """{"key": "k.w.getter", "kind": "method", "owner": "k.w", "where": [{"returnsField": "k.w.w"}]}""",
+            ),
+        ).entries
+        assertEquals(found("method", "getW"), result["k.w.getter"])
+    }
+
+    @Test
+    fun paramNamesOnlyWhenCertain() {
+        val check = wideIndex.byName("c.w")!!.methods.single { it.name == "check" }
+        // 0: its register no longer holds the input; 1: the name was loaded before a branch; 2: two names
+        assertEquals(mapOf(3 to "fourth"), check.paramNames)
+    }
+
+    @Test
+    fun storedFromParamWithAKeyType() {
+        val result = EngineFixtures.run(
+            wideIndex,
+            EngineFixtures.catalog("k.w" to "class", "k.u" to "class", "k.u.v" to "field", "k.u.none" to "field"),
+            EngineFixtures.recipes(
+                """{"key": "k.w", "kind": "class", "where": [{"name": "c.w"}]}""",
+                """{"key": "k.u", "kind": "class", "where": [{"name": "c.u"}]}""",
+                """{"key": "k.u.v", "kind": "field", "owner": "k.u", "where": [{"storedFromParam": {"index": 0, "params": [{"key": "k.w"}, "int"]}}]}""",
+                // no constructor takes (c.w, long)
+                """{"key": "k.u.none", "kind": "field", "owner": "k.u", "where": [{"storedFromParam": {"index": 0, "params": [{"key": "k.w"}, "long"]}}]}""",
+            ),
+        ).entries
+        assertEquals(found("field", "v"), result["k.u.v"])
+        assertEquals(ResolvedEntry("field", "", "unresolved", "recipe", "Recipe matched 0 fields"), result["k.u.none"])
+    }
+
     @Test
     fun storedFromParamWithAndWithoutInputs() {
         val two = """["java.lang.String", "java.lang.String"]"""

@@ -31,21 +31,28 @@
  *                                                 `this` and returns it (nothing else)
  *   {"readsField": "<field key>"}            M    reads that field somewhere in its code
  *   {"toStringLabel": "label="}              C F A  C: toString() prints this label; F: the field printed right
- *                                                 after it; A: the constructor input stored into that field
+ *                                                 after it; A: the constructor input stored into that field (*)
  *   {"type": T}                              F A  the field's or the input's type is T
  *   {"storedFromParam": {"index": n, "params": [T, ...]}}
  *                                            F    the constructor with exactly these inputs stores its input n
  *                                                 (0-based, `this` not counted) into this field, and no other
  *                                                 input. "params" may be left out only if every constructor
- *                                                 that stores an input into this field stores input n.
- *   {"storedByConstructor": true}            F    some constructor stores one of its inputs into this field
- *                                                 (only `true` is allowed; use "not" for the opposite)
- *   {"storedToField": "<field key>"}         A    the constructor stores this input into that field
+ *                                                 that stores an input into this field stores input n. (*)
+ *   {"storedByConstructor": true}            F    some constructor stores one of its inputs into this field. (*)
+ *                                                 Only `true` is allowed. Be careful with "not" around it: a
+ *                                                 field stored in a way the scanner can't see counts as "not
+ *                                                 stored", so "not" can match a field a constructor does fill.
+ *   {"storedToField": "<field key>"}         A    the constructor stores this input into that field (*)
  *   {"position": n}                          A    the input is input n (0-based). Only as safe as the method
  *                                                 match: use it with a method found by stable anchors.
  *   {"paramName": "x"}                       A    Kotlin's Intrinsics.checkNotNullParameter(input, "x") names
  *                                                 this input (some builds strip these checks; then nothing matches)
  *   {"not": <condition>}                     any  the inner condition does not hold (allowed where the inner one is)
+ *
+ * (*) These see only the stores the scanner can see: an input put into a field of the class straight from the
+ * start of the constructor, before any branch or jump target, and only the first field each input goes to (an
+ * input stored into two fields shows only the first). A store it can't see is simply missing: those conditions
+ * then fail for that field, and "not" of them holds.
  *
  * A recipe runs only when every key it names (its owner, its method, and every key in its conditions, inside
  * "not" too) was found; otherwise its key stays unresolved ("Recipe needs X"). It resolves only when exactly one
@@ -142,11 +149,15 @@ data class Not(val condition: Condition) : Condition
 /**
  * `{"storedFromParam": {"index": n, "params": [T]}}`: the constructor taking exactly [params] stores its input
  * [index] (and no other input) into the field. Without [params], every constructor that stores an input into the
- * field must store input [index], and at least one must.
+ * field must store input [index], and at least one must. Only stores [MethodInfo.paramStores] sees count (straight
+ * from the start of the constructor, before any branch; the first field each input goes to).
  */
 data class StoredFromParam(val index: Int, val params: List<TypeRef>?) : Condition
 
-/** `{"storedByConstructor": true}`: some constructor stores one of its inputs into the field. */
+/**
+ * `{"storedByConstructor": true}`: some constructor stores one of its inputs into the field, as far as
+ * [MethodInfo.paramStores] sees (see [StoredFromParam]); a store it can't see counts as none.
+ */
 data object StoredByConstructor : Condition
 
 /** `{"returnsField": fieldKey}`: the method is a plain getter of that field of its own class. */
@@ -421,7 +432,11 @@ internal fun parseCondition(value: Any?, at: String): Condition {
         "not" -> Not(parseCondition(v, at))
         "storedFromParam" -> storedFromParam(v, what)
         "storedByConstructor" -> {
-            if (v != true) throw IllegalArgumentException("$what must be true (for the opposite, put it inside \"not\")")
+            if (v != true) {
+                throw IllegalArgumentException(
+                    "$what must be true. There is no \"false\": the scanner can't be sure a field is never stored",
+                )
+            }
             StoredByConstructor
         }
         "returnsField" -> ReturnsField(text(v, what))
