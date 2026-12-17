@@ -213,7 +213,7 @@ fun AlbumContentEntity.toGrindrAlbumContent(): Any {
     }
 }
 
-fun AlbumEntity.toGrindrAlbumWithoutContent(): Any {
+fun AlbumEntity.toGrindrAlbumWithoutContent(viewableUntil: Long? = Long.MAX_VALUE): Any {
     try {
         val albumConstructor = GrindrPlus.loadClass(ALBUM_CLASS).constructors.first()
         return albumConstructor.newInstance(
@@ -229,7 +229,7 @@ fun AlbumEntity.toGrindrAlbumWithoutContent(): Any {
             false, // hasUnseenContent
             true, // albumViewable
             true, // isShareable
-            Long.MAX_VALUE, // viewableUntil
+            viewableUntil, // viewableUntil
             albumName, // albumName
             0, // albumNumber
             0, // totalAlbumsShared

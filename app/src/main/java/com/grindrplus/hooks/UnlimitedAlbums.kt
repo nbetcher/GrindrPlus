@@ -17,10 +17,13 @@ import com.grindrplus.persistence.mappers.toGrindrAlbumContent
 import com.grindrplus.persistence.mappers.toGrindrAlbumWithoutContent
 import com.grindrplus.persistence.model.AlbumContentEntity
 import com.grindrplus.persistence.model.AlbumEntity
+import com.grindrplus.hooks.albums.AlbumBackup
+import com.grindrplus.hooks.albums.AlbumFailureKind
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.RetrofitUtils
 import com.grindrplus.utils.RetrofitUtils.createSuccess
+import com.grindrplus.utils.RetrofitUtils.getFailValue
 import com.grindrplus.utils.RetrofitUtils.getSuccessValue
 import com.grindrplus.utils.RetrofitUtils.isFail
 import com.grindrplus.utils.RetrofitUtils.isGET
@@ -80,8 +83,9 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
 
         findClass(albumModel).hookConstructor(HookStage.AFTER) { param ->
             try {
+                // The real expiry (viewableUntil) is left alone: the album backup needs it to
+                // tell untimed shares from timed and view-once ones.
                 setObjectField(param.thisObject(), "albumViewable", true)
-                setObjectField(param.thisObject(), "viewableUntil", Long.MAX_VALUE)
             } catch (e: Exception) {
                 loge("Error making album viewable: ${e.message}")
                 Logger.writeRaw(e.stackTraceToString())
@@ -280,33 +284,15 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
         }
     }
 
-    private suspend fun saveAlbumContent(albumId: Long, contentEntities: List<AlbumContentEntity>) {
-        try {
-            val dao = GrindrPlus.database.albumDao()
-
-            val albumExists = dao.albumExists(albumId)
-
-            if (albumExists) {
-                contentEntities.forEach { content -> dao.upsertAlbumContent(content) }
-            } else {
-                logw("Album $albumId doesn't exist, creating placeholder")
-                val currentTime = System.currentTimeMillis().toString()
-                val placeholderAlbum =
-                    AlbumEntity(
-                        id = albumId,
-                        albumName = "Unknown Album",
-                        createdAt = currentTime,
-                        profileId = 0L,
-                        updatedAt = currentTime
-                    )
-                dao.upsertAlbum(placeholderAlbum)
-
-                contentEntities.forEach { content -> dao.upsertAlbumContent(content) }
-            }
-        } catch (e: Exception) {
-            loge("Failed to save album content: ${e.message}")
-            Logger.writeRaw(e.stackTraceToString())
-        }
+    /** Album IDs in a successful "shared with me" answer from Grindr, or null if unreadable. */
+    @Suppress("UNCHECKED_CAST")
+    private fun sharedAlbumIds(result: Any): Set<Long>? = try {
+        (getObjectField(result.getSuccessValue(), "albums") as? List<Any>)
+            ?.map { it.asAlbumBriefToAlbumEntity().id }
+            ?.toSet()
+    } catch (e: Exception) {
+        loge("Couldn't read shared album list: ${e.message}")
+        null
     }
 
     private fun handleRemoveAlbumShares(args: Array<Any?>, result: Any) =
@@ -340,171 +326,67 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             }
         }
 
+    /**
+     * Grindr's check that an album can be opened. During connection trouble an untimed album
+     * with a saved backup is reported openable; when Grindr says the share is gone, the
+     * backup is deleted and Grindr's answer stands.
+     */
     private fun handleGetAlbumsViewAlbumId(args: Array<Any?>, result: Any) =
         withSuspendResult(args, result) { args, result ->
             val albumId = args[0] as? Long ?: return@withSuspendResult result
-            logd("Checking if album $albumId is viewable")
+            if (!result.isFail()) return@withSuspendResult result
 
-            if (!result.isSuccess()) {
-                logw("Album $albumId is not viewable, checking database")
-                runBlocking {
-                    val dao = GrindrPlus.database.albumDao()
-                    val album = dao.getAlbum(albumId)
-                    if (album != null) {
-                        logd("Album $albumId is viewable, returning success")
+            when (AlbumBackup.inspectFailure(result.getFailValue())) {
+                AlbumFailureKind.CONNECTION ->
+                    if (AlbumBackup.hasBackup(albumId)) {
+                        logi("Album $albumId: Grindr unreachable, using saved backup")
                         createSuccess(true)
                     } else {
-                        logd("Album $albumId is not viewable, returning failure")
+                        result
+                    }
+                AlbumFailureKind.SHARE_ENDED -> {
+                    AlbumBackup.purge(albumId, "Grindr says it is no longer viewable")
+                    result
+                }
+                AlbumFailureKind.OTHER -> result
+            }
+        }
+
+    /**
+     * Loading one album. Grindr's own answer is always kept when it succeeds (and refreshes
+     * the backup for untimed shares). The backup is only used when Grindr can't be reached.
+     */
+    private fun handleGetAlbum(args: Array<Any?>, result: Any) =
+        withSuspendResult(args, result) { args, result ->
+            val albumId = args[0] as? Long ?: return@withSuspendResult result
+
+            if (result.isSuccess()) {
+                try {
+                    AlbumBackup.onAlbumLoaded(result.getSuccessValue())
+                } catch (e: Exception) {
+                    loge("Album backup update failed for $albumId: ${e.message}")
+                }
+                return@withSuspendResult result
+            }
+            if (!result.isFail()) return@withSuspendResult result
+
+            when (AlbumBackup.inspectFailure(result.getFailValue())) {
+                AlbumFailureKind.CONNECTION -> {
+                    val backup = AlbumBackup.buildFromBackup(albumId)
+                    if (backup != null) {
+                        logi("Album $albumId: Grindr unreachable, showing saved backup")
+                        createSuccess(backup)
+                    } else {
                         result
                     }
                 }
-            }
-
-            result
-        }
-
-    private fun handleGetAlbum(args: Array<Any?>, result: Any) =
-        withSuspendResult(args, result) { args, result ->
-            if (!result.isSuccess()) return@withSuspendResult result
-            val albumId = args[0] as? Long ?: return@withSuspendResult result
-            logd("Fetching album with ID: $albumId")
-
-            try {
-                GrindrPlus.httpClient
-                    .sendRequest(url = "https://grindr.mobi/v1/albums/$albumId", method = "GET")
-                    .use { response ->
-                        val responseBody = response.body?.string()
-                        if (!responseBody.isNullOrEmpty()) {
-                            logd("Got ${responseBody.length} bytes for album $albumId")
-                            val modifiedResult = parseAlbumContent(albumId, responseBody, result)
-                            return@withSuspendResult modifiedResult
-                        } else {
-                            loge("Empty response body for album $albumId")
-                            val modifiedResult = fetchAlbumFromDatabase(albumId, result)
-                            return@withSuspendResult modifiedResult
-                        }
-                    }
-            } catch (e: Exception) {
-                loge("Failed to fetch album $albumId: ${e.message}")
-                Logger.writeRaw(e.stackTraceToString())
-                GrindrPlus.showToast(Toast.LENGTH_LONG, "Failed to load album")
-                val modifiedResult = fetchAlbumFromDatabase(albumId, result)
-                return@withSuspendResult modifiedResult
+                AlbumFailureKind.SHARE_ENDED -> {
+                    AlbumBackup.purge(albumId, "Grindr says it is no longer shared")
+                    result
+                }
+                AlbumFailureKind.OTHER -> result
             }
         }
-
-    private fun fetchAlbumFromDatabase(albumId: Long, originalResult: Any): Any {
-        if (!originalResult.isSuccess()) return originalResult
-        try {
-            loge("Fetching album with ID: $albumId from database")
-            return runBlocking {
-                val dao = GrindrPlus.database.albumDao()
-                val album = dao.getAlbum(albumId)
-                if (album != null) {
-                    val content = dao.getAlbumContent(albumId)
-                    var albumObject = getObjectField(originalResult, "a")
-
-                    if (
-                        albumObject != null && albumObject.javaClass.name == httpExceptionResponse
-                    ) {
-                        logw(
-                            "Album object is HttpExceptionResponse, creating new Album from entity"
-                        )
-                        albumObject = album.toGrindrAlbumWithoutContent()
-                    }
-
-                    if (albumObject != null) {
-                        setObjectField(albumObject, "albumId", albumId)
-                        setObjectField(
-                            albumObject,
-                            "content",
-                            content.map { it.toGrindrAlbumContent() }
-                        )
-                        setObjectField(albumObject, "albumViewable", true)
-                        setObjectField(albumObject, "viewableUntil", Long.MAX_VALUE)
-                        createSuccess(albumObject)
-                    } else {
-                        loge("Album is null, cannot set content")
-                        originalResult
-                    }
-                } else {
-                    logw("Album $albumId not found in database")
-                    originalResult
-                }
-            }
-        } catch (e: Exception) {
-            loge("Failed to load album $albumId from database: ${e.message}")
-            Logger.writeRaw(e.stackTraceToString())
-            return originalResult
-        }
-    }
-
-    private fun parseAlbumContent(albumId: Long, responseBody: String, originalResult: Any): Any {
-        if (!originalResult.isSuccess()) return originalResult
-        try {
-            logd("Parsing album content for ID: $albumId")
-            val jsonResponse = JSONObject(responseBody)
-            jsonResponse.optJSONArray("content")?.let { contentArray ->
-                logd("Content array found for album ID: $albumId")
-                val albumContentEntities = mutableListOf<AlbumContentEntity>()
-
-                for (i in 0 until contentArray.length()) {
-                    try {
-                        val contentJson = contentArray.getJSONObject(i)
-                        val albumContentEntity =
-                            AlbumContentEntity(
-                                id = contentJson.optLong("contentId"),
-                                albumId = albumId,
-                                contentType = contentJson.optString("contentType"),
-                                coverUrl = contentJson.optString("coverUrl"),
-                                thumbUrl = contentJson.optString("thumbUrl"),
-                                url = contentJson.optString("url")
-                            )
-                        albumContentEntities.add(albumContentEntity)
-                    } catch (e: Exception) {
-                        loge("Error parsing content item: ${e.message}")
-                        Logger.writeRaw(e.stackTraceToString())
-                    }
-                }
-
-                if (albumContentEntities.isNotEmpty()) {
-                    logd("Saving album content for ID: $albumId")
-                    try {
-                        runBlocking { saveAlbumContent(albumId, albumContentEntities) }
-                    } catch (e: Exception) {
-                        loge("Failed to save album content: ${e.message}")
-                        Logger.writeRaw(e.stackTraceToString())
-                    }
-                }
-
-                try {
-                    val grindrAlbumContentList =
-                        albumContentEntities.map { it.toGrindrAlbumContent() }
-                    val albumObject = getObjectField(originalResult, "a")
-                    if (albumObject != null) {
-                        logd("Setting album content for ID: $albumId")
-                        setObjectField(albumObject, "content", grindrAlbumContentList)
-                        return originalResult
-                    } else {
-                        loge("Album object not found in result for album ID: $albumId")
-                    }
-                } catch (e: Exception) {
-                    loge("Error setting album content: ${e.message}")
-                    Logger.writeRaw(e.stackTraceToString())
-                }
-            }
-                ?: run {
-                    loge("Failed to parse content array for album ID: $albumId")
-                    return fetchAlbumFromDatabase(albumId, originalResult)
-                }
-        } catch (e: Exception) {
-            loge("Error parsing album content: ${e.message}")
-            Logger.writeRaw(e.stackTraceToString())
-            return fetchAlbumFromDatabase(albumId, originalResult)
-        }
-
-        return originalResult
-    }
 
     @Suppress("UNCHECKED_CAST")
     private fun handleGetAlbums(args: Array<Any?>, result: Any) =
@@ -598,6 +480,10 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                 }
             }
 
+            if (result.isSuccess()) {
+                sharedAlbumIds(result)?.let { AlbumBackup.onSharedListLoaded(it) }
+            }
+
             try {
                 val albumBriefs = runBlocking {
                     GrindrPlus.database.withTransaction {
@@ -672,6 +558,10 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                 }
             }
 
+            if (result.isSuccess()) {
+                sharedAlbumIds(result)?.let { AlbumBackup.onSharedListLoaded(it, profileId) }
+            }
+
             try {
                 val albumBriefs = runBlocking {
                     GrindrPlus.database.withTransaction {
@@ -706,23 +596,4 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                 result
             }
         }
-
-    private inline fun <T : Closeable?, R> T.use(block: (T) -> R): R {
-        var closed = false
-        try {
-            return block(this)
-        } catch (e: Exception) {
-            closed = true
-            try {
-                this?.close()
-            } catch (closeException: IOException) {
-                e.addSuppressed(closeException)
-            }
-            throw e
-        } finally {
-            if (!closed) {
-                this?.close()
-            }
-        }
-    }
 }
