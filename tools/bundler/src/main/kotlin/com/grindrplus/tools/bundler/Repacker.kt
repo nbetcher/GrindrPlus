@@ -19,7 +19,11 @@ import java.util.zip.ZipOutputStream
 object Repacker {
     const val NOTE_NAME = "bundle-note.json"
 
-    private val FIXED_TIME: LocalDateTime = LocalDateTime.of(1980, 1, 1, 0, 0)
+    /**
+     * 1980-01-01 12:00 local. Not midnight: the JDK treats exactly 1980-01-01 00:00:00 as its "before 1980" marker
+     * and then also writes a time-zone-based timestamp field, which would make the bytes differ between machines.
+     */
+    val FIXED_TIME: LocalDateTime = LocalDateTime.of(1980, 1, 1, 12, 0)
 
     fun repack(bundle: BundleFile, facts: BundleFacts, out: File) {
         val named = bundle.apks.map { apk -> entryName(apk) to apk }.sortedBy { it.first }

@@ -11,7 +11,11 @@ import java.io.PrintStream
 import java.nio.file.Files
 import kotlin.system.exitProcess
 
-/** Exit codes: 0 done, 1 something went wrong (bad command, missing program), 2 the bundle was refused. */
+/**
+ * Exit codes: 0 done; 1 the job could not be done (bad command, download or adb failed, file can't be written,
+ * anything else); 2 the bundle was refused (not Grindr, wrong version, missing part, damaged).
+ * Every failure ends as one plain line on stderr, never a stack trace.
+ */
 const val EXIT_OK = 0
 const val EXIT_ERROR = 1
 const val EXIT_REFUSED = 2
@@ -22,14 +26,18 @@ class Options(private val values: Map<String, String>) {
     fun require(name: String): String = values[name] ?: throw UsageError("Missing --$name")
 
     companion object {
-        fun parse(args: List<String>): Options {
+        /** Parses `--name value` pairs; any name not in [allowed], or given twice, is a usage error. */
+        fun parse(args: List<String>, allowed: Set<String>): Options {
             val values = mutableMapOf<String, String>()
             var i = 0
             while (i < args.size) {
                 val arg = args[i]
                 if (!arg.startsWith("--") || arg.length <= 2) throw UsageError("Unexpected: $arg")
+                val name = arg.removePrefix("--")
+                if (name !in allowed) throw UsageError("Unknown option: $arg")
+                if (name in values) throw UsageError("$arg is given twice")
                 val value = args.getOrNull(i + 1) ?: throw UsageError("Missing a value after $arg")
-                values[arg.removePrefix("--")] = value
+                values[name] = value
                 i += 2
             }
             return Options(values)
@@ -39,12 +47,15 @@ class Options(private val values: Map<String, String>) {
 
 class UsageError(message: String) : Exception(message)
 
+/** A command: the options it accepts and the function that runs it. */
+class Command(val options: Set<String>, val run: (Options, PrintStream) -> Unit)
+
 /** One function per command. Add new commands here. */
-val COMMANDS: Map<String, (Options, PrintStream) -> Unit> = mapOf(
-    "fetch" to ::fetchCommand,
-    "phone" to ::phoneCommand,
-    "file" to ::fileCommand,
-    "latest" to ::latestCommand,
+val COMMANDS: Map<String, Command> = mapOf(
+    "fetch" to Command(setOf("version", "out", "abi"), ::fetchCommand),
+    "phone" to Command(setOf("out", "abi"), ::phoneCommand),
+    "file" to Command(setOf("in", "out", "abi"), ::fileCommand),
+    "latest" to Command(setOf("abi"), ::latestCommand),
 )
 
 private const val USAGE = """Usage:
@@ -64,7 +75,7 @@ fun runCli(args: List<String>, out: PrintStream, err: PrintStream): Int {
         return EXIT_ERROR
     }
     return try {
-        command(Options.parse(args.drop(1)), out)
+        command.run(Options.parse(args.drop(1), command.options), out)
         out.flush()
         EXIT_OK
     } catch (e: BundleRejected) {
@@ -75,10 +86,10 @@ fun runCli(args: List<String>, out: PrintStream, err: PrintStream): Int {
         err.println(USAGE)
         EXIT_ERROR
     } catch (e: IllegalStateException) {
-        err.println(e.message)
+        err.println(e.message ?: "Something went wrong")
         EXIT_ERROR
-    } catch (e: IllegalArgumentException) {
-        err.println(e.message)
+    } catch (e: Exception) {
+        err.println("Something went wrong: ${e.message ?: e.javaClass.simpleName}")
         EXIT_ERROR
     }
 }

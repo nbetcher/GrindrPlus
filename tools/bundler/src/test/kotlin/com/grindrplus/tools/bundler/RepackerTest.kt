@@ -6,6 +6,7 @@ import com.grindrplus.tools.common.TestApks
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -75,6 +76,18 @@ class RepackerTest {
             listOf("base.apk", "bundle-note.json", "split_config.arm64_v8a.apk", "split_config.xxhdpi.apk"),
             entryNames(out),
         )
+    }
+
+    @Test
+    fun entriesCarryNoExtraField() {
+        val out = File(tmp.root, "out.zip")
+        Repacker.repack(xapkStyleBundle(), facts, out)
+        ZipFile(out).use { z ->
+            for (entry in z.entries()) {
+                assertNull("extra field on ${entry.name}", entry.extra)
+                assertEquals(Repacker.FIXED_TIME, entry.timeLocal)
+            }
+        }
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.grindrplus.tools.common.ApkFacts
 import com.grindrplus.tools.common.BundleFile
 import com.grindrplus.tools.common.BundleRejected
 import com.grindrplus.tools.common.Grindr
+import java.io.File
 
 /** The version a checked bundle holds. */
 data class BundleFacts(val versionName: String, val versionCode: Long)
@@ -19,7 +20,7 @@ object BundleCheck {
         officialSha1: String = Grindr.CERT_SHA1,
     ): BundleFacts {
         if (bundle.apks.isEmpty()) throw BundleRejected("This bundle has no main APK")
-        val facts = bundle.apks.sortedBy { it.name }.map { it to ApkFacts.of(it) }
+        val facts = bundle.apks.sortedBy { it.name }.map { it to readFacts(it) }
 
         // Every file must be Grindr's and signed by Grindr alone.
         val official = setOf(officialSha1.lowercase())
@@ -61,6 +62,15 @@ object BundleCheck {
         if (abiSplit !in splits) throw BundleRejected("Missing the part for $requiredAbi phones")
 
         return BundleFacts(base.versionName, base.versionCode)
+    }
+
+    /** An APK that can't be read (broken archive or manifest) is refused as damaged. */
+    private fun readFacts(apk: File): ApkFacts = try {
+        ApkFacts.of(apk)
+    } catch (e: BundleRejected) {
+        throw e
+    } catch (e: Exception) {
+        throw BundleRejected("${apk.name} is damaged")
     }
 
     /** The manifest split name of a processor part: arm64-v8a -> config.arm64_v8a. */
