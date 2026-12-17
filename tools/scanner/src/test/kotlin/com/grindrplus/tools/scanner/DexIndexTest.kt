@@ -1,0 +1,54 @@
+package com.grindrplus.tools.scanner
+
+import com.grindrplus.tools.scanner.dex.DexIndex
+import com.grindrplus.tools.scanner.dex.FieldInfo
+import com.grindrplus.tools.scanner.dex.toStringLabels
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DexIndexTest {
+    private val index = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_B, TestDex.CLASS_D)))
+
+    @Test
+    fun readsStringsFieldsAndToStringLabels() {
+        val b = index.byName("a.b")!!
+        assertEquals("viewableUntil=", b.toStringLabels().keys.single())
+        assertEquals("c", b.toStringLabels()["viewableUntil="])
+        assertTrue(b.strings.contains("v1/albums/red-dot"))
+        assertEquals(listOf(FieldInfo("c", "java.lang.Long")), b.fields)
+        assertEquals("java.lang.Object", b.superName)
+        assertEquals("a.b", index.byName("a.d")!!.superName)
+        assertNull(index.byName("a.zzz"))
+
+        val toString = b.methods.single { it.name == "toString" }
+        assertTrue(toString.invokes.contains("java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder"))
+    }
+
+    @Test
+    fun constructorParamStores() {
+        val init = index.byName("a.b")!!.methods.single { it.name == "<init>" }
+        assertEquals(listOf("int", "java.lang.String", "java.lang.Long"), init.params)
+        assertEquals("void", init.returns)
+        assertEquals("c", init.paramStores[2])
+        assertEquals(1, init.paramStores.size)
+    }
+
+    @Test
+    fun classesSortedByName() {
+        // a.d comes first in the input; the index still lists a.b first
+        val split = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_D), TestDex.assemble(TestDex.CLASS_B)))
+        assertEquals(listOf("a.b", "a.d"), split.classes.map { it.name })
+        assertNotNull(split.byName("a.d"))
+    }
+
+    @Test
+    fun javaNamesFromDescriptors() {
+        assertEquals("q30.f\$a", DexIndex.javaName("Lq30/f\$a;"))
+        assertEquals("int[]", DexIndex.javaName("[I"))
+        assertEquals("java.lang.String[][]", DexIndex.javaName("[[Ljava/lang/String;"))
+        assertEquals("void", DexIndex.javaName("V"))
+    }
+}
