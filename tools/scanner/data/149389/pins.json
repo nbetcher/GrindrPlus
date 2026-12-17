@@ -1,0 +1,2129 @@
+{
+  "pins": [
+    {
+      "by": "baseline",
+      "key": "ads.chatInterstitialsCollector",
+      "reason": "26.0.1 baseline from code",
+      "value": "mo.b1$a"
+    },
+    {
+      "by": "baseline",
+      "key": "ads.interstitialEventNoInterstitialCreated",
+      "reason": "26.0.1 baseline from code",
+      "value": "NoInterstitialCreated"
+    },
+    {
+      "by": "baseline",
+      "key": "ads.interstitialEventOnInterstitialDismissed",
+      "reason": "26.0.1 baseline from code",
+      "value": "OnInterstitialDismissed"
+    },
+    {
+      "by": "baseline",
+      "key": "ads.persistentBannerContainer",
+      "reason": "26.0.1 baseline from code",
+      "value": "nb.d"
+    },
+    {
+      "by": "baseline",
+      "key": "ads.persistentBannerContainer.bind",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "ads.persistentBannerContainer.bind.rootView",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "ageVerification.ageVerificationActivity",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ageverification.presentation.ui.AgeVerificationActivity"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.domain.model.Album"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.albumId",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumId"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.albumName",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumName"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.albumViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.content",
+      "reason": "26.0.1 baseline from code",
+      "value": "content"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.createdAt",
+      "reason": "26.0.1 baseline from code",
+      "value": "createdAt"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.getAlbumViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "getAlbumViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.isValid",
+      "reason": "26.0.1 baseline from code",
+      "value": "isValid"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.profileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "profileId"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.updatedAt",
+      "reason": "26.0.1 baseline from code",
+      "value": "updatedAt"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.album.viewableUntil",
+      "reason": "26.0.1 baseline from code",
+      "value": "viewableUntil"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBody",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.data.model.messagebody.AlbumBody"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBody.getIsViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "getIsViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBody.isViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBody.isViewableField",
+      "reason": "26.0.1 baseline from code",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBodyUiData",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.presentation.model.BodyUiData$AlbumBodyUiData"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBodyUiData.isViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBrief",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.model.albums.AlbumBrief"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBrief.albumId",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumId"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBrief.albumName",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumName"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBrief.content",
+      "reason": "26.0.1 baseline from code",
+      "value": "content"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBrief.createdAt",
+      "reason": "26.0.1 baseline from code",
+      "value": "createdAt"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBrief.profileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "profileId"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumBrief.updatedAt",
+      "reason": "26.0.1 baseline from code",
+      "value": "updatedAt"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumClickEvent",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.ui.model.AlbumClickEvent"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumClickEvent.isViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumContentItem",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.domain.model.AlbumContent"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumContentItem.contentId",
+      "reason": "26.0.1 baseline from code",
+      "value": "contentId"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumContentItem.contentType",
+      "reason": "26.0.1 baseline from code",
+      "value": "contentType"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumContentItem.coverUrl",
+      "reason": "26.0.1 baseline from code",
+      "value": "coverUrl"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumContentItem.remainingViews",
+      "reason": "26.0.1 baseline from code",
+      "value": "remainingViews"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumContentItem.thumbUrl",
+      "reason": "26.0.1 baseline from code",
+      "value": "thumbUrl"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumContentItem.url",
+      "reason": "26.0.1 baseline from code",
+      "value": "url"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumsList",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.model.AlbumsList"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumsList.albums",
+      "reason": "26.0.1 baseline from code",
+      "value": "albums"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.dataAlbum",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.data.model.Album"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.dataAlbum.albumViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.filteredSpankBankAlbumContent",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.FilteredSpankBankAlbumContent"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.filteredSpankBankAlbumContent.albumViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshContent",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.data.model.fresh.FreshContent"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshContent.albumViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshData",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.domain.model.FreshData"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshData.paywallStatus",
+      "reason": "26.0.1 baseline from code",
+      "value": "paywallStatus"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshFeedContent",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.data.model.fresh.FreshFeedContent"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshFeedContent.paywallStatus",
+      "reason": "26.0.1 baseline from code",
+      "value": "paywallStatus"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshPaywallStatusData",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.data.model.fresh.FreshPaywallStatus"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshPaywallStatusData.allow",
+      "reason": "26.0.1 baseline from code",
+      "value": "Allow"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshPaywallStatusDomain",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.domain.model.FreshPaywallStatus"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.freshPaywallStatusDomain.unlocked",
+      "reason": "26.0.1 baseline from code",
+      "value": "Unlocked"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.fullScreenUiState",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.FullScreenUiState"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.fullScreenUiState.getContentToPaywall",
+      "reason": "26.0.1 baseline from code",
+      "value": "getContentToPaywall"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.onFreshItemClicked",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.presentation.model.fresh.FreshCarouselEvent$OnFreshItemClicked"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.onFreshItemClicked.isLocked",
+      "reason": "26.0.1 baseline from code",
+      "value": "isLocked"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.paywalledAlbum.getAlbumId",
+      "reason": "26.0.1 baseline from code",
+      "value": "getAlbumId"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.paywalledAlbum.getPaywallUrls",
+      "reason": "26.0.1 baseline from code",
+      "value": "getPaywallUrls"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.service",
+      "reason": "26.0.1 baseline from code",
+      "value": "tk.a"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.service.getAlbum.albumId",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.service.getAlbumsShares.profileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.service.removeAlbumShares.albumId",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.service.viewAlbum.albumId",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.sharedAlbumsBrief",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.model.albums.SharedAlbumsBrief"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.sharedAlbumsBrief.albums",
+      "reason": "26.0.1 baseline from code",
+      "value": "albums"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbum",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbum"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbum.albumViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbum.expiresAt",
+      "reason": "26.0.1 baseline from code",
+      "value": "expiresAt"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumContent",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContent"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumContent.albumViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "albumViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumContentType",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContentType"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumContentType.albumImage",
+      "reason": "26.0.1 baseline from code",
+      "value": "AlbumImage"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumContentType.albumMp4Video",
+      "reason": "26.0.1 baseline from code",
+      "value": "AlbumMp4Video"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumForProfileResponse",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumForProfileResponse"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumForProfileResponse.content",
+      "reason": "26.0.1 baseline from code",
+      "value": "content"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.spankBankAlbumForProfileResponse.paywalledAlbums",
+      "reason": "26.0.1 baseline from code",
+      "value": "paywalledAlbums"
+    },
+    {
+      "by": "baseline",
+      "key": "androidx.alertDialogBuilder.params",
+      "reason": "26.0.1 baseline from code",
+      "value": "P"
+    },
+    {
+      "by": "baseline",
+      "key": "auth.loginEmailRequest",
+      "reason": "26.0.1 baseline from code",
+      "value": "LoginEmailRequest"
+    },
+    {
+      "by": "baseline",
+      "key": "auth.loginFailValue.errorBody",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "auth.service",
+      "reason": "26.0.1 baseline from code",
+      "value": "sk.g"
+    },
+    {
+      "by": "baseline",
+      "key": "auth.service.loginEmail.request",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "ban.bannedArgs",
+      "reason": "26.0.1 baseline from code",
+      "value": "xk.a"
+    },
+    {
+      "by": "baseline",
+      "key": "ban.bannedFragment",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.account.banned.BannedFragment"
+    },
+    {
+      "by": "baseline",
+      "key": "binding.cascadeFragment",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.browse.CascadeFragment$b"
+    },
+    {
+      "by": "baseline",
+      "key": "binding.drawerProfileFragment",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.drawer.DrawerProfileFragment$e"
+    },
+    {
+      "by": "baseline",
+      "key": "binding.homeActivity",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.home.HomeActivity$g"
+    },
+    {
+      "by": "baseline",
+      "key": "binding.profileTagCascadeFragment",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment$b"
+    },
+    {
+      "by": "baseline",
+      "key": "binding.radarFragment",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.radar.presentation.ui.RadarFragment$c"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockViewModel",
+      "reason": "26.0.1 baseline from code",
+      "value": "gc0.b"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockViewModel.block",
+      "reason": "26.0.1 baseline from code",
+      "value": "R"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfile.displayName",
+      "reason": "26.0.1 baseline from code",
+      "value": "displayName"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfile.getDisplayName",
+      "reason": "26.0.1 baseline from code",
+      "value": "getDisplayName"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfile.getProfileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "getProfileId"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfileViewHolder",
+      "reason": "26.0.1 baseline from code",
+      "value": "vb0.m0$c"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfileViewHolder.nameText",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfilesObserver",
+      "reason": "26.0.1 baseline from code",
+      "value": "ze0.n"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfilesObserver.target",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "block.blockedProfilesTarget.profileList",
+      "reason": "26.0.1 baseline from code",
+      "value": "o"
+    },
+    {
+      "by": "baseline",
+      "key": "block.individualUnblockViewModel",
+      "reason": "26.0.1 baseline from code",
+      "value": "vb0.w"
+    },
+    {
+      "by": "baseline",
+      "key": "block.individualUnblockViewModel.unblock",
+      "reason": "26.0.1 baseline from code",
+      "value": "T"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState",
+      "reason": "26.0.1 baseline from code",
+      "value": "sc0.j$a"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.boostButtonState",
+      "reason": "26.0.1 baseline from code",
+      "value": "e"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.isRightNowAvailable",
+      "reason": "26.0.1 baseline from code",
+      "value": "t"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.roamButtonState",
+      "reason": "26.0.1 baseline from code",
+      "value": "f"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.showBoostMeButton",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.showDayPassItem",
+      "reason": "26.0.1 baseline from code",
+      "value": "i"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.showMegaBoost",
+      "reason": "26.0.1 baseline from code",
+      "value": "v"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.showRNBoostCard",
+      "reason": "26.0.1 baseline from code",
+      "value": "c"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
+      "reason": "26.0.1 baseline from code",
+      "value": "j"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.fabUiModel",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.boost2.presentation.model.FabUiModel"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.fabUiModel.isVisible",
+      "reason": "26.0.1 baseline from code",
+      "value": "isVisible"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.microsDrawerItemStateUnavailable",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.drawer.model.MicrosDrawerItemState$Unavailable"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.radarUiModel",
+      "reason": "26.0.1 baseline from code",
+      "value": "r50.a$a"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.radarUiModel.boostButton",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.radarUiModel.roamButton",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.rightNowMicrosFabUiModel",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.rightnow.presentation.model.RightNowMicrosFabUiModel"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
+      "reason": "26.0.1 baseline from code",
+      "value": "isBoostFabVisible"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.rightNowMicrosFabUiModel.isClickEnabled",
+      "reason": "26.0.1 baseline from code",
+      "value": "isClickEnabled"
+    },
+    {
+      "by": "baseline",
+      "key": "boost.rightNowMicrosFabUiModel.isFabVisible",
+      "reason": "26.0.1 baseline from code",
+      "value": "isFabVisible"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.browseExploreMapActivity",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.onProfileClickedLambda",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.browse.e0"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.profileTagCascadeFragment",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.profileTagCascadeFragment.isProfileClickAllowed",
+      "reason": "26.0.1 baseline from code",
+      "value": "R"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.browse.v$g"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.isDisabledByFavorites",
+      "reason": "26.0.1 baseline from code",
+      "value": "h"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.isDisabledByRightNow",
+      "reason": "26.0.1 baseline from code",
+      "value": "i"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.isShuffleTopBarVisible",
+      "reason": "26.0.1 baseline from code",
+      "value": "f"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.isShuffled",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.isShuffling",
+      "reason": "26.0.1 baseline from code",
+      "value": "c"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
+      "reason": "26.0.1 baseline from code",
+      "value": "j"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.showShuffleTooltip",
+      "reason": "26.0.1 baseline from code",
+      "value": "d"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.showShuffleUpsell",
+      "reason": "26.0.1 baseline from code",
+      "value": "g"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.shuffleUiState.shuffleEnabled",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.viewState",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.browse.v$j"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.viewState.isRightNowUpsellBannerVisible",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "browse.viewState.shouldShowFloatingRatingBanner",
+      "reason": "26.0.1 baseline from code",
+      "value": "d"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cacheState",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCacheState"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cacheState.getItems",
+      "reason": "26.0.1 baseline from code",
+      "value": "getItems"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfile",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfile.getIsPartialProfile",
+      "reason": "26.0.1 baseline from code",
+      "value": "getIsPartialProfile"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfile.getProfileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "getProfileId"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfile.getUpsellType",
+      "reason": "26.0.1 baseline from code",
+      "value": "getUpsellType"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfile.isBoosting",
+      "reason": "26.0.1 baseline from code",
+      "value": "isBoosting"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfile.isPartialProfile",
+      "reason": "26.0.1 baseline from code",
+      "value": "isPartialProfile"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfile.profileIdLong",
+      "reason": "26.0.1 baseline from code",
+      "value": "profileIdLong"
+    },
+    {
+      "by": "baseline",
+      "key": "cascade.cachedProfileSimpleName",
+      "reason": "26.0.1 baseline from code",
+      "value": "ServerDrivenCascadeCachedProfile"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.addSavedPhraseRequest.phrase",
+      "reason": "26.0.1 baseline from code",
+      "value": "phrase"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.addSavedPhraseResponse",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.api.model.AddSavedPhraseResponse"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.chatActivityV2Companion",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.presentation.ui.ChatActivityV2$a"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.chatArgs",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.args.ChatArgs"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.chatBottomToolbar",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.presentation.ui.view.ChatBottomToolbar"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.chatMessage.content",
+      "reason": "26.0.1 baseline from code",
+      "value": "content"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.conversationDeleteNotification",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.model.ConversationDeleteNotification"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.deleteConversationPlugin",
+      "reason": "26.0.1 baseline from code",
+      "value": "tn.c"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.deleteConversationPlugin.deleteConversations",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.directConversationMetaData",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.model.DirectConversationMetaData"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBody",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.data.model.messagebody.ExpiringImageBody"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBody.getDuration",
+      "reason": "26.0.1 baseline from code",
+      "value": "getDuration"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBody.getUrl",
+      "reason": "26.0.1 baseline from code",
+      "value": "getUrl"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBody.getViewsRemaining",
+      "reason": "26.0.1 baseline from code",
+      "value": "getViewsRemaining"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBody.mediaId",
+      "reason": "26.0.1 baseline from code",
+      "value": "mediaId"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBody.url",
+      "reason": "26.0.1 baseline from code",
+      "value": "url"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBodyUiData",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.presentation.model.BodyUiData$ExpiringImageBodyUiData"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringImageBodyUiData.hasViewsRemaining",
+      "reason": "26.0.1 baseline from code",
+      "value": "hasViewsRemaining"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringPhotoStatusResponse",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoStatusResponse"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringPhotoStatusResponse.getAvailable",
+      "reason": "26.0.1 baseline from code",
+      "value": "getAvailable"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringPhotoStatusResponse.getTotal",
+      "reason": "26.0.1 baseline from code",
+      "value": "getTotal"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringVideoBody",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.chat.data.model.messagebody.ExpiringVideoBody"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringVideoBody.getMaxViews",
+      "reason": "26.0.1 baseline from code",
+      "value": "getMaxViews"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringVideoBody.getUrl",
+      "reason": "26.0.1 baseline from code",
+      "value": "getUrl"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringVideoBody.getViewsRemaining",
+      "reason": "26.0.1 baseline from code",
+      "value": "getViewsRemaining"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringVideoBody.mediaId",
+      "reason": "26.0.1 baseline from code",
+      "value": "mediaId"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringVideoBody.url",
+      "reason": "26.0.1 baseline from code",
+      "value": "url"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.inboxDeleteConversations",
+      "reason": "26.0.1 baseline from code",
+      "value": "yx.c"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.inboxDeleteConversations.deleteConversations",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.inboxDeleteConversations.deleteConversations.conversationIds",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.individualChatNavViewModel",
+      "reason": "26.0.1 baseline from code",
+      "value": "to.p1"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.individualChatNavViewModel.isTalkBefore",
+      "reason": "26.0.1 baseline from code",
+      "value": "P"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.messageContent.body",
+      "reason": "26.0.1 baseline from code",
+      "value": "body"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.messageContent.recipient",
+      "reason": "26.0.1 baseline from code",
+      "value": "recipient"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.messageContent.sender",
+      "reason": "26.0.1 baseline from code",
+      "value": "sender"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.messageHandler",
+      "reason": "26.0.1 baseline from code",
+      "value": "fo.k"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.messageHandler.sendMessage",
+      "reason": "26.0.1 baseline from code",
+      "value": "l"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.messageHandler.sendMessage.metaData",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.messageMetaData.chatMessage",
+      "reason": "26.0.1 baseline from code",
+      "value": "chatMessage"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.restService",
+      "reason": "26.0.1 baseline from code",
+      "value": "vn.a"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.restService.addSavedPhrase.request",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.restService.deleteSavedPhrase.id",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.restService.incrementPhraseFrequency.id",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "config.appConfiguration",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.platform.config.AppConfiguration"
+    },
+    {
+      "by": "baseline",
+      "key": "config.appConfiguration.appVersion",
+      "reason": "26.0.1 baseline from code",
+      "value": "d"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.bannedArgs.code",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.bannedArgs.dialCode",
+      "reason": "26.0.1 baseline from code",
+      "value": "4"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.bannedArgs.isBanAutomated",
+      "reason": "26.0.1 baseline from code",
+      "value": "5"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.bannedArgs.mail",
+      "reason": "26.0.1 baseline from code",
+      "value": "2"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.bannedArgs.message",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.bannedArgs.phoneNumber",
+      "reason": "26.0.1 baseline from code",
+      "value": "3"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.bannedArgs.subReason",
+      "reason": "26.0.1 baseline from code",
+      "value": "6"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.conversationDeleteNotification.conversationIds",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.distanceUiState.hidePreciseDistance",
+      "reason": "26.0.1 baseline from code",
+      "value": "4"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.homeScreenBottomNavigationUiModel.routes",
+      "reason": "26.0.1 baseline from code",
+      "value": "2"
+    },
+    {
+      "by": "baseline",
+      "key": "device.deviceInfo",
+      "reason": "26.0.1 baseline from code",
+      "value": "ek.y"
+    },
+    {
+      "by": "baseline",
+      "key": "device.deviceInfo.deviceInfoLazy",
+      "reason": "26.0.1 baseline from code",
+      "value": "d"
+    },
+    {
+      "by": "baseline",
+      "key": "device.utility",
+      "reason": "26.0.1 baseline from code",
+      "value": "w80.m"
+    },
+    {
+      "by": "baseline",
+      "key": "device.utility.androidId",
+      "reason": "26.0.1 baseline from code",
+      "value": "h"
+    },
+    {
+      "by": "baseline",
+      "key": "featureFlags.flag.getKey",
+      "reason": "26.0.1 baseline from code",
+      "value": "getKey"
+    },
+    {
+      "by": "baseline",
+      "key": "featureFlags.isEnabled",
+      "reason": "26.0.1 baseline from code",
+      "value": "q30.f"
+    },
+    {
+      "by": "baseline",
+      "key": "featureFlags.isEnabled.check",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "featureFlags.isEnabled.check.flag",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "home.bottomNavigationRouteStore",
+      "reason": "26.0.1 baseline from code",
+      "value": "Store"
+    },
+    {
+      "by": "baseline",
+      "key": "home.bottomNavigationUiModel",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.home.presentation.model.HomeScreenBottomNavigationUiModel"
+    },
+    {
+      "by": "baseline",
+      "key": "home.homeActivity",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.home.HomeActivity"
+    },
+    {
+      "by": "baseline",
+      "key": "home.tooltipLambda",
+      "reason": "26.0.1 baseline from code",
+      "value": "cd0.j2"
+    },
+    {
+      "by": "baseline",
+      "key": "http.userAgent",
+      "reason": "26.0.1 baseline from code",
+      "value": "as.r"
+    },
+    {
+      "by": "baseline",
+      "key": "http.userAgent.userAgentString",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "location.grindrLocationProvider",
+      "reason": "26.0.1 baseline from code",
+      "value": "nz.e"
+    },
+    {
+      "by": "baseline",
+      "key": "location.grindrLocationProvider.lastLocation",
+      "reason": "26.0.1 baseline from code",
+      "value": "e"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification.getNotificationId",
+      "reason": "26.0.1 baseline from code",
+      "value": "getNotificationId"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification.getPayload",
+      "reason": "26.0.1 baseline from code",
+      "value": "getPayload"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification.getRefValue",
+      "reason": "26.0.1 baseline from code",
+      "value": "getRefValue"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification.getStatus",
+      "reason": "26.0.1 baseline from code",
+      "value": "getStatus"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification.getTypeValue",
+      "reason": "26.0.1 baseline from code",
+      "value": "getTypeValue"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketClientImpl",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketClientImpl.authToken",
+      "reason": "26.0.1 baseline from code",
+      "value": "c"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketClientImpl.close",
+      "reason": "26.0.1 baseline from code",
+      "value": "d"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketClientImpl.close.code",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketClientImpl.close.reason",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketClientImpl.connect",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketClientImpl.disconnect",
+      "reason": "26.0.1 baseline from code",
+      "value": "disconnect"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketFactory",
+      "reason": "26.0.1 baseline from code",
+      "value": "Ab.p"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketFactory.create",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "network.webSocketFactory.create.url",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "notifications.reminderManager",
+      "reason": "26.0.1 baseline from code",
+      "value": "cy.g"
+    },
+    {
+      "by": "baseline",
+      "key": "notifications.reminderManager.showWarning",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "paywall.utils",
+      "reason": "26.0.1 baseline from code",
+      "value": "x90.e"
+    },
+    {
+      "by": "baseline",
+      "key": "paywall.utils.startGlobalChatStore",
+      "reason": "26.0.1 baseline from code",
+      "value": "d"
+    },
+    {
+      "by": "baseline",
+      "key": "paywall.utils.startGlobalChatStore.startType",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "paywall.utils.startGlobalChatStore.upsellType",
+      "reason": "26.0.1 baseline from code",
+      "value": "2"
+    },
+    {
+      "by": "baseline",
+      "key": "paywall.utils.startStoreActivity",
+      "reason": "26.0.1 baseline from code",
+      "value": "h"
+    },
+    {
+      "by": "baseline",
+      "key": "paywall.utils.startStoreActivity.storeParams",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "paywall.utils.startStoreActivity.upsellType",
+      "reason": "26.0.1 baseline from code",
+      "value": "2"
+    },
+    {
+      "by": "baseline",
+      "key": "phrases.phrase",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.persistence.model.Phrase"
+    },
+    {
+      "by": "baseline",
+      "key": "phrases.phrasesResponse",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.model.PhrasesResponse"
+    },
+    {
+      "by": "baseline",
+      "key": "phrases.restService",
+      "reason": "26.0.1 baseline from code",
+      "value": "sk.j"
+    },
+    {
+      "by": "baseline",
+      "key": "presence.onlineIndicatorUtils",
+      "reason": "26.0.1 baseline from code",
+      "value": "nf0.u1"
+    },
+    {
+      "by": "baseline",
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "presence.profileUtilsV2",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.utils.ProfileUtilsV2"
+    },
+    {
+      "by": "baseline",
+      "key": "presence.profileUtilsV2.onlineText",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "presence.profileUtilsV2.onlineText.onlineUntilThreshold",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.approximateDistance",
+      "reason": "26.0.1 baseline from code",
+      "value": "approximateDistance"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.displayName",
+      "reason": "26.0.1 baseline from code",
+      "value": "displayName"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.distance",
+      "reason": "26.0.1 baseline from code",
+      "value": "distance"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.foundViaRoam",
+      "reason": "26.0.1 baseline from code",
+      "value": "foundViaRoam"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.getDisplayName",
+      "reason": "26.0.1 baseline from code",
+      "value": "getDisplayName"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.getDistance",
+      "reason": "26.0.1 baseline from code",
+      "value": "getDistance"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.getLastSeenText",
+      "reason": "26.0.1 baseline from code",
+      "value": "getLastSeenText"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isFavorite",
+      "reason": "26.0.1 baseline from code",
+      "value": "isFavorite"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isFromViewedMe",
+      "reason": "26.0.1 baseline from code",
+      "value": "isFromViewedMe"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isJwtBoosting",
+      "reason": "26.0.1 baseline from code",
+      "value": "isJwtBoosting"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isNew",
+      "reason": "26.0.1 baseline from code",
+      "value": "isNew"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isRoaming",
+      "reason": "26.0.1 baseline from code",
+      "value": "isRoaming"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isTeleporting",
+      "reason": "26.0.1 baseline from code",
+      "value": "isTeleporting"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isTopPick",
+      "reason": "26.0.1 baseline from code",
+      "value": "isTopPick"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.isVisiting",
+      "reason": "26.0.1 baseline from code",
+      "value": "isVisiting"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.lastSeenText",
+      "reason": "26.0.1 baseline from code",
+      "value": "lastSeenText"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.onlineNow",
+      "reason": "26.0.1 baseline from code",
+      "value": "onlineNow"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.barProfile.profileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "profileId"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.distanceUtils",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.utils.DistanceUtils"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.distanceUtils.formatDistance",
+      "reason": "26.0.1 baseline from code",
+      "value": "c"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.distanceUtils.formatDistance.distance",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.distanceUtils.formatDistance.isAbbreviated",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.distanceUtils.formatDistance.isFeet",
+      "reason": "26.0.1 baseline from code",
+      "value": "2"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.persistence.model.Profile"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.component60",
+      "reason": "26.0.1 baseline from code",
+      "value": "component60"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.getProfileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "getProfileId"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.isBlockable",
+      "reason": "26.0.1 baseline from code",
+      "value": "isBlockable"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.setLocalUpdatedTime",
+      "reason": "26.0.1 baseline from code",
+      "value": "setLocalUpdatedTime"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.setProfileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "setProfileId"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.setRemoteUpdatedTime",
+      "reason": "26.0.1 baseline from code",
+      "value": "setRemoteUpdatedTime"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileBarBinding.displayName",
+      "reason": "26.0.1 baseline from code",
+      "value": "c"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileBarView",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.profileV2.ProfileBarView"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileBarView.binding",
+      "reason": "26.0.1 baseline from code",
+      "value": "c"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileBarView.setProfile",
+      "reason": "26.0.1 baseline from code",
+      "value": "setProfile"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileBarView.setProfile.profile",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileRepo",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.persistence.repository.ProfileRepo"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow",
+      "reason": "26.0.1 baseline from code",
+      "value": "getProfilesWithPhotosFlow"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow.profileIds",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileType",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.profileV2.model.ProfileType"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileType.favorites",
+      "reason": "26.0.1 baseline from code",
+      "value": "FAVORITES"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewBinding.toolbar",
+      "reason": "26.0.1 baseline from code",
+      "value": "p"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewHolder.binding",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewHolderBinder",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.profileV2.g"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewHolderBinder.bind",
+      "reason": "26.0.1 baseline from code",
+      "value": "y"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewHolderBinder.bind.holder",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewHolderBinder.bind.profileId",
+      "reason": "26.0.1 baseline from code",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewState",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewState.getHeight",
+      "reason": "26.0.1 baseline from code",
+      "value": "getHeight"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewState.getShouldLockQuickbar",
+      "reason": "26.0.1 baseline from code",
+      "value": "getShouldLockQuickbar"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewState.getWeight",
+      "reason": "26.0.1 baseline from code",
+      "value": "getWeight"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileViewState.isChatPaywalled",
+      "reason": "26.0.1 baseline from code",
+      "value": "isChatPaywalled"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileWithPhoto",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.persistence.pojo.ProfileWithPhoto"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profileWithPhoto.getProfile",
+      "reason": "26.0.1 baseline from code",
+      "value": "getProfile"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profilesActivityCompanion",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.profileV2.ProfilesActivity$a"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.referrerType",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.profile.domain.ReferrerType"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.referrerType.notification",
+      "reason": "26.0.1 baseline from code",
+      "value": "NOTIFICATION"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.referrerType.unifiedCascade",
+      "reason": "26.0.1 baseline from code",
+      "value": "UNIFIED_CASCADE"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.restService",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.api.ProfileRestService"
+    },
+    {
+      "by": "baseline",
+      "key": "retrofit.result.fail",
+      "reason": "26.0.1 baseline from code",
+      "value": "g10.a$a"
+    },
+    {
+      "by": "baseline",
+      "key": "retrofit.result.fail.value",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "retrofit.result.success",
+      "reason": "26.0.1 baseline from code",
+      "value": "g10.a$b"
+    },
+    {
+      "by": "baseline",
+      "key": "retrofit.result.success.value",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "session.refreshSessionParamJoinPreviousOrRun",
+      "reason": "26.0.1 baseline from code",
+      "value": "rz.o3$a$b"
+    },
+    {
+      "by": "baseline",
+      "key": "session.refreshSessionUseCases",
+      "reason": "26.0.1 baseline from code",
+      "value": "rz.o3"
+    },
+    {
+      "by": "baseline",
+      "key": "session.refreshSessionUseCases.execute",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "settings.distanceUiState",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.settings.distance.a$e"
+    },
+    {
+      "by": "baseline",
+      "key": "store.upsellBottomBarView",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.ui.storeV2.UpsellBottomBarView"
+    },
+    {
+      "by": "baseline",
+      "key": "store.upsellBottomBarView.show",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "store.upsellBottomBarView.show.view",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "taps.tap",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.taps.model.Tap"
+    },
+    {
+      "by": "baseline",
+      "key": "taps.tap.isViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "taps.tapsInboxEntity",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.taps.data.model.TapsInboxEntity"
+    },
+    {
+      "by": "baseline",
+      "key": "taps.tapsInboxEntity.isViewable",
+      "reason": "26.0.1 baseline from code",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.fyberNetwork",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.fyber.inneractive.sdk.network.i"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.fyberNetwork.send",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.playCoreAppUpdateService",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.google.android.play.core.appupdate.zzm"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.playCoreAppUpdateService.requestUpdateInfo",
+      "reason": "26.0.1 baseline from code",
+      "value": "zza"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.safeDkBackgroundListener.onForeground",
+      "reason": "26.0.1 baseline from code",
+      "value": "h"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.safeDkLifecycleManager",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.safedk.android.internal.b"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.safeDkLifecycleManager.identifyBackground",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.safeDkLifecycleManager.isBackgroundFlag",
+      "reason": "26.0.1 baseline from code",
+      "value": "g"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.safeDkLifecycleManager.setBackground",
+      "reason": "26.0.1 baseline from code",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "thirdParty.safeDkLifecycleManager.setBackground.isBackground",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "update.appUpgradeManager",
+      "reason": "26.0.1 baseline from code",
+      "value": "rz.v"
+    },
+    {
+      "by": "baseline",
+      "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
+      "reason": "26.0.1 baseline from code",
+      "value": "b"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.inserts",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.model.Inserts"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.inserts.getMpuFree",
+      "reason": "26.0.1 baseline from code",
+      "value": "getMpuFree"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.inserts.getMpuXtra",
+      "reason": "26.0.1 baseline from code",
+      "value": "getMpuXtra"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.upsellsV8",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.model.UpsellsV8"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.upsellsV8.getMpuFree",
+      "reason": "26.0.1 baseline from code",
+      "value": "getMpuFree"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.upsellsV8.getMpuXtra",
+      "reason": "26.0.1 baseline from code",
+      "value": "getMpuXtra"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.feature",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.usersession.model.Feature"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.feature.isGranted",
+      "reason": "26.0.1 baseline from code",
+      "value": "isGranted"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.userSession",
+      "reason": "26.0.1 baseline from code",
+      "value": "com.grindrapp.android.usersession.b"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.userSession.authTokenFlow",
+      "reason": "26.0.1 baseline from code",
+      "value": "w"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.userSession.isLoggedIn",
+      "reason": "26.0.1 baseline from code",
+      "value": "q"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.userSession.rolesString",
+      "reason": "26.0.1 baseline from code",
+      "value": "D"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.userSession.rolesUpdated",
+      "reason": "26.0.1 baseline from code",
+      "value": "W"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.userSession.rolesUpdated.roles",
+      "reason": "26.0.1 baseline from code",
+      "value": "0"
+    }
+  ],
+  "schema": 1
+}

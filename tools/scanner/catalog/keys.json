@@ -1,0 +1,2863 @@
+{
+  "keys": [
+    {
+      "hint": "search for 'com.grindrapp.android.chat.presentation.ui.ChatActivityV2$subscribeToInterstitialAds$1$1$1'",
+      "key": "ads.chatInterstitialsCollector",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "pin-only: matched by substring of the ad event's class name in code",
+      "key": "ads.interstitialEventNoInterstitialCreated",
+      "kind": "readable",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "pin-only: matched by substring of the ad event's class name in code",
+      "key": "ads.interstitialEventOnInterstitialDismissed",
+      "kind": "readable",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "search for '(ComposeView) ViewBindings.findChildViewById(view,'",
+      "key": "ads.persistentBannerContainer",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ads.persistentBannerContainer.bind",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ads.persistentBannerContainer.bind.rootView",
+      "kind": "arg",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ageVerification.ageVerificationActivity",
+      "kind": "readable",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.albumId",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.albumName",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.albumViewable",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.content",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.createdAt",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.getAlbumViewable",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.isValid",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.profileId",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.updatedAt",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.album.viewableUntil",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBody",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBody.getIsViewable",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBody.isViewable",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBody.isViewableField",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBodyUiData",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBodyUiData.isViewable",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBrief",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBrief.albumId",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBrief.albumName",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBrief.content",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBrief.createdAt",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBrief.profileId",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumBrief.updatedAt",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumClickEvent",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumClickEvent.isViewable",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumContentItem",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumContentItem.contentId",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumContentItem.contentType",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumContentItem.coverUrl",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumContentItem.remainingViews",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumContentItem.thumbUrl",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumContentItem.url",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumsList",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.albumsList.albums",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.dataAlbum",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.dataAlbum.albumViewable",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.filteredSpankBankAlbumContent",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.filteredSpankBankAlbumContent.albumViewable",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshContent",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshContent.albumViewable",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshData",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshData.paywallStatus",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshFeedContent",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshFeedContent.paywallStatus",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshPaywallStatusData",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshPaywallStatusData.allow",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshPaywallStatusDomain",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.freshPaywallStatusDomain.unlocked",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.fullScreenUiState",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.fullScreenUiState.getContentToPaywall",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.onFreshItemClicked",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.onFreshItemClicked.isLocked",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.paywalledAlbum.getAlbumId",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.paywalledAlbum.getPaywallUrls",
+      "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "search for 'v1/albums/red-dot'",
+      "key": "albums.service",
+      "kind": "class",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.service.getAlbum.albumId",
+      "kind": "arg",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.service.getAlbumsShares.profileId",
+      "kind": "arg",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.service.removeAlbumShares.albumId",
+      "kind": "arg",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.service.viewAlbum.albumId",
+      "kind": "arg",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.sharedAlbumsBrief",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.sharedAlbumsBrief.albums",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbum",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbum.albumViewable",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbum.expiresAt",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumContent",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumContent.albumViewable",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumContentType",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumContentType.albumImage",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumContentType.albumMp4Video",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumForProfileResponse",
+      "kind": "readable",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumForProfileResponse.content",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "albums.spankBankAlbumForProfileResponse.paywalledAlbums",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "search for 'AlertController.AlertParams' in androidx.appcompat.app.AlertDialog",
+      "key": "androidx.alertDialogBuilder.params",
+      "kind": "field",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "pin-only: matched by substring of the login argument's class name in code",
+      "key": "auth.loginEmailRequest",
+      "kind": "readable",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "auth.loginFailValue.errorBody",
+      "kind": "field",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "search for 'v3/users/password-validation'",
+      "key": "auth.service",
+      "kind": "class",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "auth.service.loginEmail.request",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "search for 'new StringBuilder(\"BannedArgs(bannedType=\")'",
+      "key": "ban.bannedArgs",
+      "kind": "class",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ban.bannedFragment",
+      "kind": "readable",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "search for '\"bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentBrowseCascadeBinding;\"'",
+      "key": "binding.cascadeFragment",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "search for '\"bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/DrawerProfileBinding;\"'",
+      "key": "binding.drawerProfileFragment",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "search for 'ViewBindings.findChildViewById(inflate, R.id.activity_home_content);'",
+      "key": "binding.homeActivity",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "search for 'bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/ProfileTagCascadeFragmentBinding;'",
+      "key": "binding.profileTagCascadeFragment",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "search for 'bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentRadarBinding;'",
+      "key": "binding.radarFragment",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "search for '(\"STATUS_BLOCK_DIALOG_SHOWN\", 1)'",
+      "key": "block.blockViewModel",
+      "kind": "class",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "block.blockViewModel.block",
+      "kind": "method",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "block.blockedProfile.displayName",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "block.blockedProfile.getDisplayName",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "block.blockedProfile.getProfileId",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "search for 'Intrinsics.checkNotNullParameter(individualUnblockActivityViewModel, \"individualUnblockActivityViewModel\");'",
+      "key": "block.blockedProfileViewHolder",
+      "kind": "class",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "block.blockedProfileViewHolder.nameText",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "search for 'Intrinsics.checkNotNullParameter(dataList, \"dataList\");' - typically the last match",
+      "key": "block.blockedProfilesObserver",
+      "kind": "class",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "block.blockedProfilesObserver.target",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "block.blockedProfilesTarget.profileList",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "search for 'SnackbarEvent.i.ERROR, R.string.unblock_individual_sync_blocks_failure, null, new SnackbarEvent'",
+      "key": "block.individualUnblockViewModel",
+      "kind": "class",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "search for '.setValue(new DialogMessage(116, null, 2, null));'",
+      "key": "block.individualUnblockViewModel.unblock",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "search for 'DrawerProfileUiState(showBoostMeButton='",
+      "key": "boost.drawerProfileUiState",
+      "kind": "class",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.boostButtonState",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.isRightNowAvailable",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.roamButtonState",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.showBoostMeButton",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.showDayPassItem",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.showMegaBoost",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.showRNBoostCard",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.fabUiModel",
+      "kind": "readable",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.fabUiModel.isVisible",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.microsDrawerItemStateUnavailable",
+      "kind": "readable",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "search for 'RadarUiModel(boostButton='",
+      "key": "boost.radarUiModel",
+      "kind": "class",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.radarUiModel.boostButton",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.radarUiModel.roamButton",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.rightNowMicrosFabUiModel",
+      "kind": "readable",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.rightNowMicrosFabUiModel.isClickEnabled",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "boost.rightNowMicrosFabUiModel.isFabVisible",
+      "kind": "field",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.browseExploreMapActivity",
+      "kind": "readable",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "search for 'com.grindrapp.android.ui.browse.ServerDrivenCascadeViewModel$onProfileClicked$1'",
+      "key": "browse.onProfileClickedLambda",
+      "kind": "class",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.profileTagCascadeFragment",
+      "kind": "readable",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "search for 'new StringBuilder(\"cascadeClickEvent/position=\");'",
+      "key": "browse.profileTagCascadeFragment.isProfileClickAllowed",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "search for 'ShuffleUiState(isShuffleEnabled='",
+      "key": "browse.shuffleUiState",
+      "kind": "class",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.isDisabledByFavorites",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.isDisabledByRightNow",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.isShuffleTopBarVisible",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.isShuffled",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.isShuffling",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.showShuffleTooltip",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.showShuffleUpsell",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.shuffleUiState.shuffleEnabled",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "search for 'ViewState(isRefreshing='",
+      "key": "browse.viewState",
+      "kind": "class",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.viewState.isRightNowUpsellBannerVisible",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "browse.viewState.shouldShowFloatingRatingBanner",
+      "kind": "field",
+      "owners": [
+        "Disable shuffle"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cacheState",
+      "kind": "readable",
+      "owners": [
+        "Profile details",
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cacheState.getItems",
+      "kind": "method",
+      "owners": [
+        "Profile details",
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cachedProfile",
+      "kind": "readable",
+      "owners": [
+        "Profile details",
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cachedProfile.getIsPartialProfile",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cachedProfile.getProfileId",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cachedProfile.getUpsellType",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cachedProfile.isBoosting",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cachedProfile.isPartialProfile",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "cascade.cachedProfile.profileIdLong",
+      "kind": "field",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "pin-only: matched by substring of a field's type name in code; same class as cascade.cachedProfile",
+      "key": "cascade.cachedProfileSimpleName",
+      "kind": "readable",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.addSavedPhraseRequest.phrase",
+      "kind": "field",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.addSavedPhraseResponse",
+      "kind": "readable",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.chatActivityV2Companion",
+      "kind": "class",
+      "owners": [
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.chatArgs",
+      "kind": "readable",
+      "owners": [
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.chatBottomToolbar",
+      "kind": "readable",
+      "owners": [
+        "Location spoofer"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.chatMessage.content",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.conversationDeleteNotification",
+      "kind": "readable",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "search for '\"com.grindrapp.android.chat.ChatDeleteConversationPlugin\",' and use the outer class",
+      "key": "chat.deleteConversationPlugin",
+      "kind": "class",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "search for 'Deleting conversations'",
+      "key": "chat.deleteConversationPlugin.deleteConversations",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.directConversationMetaData",
+      "kind": "readable",
+      "owners": [
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBody",
+      "kind": "readable",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBody.getDuration",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBody.getUrl",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBody.getViewsRemaining",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBody.mediaId",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBody.url",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBodyUiData",
+      "kind": "readable",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringImageBodyUiData.hasViewsRemaining",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringPhotoStatusResponse",
+      "kind": "readable",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringPhotoStatusResponse.getAvailable",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringPhotoStatusResponse.getTotal",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringVideoBody",
+      "kind": "readable",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringVideoBody.getMaxViews",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringVideoBody.getUrl",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringVideoBody.getViewsRemaining",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringVideoBody.mediaId",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.expiringVideoBody.url",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "search for '(\"chat_read_receipt\", conversationId, null);'",
+      "key": "chat.inboxDeleteConversations",
+      "kind": "class",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "search for '(\"chat_read_receipt\", conversationId, null);'",
+      "key": "chat.inboxDeleteConversations.deleteConversations",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.inboxDeleteConversations.deleteConversations.conversationIds",
+      "kind": "arg",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "search for 'com.grindrapp.android.chat.presentation.viewmodel.IndividualChatNavViewModel', then go to the class mentioned in the invokeSuspend method.",
+      "key": "chat.individualChatNavViewModel",
+      "kind": "class",
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.individualChatNavViewModel.isTalkBefore",
+      "kind": "method",
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.messageContent.body",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.messageContent.recipient",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.messageContent.sender",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "search for '(chatMessageMetaData, \"chatMessageMetaData\")'",
+      "key": "chat.messageHandler",
+      "kind": "class",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.messageHandler.sendMessage",
+      "kind": "method",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.messageHandler.sendMessage.metaData",
+      "kind": "arg",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.messageMetaData.chatMessage",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "search for '\"(Lcom/grindrapp/android/chat/data/datasource/api/model/MessageRateResponseRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;\"' | search for '\"v4/chat/conversation/{conversationId}\"'",
+      "key": "chat.restService",
+      "kind": "class",
+      "owners": [
+        "Chat indicators",
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.restService.addSavedPhrase.request",
+      "kind": "arg",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.restService.deleteSavedPhrase.id",
+      "kind": "arg",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "chat.restService.incrementPhraseFrequency.id",
+      "kind": "arg",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "config.appConfiguration",
+      "kind": "readable",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "config.appConfiguration.appVersion",
+      "kind": "field",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.bannedArgs.code",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.bannedArgs.dialCode",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.bannedArgs.isBanAutomated",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.bannedArgs.mail",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.bannedArgs.message",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.bannedArgs.phoneNumber",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.bannedArgs.subReason",
+      "kind": "arg",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.conversationDeleteNotification.conversationIds",
+      "kind": "arg",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.distanceUiState.hidePreciseDistance",
+      "kind": "arg",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "ctor.homeScreenBottomNavigationUiModel.routes",
+      "kind": "arg",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "search for 'AdvertisingIdClient.Info(\"00000000-0000-0000-0000-000000000000\", true)'",
+      "key": "device.deviceInfo",
+      "kind": "class",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "search for 'public final kotlin.Lazy' in deviceInfo",
+      "key": "device.deviceInfo.deviceInfoLazy",
+      "kind": "field",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "search for 'Settings.Secure.getString(context.getContentResolver(), \"android_id\")' and 'profile_tag_search_history'",
+      "key": "device.utility",
+      "kind": "class",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "search for 'Settings.Secure.getString(context.getContentResolver(), \"android_id\");' in deviceUtility class",
+      "key": "device.utility.androidId",
+      "kind": "method",
+      "owners": [
+        "Ban management"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "featureFlags.flag.getKey",
+      "kind": "method",
+      "owners": [
+        "Feature granting",
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "search for 'implements IsFeatureFlagEnabled {' | search for 'implements IsFeatureFlagEnabled'",
+      "key": "featureFlags.isEnabled",
+      "kind": "class",
+      "owners": [
+        "Feature granting",
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "search for 'Assignment.Flag'",
+      "key": "featureFlags.isEnabled.check",
+      "kind": "method",
+      "owners": [
+        "Feature granting",
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "featureFlags.isEnabled.check.flag",
+      "kind": "arg",
+      "owners": [
+        "Feature granting",
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "pin-only: compared with a navigation route's simple class name in code",
+      "key": "home.bottomNavigationRouteStore",
+      "kind": "readable",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "home.bottomNavigationUiModel",
+      "kind": "readable",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "home.homeActivity",
+      "kind": "readable",
+      "owners": [
+        "Favorites and blocks import"
+      ]
+    },
+    {
+      "hint": "search for:\n???     - 'com.grindrapp.android.ui.home.HomeActivity$showTapsAndViewedMePopup$1$1'\n???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous> (HomeActivity.kt'\n???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous>.<anonymous> (HomeActivity.kt'\n\"Il.w0\" - 'com.grindrapp.android.ui.home.HomeActivity$subscribeForBoostRedeem$1'",
+      "key": "home.tooltipLambda",
+      "kind": "class",
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "search for 'grindr3/'",
+      "key": "http.userAgent",
+      "kind": "class",
+      "owners": [
+        "Disable updates",
+        "core"
+      ]
+    },
+    {
+      "hint": "search for 'getValue().getNameTitleCase()' in userAgent",
+      "key": "http.userAgent.userAgentString",
+      "kind": "method",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "search for 'system settings insufficient for location request, attempting to resolve'",
+      "key": "location.grindrLocationProvider",
+      "kind": "class",
+      "owners": [
+        "Always Online",
+        "Location command",
+        "core"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "location.grindrLocationProvider.lastLocation",
+      "kind": "field",
+      "owners": [
+        "Always Online",
+        "Location command"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.serverNotification",
+      "kind": "readable",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.serverNotification.getNotificationId",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.serverNotification.getPayload",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.serverNotification.getRefValue",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.serverNotification.getStatus",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.serverNotification.getTypeValue",
+      "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketClientImpl",
+      "kind": "readable",
+      "owners": [
+        "Assignments interceptor",
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketClientImpl.authToken",
+      "kind": "field",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketClientImpl.close",
+      "kind": "method",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketClientImpl.close.code",
+      "kind": "arg",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketClientImpl.close.reason",
+      "kind": "arg",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketClientImpl.connect",
+      "kind": "method",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketClientImpl.disconnect",
+      "kind": "method",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketFactory",
+      "kind": "class",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketFactory.create",
+      "kind": "method",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "network.webSocketFactory.create.url",
+      "kind": "arg",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "search for '0L, \"notification_reminder_time\"'",
+      "key": "notifications.reminderManager",
+      "kind": "class",
+      "owners": [
+        "Notification Alerts"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "notifications.reminderManager.showWarning",
+      "kind": "method",
+      "owners": [
+        "Notification Alerts"
+      ]
+    },
+    {
+      "hint": "search for 'app_restart_required'",
+      "key": "paywall.utils",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "paywall.utils.startGlobalChatStore",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "paywall.utils.startGlobalChatStore.startType",
+      "kind": "arg",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "paywall.utils.startGlobalChatStore.upsellType",
+      "kind": "arg",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "paywall.utils.startStoreActivity",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "paywall.utils.startStoreActivity.storeParams",
+      "kind": "arg",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "paywall.utils.startStoreActivity.upsellType",
+      "kind": "arg",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "phrases.phrase",
+      "kind": "readable",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "phrases.phrasesResponse",
+      "kind": "readable",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "search for 'v3/me/prefs'",
+      "key": "phrases.restService",
+      "kind": "class",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "search for ' <= 600000;'",
+      "key": "presence.onlineIndicatorUtils",
+      "kind": "class",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "kind": "method",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
+      "kind": "arg",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "search for 'R.string.profile_time_online_minutes_ago'",
+      "key": "presence.profileUtilsV2",
+      "kind": "readable",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "presence.profileUtilsV2.onlineText",
+      "kind": "method",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "presence.profileUtilsV2.onlineText.onlineUntilThreshold",
+      "kind": "arg",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.approximateDistance",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.displayName",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.distance",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.foundViaRoam",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.getDisplayName",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.getDistance",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.getLastSeenText",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isFavorite",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isFromViewedMe",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isJwtBoosting",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isNew",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isRoaming",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isTeleporting",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isTopPick",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.isVisiting",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.lastSeenText",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.onlineNow",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.barProfile.profileId",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.distanceUtils",
+      "kind": "readable",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.distanceUtils.formatDistance",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.distanceUtils.formatDistance.distance",
+      "kind": "arg",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.distanceUtils.formatDistance.isAbbreviated",
+      "kind": "arg",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.distanceUtils.formatDistance.isFeet",
+      "kind": "arg",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profile",
+      "kind": "readable",
+      "owners": [
+        "Enable unlimited",
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profile.component60",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profile.getProfileId",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profile.isBlockable",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profile.setLocalUpdatedTime",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profile.setProfileId",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profile.setRemoteUpdatedTime",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileBarBinding.displayName",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileBarView",
+      "kind": "readable",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileBarView.binding",
+      "kind": "field",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileBarView.setProfile",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileBarView.setProfile.profile",
+      "kind": "arg",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileRepo",
+      "kind": "readable",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow.profileIds",
+      "kind": "arg",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileType",
+      "kind": "readable",
+      "owners": [
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileType.favorites",
+      "kind": "field",
+      "owners": [
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewBinding.toolbar",
+      "kind": "field",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewHolder.binding",
+      "kind": "field",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "search for 'com.grindrapp.android.ui.profileV2.ProfileViewHolder$onBind$3'",
+      "key": "profile.profileViewHolderBinder",
+      "kind": "class",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewHolderBinder.bind",
+      "kind": "method",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewHolderBinder.bind.holder",
+      "kind": "arg",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewHolderBinder.bind.profileId",
+      "kind": "arg",
+      "owners": [
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewState",
+      "kind": "readable",
+      "owners": [
+        "Enable unlimited",
+        "Profile details",
+        "Unlock Explorer"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewState.getHeight",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewState.getShouldLockQuickbar",
+      "kind": "method",
+      "owners": [
+        "Unlock Explorer"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewState.getWeight",
+      "kind": "method",
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewState.isChatPaywalled",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileWithPhoto",
+      "kind": "readable",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileWithPhoto.getProfile",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profilesActivityCompanion",
+      "kind": "class",
+      "owners": [
+        "Profile command",
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.referrerType",
+      "kind": "readable",
+      "owners": [
+        "Profile command",
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.referrerType.notification",
+      "kind": "field",
+      "owners": [
+        "Profile command",
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.referrerType.unifiedCascade",
+      "kind": "field",
+      "owners": [
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.restService",
+      "kind": "readable",
+      "owners": [
+        "Profile views"
+      ]
+    },
+    {
+      "hint": "search for '\"Fail(failValue=\"'",
+      "key": "retrofit.result.fail",
+      "kind": "class",
+      "owners": [
+        "Ban management",
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "retrofit.result.fail.value",
+      "kind": "field",
+      "owners": [
+        "Ban management",
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "search for 'Success(successValue=' | search for '\"Success(successValue=\"'",
+      "key": "retrofit.result.success",
+      "kind": "class",
+      "owners": [
+        "Chat indicators",
+        "Local saved phrases",
+        "Profile views",
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "retrofit.result.success.value",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "search RefreshSessionUseCases.Param.JoinPreviousOrRun",
+      "key": "session.refreshSessionParamJoinPreviousOrRun",
+      "kind": "class",
+      "owners": [
+        "Flush session"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "session.refreshSessionUseCases",
+      "kind": "class",
+      "owners": [
+        "Flush session"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "session.refreshSessionUseCases.execute",
+      "kind": "method",
+      "owners": [
+        "Flush session"
+      ]
+    },
+    {
+      "hint": "search for 'UiState(distanceVisibility='",
+      "key": "settings.distanceUiState",
+      "kind": "class",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "store.upsellBottomBarView",
+      "kind": "readable",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "store.upsellBottomBarView.show",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "store.upsellBottomBarView.show.view",
+      "kind": "arg",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "taps.tap",
+      "kind": "readable",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "taps.tap.isViewable",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "taps.tapsInboxEntity",
+      "kind": "readable",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "taps.tapsInboxEntity.isViewable",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.fyberNetwork",
+      "kind": "class",
+      "owners": [
+        "Disable analytics"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.fyberNetwork.send",
+      "kind": "method",
+      "owners": [
+        "Disable analytics"
+      ]
+    },
+    {
+      "hint": "search for 'requestUpdateInfo(%s)'",
+      "key": "thirdParty.playCoreAppUpdateService",
+      "kind": "class",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.playCoreAppUpdateService.requestUpdateInfo",
+      "kind": "method",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.safeDkBackgroundListener.onForeground",
+      "kind": "method",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.safeDkLifecycleManager",
+      "kind": "class",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.safeDkLifecycleManager.identifyBackground",
+      "kind": "method",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.safeDkLifecycleManager.isBackgroundFlag",
+      "kind": "field",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.safeDkLifecycleManager.setBackground",
+      "kind": "method",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "thirdParty.safeDkLifecycleManager.setBackground.isBackground",
+      "kind": "arg",
+      "owners": [
+        "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "search for 'Uri.parse(\"market://details?id=com.grindrapp.android\");'",
+      "key": "update.appUpgradeManager",
+      "kind": "class",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "search for '.setMessage(R.string.deprecation_message);'",
+      "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
+      "kind": "method",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "upsell.inserts",
+      "kind": "readable",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "upsell.inserts.getMpuFree",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "upsell.inserts.getMpuXtra",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "upsell.upsellsV8",
+      "kind": "readable",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "upsell.upsellsV8.getMpuFree",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "upsell.upsellsV8.getMpuXtra",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "usersession.feature",
+      "kind": "readable",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "usersession.feature.isGranted",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "search for 'com.grindrapp.android.storage.UserSessionImpl$1'",
+      "key": "usersession.userSession",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited",
+        "core"
+      ]
+    },
+    {
+      "hint": "search for a one line method that returns a StateFlow<String> in userSession",
+      "key": "usersession.userSession.authTokenFlow",
+      "kind": "method",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "search for 'getJwt().length() > 0 &&' in userSession",
+      "key": "usersession.userSession.isLoggedIn",
+      "kind": "method",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "search for one line method returning an string in userSession | search for path_segment_encode_set_uri in userSession",
+      "key": "usersession.userSession.rolesString",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited",
+        "core"
+      ]
+    },
+    {
+      "hint": "search for 'Intrinsics.checkNotNullParameter(roles, \"roles\");' in userSession",
+      "key": "usersession.userSession.rolesUpdated",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "usersession.userSession.rolesUpdated.roles",
+      "kind": "arg",
+      "owners": [
+        "Enable unlimited"
+      ]
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,2578 @@
+{
+  "entries": {
+    "ads.chatInterstitialsCollector": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "mo.b1$a",
+      "via": "manual"
+    },
+    "ads.interstitialEventNoInterstitialCreated": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "NoInterstitialCreated",
+      "via": "manual"
+    },
+    "ads.interstitialEventOnInterstitialDismissed": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "OnInterstitialDismissed",
+      "via": "manual"
+    },
+    "ads.persistentBannerContainer": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "nb.d",
+      "via": "manual"
+    },
+    "ads.persistentBannerContainer.bind": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "ads.persistentBannerContainer.bind.rootView": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "ageVerification.ageVerificationActivity": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ageverification.presentation.ui.AgeVerificationActivity",
+      "via": "manual"
+    },
+    "albums.album": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.model.Album",
+      "via": "manual"
+    },
+    "albums.album.albumId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumId",
+      "via": "manual"
+    },
+    "albums.album.albumName": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumName",
+      "via": "manual"
+    },
+    "albums.album.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumViewable",
+      "via": "manual"
+    },
+    "albums.album.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "content",
+      "via": "manual"
+    },
+    "albums.album.createdAt": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "createdAt",
+      "via": "manual"
+    },
+    "albums.album.getAlbumViewable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getAlbumViewable",
+      "via": "manual"
+    },
+    "albums.album.isValid": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isValid",
+      "via": "manual"
+    },
+    "albums.album.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "profileId",
+      "via": "manual"
+    },
+    "albums.album.updatedAt": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "updatedAt",
+      "via": "manual"
+    },
+    "albums.album.viewableUntil": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "viewableUntil",
+      "via": "manual"
+    },
+    "albums.albumBody": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.data.model.messagebody.AlbumBody",
+      "via": "manual"
+    },
+    "albums.albumBody.getIsViewable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getIsViewable",
+      "via": "manual"
+    },
+    "albums.albumBody.isViewable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isViewable",
+      "via": "manual"
+    },
+    "albums.albumBody.isViewableField": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isViewable",
+      "via": "manual"
+    },
+    "albums.albumBodyUiData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.presentation.model.BodyUiData$AlbumBodyUiData",
+      "via": "manual"
+    },
+    "albums.albumBodyUiData.isViewable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isViewable",
+      "via": "manual"
+    },
+    "albums.albumBrief": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.albums.AlbumBrief",
+      "via": "manual"
+    },
+    "albums.albumBrief.albumId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumId",
+      "via": "manual"
+    },
+    "albums.albumBrief.albumName": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumName",
+      "via": "manual"
+    },
+    "albums.albumBrief.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "content",
+      "via": "manual"
+    },
+    "albums.albumBrief.createdAt": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "createdAt",
+      "via": "manual"
+    },
+    "albums.albumBrief.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "profileId",
+      "via": "manual"
+    },
+    "albums.albumBrief.updatedAt": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "updatedAt",
+      "via": "manual"
+    },
+    "albums.albumClickEvent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.ui.model.AlbumClickEvent",
+      "via": "manual"
+    },
+    "albums.albumClickEvent.isViewable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isViewable",
+      "via": "manual"
+    },
+    "albums.albumContentItem": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.model.AlbumContent",
+      "via": "manual"
+    },
+    "albums.albumContentItem.contentId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "contentId",
+      "via": "manual"
+    },
+    "albums.albumContentItem.contentType": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "contentType",
+      "via": "manual"
+    },
+    "albums.albumContentItem.coverUrl": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "coverUrl",
+      "via": "manual"
+    },
+    "albums.albumContentItem.remainingViews": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "remainingViews",
+      "via": "manual"
+    },
+    "albums.albumContentItem.thumbUrl": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "thumbUrl",
+      "via": "manual"
+    },
+    "albums.albumContentItem.url": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "url",
+      "via": "manual"
+    },
+    "albums.albumsList": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.AlbumsList",
+      "via": "manual"
+    },
+    "albums.albumsList.albums": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albums",
+      "via": "manual"
+    },
+    "albums.dataAlbum": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.data.model.Album",
+      "via": "manual"
+    },
+    "albums.dataAlbum.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumViewable",
+      "via": "manual"
+    },
+    "albums.filteredSpankBankAlbumContent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.FilteredSpankBankAlbumContent",
+      "via": "manual"
+    },
+    "albums.filteredSpankBankAlbumContent.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumViewable",
+      "via": "manual"
+    },
+    "albums.freshContent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.data.model.fresh.FreshContent",
+      "via": "manual"
+    },
+    "albums.freshContent.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumViewable",
+      "via": "manual"
+    },
+    "albums.freshData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.domain.model.FreshData",
+      "via": "manual"
+    },
+    "albums.freshData.paywallStatus": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "paywallStatus",
+      "via": "manual"
+    },
+    "albums.freshFeedContent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.data.model.fresh.FreshFeedContent",
+      "via": "manual"
+    },
+    "albums.freshFeedContent.paywallStatus": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "paywallStatus",
+      "via": "manual"
+    },
+    "albums.freshPaywallStatusData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.data.model.fresh.FreshPaywallStatus",
+      "via": "manual"
+    },
+    "albums.freshPaywallStatusData.allow": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "Allow",
+      "via": "manual"
+    },
+    "albums.freshPaywallStatusDomain": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.domain.model.FreshPaywallStatus",
+      "via": "manual"
+    },
+    "albums.freshPaywallStatusDomain.unlocked": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "Unlocked",
+      "via": "manual"
+    },
+    "albums.fullScreenUiState": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.FullScreenUiState",
+      "via": "manual"
+    },
+    "albums.fullScreenUiState.getContentToPaywall": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getContentToPaywall",
+      "via": "manual"
+    },
+    "albums.onFreshItemClicked": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.presentation.model.fresh.FreshCarouselEvent$OnFreshItemClicked",
+      "via": "manual"
+    },
+    "albums.onFreshItemClicked.isLocked": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isLocked",
+      "via": "manual"
+    },
+    "albums.paywalledAlbum.getAlbumId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getAlbumId",
+      "via": "manual"
+    },
+    "albums.paywalledAlbum.getPaywallUrls": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getPaywallUrls",
+      "via": "manual"
+    },
+    "albums.service": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "tk.a",
+      "via": "manual"
+    },
+    "albums.service.getAlbum.albumId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "albums.service.getAlbumsShares.profileId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "albums.service.removeAlbumShares.albumId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "albums.service.viewAlbum.albumId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "albums.sharedAlbumsBrief": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.albums.SharedAlbumsBrief",
+      "via": "manual"
+    },
+    "albums.sharedAlbumsBrief.albums": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albums",
+      "via": "manual"
+    },
+    "albums.spankBankAlbum": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbum",
+      "via": "manual"
+    },
+    "albums.spankBankAlbum.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumViewable",
+      "via": "manual"
+    },
+    "albums.spankBankAlbum.expiresAt": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "expiresAt",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumContent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContent",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumContent.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "albumViewable",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumContentType": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContentType",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumContentType.albumImage": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "AlbumImage",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumContentType.albumMp4Video": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "AlbumMp4Video",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumForProfileResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumForProfileResponse",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumForProfileResponse.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "content",
+      "via": "manual"
+    },
+    "albums.spankBankAlbumForProfileResponse.paywalledAlbums": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "paywalledAlbums",
+      "via": "manual"
+    },
+    "androidx.alertDialogBuilder.params": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "P",
+      "via": "manual"
+    },
+    "auth.loginEmailRequest": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "LoginEmailRequest",
+      "via": "manual"
+    },
+    "auth.loginFailValue.errorBody": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "auth.service": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "sk.g",
+      "via": "manual"
+    },
+    "auth.service.loginEmail.request": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "ban.bannedArgs": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "xk.a",
+      "via": "manual"
+    },
+    "ban.bannedFragment": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.account.banned.BannedFragment",
+      "via": "manual"
+    },
+    "binding.cascadeFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.browse.CascadeFragment$b",
+      "via": "manual"
+    },
+    "binding.drawerProfileFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.drawer.DrawerProfileFragment$e",
+      "via": "manual"
+    },
+    "binding.homeActivity": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.home.HomeActivity$g",
+      "via": "manual"
+    },
+    "binding.profileTagCascadeFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment$b",
+      "via": "manual"
+    },
+    "binding.radarFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.radar.presentation.ui.RadarFragment$c",
+      "via": "manual"
+    },
+    "block.blockViewModel": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "gc0.b",
+      "via": "manual"
+    },
+    "block.blockViewModel.block": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "R",
+      "via": "manual"
+    },
+    "block.blockedProfile.displayName": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "displayName",
+      "via": "manual"
+    },
+    "block.blockedProfile.getDisplayName": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getDisplayName",
+      "via": "manual"
+    },
+    "block.blockedProfile.getProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getProfileId",
+      "via": "manual"
+    },
+    "block.blockedProfileViewHolder": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "vb0.m0$c",
+      "via": "manual"
+    },
+    "block.blockedProfileViewHolder.nameText": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "block.blockedProfilesObserver": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "ze0.n",
+      "via": "manual"
+    },
+    "block.blockedProfilesObserver.target": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "block.blockedProfilesTarget.profileList": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "o",
+      "via": "manual"
+    },
+    "block.individualUnblockViewModel": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "vb0.w",
+      "via": "manual"
+    },
+    "block.individualUnblockViewModel.unblock": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "T",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "sc0.j$a",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.boostButtonState": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.isRightNowAvailable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "t",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.roamButtonState": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "f",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.showBoostMeButton": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.showDayPassItem": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "i",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.showMegaBoost": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "v",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.showRNBoostCard": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "manual"
+    },
+    "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "j",
+      "via": "manual"
+    },
+    "boost.fabUiModel": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.boost2.presentation.model.FabUiModel",
+      "via": "manual"
+    },
+    "boost.fabUiModel.isVisible": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isVisible",
+      "via": "manual"
+    },
+    "boost.microsDrawerItemStateUnavailable": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.drawer.model.MicrosDrawerItemState$Unavailable",
+      "via": "manual"
+    },
+    "boost.radarUiModel": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "r50.a$a",
+      "via": "manual"
+    },
+    "boost.radarUiModel.boostButton": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "boost.radarUiModel.roamButton": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "boost.rightNowMicrosFabUiModel": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.rightnow.presentation.model.RightNowMicrosFabUiModel",
+      "via": "manual"
+    },
+    "boost.rightNowMicrosFabUiModel.isBoostFabVisible": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isBoostFabVisible",
+      "via": "manual"
+    },
+    "boost.rightNowMicrosFabUiModel.isClickEnabled": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isClickEnabled",
+      "via": "manual"
+    },
+    "boost.rightNowMicrosFabUiModel.isFabVisible": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isFabVisible",
+      "via": "manual"
+    },
+    "browse.browseExploreMapActivity": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.browse.BrowseExploreMapActivity",
+      "via": "manual"
+    },
+    "browse.onProfileClickedLambda": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.browse.e0",
+      "via": "manual"
+    },
+    "browse.profileTagCascadeFragment": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment",
+      "via": "manual"
+    },
+    "browse.profileTagCascadeFragment.isProfileClickAllowed": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "R",
+      "via": "manual"
+    },
+    "browse.shuffleUiState": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.browse.v$g",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.isDisabledByFavorites": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "h",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.isDisabledByRightNow": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "i",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.isShuffleTopBarVisible": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "f",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.isShuffled": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.isShuffling": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "j",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.showShuffleTooltip": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.showShuffleUpsell": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "g",
+      "via": "manual"
+    },
+    "browse.shuffleUiState.shuffleEnabled": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "browse.viewState": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.browse.v$j",
+      "via": "manual"
+    },
+    "browse.viewState.isRightNowUpsellBannerVisible": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "browse.viewState.shouldShowFloatingRatingBanner": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "manual"
+    },
+    "cascade.cacheState": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCacheState",
+      "via": "manual"
+    },
+    "cascade.cacheState.getItems": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getItems",
+      "via": "manual"
+    },
+    "cascade.cachedProfile": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile",
+      "via": "manual"
+    },
+    "cascade.cachedProfile.getIsPartialProfile": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getIsPartialProfile",
+      "via": "manual"
+    },
+    "cascade.cachedProfile.getProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getProfileId",
+      "via": "manual"
+    },
+    "cascade.cachedProfile.getUpsellType": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getUpsellType",
+      "via": "manual"
+    },
+    "cascade.cachedProfile.isBoosting": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isBoosting",
+      "via": "manual"
+    },
+    "cascade.cachedProfile.isPartialProfile": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isPartialProfile",
+      "via": "manual"
+    },
+    "cascade.cachedProfile.profileIdLong": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "profileIdLong",
+      "via": "manual"
+    },
+    "cascade.cachedProfileSimpleName": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "ServerDrivenCascadeCachedProfile",
+      "via": "manual"
+    },
+    "chat.addSavedPhraseRequest.phrase": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "phrase",
+      "via": "manual"
+    },
+    "chat.addSavedPhraseResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.api.model.AddSavedPhraseResponse",
+      "via": "manual"
+    },
+    "chat.chatActivityV2Companion": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.presentation.ui.ChatActivityV2$a",
+      "via": "manual"
+    },
+    "chat.chatArgs": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.args.ChatArgs",
+      "via": "manual"
+    },
+    "chat.chatBottomToolbar": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.presentation.ui.view.ChatBottomToolbar",
+      "via": "manual"
+    },
+    "chat.chatMessage.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "content",
+      "via": "manual"
+    },
+    "chat.conversationDeleteNotification": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.model.ConversationDeleteNotification",
+      "via": "manual"
+    },
+    "chat.deleteConversationPlugin": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "tn.c",
+      "via": "manual"
+    },
+    "chat.deleteConversationPlugin.deleteConversations": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "chat.directConversationMetaData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.model.DirectConversationMetaData",
+      "via": "manual"
+    },
+    "chat.expiringImageBody": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.data.model.messagebody.ExpiringImageBody",
+      "via": "manual"
+    },
+    "chat.expiringImageBody.getDuration": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getDuration",
+      "via": "manual"
+    },
+    "chat.expiringImageBody.getUrl": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getUrl",
+      "via": "manual"
+    },
+    "chat.expiringImageBody.getViewsRemaining": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getViewsRemaining",
+      "via": "manual"
+    },
+    "chat.expiringImageBody.mediaId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "mediaId",
+      "via": "manual"
+    },
+    "chat.expiringImageBody.url": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "url",
+      "via": "manual"
+    },
+    "chat.expiringImageBodyUiData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.presentation.model.BodyUiData$ExpiringImageBodyUiData",
+      "via": "manual"
+    },
+    "chat.expiringImageBodyUiData.hasViewsRemaining": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "hasViewsRemaining",
+      "via": "manual"
+    },
+    "chat.expiringPhotoStatusResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoStatusResponse",
+      "via": "manual"
+    },
+    "chat.expiringPhotoStatusResponse.getAvailable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getAvailable",
+      "via": "manual"
+    },
+    "chat.expiringPhotoStatusResponse.getTotal": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getTotal",
+      "via": "manual"
+    },
+    "chat.expiringVideoBody": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.data.model.messagebody.ExpiringVideoBody",
+      "via": "manual"
+    },
+    "chat.expiringVideoBody.getMaxViews": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getMaxViews",
+      "via": "manual"
+    },
+    "chat.expiringVideoBody.getUrl": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getUrl",
+      "via": "manual"
+    },
+    "chat.expiringVideoBody.getViewsRemaining": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getViewsRemaining",
+      "via": "manual"
+    },
+    "chat.expiringVideoBody.mediaId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "mediaId",
+      "via": "manual"
+    },
+    "chat.expiringVideoBody.url": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "url",
+      "via": "manual"
+    },
+    "chat.inboxDeleteConversations": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "yx.c",
+      "via": "manual"
+    },
+    "chat.inboxDeleteConversations.deleteConversations": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "chat.inboxDeleteConversations.deleteConversations.conversationIds": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "chat.individualChatNavViewModel": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "to.p1",
+      "via": "manual"
+    },
+    "chat.individualChatNavViewModel.isTalkBefore": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "P",
+      "via": "manual"
+    },
+    "chat.messageContent.body": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "body",
+      "via": "manual"
+    },
+    "chat.messageContent.recipient": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "recipient",
+      "via": "manual"
+    },
+    "chat.messageContent.sender": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "sender",
+      "via": "manual"
+    },
+    "chat.messageHandler": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "fo.k",
+      "via": "manual"
+    },
+    "chat.messageHandler.sendMessage": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "l",
+      "via": "manual"
+    },
+    "chat.messageHandler.sendMessage.metaData": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "chat.messageMetaData.chatMessage": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "chatMessage",
+      "via": "manual"
+    },
+    "chat.restService": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "vn.a",
+      "via": "manual"
+    },
+    "chat.restService.addSavedPhrase.request": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "chat.restService.deleteSavedPhrase.id": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "chat.restService.incrementPhraseFrequency.id": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "config.appConfiguration": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.platform.config.AppConfiguration",
+      "via": "manual"
+    },
+    "config.appConfiguration.appVersion": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "manual"
+    },
+    "ctor.bannedArgs.code": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "ctor.bannedArgs.dialCode": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "4",
+      "via": "manual"
+    },
+    "ctor.bannedArgs.isBanAutomated": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "5",
+      "via": "manual"
+    },
+    "ctor.bannedArgs.mail": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "2",
+      "via": "manual"
+    },
+    "ctor.bannedArgs.message": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "ctor.bannedArgs.phoneNumber": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "3",
+      "via": "manual"
+    },
+    "ctor.bannedArgs.subReason": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "6",
+      "via": "manual"
+    },
+    "ctor.conversationDeleteNotification.conversationIds": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "ctor.distanceUiState.hidePreciseDistance": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "4",
+      "via": "manual"
+    },
+    "ctor.homeScreenBottomNavigationUiModel.routes": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "2",
+      "via": "manual"
+    },
+    "device.deviceInfo": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "ek.y",
+      "via": "manual"
+    },
+    "device.deviceInfo.deviceInfoLazy": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "manual"
+    },
+    "device.utility": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "w80.m",
+      "via": "manual"
+    },
+    "device.utility.androidId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "h",
+      "via": "manual"
+    },
+    "featureFlags.flag.getKey": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getKey",
+      "via": "manual"
+    },
+    "featureFlags.isEnabled": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "q30.f",
+      "via": "manual"
+    },
+    "featureFlags.isEnabled.check": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "featureFlags.isEnabled.check.flag": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "home.bottomNavigationRouteStore": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "Store",
+      "via": "manual"
+    },
+    "home.bottomNavigationUiModel": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.home.presentation.model.HomeScreenBottomNavigationUiModel",
+      "via": "manual"
+    },
+    "home.homeActivity": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.home.HomeActivity",
+      "via": "manual"
+    },
+    "home.tooltipLambda": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "cd0.j2",
+      "via": "manual"
+    },
+    "http.userAgent": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "as.r",
+      "via": "manual"
+    },
+    "http.userAgent.userAgentString": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "location.grindrLocationProvider": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "nz.e",
+      "via": "manual"
+    },
+    "location.grindrLocationProvider.lastLocation": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "manual"
+    },
+    "network.serverNotification": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification",
+      "via": "manual"
+    },
+    "network.serverNotification.getNotificationId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getNotificationId",
+      "via": "manual"
+    },
+    "network.serverNotification.getPayload": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getPayload",
+      "via": "manual"
+    },
+    "network.serverNotification.getRefValue": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getRefValue",
+      "via": "manual"
+    },
+    "network.serverNotification.getStatus": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getStatus",
+      "via": "manual"
+    },
+    "network.serverNotification.getTypeValue": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getTypeValue",
+      "via": "manual"
+    },
+    "network.webSocketClientImpl": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.websocket.WebSocketClientImpl",
+      "via": "manual"
+    },
+    "network.webSocketClientImpl.authToken": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "manual"
+    },
+    "network.webSocketClientImpl.close": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "d",
+      "via": "manual"
+    },
+    "network.webSocketClientImpl.close.code": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "network.webSocketClientImpl.close.reason": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "network.webSocketClientImpl.connect": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "network.webSocketClientImpl.disconnect": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "disconnect",
+      "via": "manual"
+    },
+    "network.webSocketFactory": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "Ab.p",
+      "via": "manual"
+    },
+    "network.webSocketFactory.create": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "network.webSocketFactory.create.url": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "notifications.reminderManager": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "cy.g",
+      "via": "manual"
+    },
+    "notifications.reminderManager.showWarning": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "paywall.utils": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "x90.e",
+      "via": "manual"
+    },
+    "paywall.utils.startGlobalChatStore": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "d",
+      "via": "manual"
+    },
+    "paywall.utils.startGlobalChatStore.startType": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "paywall.utils.startGlobalChatStore.upsellType": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "2",
+      "via": "manual"
+    },
+    "paywall.utils.startStoreActivity": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "h",
+      "via": "manual"
+    },
+    "paywall.utils.startStoreActivity.storeParams": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "paywall.utils.startStoreActivity.upsellType": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "2",
+      "via": "manual"
+    },
+    "phrases.phrase": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.model.Phrase",
+      "via": "manual"
+    },
+    "phrases.phrasesResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.PhrasesResponse",
+      "via": "manual"
+    },
+    "phrases.restService": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "sk.j",
+      "via": "manual"
+    },
+    "presence.onlineIndicatorUtils": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "nf0.u1",
+      "via": "manual"
+    },
+    "presence.onlineIndicatorUtils.shouldShowOnlineIndicator": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "presence.profileUtilsV2": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.utils.ProfileUtilsV2",
+      "via": "manual"
+    },
+    "presence.profileUtilsV2.onlineText": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "presence.profileUtilsV2.onlineText.onlineUntilThreshold": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "profile.barProfile.approximateDistance": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "approximateDistance",
+      "via": "manual"
+    },
+    "profile.barProfile.displayName": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "displayName",
+      "via": "manual"
+    },
+    "profile.barProfile.distance": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "distance",
+      "via": "manual"
+    },
+    "profile.barProfile.foundViaRoam": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "foundViaRoam",
+      "via": "manual"
+    },
+    "profile.barProfile.getDisplayName": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getDisplayName",
+      "via": "manual"
+    },
+    "profile.barProfile.getDistance": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getDistance",
+      "via": "manual"
+    },
+    "profile.barProfile.getLastSeenText": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getLastSeenText",
+      "via": "manual"
+    },
+    "profile.barProfile.isFavorite": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isFavorite",
+      "via": "manual"
+    },
+    "profile.barProfile.isFromViewedMe": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isFromViewedMe",
+      "via": "manual"
+    },
+    "profile.barProfile.isJwtBoosting": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isJwtBoosting",
+      "via": "manual"
+    },
+    "profile.barProfile.isNew": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isNew",
+      "via": "manual"
+    },
+    "profile.barProfile.isRoaming": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isRoaming",
+      "via": "manual"
+    },
+    "profile.barProfile.isTeleporting": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isTeleporting",
+      "via": "manual"
+    },
+    "profile.barProfile.isTopPick": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isTopPick",
+      "via": "manual"
+    },
+    "profile.barProfile.isVisiting": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "isVisiting",
+      "via": "manual"
+    },
+    "profile.barProfile.lastSeenText": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "lastSeenText",
+      "via": "manual"
+    },
+    "profile.barProfile.onlineNow": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "onlineNow",
+      "via": "manual"
+    },
+    "profile.barProfile.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "profileId",
+      "via": "manual"
+    },
+    "profile.distanceUtils": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.utils.DistanceUtils",
+      "via": "manual"
+    },
+    "profile.distanceUtils.formatDistance": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "c",
+      "via": "manual"
+    },
+    "profile.distanceUtils.formatDistance.distance": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "profile.distanceUtils.formatDistance.isAbbreviated": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "profile.distanceUtils.formatDistance.isFeet": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "2",
+      "via": "manual"
+    },
+    "profile.profile": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.model.Profile",
+      "via": "manual"
+    },
+    "profile.profile.component60": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "component60",
+      "via": "manual"
+    },
+    "profile.profile.getProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getProfileId",
+      "via": "manual"
+    },
+    "profile.profile.isBlockable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isBlockable",
+      "via": "manual"
+    },
+    "profile.profile.setLocalUpdatedTime": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "setLocalUpdatedTime",
+      "via": "manual"
+    },
+    "profile.profile.setProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "setProfileId",
+      "via": "manual"
+    },
+    "profile.profile.setRemoteUpdatedTime": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "setRemoteUpdatedTime",
+      "via": "manual"
+    },
+    "profile.profileBarBinding.displayName": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "manual"
+    },
+    "profile.profileBarView": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.ProfileBarView",
+      "via": "manual"
+    },
+    "profile.profileBarView.binding": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "manual"
+    },
+    "profile.profileBarView.setProfile": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "setProfile",
+      "via": "manual"
+    },
+    "profile.profileBarView.setProfile.profile": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "profile.profileRepo": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.repository.ProfileRepo",
+      "via": "manual"
+    },
+    "profile.profileRepo.getProfilesWithPhotosFlow": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getProfilesWithPhotosFlow",
+      "via": "manual"
+    },
+    "profile.profileRepo.getProfilesWithPhotosFlow.profileIds": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "profile.profileType": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.model.ProfileType",
+      "via": "manual"
+    },
+    "profile.profileType.favorites": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "FAVORITES",
+      "via": "manual"
+    },
+    "profile.profileViewBinding.toolbar": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "p",
+      "via": "manual"
+    },
+    "profile.profileViewHolder.binding": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "profile.profileViewHolderBinder": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.g",
+      "via": "manual"
+    },
+    "profile.profileViewHolderBinder.bind": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "y",
+      "via": "manual"
+    },
+    "profile.profileViewHolderBinder.bind.holder": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "profile.profileViewHolderBinder.bind.profileId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "profile.profileViewState": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.model.ProfileViewState",
+      "via": "manual"
+    },
+    "profile.profileViewState.getHeight": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getHeight",
+      "via": "manual"
+    },
+    "profile.profileViewState.getShouldLockQuickbar": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getShouldLockQuickbar",
+      "via": "manual"
+    },
+    "profile.profileViewState.getWeight": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getWeight",
+      "via": "manual"
+    },
+    "profile.profileViewState.isChatPaywalled": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isChatPaywalled",
+      "via": "manual"
+    },
+    "profile.profileWithPhoto": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.pojo.ProfileWithPhoto",
+      "via": "manual"
+    },
+    "profile.profileWithPhoto.getProfile": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getProfile",
+      "via": "manual"
+    },
+    "profile.profilesActivityCompanion": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.ProfilesActivity$a",
+      "via": "manual"
+    },
+    "profile.referrerType": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.profile.domain.ReferrerType",
+      "via": "manual"
+    },
+    "profile.referrerType.notification": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "NOTIFICATION",
+      "via": "manual"
+    },
+    "profile.referrerType.unifiedCascade": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "UNIFIED_CASCADE",
+      "via": "manual"
+    },
+    "profile.restService": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.api.ProfileRestService",
+      "via": "manual"
+    },
+    "retrofit.result.fail": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "g10.a$a",
+      "via": "manual"
+    },
+    "retrofit.result.fail.value": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "retrofit.result.success": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "g10.a$b",
+      "via": "manual"
+    },
+    "retrofit.result.success.value": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "session.refreshSessionParamJoinPreviousOrRun": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "rz.o3$a$b",
+      "via": "manual"
+    },
+    "session.refreshSessionUseCases": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "rz.o3",
+      "via": "manual"
+    },
+    "session.refreshSessionUseCases.execute": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "settings.distanceUiState": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.settings.distance.a$e",
+      "via": "manual"
+    },
+    "store.upsellBottomBarView": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.storeV2.UpsellBottomBarView",
+      "via": "manual"
+    },
+    "store.upsellBottomBarView.show": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "store.upsellBottomBarView.show.view": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "taps.tap": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.taps.model.Tap",
+      "via": "manual"
+    },
+    "taps.tap.isViewable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isViewable",
+      "via": "manual"
+    },
+    "taps.tapsInboxEntity": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.taps.data.model.TapsInboxEntity",
+      "via": "manual"
+    },
+    "taps.tapsInboxEntity.isViewable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isViewable",
+      "via": "manual"
+    },
+    "thirdParty.fyberNetwork": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.fyber.inneractive.sdk.network.i",
+      "via": "manual"
+    },
+    "thirdParty.fyberNetwork.send": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "thirdParty.playCoreAppUpdateService": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.google.android.play.core.appupdate.zzm",
+      "via": "manual"
+    },
+    "thirdParty.playCoreAppUpdateService.requestUpdateInfo": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "zza",
+      "via": "manual"
+    },
+    "thirdParty.safeDkBackgroundListener.onForeground": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "h",
+      "via": "manual"
+    },
+    "thirdParty.safeDkLifecycleManager": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.safedk.android.internal.b",
+      "via": "manual"
+    },
+    "thirdParty.safeDkLifecycleManager.identifyBackground": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "thirdParty.safeDkLifecycleManager.isBackgroundFlag": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "g",
+      "via": "manual"
+    },
+    "thirdParty.safeDkLifecycleManager.setBackground": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "thirdParty.safeDkLifecycleManager.setBackground.isBackground": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "update.appUpgradeManager": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "rz.v",
+      "via": "manual"
+    },
+    "update.appUpgradeManager.showDeprecatedVersionDialog": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "manual"
+    },
+    "upsell.inserts": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.Inserts",
+      "via": "manual"
+    },
+    "upsell.inserts.getMpuFree": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getMpuFree",
+      "via": "manual"
+    },
+    "upsell.inserts.getMpuXtra": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getMpuXtra",
+      "via": "manual"
+    },
+    "upsell.upsellsV8": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.UpsellsV8",
+      "via": "manual"
+    },
+    "upsell.upsellsV8.getMpuFree": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getMpuFree",
+      "via": "manual"
+    },
+    "upsell.upsellsV8.getMpuXtra": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getMpuXtra",
+      "via": "manual"
+    },
+    "usersession.feature": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.usersession.model.Feature",
+      "via": "manual"
+    },
+    "usersession.feature.isGranted": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isGranted",
+      "via": "manual"
+    },
+    "usersession.userSession": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.usersession.b",
+      "via": "manual"
+    },
+    "usersession.userSession.authTokenFlow": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "w",
+      "via": "manual"
+    },
+    "usersession.userSession.isLoggedIn": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "q",
+      "via": "manual"
+    },
+    "usersession.userSession.rolesString": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "D",
+      "via": "manual"
+    },
+    "usersession.userSession.rolesUpdated": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "W",
+      "via": "manual"
+    },
+    "usersession.userSession.rolesUpdated.roles": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    }
+  },
+  "features": {
+    "Always Online": [
+      "location.grindrLocationProvider",
+      "location.grindrLocationProvider.lastLocation"
+    ],
+    "Anti Block": [
+      "block.individualUnblockViewModel",
+      "block.individualUnblockViewModel.unblock",
+      "chat.conversationDeleteNotification",
+      "chat.deleteConversationPlugin",
+      "chat.deleteConversationPlugin.deleteConversations",
+      "chat.inboxDeleteConversations",
+      "chat.inboxDeleteConversations.deleteConversations",
+      "chat.inboxDeleteConversations.deleteConversations.conversationIds",
+      "ctor.conversationDeleteNotification.conversationIds",
+      "network.serverNotification",
+      "network.serverNotification.getNotificationId",
+      "network.serverNotification.getPayload",
+      "network.serverNotification.getRefValue",
+      "network.serverNotification.getStatus",
+      "network.serverNotification.getTypeValue"
+    ],
+    "Assignments interceptor": [
+      "network.webSocketClientImpl"
+    ],
+    "Ban management": [
+      "auth.loginEmailRequest",
+      "auth.loginFailValue.errorBody",
+      "auth.service",
+      "auth.service.loginEmail.request",
+      "ban.bannedArgs",
+      "ban.bannedFragment",
+      "ctor.bannedArgs.code",
+      "ctor.bannedArgs.dialCode",
+      "ctor.bannedArgs.isBanAutomated",
+      "ctor.bannedArgs.mail",
+      "ctor.bannedArgs.message",
+      "ctor.bannedArgs.phoneNumber",
+      "ctor.bannedArgs.subReason",
+      "device.utility",
+      "device.utility.androidId",
+      "retrofit.result.fail",
+      "retrofit.result.fail.value"
+    ],
+    "Chat indicators": [
+      "chat.restService",
+      "retrofit.result.success"
+    ],
+    "Chat terminal": [
+      "chat.chatMessage.content",
+      "chat.messageContent.body",
+      "chat.messageContent.recipient",
+      "chat.messageContent.sender",
+      "chat.messageHandler",
+      "chat.messageHandler.sendMessage",
+      "chat.messageHandler.sendMessage.metaData",
+      "chat.messageMetaData.chatMessage"
+    ],
+    "Disable analytics": [
+      "thirdParty.fyberNetwork",
+      "thirdParty.fyberNetwork.send"
+    ],
+    "Disable boosting": [
+      "boost.drawerProfileUiState",
+      "boost.drawerProfileUiState.boostButtonState",
+      "boost.drawerProfileUiState.isRightNowAvailable",
+      "boost.drawerProfileUiState.roamButtonState",
+      "boost.drawerProfileUiState.showBoostMeButton",
+      "boost.drawerProfileUiState.showDayPassItem",
+      "boost.drawerProfileUiState.showMegaBoost",
+      "boost.drawerProfileUiState.showRNBoostCard",
+      "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
+      "boost.fabUiModel",
+      "boost.fabUiModel.isVisible",
+      "boost.microsDrawerItemStateUnavailable",
+      "boost.radarUiModel",
+      "boost.radarUiModel.boostButton",
+      "boost.radarUiModel.roamButton",
+      "boost.rightNowMicrosFabUiModel",
+      "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
+      "boost.rightNowMicrosFabUiModel.isClickEnabled",
+      "boost.rightNowMicrosFabUiModel.isFabVisible",
+      "ctor.homeScreenBottomNavigationUiModel.routes",
+      "home.bottomNavigationRouteStore",
+      "home.bottomNavigationUiModel",
+      "home.tooltipLambda"
+    ],
+    "Disable shuffle": [
+      "browse.shuffleUiState",
+      "browse.shuffleUiState.isDisabledByFavorites",
+      "browse.shuffleUiState.isDisabledByRightNow",
+      "browse.shuffleUiState.isShuffleTopBarVisible",
+      "browse.shuffleUiState.isShuffled",
+      "browse.shuffleUiState.isShuffling",
+      "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
+      "browse.shuffleUiState.showShuffleTooltip",
+      "browse.shuffleUiState.showShuffleUpsell",
+      "browse.shuffleUiState.shuffleEnabled",
+      "browse.viewState",
+      "browse.viewState.isRightNowUpsellBannerVisible",
+      "browse.viewState.shouldShowFloatingRatingBanner"
+    ],
+    "Disable updates": [
+      "config.appConfiguration",
+      "config.appConfiguration.appVersion",
+      "http.userAgent",
+      "thirdParty.playCoreAppUpdateService",
+      "thirdParty.playCoreAppUpdateService.requestUpdateInfo",
+      "update.appUpgradeManager",
+      "update.appUpgradeManager.showDeprecatedVersionDialog"
+    ],
+    "Enable unlimited": [
+      "ads.chatInterstitialsCollector",
+      "ads.interstitialEventNoInterstitialCreated",
+      "ads.interstitialEventOnInterstitialDismissed",
+      "ads.persistentBannerContainer",
+      "ads.persistentBannerContainer.bind",
+      "ads.persistentBannerContainer.bind.rootView",
+      "binding.cascadeFragment",
+      "binding.drawerProfileFragment",
+      "binding.homeActivity",
+      "binding.profileTagCascadeFragment",
+      "binding.radarFragment",
+      "paywall.utils",
+      "paywall.utils.startGlobalChatStore",
+      "paywall.utils.startGlobalChatStore.startType",
+      "paywall.utils.startGlobalChatStore.upsellType",
+      "paywall.utils.startStoreActivity",
+      "paywall.utils.startStoreActivity.storeParams",
+      "paywall.utils.startStoreActivity.upsellType",
+      "profile.profile",
+      "profile.profile.component60",
+      "profile.profile.isBlockable",
+      "profile.profileViewState",
+      "profile.profileViewState.isChatPaywalled",
+      "usersession.userSession",
+      "usersession.userSession.rolesString",
+      "usersession.userSession.rolesUpdated",
+      "usersession.userSession.rolesUpdated.roles"
+    ],
+    "Expiring media": [
+      "chat.expiringImageBody",
+      "chat.expiringImageBody.getDuration",
+      "chat.expiringImageBody.getUrl",
+      "chat.expiringImageBody.getViewsRemaining",
+      "chat.expiringImageBody.mediaId",
+      "chat.expiringImageBody.url",
+      "chat.expiringImageBodyUiData",
+      "chat.expiringImageBodyUiData.hasViewsRemaining",
+      "chat.expiringPhotoStatusResponse",
+      "chat.expiringPhotoStatusResponse.getAvailable",
+      "chat.expiringPhotoStatusResponse.getTotal",
+      "chat.expiringVideoBody",
+      "chat.expiringVideoBody.getMaxViews",
+      "chat.expiringVideoBody.getUrl",
+      "chat.expiringVideoBody.getViewsRemaining",
+      "chat.expiringVideoBody.mediaId",
+      "chat.expiringVideoBody.url"
+    ],
+    "Favorites and blocks import": [
+      "home.homeActivity"
+    ],
+    "Feature granting": [
+      "androidx.alertDialogBuilder.params",
+      "ctor.distanceUiState.hidePreciseDistance",
+      "featureFlags.flag.getKey",
+      "featureFlags.isEnabled",
+      "featureFlags.isEnabled.check",
+      "featureFlags.isEnabled.check.flag",
+      "settings.distanceUiState",
+      "taps.tap",
+      "taps.tap.isViewable",
+      "taps.tapsInboxEntity",
+      "taps.tapsInboxEntity.isViewable",
+      "upsell.inserts",
+      "upsell.inserts.getMpuFree",
+      "upsell.inserts.getMpuXtra",
+      "upsell.upsellsV8",
+      "upsell.upsellsV8.getMpuFree",
+      "upsell.upsellsV8.getMpuXtra",
+      "usersession.feature",
+      "usersession.feature.isGranted"
+    ],
+    "Flush session": [
+      "session.refreshSessionParamJoinPreviousOrRun",
+      "session.refreshSessionUseCases",
+      "session.refreshSessionUseCases.execute"
+    ],
+    "Keep Alive WebSocket": [
+      "network.webSocketClientImpl",
+      "network.webSocketClientImpl.authToken",
+      "network.webSocketClientImpl.close",
+      "network.webSocketClientImpl.close.code",
+      "network.webSocketClientImpl.close.reason",
+      "network.webSocketClientImpl.connect",
+      "network.webSocketClientImpl.disconnect",
+      "network.webSocketFactory",
+      "network.webSocketFactory.create",
+      "network.webSocketFactory.create.url",
+      "thirdParty.safeDkBackgroundListener.onForeground",
+      "thirdParty.safeDkLifecycleManager",
+      "thirdParty.safeDkLifecycleManager.identifyBackground",
+      "thirdParty.safeDkLifecycleManager.isBackgroundFlag",
+      "thirdParty.safeDkLifecycleManager.setBackground",
+      "thirdParty.safeDkLifecycleManager.setBackground.isBackground"
+    ],
+    "Local saved phrases": [
+      "chat.addSavedPhraseRequest.phrase",
+      "chat.addSavedPhraseResponse",
+      "chat.restService",
+      "chat.restService.addSavedPhrase.request",
+      "chat.restService.deleteSavedPhrase.id",
+      "chat.restService.incrementPhraseFrequency.id",
+      "phrases.phrase",
+      "phrases.phrasesResponse",
+      "phrases.restService",
+      "retrofit.result.success"
+    ],
+    "Location command": [
+      "location.grindrLocationProvider",
+      "location.grindrLocationProvider.lastLocation"
+    ],
+    "Location spoofer": [
+      "chat.chatBottomToolbar"
+    ],
+    "Notification Alerts": [
+      "notifications.reminderManager",
+      "notifications.reminderManager.showWarning"
+    ],
+    "Online indicator": [
+      "featureFlags.flag.getKey",
+      "featureFlags.isEnabled",
+      "featureFlags.isEnabled.check",
+      "featureFlags.isEnabled.check.flag",
+      "presence.onlineIndicatorUtils",
+      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
+      "presence.profileUtilsV2",
+      "presence.profileUtilsV2.onlineText",
+      "presence.profileUtilsV2.onlineText.onlineUntilThreshold"
+    ],
+    "Profile command": [
+      "chat.chatActivityV2Companion",
+      "chat.chatArgs",
+      "chat.directConversationMetaData",
+      "profile.profileType",
+      "profile.profileType.favorites",
+      "profile.profilesActivityCompanion",
+      "profile.referrerType",
+      "profile.referrerType.notification",
+      "profile.referrerType.unifiedCascade"
+    ],
+    "Profile details": [
+      "block.blockedProfile.displayName",
+      "block.blockedProfile.getDisplayName",
+      "block.blockedProfile.getProfileId",
+      "block.blockedProfileViewHolder",
+      "block.blockedProfileViewHolder.nameText",
+      "block.blockedProfilesObserver",
+      "block.blockedProfilesObserver.target",
+      "block.blockedProfilesTarget.profileList",
+      "cascade.cacheState",
+      "cascade.cacheState.getItems",
+      "cascade.cachedProfile",
+      "cascade.cachedProfile.getProfileId",
+      "cascade.cachedProfile.isBoosting",
+      "profile.barProfile.approximateDistance",
+      "profile.barProfile.displayName",
+      "profile.barProfile.distance",
+      "profile.barProfile.foundViaRoam",
+      "profile.barProfile.getDisplayName",
+      "profile.barProfile.getDistance",
+      "profile.barProfile.getLastSeenText",
+      "profile.barProfile.isFavorite",
+      "profile.barProfile.isFromViewedMe",
+      "profile.barProfile.isJwtBoosting",
+      "profile.barProfile.isNew",
+      "profile.barProfile.isRoaming",
+      "profile.barProfile.isTeleporting",
+      "profile.barProfile.isTopPick",
+      "profile.barProfile.isVisiting",
+      "profile.barProfile.lastSeenText",
+      "profile.barProfile.onlineNow",
+      "profile.barProfile.profileId",
+      "profile.distanceUtils",
+      "profile.distanceUtils.formatDistance",
+      "profile.distanceUtils.formatDistance.distance",
+      "profile.distanceUtils.formatDistance.isAbbreviated",
+      "profile.distanceUtils.formatDistance.isFeet",
+      "profile.profileBarBinding.displayName",
+      "profile.profileBarView",
+      "profile.profileBarView.binding",
+      "profile.profileBarView.setProfile",
+      "profile.profileBarView.setProfile.profile",
+      "profile.profileViewState",
+      "profile.profileViewState.getHeight",
+      "profile.profileViewState.getWeight"
+    ],
+    "Profile views": [
+      "profile.restService",
+      "retrofit.result.success"
+    ],
+    "Quick block": [
+      "block.blockViewModel",
+      "block.blockViewModel.block",
+      "profile.profileViewBinding.toolbar",
+      "profile.profileViewHolder.binding",
+      "profile.profileViewHolderBinder",
+      "profile.profileViewHolderBinder.bind",
+      "profile.profileViewHolderBinder.bind.holder",
+      "profile.profileViewHolderBinder.bind.profileId"
+    ],
+    "Unlimited albums": [
+      "albums.album",
+      "albums.album.albumId",
+      "albums.album.albumName",
+      "albums.album.albumViewable",
+      "albums.album.content",
+      "albums.album.createdAt",
+      "albums.album.getAlbumViewable",
+      "albums.album.isValid",
+      "albums.album.profileId",
+      "albums.album.updatedAt",
+      "albums.album.viewableUntil",
+      "albums.albumBody",
+      "albums.albumBody.getIsViewable",
+      "albums.albumBody.isViewable",
+      "albums.albumBody.isViewableField",
+      "albums.albumBodyUiData",
+      "albums.albumBodyUiData.isViewable",
+      "albums.albumBrief",
+      "albums.albumBrief.albumId",
+      "albums.albumBrief.albumName",
+      "albums.albumBrief.content",
+      "albums.albumBrief.createdAt",
+      "albums.albumBrief.profileId",
+      "albums.albumBrief.updatedAt",
+      "albums.albumClickEvent",
+      "albums.albumClickEvent.isViewable",
+      "albums.albumContentItem",
+      "albums.albumContentItem.contentId",
+      "albums.albumContentItem.contentType",
+      "albums.albumContentItem.coverUrl",
+      "albums.albumContentItem.remainingViews",
+      "albums.albumContentItem.thumbUrl",
+      "albums.albumContentItem.url",
+      "albums.albumsList",
+      "albums.albumsList.albums",
+      "albums.dataAlbum",
+      "albums.dataAlbum.albumViewable",
+      "albums.filteredSpankBankAlbumContent",
+      "albums.filteredSpankBankAlbumContent.albumViewable",
+      "albums.freshContent",
+      "albums.freshContent.albumViewable",
+      "albums.freshData",
+      "albums.freshData.paywallStatus",
+      "albums.freshFeedContent",
+      "albums.freshFeedContent.paywallStatus",
+      "albums.freshPaywallStatusData",
+      "albums.freshPaywallStatusData.allow",
+      "albums.freshPaywallStatusDomain",
+      "albums.freshPaywallStatusDomain.unlocked",
+      "albums.fullScreenUiState",
+      "albums.fullScreenUiState.getContentToPaywall",
+      "albums.onFreshItemClicked",
+      "albums.onFreshItemClicked.isLocked",
+      "albums.paywalledAlbum.getAlbumId",
+      "albums.paywalledAlbum.getPaywallUrls",
+      "albums.service",
+      "albums.service.getAlbum.albumId",
+      "albums.service.getAlbumsShares.profileId",
+      "albums.service.removeAlbumShares.albumId",
+      "albums.service.viewAlbum.albumId",
+      "albums.sharedAlbumsBrief",
+      "albums.sharedAlbumsBrief.albums",
+      "albums.spankBankAlbum",
+      "albums.spankBankAlbum.albumViewable",
+      "albums.spankBankAlbum.expiresAt",
+      "albums.spankBankAlbumContent",
+      "albums.spankBankAlbumContent.albumViewable",
+      "albums.spankBankAlbumContentType",
+      "albums.spankBankAlbumContentType.albumImage",
+      "albums.spankBankAlbumContentType.albumMp4Video",
+      "albums.spankBankAlbumForProfileResponse",
+      "albums.spankBankAlbumForProfileResponse.content",
+      "albums.spankBankAlbumForProfileResponse.paywalledAlbums",
+      "retrofit.result.fail",
+      "retrofit.result.fail.value",
+      "retrofit.result.success",
+      "retrofit.result.success.value"
+    ],
+    "Unlimited profiles": [
+      "browse.onProfileClickedLambda",
+      "browse.profileTagCascadeFragment",
+      "browse.profileTagCascadeFragment.isProfileClickAllowed",
+      "cascade.cacheState",
+      "cascade.cacheState.getItems",
+      "cascade.cachedProfile",
+      "cascade.cachedProfile.getIsPartialProfile",
+      "cascade.cachedProfile.getUpsellType",
+      "cascade.cachedProfile.isPartialProfile",
+      "cascade.cachedProfile.profileIdLong",
+      "cascade.cachedProfileSimpleName",
+      "profile.profile",
+      "profile.profile.getProfileId",
+      "profile.profile.setLocalUpdatedTime",
+      "profile.profile.setProfileId",
+      "profile.profile.setRemoteUpdatedTime",
+      "profile.profileRepo",
+      "profile.profileRepo.getProfilesWithPhotosFlow",
+      "profile.profileRepo.getProfilesWithPhotosFlow.profileIds",
+      "profile.profileWithPhoto",
+      "profile.profileWithPhoto.getProfile",
+      "profile.profilesActivityCompanion",
+      "profile.referrerType",
+      "profile.referrerType.notification",
+      "store.upsellBottomBarView",
+      "store.upsellBottomBarView.show",
+      "store.upsellBottomBarView.show.view"
+    ],
+    "Unlock Explorer": [
+      "profile.profileViewState",
+      "profile.profileViewState.getShouldLockQuickbar"
+    ],
+    "Video calls": [
+      "chat.individualChatNavViewModel",
+      "chat.individualChatNavViewModel.isTalkBefore"
+    ],
+    "core": [
+      "ageVerification.ageVerificationActivity",
+      "browse.browseExploreMapActivity",
+      "device.deviceInfo",
+      "device.deviceInfo.deviceInfoLazy",
+      "http.userAgent",
+      "http.userAgent.userAgentString",
+      "location.grindrLocationProvider",
+      "usersession.userSession",
+      "usersession.userSession.authTokenFlow",
+      "usersession.userSession.isLoggedIn",
+      "usersession.userSession.rolesString"
+    ]
+  },
+  "grindr": {
+    "certSha1": "823f5a17c33b16b4775480b31607e7df35d67af8",
+    "versionCode": 149389,
+    "versionName": "26.0.1"
+  },
+  "revision": 1,
+  "scanner": "baseline",
+  "schema": 1
+}
