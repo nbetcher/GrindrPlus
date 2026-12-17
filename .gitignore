@@ -21,3 +21,6 @@ build_keys/*
 *.aspk
 *.xapk
 *.apks
+
+# Tool module build output
+tools/*/build/

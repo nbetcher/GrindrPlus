@@ -273,7 +273,13 @@ dependencies {
     implementation(libs.coil.gif)
     implementation(libs.arsclib)
     compileOnly(libs.bcprov.jdk18on)
+    // Shared APK facts (Grindr's certificate, version, splits). apksig is
+    // already inside lspatch.jar, so the library's own copy is left out.
+    implementation(project(":tools:common")) {
+        exclude(group = "com.android.tools.build", module = "apksig")
+    }
 
+    testImplementation(testFixtures(project(":tools:common")))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("org.json:json:20240303")

@@ -25,6 +25,11 @@ timber = "5.0.1"
 zipalignJava = "1.2.1"
 zipAndroid = "2.2.0"
 workRuntimeKtx = "2.10.4"
+smali = "3.0.10"
+apksig = "8.10.1"
+sshj = "0.50.0"
+json = "20240303"
+junit = "4.13.2"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -57,9 +62,17 @@ timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 zip-android = { module = "io.github.diamondminer88:zip-android", version.ref = "zipAndroid" }
 zipalign-java = { module = "com.github.iyxan23:zipalign-java", version.ref = "zipalignJava" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workRuntimeKtx" }
+dexlib2 = { module = "com.android.tools.smali:smali-dexlib2", version.ref = "smali" }
+smali = { module = "com.android.tools.smali:smali", version.ref = "smali" }
+apksig = { module = "com.android.tools.build:apksig", version.ref = "apksig" }
+sshj = { module = "com.hierynomus:sshj", version.ref = "sshj" }
+json = { module = "org.json:json", version.ref = "json" }
+junit = { module = "junit:junit", version.ref = "junit" }
+bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bcprovJdk18on" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 jetbrainsKotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 googleKsp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

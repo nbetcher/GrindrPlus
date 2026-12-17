@@ -22,3 +22,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "GrindrPlus"
 include(":app")
+include(":tools:common")
+include(":tools:scanner")
+include(":tools:bundler")
