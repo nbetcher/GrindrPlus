@@ -14,8 +14,8 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.GrindrPlus.context
 import com.grindrplus.GrindrPlus.httpClient
 import com.grindrplus.GrindrPlus.isImportingSomething
-import com.grindrplus.GrindrPlus.shouldTriggerAntiblock
 import com.grindrplus.core.Constants.NEWLINE
+import com.grindrplus.core.connections.HumanDelay
 import de.robv.android.xposed.XposedHelpers.callMethod
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -356,21 +356,19 @@ object Utils {
                                 val phoneNumber = parts.getOrNull(2)?.replace(NEWLINE, "\n") ?: ""
                                 httpClient.favorite(
                                     profileId,
-                                    silent = true,
                                     reflectInDb = false
                                 )
                                 if (note.isNotEmpty() || phoneNumber.isNotEmpty()) {
                                     httpClient.addProfileNote(
                                         profileId,
                                         note,
-                                        phoneNumber,
-                                        silent = true
+                                        phoneNumber
                                     )
                                 }
                                 favoritesFile.writeText(favorites.drop(index + 1).joinToString("\n"))
                                 val progress = ((index + 1) * 100) / favorites.size
-                                updateProgress(progress)
-                                Thread.sleep(threshold.toLong())
+                                withContext(Dispatchers.Main) { updateProgress(progress) }
+                                HumanDelay.pause(threshold.toLong())
                             }
 
                             withContext(Dispatchers.Main) {
@@ -410,8 +408,6 @@ object Utils {
         threshold: Int
     ) {
         try {
-            shouldTriggerAntiblock = false
-
             showProgressDialog(
                 context = activity,
                 message = "Importing blocks...",
@@ -427,13 +423,12 @@ object Utils {
                             blocks.forEachIndexed { index, id ->
                                 httpClient.blockUser(
                                     id,
-                                    silent = true,
                                     reflectInDb = false
                                 )
                                 blocksFile.writeText(blocks.drop(index + 1).joinToString("\n"))
                                 val progress = ((index + 1) * 100) / blocks.size
-                                updateProgress(progress)
-                                Thread.sleep(threshold.toLong())
+                                withContext(Dispatchers.Main) { updateProgress(progress) }
+                                HumanDelay.pause(threshold.toLong())
                             }
 
                             withContext(Dispatchers.Main) {
@@ -451,7 +446,6 @@ object Utils {
                                 onComplete(false)
                             }
                         } finally {
-                            shouldTriggerAntiblock = true
                             isImportingSomething = false
                         }
                     }
@@ -459,10 +453,7 @@ object Utils {
             )
         } catch (e: Exception) {
             val message = "An error occurred while importing blocks: ${e.message ?: "Unknown error"}"
-            GrindrPlus.apply {
-                shouldTriggerAntiblock = true
-                showToast(Toast.LENGTH_LONG, message)
-            }
+            GrindrPlus.showToast(Toast.LENGTH_LONG, message)
             Logger.apply {
                 e(message)
                 writeRaw(e.stackTraceToString())

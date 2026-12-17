@@ -1,28 +1,36 @@
 package com.grindrplus.core
 
+import com.grindrplus.core.connections.HumanDelay
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class TaskScheduler(private val scope: CoroutineScope) {
     private val runningJobs = mutableMapOf<String, Job>()
 
+    /**
+     * Runs [action] after a jittered [initialDelayMs], then again after a jittered [intervalMs]
+     * each time. Periodic tasks make account traffic, so both waits use [HumanDelay].
+     */
     fun periodic(
         name: String,
         intervalMs: Long,
+        initialDelayMs: Long = 0,
         action: suspend () -> Unit
     ): Job {
         val job = scope.launch {
+            HumanDelay.pause(initialDelayMs)
             while (true) {
                 try {
                     action()
-                    delay(intervalMs)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Logger.e("$name failed: ${e.message}", LogSource.MODULE)
                     Logger.writeRaw(e.stackTraceToString())
-                    delay(intervalMs)
                 }
+                HumanDelay.pause(intervalMs)
             }
         }
         runningJobs[name] = job
@@ -63,7 +71,7 @@ class TaskScheduler(private val scope: CoroutineScope) {
                             throw e
                         } else {
                             Logger.w("$name retry ${attempt+1}/$retries", LogSource.MODULE)
-                            delay(delayMs)
+                            HumanDelay.pause(delayMs)
                         }
                     }
                 }

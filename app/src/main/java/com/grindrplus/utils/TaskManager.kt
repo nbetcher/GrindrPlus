@@ -5,10 +5,10 @@ import com.grindrplus.core.Config
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
 import com.grindrplus.core.TaskScheduler
+import com.grindrplus.core.connections.OutboxMessage
 import com.grindrplus.tasks.AlwaysOnline
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlin.reflect.KClass
 
@@ -83,15 +83,14 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
             scheduler.cancelTask(taskId)
         }
 
+        // Both waits are jittered by the scheduler: first the initial delay, then the
+        // interval before each later run.
         return scheduler.periodic(
             name = taskId,
-            intervalMs = intervalMillis
-        ) {
-            if (initialDelayMillis > 0) {
-                delay(initialDelayMillis)
-            }
-            action()
-        }
+            intervalMs = intervalMillis,
+            initialDelayMs = initialDelayMillis,
+            action = action
+        )
     }
 
     fun startOnceTask(taskId: String, action: suspend () -> Unit): Job {
@@ -118,10 +117,12 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
                 val success = task.execute()
                 val durationMs = System.currentTimeMillis() - startTime
                 try {
-                    GrindrPlus.bridgeClient.logTaskRun(
-                        task.id, success,
-                        if (!success) (task.lastError ?: "Task returned false") else null,
-                        durationMs
+                    GrindrPlus.managerLink.send(
+                        OutboxMessage.TaskRun(
+                            task.id, success,
+                            if (!success) (task.lastError ?: "Task returned false") else null,
+                            durationMs
+                        )
                     )
                 } catch (_: Exception) {}
                 if (success) {
@@ -134,7 +135,9 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
             } catch (e: Exception) {
                 val durationMs = System.currentTimeMillis() - startTime
                 try {
-                    GrindrPlus.bridgeClient.logTaskRun(task.id, false, e.message, durationMs)
+                    GrindrPlus.managerLink.send(
+                        OutboxMessage.TaskRun(task.id, false, e.message, durationMs)
+                    )
                 } catch (_: Exception) {}
                 Logger.e("Manual run of task ${task.id} failed with error: ${e.message}", LogSource.MODULE)
                 Logger.writeRaw(e.stackTraceToString())

@@ -10,6 +10,7 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Constants.NEWLINE
 import com.grindrplus.core.Utils.openChat
 import com.grindrplus.core.Utils.openProfile
+import com.grindrplus.core.connections.HumanDelay
 import com.grindrplus.ui.Utils.copyToClipboard
 import com.grindrplus.ui.Utils.formatEpochSeconds
 
@@ -31,33 +32,46 @@ class Profile(
 
     @Command("block", help = "Block a user")
     fun block(args: List<String>) {
-        GrindrPlus.httpClient.blockUser(
-            if (args.isNotEmpty()) args[0] else sender,
-            silent = args.contains("silent"),
-            reflectInDb = !args.contains("no-reflect")
-        )
+        val profileId = if (args.isNotEmpty()) args[0] else sender
+        val silent = args.contains("silent")
+        val reflectInDb = !args.contains("no-reflect")
+        GrindrPlus.executeAsync {
+            val success = GrindrPlus.httpClient.blockUser(profileId, reflectInDb = reflectInDb)
+            if (!silent) {
+                GrindrPlus.showToast(
+                    Toast.LENGTH_LONG,
+                    if (success) "User blocked successfully" else "Failed to block user"
+                )
+            }
+        }
     }
 
     @Command("clear", aliases = ["reset"], help = "Reset chat with a user")
     fun reset(args: List<String>) {
         val profileId = if (args.isNotEmpty()) args[0] else sender
-        GrindrPlus.shouldTriggerAntiblock = false
-        block(listOf(profileId, "silent", "no-reflect"))
-        Thread.sleep(200)
-        unblock(listOf(profileId, "silent", "no-reflect"))
-        Thread.sleep(200)
-        openChat("$recipient:$profileId")
-        Thread.sleep(200)
-        GrindrPlus.shouldTriggerAntiblock = true
+        GrindrPlus.executeAsync {
+            GrindrPlus.httpClient.blockUser(profileId, reflectInDb = false)
+            HumanDelay.pause(200)
+            GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
+            HumanDelay.pause(200)
+            GrindrPlus.runOnMainThread { openChat("$recipient:$profileId") }
+        }
     }
 
     @Command("unblock", help = "Unblock a user")
     fun unblock(args: List<String>) {
-        GrindrPlus.httpClient.unblockUser(
-            if (args.isNotEmpty()) args[0] else sender,
-            silent = args.contains("silent"),
-            reflectInDb = !args.contains("no-reflect")
-        )
+        val profileId = if (args.isNotEmpty()) args[0] else sender
+        val silent = args.contains("silent")
+        val reflectInDb = !args.contains("no-reflect")
+        GrindrPlus.executeAsync {
+            val success = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = reflectInDb)
+            if (!silent) {
+                GrindrPlus.showToast(
+                    Toast.LENGTH_LONG,
+                    if (success) "User unblocked successfully" else "Failed to unblock user"
+                )
+            }
+        }
     }
 
     @Command("chat", help = "Open chat with a user")
@@ -75,7 +89,13 @@ class Profile(
     @Command("favorite", aliases = ["fav", "favourite"], help = "Favorite a user")
     fun favorite(args: List<String>) {
         val profileId = if (args.isNotEmpty()) args[0] else sender
-        GrindrPlus.httpClient.favorite(profileId, silent = false)
+        GrindrPlus.executeAsync {
+            val success = GrindrPlus.httpClient.favorite(profileId)
+            GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                if (success) "User favorited successfully" else "Failed to favorite user"
+            )
+        }
     }
 
     @Command("unfavorite", aliases = ["unfav", "unfavourite"], help = "Unfavorite a user")
@@ -83,12 +103,26 @@ class Profile(
         if (args.isNotEmpty() && args[0] == "all") {
             GrindrPlus.executeAsync {
                 val favorites = GrindrPlus.httpClient.getFavorites()
-                Thread.sleep(1000)
-                favorites.forEach { GrindrPlus.httpClient.unfavorite(it.first, silent = true) }
+                var removed = 0
+                favorites.forEach {
+                    HumanDelay.pause(1000)
+                    if (GrindrPlus.httpClient.unfavorite(it.first)) removed++
+                }
+                GrindrPlus.showToast(
+                    Toast.LENGTH_LONG,
+                    "Unfavorited $removed of ${favorites.size} users"
+                )
             }
+            return
         }
         val profileId = if (args.isNotEmpty()) args[0] else sender
-        GrindrPlus.httpClient.unfavorite(profileId, silent = false)
+        GrindrPlus.executeAsync {
+            val success = GrindrPlus.httpClient.unfavorite(profileId)
+            GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                if (success) "User unfavorited successfully" else "Failed to unfavorite user"
+            )
+        }
     }
 
     @Command("blocks", help = "Get a list of blocked users")
@@ -208,7 +242,13 @@ class Profile(
     fun report(args: List<String>) {
         val profileId = if (args.isNotEmpty()) args[0] else sender
         val reason = if (args.size > 1) args[1] else "SPAM"
-        GrindrPlus.httpClient.reportUser(profileId, reason)
+        GrindrPlus.executeAsync {
+            val success = GrindrPlus.httpClient.reportUser(profileId, reason)
+            GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                if (success) "User reported successfully" else "Failed to report user"
+            )
+        }
     }
 
     @SuppressLint("SetTextI18n")

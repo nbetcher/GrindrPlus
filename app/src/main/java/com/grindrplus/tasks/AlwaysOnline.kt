@@ -4,6 +4,7 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.Utils.coordsToGeoHash
+import com.grindrplus.core.connections.CallPriority
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
 
@@ -78,7 +79,7 @@ class AlwaysOnline :
             val geoHash = coordsToGeoHash(latitude, longitude)
 
             logd("Run #$runNumber: fetching cascade for geoHash $geoHash")
-            val result = GrindrPlus.httpClient.fetchCascade(geoHash)
+            val result = GrindrPlus.httpClient.fetchCascade(geoHash, priority = CallPriority.BACKGROUND)
 
             lastRunTime = System.currentTimeMillis()
             if (result.has("items")) {
