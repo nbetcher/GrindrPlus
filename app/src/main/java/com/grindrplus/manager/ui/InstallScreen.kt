@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -76,6 +77,9 @@ private object InstallJobState {
     var isInstalling by mutableStateOf(false)
     var isCloning by mutableStateOf(false)
     var installationSuccessful by mutableStateOf(false)
+
+    /** Set when the server's download was refused: the version list is read again. */
+    var versionListStale by mutableStateOf(false)
 }
 
 @Composable
@@ -84,6 +88,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val serverConfigured by viewModel.serverConfigured.collectAsState()
+    val listGeneration by viewModel.listGeneration.collectAsState()
     val versionData = viewModel.versionData
 
     // Long-running work must not hold on to this screen.
@@ -97,6 +102,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     val isLSPosed = remember { isLSPosed() }
     var showCloneDialog by remember { mutableStateOf(false) }
     var installation by remember { mutableStateOf<Installation?>(null) }
+    var installationFailed by remember { mutableStateOf(false) }
     var warningBannerVisible by remember { mutableStateOf(true) }
     var lsposedBannerVisible by remember { mutableStateOf(isLSPosed) }
     var infoBannerVisible by remember { mutableStateOf(true) }
@@ -110,9 +116,23 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         viewModel.loadVersionData(appContext)
     }
 
-    // Creates a background task to auto-select the latest version
-    LaunchedEffect(versionData.size) {
-        if (selectedVersion == null && versionData.isNotEmpty()) {
+    // A refused download may mean the server now has a corrected copy: read the list again.
+    val versionListStale = InstallJobState.versionListStale
+    LaunchedEffect(versionListStale) {
+        if (versionListStale) {
+            InstallJobState.versionListStale = false
+            viewModel.loadVersionData(appContext)
+        }
+    }
+
+    // Each new list: keep the same Grindr version picked (with its new details), else the latest.
+    LaunchedEffect(listGeneration) {
+        if (versionData.isEmpty()) return@LaunchedEffect
+        val previousCode = selectedVersion?.entry?.versionCode
+        val match = versionData.firstOrNull { it.entry?.versionCode == previousCode }
+        if (match != null) {
+            selectedVersion = match
+        } else {
             selectedVersion = versionData.first()
             addLog("Auto-selected latest version: ${selectedVersion?.modVer}", LogType.INFO)
         }
@@ -121,6 +141,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     LaunchedEffect(selectedVersion) {
         val entry = selectedVersion?.entry ?: return@LaunchedEffect
         installation = null
+        installationFailed = false
 
         // Building it may create the signing key: slow, and it can fail. Not on the main thread.
         installation = try {
@@ -130,6 +151,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         } catch (e: Throwable) {
             addLog("Couldn't get ready to install: ${e.localizedMessage ?: e.javaClass.simpleName}", LogType.ERROR)
             showToast(appContext, "Couldn't get ready to install. See the log below.")
+            installationFailed = true
             null
         }
     }
@@ -191,7 +213,14 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                 showCloneDialog = false
                 val cloneInstallation = installation
                 if (cloneInstallation == null || useCustomFiles) {
-                    showToast(context, "Pick a Grindr version from your server first.")
+                    val reason = when {
+                        useCustomFiles || selectedVersion?.entry == null ->
+                            "Pick a Grindr version from your server first."
+                        installationFailed ->
+                            "Couldn't get ready to clone. See the log below."
+                        else -> "Not ready yet. Try again in a moment."
+                    }
+                    showToast(context, reason)
                     return@CloneDialog
                 }
                 InstallJobState.isCloning = true
@@ -249,10 +278,6 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     ) {
         if (isLoading) {
             LoadingScreen()
-        } else if (errorMessage != null) {
-            ErrorScreen(errorMessage!!) {
-                viewModel.loadVersionData(appContext)
-            }
         } else {
             MessageBanner(
                 text = "• Don't close the app while installation is in progress\n• Grindr WILL crash on first launch after installation",
@@ -272,6 +297,22 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                     type = BannerType.ERROR,
                     onDismiss = { lsposedBannerVisible = false }
                 )
+            }
+
+            val serverError = errorMessage
+            if (serverError != null) {
+                // The custom install below still works while the server is not answering.
+                MessageBanner(
+                    text = "Couldn't get the Grindr versions: $serverError",
+                    modifier = Modifier.fillMaxWidth(),
+                    type = BannerType.ERROR,
+                )
+                TextButton(
+                    onClick = { viewModel.loadVersionData(appContext) },
+                    enabled = !isInstalling && !isCloning,
+                ) {
+                    Text("Try again")
+                }
             }
 
             if (!serverConfigured) {
@@ -512,7 +553,9 @@ private suspend fun createInstallation(
     entry: IndexEntry?,
 ): Installation = withContext(Dispatchers.IO) {
     val mapsApiKey = (Config.get("maps_api_key", "") as String).ifBlank { null }
-    Installation(appContext, version, entry, mapsApiKey)
+    Installation(appContext, version, entry, mapsApiKey, onBundleRefused = {
+        mainHandler.post { InstallJobState.versionListStale = true }
+    })
 }
 
 private fun startInstallation(

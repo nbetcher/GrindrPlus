@@ -40,7 +40,8 @@ class Installation(
     private val context: Context,
     val version: String,
     private val entry: IndexEntry?,
-    private val mapsApiKey: String?
+    private val mapsApiKey: String?,
+    private val onBundleRefused: () -> Unit = {},
 ) {
     private val keyStoreUtils = KeyStoreUtils(context)
     private val folder = context.getExternalFilesDir(null)
@@ -64,7 +65,12 @@ class Installation(
         return listOf(
             // Order matters
             CheckStorageSpaceStep(folder, bundleFile),
-            ServerDownloadStep(serverEntry, bundleFile, { verifiedBundle = it }),
+            ServerDownloadStep(
+                entry = serverEntry,
+                bundleFile = bundleFile,
+                onVerified = { verifiedBundle = it },
+                onRefused = onBundleRefused,
+            ),
             OwnModStep(modFile),
             TakeVerifiedApksStep(unzipFolder) { verifiedBundle },
             SelectSplitsStep(unzipFolder),
@@ -155,6 +161,7 @@ class Installation(
     } catch (e: CancellationException) {
         print("$operationName was cancelled")
         showToast("$operationName was cancelled")
+        removeVerifiedFolder()
         throw e
     } catch (e: Exception) {
         val errorMsg = "$operationName failed: ${e.localizedMessage}"
@@ -164,13 +171,21 @@ class Installation(
         throw e
     }
 
+    /** The checked download, unpacked: only needed until its APKs are taken. */
+    private fun removeVerifiedFolder() {
+        try {
+            verifiedBundle?.folder?.deleteRecursively()
+        } catch (_: Exception) {
+        }
+        verifiedBundle = null
+    }
+
     private fun cleanupOnFailure() {
         try {
             unzipFolder.listFiles()?.forEach { it.delete() }
             outputDir.listFiles()?.forEach { it.delete() }
 
-            verifiedBundle?.folder?.deleteRecursively()
-            verifiedBundle = null
+            removeVerifiedFolder()
 
             if (bundleFile.exists() && bundleFile.length() <= 100) bundleFile.delete()
             if (modFile.exists() && modFile.length() <= 100) modFile.delete()

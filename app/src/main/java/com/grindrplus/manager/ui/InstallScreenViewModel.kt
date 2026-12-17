@@ -27,6 +27,10 @@ class InstallScreenViewModel : ViewModel() {
 
     val versionData = mutableStateListOf<Data>()
 
+    /** Goes up each time a new list arrives, so the screen can match its selection to it. */
+    private val _listGeneration = MutableStateFlow(0)
+    val listGeneration = _listGeneration.asStateFlow()
+
     /** Lists the Grindr versions on the server set in Settings, newest first. */
     fun loadVersionData(context: Context) {
         val appContext = context.applicationContext
@@ -48,12 +52,15 @@ class InstallScreenViewModel : ViewModel() {
                 versionData.addAll(entries.map { entry ->
                     Data(modVer = "Grindr ${entry.versionName}", grindrUrl = "", modUrl = "", entry = entry)
                 })
+                _listGeneration.value += 1
                 Logger.d("Found ${versionData.size} Grindr versions on the server")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ServerException) {
+                versionData.clear()
                 _errorMessage.value = e.message ?: "Could not reach the server"
             } catch (e: Exception) {
+                versionData.clear()
                 Logger.e("Error loading the server's version list: ${e.javaClass.simpleName}")
                 _errorMessage.value = "Could not reach the server"
             }

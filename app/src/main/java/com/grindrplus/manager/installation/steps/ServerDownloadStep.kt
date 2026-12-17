@@ -22,12 +22,15 @@ import java.io.IOException
  * The checked files are unpacked into their own folder under [workDir] (never the app's
  * private files folder, which holds the signing key); [onVerified] gets them.
  * Any failure stops the install with a plain message and removes the unpacked folder.
+ * [onRefused] runs when the check refuses the download (for example after the server
+ * published a corrected copy), so the version list can be read again.
  */
 class ServerDownloadStep(
     private val entry: IndexEntry,
     private val bundleFile: File,
     private val onVerified: (VerifiedBundle) -> Unit,
     private val workDir: File = File(bundleFile.absoluteFile.parentFile, "verify"),
+    private val onRefused: () -> Unit = {},
 ) : BaseStep() {
     override val name = "Downloading Grindr ${entry.versionName}"
 
@@ -61,11 +64,19 @@ class ServerDownloadStep(
             // A refused download is useless: remove it so the next try downloads it again.
             cleanUp()
             bundleFile.delete()
+            try {
+                onRefused()
+            } catch (_: Exception) {
+                // Reading the list again is only a convenience.
+            }
             throw IOException(e.message ?: GENERIC)
         } catch (e: ServerException) {
             cleanUp()
             throw IOException(e.message ?: GENERIC)
-        } catch (e: Throwable) {
+        } catch (e: NotEnoughSpace) {
+            cleanUp()
+            throw IOException(e.message)
+        } catch (e: Exception) {
             cleanUp()
             print("Details: ${e.javaClass.simpleName}: ${e.message.orEmpty().take(200)}")
             throw IOException(GENERIC)
@@ -76,12 +87,13 @@ class ServerDownloadStep(
         val needed = CheckStorageSpaceStep.requiredFreeBytes(entry.size) + entry.size
         val available = StorageUtils.getAvailableSpace(folder)
         if (available < needed) {
-            throw IOException(
-                "Not enough storage space. Need ${needed / 1024 / 1024}MB, " +
-                    "but only ${available / 1024 / 1024}MB available."
-            )
+            val missingMb = (needed - available + MB - 1) / MB
+            throw NotEnoughSpace("Not enough free space. Free up about $missingMb MB and try again.")
         }
     }
+
+    /** The phone lacks room for the download; its message is shown as is. */
+    private class NotEnoughSpace(message: String) : IOException(message)
 
     private fun cleanUp() {
         BundleVerifier.folderFor(workDir, entry.versionCode).deleteRecursively()
@@ -89,6 +101,7 @@ class ServerDownloadStep(
 
     private companion object {
         const val GENERIC = "Something went wrong while getting Grindr. Try again."
+        const val MB = 1024L * 1024L
     }
 }
 

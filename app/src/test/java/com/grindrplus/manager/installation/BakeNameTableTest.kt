@@ -73,4 +73,37 @@ class BakeNameTableTest {
         assertNull(assetBytes(base))
         assertArrayEquals(before, base.readBytes())
     }
+
+    @Test
+    fun refusesMissingTable() {
+        val folder = tmp.newFolder("splitApks")
+        val base = TestApks.build(folder, "base.apk", versionName = name, versionCode = code)
+        val before = base.readBytes()
+
+        val e = assertThrows(BundleRejected::class.java) {
+            BakeNameTableStep.bake(folder, { null })
+        }
+        assertEquals("This Grindr version (26.0.1, 149389) has no approved name table yet.", e.message)
+        assertNull(assetBytes(base))
+        assertArrayEquals(before, base.readBytes())
+    }
+
+    @Test
+    fun findsBaseWithoutBaseApkName() {
+        // XAPK-style bundles name the main file after the package, not base.apk.
+        val folder = tmp.newFolder("splitApks")
+        val base = TestApks.build(folder, "com.grindrapp.android.apk", versionName = name, versionCode = code)
+        val split = TestApks.build(
+            folder, "config.arm64_v8a.apk", versionName = name, versionCode = code, split = "config.arm64_v8a",
+        )
+        val splitBefore = split.readBytes()
+        val json = table(code)
+
+        assertEquals(base, BakeNameTableStep.findBaseApk(folder))
+        BakeNameTableStep.bake(folder, { json })
+
+        assertArrayEquals(json.toByteArray(Charsets.UTF_8), assetBytes(base))
+        assertNull(assetBytes(split))
+        assertArrayEquals(splitBefore, split.readBytes())
+    }
 }
