@@ -119,7 +119,10 @@ jobs:
           # Someone may merge to master while this runs, so start from the newest master each time and try again
           # if the push loses the race.
           for attempt in 1 2 3 4 5; do
-            git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
+            if ! git fetch --quiet --no-tags origin +refs/heads/master:refs/remotes/origin/master 2> /dev/null; then
+              echo "::error::Could not get the newest master from GitHub, so version.json was not saved. Run this workflow again later."
+              exit 1
+            fi
             git reset --quiet --hard refs/remotes/origin/master
             # Same shape as before: two keys, 2-space indent, no newline at the end.
             python3 - <<'EOF'
@@ -138,8 +141,10 @@ jobs:
               echo "version.json now says Grindr $NAME ($CODE)"
               exit 0
             fi
-            echo "Master changed while saving version.json; trying again ($attempt of 5)"
-            sleep $((attempt * 5))
+            if (( attempt < 5 )); then
+              echo "Master changed while saving version.json; trying again ($attempt of 5)"
+              sleep $((attempt * 5))
+            fi
           done
           echo "::error::Could not save version.json to master after 5 tries. Run this workflow again later."
           exit 1

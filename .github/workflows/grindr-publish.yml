@@ -115,7 +115,12 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon :tools:bundler:installDist
 
+      # The publishing is split into steps so that the server settings (secrets) are only in the steps that run
+      # `bundler stage` / `bundler publish`. Downloading (`bundler fetch`, which runs apkeep) happens in a step
+      # without them. Steps with the secrets start nothing but the bundler, shell built-ins and `rm`.
+
       - name: Publish
+        id: first
         if: steps.pick.outputs.any == 'true'
         env:
           GRINDR_SFTP_HOST: ${{ secrets.GRINDR_SFTP_HOST }}
@@ -126,9 +131,8 @@ jobs:
           GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
         run: |
           set -euo pipefail
-          # The server settings go to `bundler stage` and `bundler publish` only (never to `bundler fetch`, apkeep,
-          # jq or anything else): take them out of the step's environment first and keep them in plain shell
-          # variables, which child programs don't get. They are never put on a command line.
+          # Keep the settings in plain shell variables (child programs don't get those) and hand them to the
+          # bundler only. They are never put on a command line.
           for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
             n="GRINDR_SFTP_$v"
             printf -v "SFTP_$v" '%s' "${!n}"
@@ -143,58 +147,122 @@ jobs:
           )
 
           errors="$RUNNER_TEMP/publish-errors.txt"
-          failed=()
-
-          # Runs `bundler publish`; its one-line message (if any) is kept in $errors. Returns the bundler's exit code.
-          publish() {
-            local code=$1 rc=0
-            with_sftp "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
-            return $rc
-          }
-
-          # Downloads and checks Grindr <code> and parks it on the server, for a table whose version was never parked.
-          fetch_and_stage() {
-            local code=$1 name facts got
-            name="$(jq -r '.grindr.versionName' "$TABLES/$code.json")"
-            if [[ ! "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-              echo "::error::The table for $code has no readable Grindr version name"
-              return 1
-            fi
-            echo "Grindr $code is not on the server yet; downloading Grindr $name"
-            facts="$("$BUNDLER" fetch --version "$name" --out "$RUNNER_TEMP/g.zip")" || return 1
-            got="$(jq -r '.versionCode' <<<"$facts")"
-            if [[ "$got" != "$code" ]]; then
-              echo "::error::Grindr $name is version code $got, not $code"
-              rm -f "$RUNNER_TEMP/g.zip"
-              return 1
-            fi
-            with_sftp "$BUNDLER" stage --zip "$RUNNER_TEMP/g.zip" --version-code "$code" > /dev/null || { rm -f "$RUNNER_TEMP/g.zip"; return 1; }
-            rm -f "$RUNNER_TEMP/g.zip"
-          }
-
+          : > "$RUNNER_TEMP/to-fetch.txt"
+          : > "$RUNNER_TEMP/failed.txt"
           mapfile -t codes < "$RUNNER_TEMP/codes.txt"
           for code in "${codes[@]}"; do
             echo "Publishing Grindr $code"
             rc=0
-            publish "$code" || rc=$?
-            if [[ $rc -eq 2 ]] && grep -q '^Nothing staged' "$errors"; then
-              if fetch_and_stage "$code"; then
-                rc=0
-                publish "$code" || rc=$?
-              else
-                failed+=("$code")
-                continue
-              fi
+            with_sftp "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
+            first_line=""
+            if [[ -s "$errors" ]]; then read -r first_line < "$errors" || true; fi
+            if [[ $rc -eq 0 ]]; then
+              echo "Grindr $code is published"
+            elif [[ $rc -eq 2 && "$first_line" == "Nothing staged"* ]]; then
+              echo "Grindr $code is not on the server yet; it will be downloaded first"
+              echo "$code" >> "$RUNNER_TEMP/to-fetch.txt"
+            else
+              echo "::error::Grindr $code was not published: $first_line"
+              echo "$code" >> "$RUNNER_TEMP/failed.txt"
             fi
+          done
+          if [[ -s "$RUNNER_TEMP/to-fetch.txt" ]]; then
+            echo "fetch=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fetch=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download the versions that are not on the server yet
+        id: download
+        if: steps.pick.outputs.any == 'true' && steps.first.outputs.fetch == 'true'
+        # No server settings in this step: apkeep runs here.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/fetched"
+          : > "$RUNNER_TEMP/fetched.txt"
+          mapfile -t codes < "$RUNNER_TEMP/to-fetch.txt"
+          for code in "${codes[@]}"; do
+            zip="$RUNNER_TEMP/fetched/grindr-$code.zip"
+            name="$(jq -r '.grindr.versionName' "$TABLES/$code.json" || true)"
+            if [[ ! "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+              echo "::error::The table for $code has no readable Grindr version name"
+              echo "$code" >> "$RUNNER_TEMP/failed.txt"
+              continue
+            fi
+            echo "Downloading Grindr $name"
+            facts=""
+            if ! facts="$("$BUNDLER" fetch --version "$name" --out "$zip")"; then
+              echo "::error::Grindr $name ($code) could not be downloaded or checked"
+              rm -f "$zip"
+              echo "$code" >> "$RUNNER_TEMP/failed.txt"
+              continue
+            fi
+            got="$(jq -r '.versionCode' <<<"$facts" || true)"
+            if [[ "$got" != "$code" ]]; then
+              echo "::error::Grindr $name is version code $got, not $code"
+              rm -f "$zip"
+              echo "$code" >> "$RUNNER_TEMP/failed.txt"
+              continue
+            fi
+            echo "$code" >> "$RUNNER_TEMP/fetched.txt"
+          done
+          if [[ -s "$RUNNER_TEMP/fetched.txt" ]]; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Park and publish the downloaded versions
+        if: steps.pick.outputs.any == 'true' && steps.download.outputs.any == 'true'
+        env:
+          GRINDR_SFTP_HOST: ${{ secrets.GRINDR_SFTP_HOST }}
+          GRINDR_SFTP_PORT: ${{ secrets.GRINDR_SFTP_PORT }}
+          GRINDR_SFTP_USER: ${{ secrets.GRINDR_SFTP_USER }}
+          GRINDR_SFTP_KEY: ${{ secrets.GRINDR_SFTP_KEY }}
+          GRINDR_SFTP_KNOWN_HOSTS: ${{ secrets.GRINDR_SFTP_KNOWN_HOSTS }}
+          GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
+        run: |
+          set -euo pipefail
+          for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
+            n="GRINDR_SFTP_$v"
+            printf -v "SFTP_$v" '%s' "${!n}"
+            unset "$n"
+          done
+          with_sftp() (
+            for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
+              s="SFTP_$v"
+              export "GRINDR_SFTP_$v=${!s}"
+            done
+            exec "$@"
+          )
+
+          errors="$RUNNER_TEMP/publish-errors.txt"
+          mapfile -t codes < "$RUNNER_TEMP/fetched.txt"
+          for code in "${codes[@]}"; do
+            zip="$RUNNER_TEMP/fetched/grindr-$code.zip"
+            rc=0
+            with_sftp "$BUNDLER" stage --zip "$zip" --version-code "$code" > /dev/null 2> "$errors" || rc=$?
+            rm -f "$zip"
+            if [[ $rc -eq 0 ]]; then
+              with_sftp "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
+            fi
+            first_line=""
+            if [[ -s "$errors" ]]; then read -r first_line < "$errors" || true; fi
             if [[ $rc -eq 0 ]]; then
               echo "Grindr $code is published"
             else
-              echo "::error::Grindr $code was not published: $(head -n 1 "$errors")"
-              failed+=("$code")
+              echo "::error::Grindr $code was not published: $first_line"
+              echo "$code" >> "$RUNNER_TEMP/failed.txt"
             fi
           done
 
+      - name: Check that everything was published
+        if: steps.pick.outputs.any == 'true'
+        run: |
+          set -euo pipefail
+          mapfile -t failed < "$RUNNER_TEMP/failed.txt"
           if [[ ${#failed[@]} -gt 0 ]]; then
             echo "::error::Not published: ${failed[*]}"
             exit 1
           fi
+          echo "Everything is published."
