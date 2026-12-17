@@ -1,0 +1,262 @@
+# Daily: looks for a new Grindr version. When one has no name table yet, it downloads it, checks it is the real
+# Grindr, makes a name table for it, parks the download on the Grindr server (not visible to the phone yet) and
+# opens a pull request with the new table. Nothing is published until that pull request is merged.
+#
+# Rules: never `set -x`, never print secrets, never upload or cache Grindr files. Grindr downloads stay in
+# $RUNNER_TEMP (outside the repo folder) and are never committed.
+name: Look for a new Grindr version
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: grindr-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    # Only from master: it pushes version.json to master and opens pull requests against it.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CI: 'true'
+      APKEEP_VERSION: '1.1.0'
+      APKEEP_SHA256: 'badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140'
+      BUNDLER: tools/bundler/build/install/bundler/bin/bundler
+      SCANNER: tools/scanner/build/install/scanner/bin/scanner
+      TABLES: app/src/main/resources/grindrplus/tables
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Install apkeep
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/apkeep" \
+            "https://github.com/EFForg/apkeep/releases/download/${APKEEP_VERSION}/apkeep-x86_64-unknown-linux-gnu"
+          echo "${APKEEP_SHA256}  $RUNNER_TEMP/bin/apkeep" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/bin/apkeep"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Build the tools
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon :tools:scanner:installDist :tools:bundler:installDist
+
+      - name: Find the newest Grindr version
+        id: latest
+        run: |
+          set -euo pipefail
+          name="$("$BUNDLER" latest | jq -r '.versionName')"
+          if [[ ! "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::Could not read the newest Grindr version"
+            exit 1
+          fi
+          echo "Newest Grindr version: $name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+          # Already supported: version.json names it and its table is here. Skip the download.
+          known_name="$(jq -r '.versionName' version.json)"
+          known_code="$(jq -r '.versionCode' version.json)"
+          if [[ "$known_name" == "$name" && "$known_code" =~ ^[0-9]+$ && -f "$TABLES/$known_code.json" ]]; then
+            echo "Grindr $name is already supported. Nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and check Grindr
+        id: fetch
+        if: steps.latest.outputs.skip == 'false'
+        env:
+          NAME: ${{ steps.latest.outputs.name }}
+        run: |
+          set -euo pipefail
+          facts="$("$BUNDLER" fetch --version "$NAME" --out "$RUNNER_TEMP/g.zip")"
+          code="$(jq -r '.versionCode' <<<"$facts")"
+          if [[ ! "$code" =~ ^[0-9]+$ ]]; then
+            echo "::error::Could not read the version code of Grindr $NAME"
+            exit 1
+          fi
+          echo "Grindr $NAME is version code $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [[ -f "$TABLES/$code.json" ]]; then
+            echo "has_table=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_table=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mark it as the newest supported version
+        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'true'
+        env:
+          NAME: ${{ steps.latest.outputs.name }}
+          CODE: ${{ steps.fetch.outputs.code }}
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/g.zip"
+          # Same shape as before: two keys, 2-space indent, no newline at the end.
+          python3 - <<'EOF'
+          import json, os
+          data = {"versionName": os.environ["NAME"], "versionCode": int(os.environ["CODE"])}
+          with open("version.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          EOF
+          if git diff --quiet -- version.json; then
+            echo "version.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- version.json
+          git commit -m "Newest supported Grindr: $NAME ($CODE)" -- version.json
+          git push origin HEAD:refs/heads/master
+
+      - name: Make the name table
+        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'false'
+        env:
+          CODE: ${{ steps.fetch.outputs.code }}
+        run: |
+          set -euo pipefail
+          args=(scan
+            --bundle "$RUNNER_TEMP/g.zip"
+            --catalog tools/scanner/catalog/keys.json
+            --recipes tools/scanner/recipes
+            --out "$RUNNER_TEMP/scan")
+
+          # Compare with the newest version that already has fingerprints.
+          previous="$(
+            for f in tools/scanner/data/*/fingerprints.json; do
+              [[ -f "$f" ]] || continue
+              d="$(basename "$(dirname "$f")")"
+              [[ "$d" =~ ^[0-9]+$ ]] && echo "$d"
+            done | sort -n | tail -n 1
+          )"
+          if [[ -n "$previous" ]]; then
+            echo "Comparing with version code $previous"
+            args+=(--previous "tools/scanner/data/$previous")
+          else
+            echo "No earlier fingerprints to compare with"
+          fi
+          if [[ -f "tools/scanner/data/$CODE/pins.json" ]]; then
+            args+=(--pins "tools/scanner/data/$CODE/pins.json")
+          fi
+
+          rm -rf "$RUNNER_TEMP/scan"
+          "$SCANNER" "${args[@]}"
+          for f in table.json fingerprints.json report.md; do
+            if [[ ! -f "$RUNNER_TEMP/scan/$f" ]]; then
+              echo "::error::The scanner did not write $f"
+              exit 1
+            fi
+          done
+
+      - name: Park the download on the Grindr server
+        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'false'
+        env:
+          CODE: ${{ steps.fetch.outputs.code }}
+          GRINDR_SFTP_HOST: ${{ secrets.GRINDR_SFTP_HOST }}
+          GRINDR_SFTP_PORT: ${{ secrets.GRINDR_SFTP_PORT }}
+          GRINDR_SFTP_USER: ${{ secrets.GRINDR_SFTP_USER }}
+          GRINDR_SFTP_KEY: ${{ secrets.GRINDR_SFTP_KEY }}
+          GRINDR_SFTP_KNOWN_HOSTS: ${{ secrets.GRINDR_SFTP_KNOWN_HOSTS }}
+          GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
+        run: |
+          set -euo pipefail
+          "$BUNDLER" stage --zip "$RUNNER_TEMP/g.zip" --version-code "$CODE" > /dev/null
+          rm -f "$RUNNER_TEMP/g.zip"
+          echo "Grindr $CODE is parked on the server (not visible to the phone yet)"
+
+      - name: Open or update the pull request
+        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'false'
+        env:
+          NAME: ${{ steps.latest.outputs.name }}
+          CODE: ${{ steps.fetch.outputs.code }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="grindr/$CODE"
+          title="Support Grindr $NAME ($CODE)"
+          base_sha="$(git rev-parse HEAD)"
+
+          mkdir -p "$TABLES" "tools/scanner/data/$CODE"
+          cp "$RUNNER_TEMP/scan/table.json" "$TABLES/$CODE.json"
+          cp "$RUNNER_TEMP/scan/fingerprints.json" "$RUNNER_TEMP/scan/report.md" "tools/scanner/data/$CODE/"
+          files=("$TABLES/$CODE.json" "tools/scanner/data/$CODE/fingerprints.json" "tools/scanner/data/$CODE/report.md")
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add -- "${files[@]}"
+          git commit -m "$title" -- "${files[@]}"
+
+          # If the branch is already on GitHub: never overwrite changes a person made there, and don't push
+          # when nothing changed.
+          push=true
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            git fetch --no-tags origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            remote_sha="$(git rev-parse "refs/remotes/origin/$branch")"
+            others="$(git log --format='%ae' "$base_sha..$remote_sha" | grep -v -x '41898282+github-actions\[bot\]@users.noreply.github.com' || true)"
+            if [[ -n "$others" ]]; then
+              echo "::notice::Someone changed $branch by hand, so it was left as it is."
+              push=false
+            elif [[ "$(git rev-parse "HEAD^{tree}")" == "$(git rev-parse "$remote_sha^{tree}")" ]]; then
+              echo "The pull request branch is already up to date."
+              push=false
+            fi
+            lease="--force-with-lease=refs/heads/$branch:$remote_sha"
+          else
+            lease="--force-with-lease=refs/heads/$branch:"
+          fi
+          if [[ "$push" == true ]]; then
+            git push "$lease" origin "HEAD:refs/heads/$branch"
+          fi
+
+          # Pull request text: a short intro, then the counts and the "Switched off" part of the report.
+          body="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "A new Grindr version, **$NAME** ($CODE), was found. It was checked (real Grindr, right version) and parked on the Grindr server."
+            echo
+            echo "This pull request adds its name table. The phone can't see this version until you merge it."
+            echo "Merging publishes it to the server."
+            echo
+            echo "Full report: \`tools/scanner/data/$CODE/report.md\`"
+            echo
+            echo "---"
+            echo
+            awk '
+              /^#/ && seen && !/[Ss]witched off/ { exit }
+              /[Ss]witched off/ { seen = 1 }
+              { print }
+            ' "tools/scanner/data/$CODE/report.md" | head -c 60000
+          } > "$body"
+
+          number="$(gh pr list --head "$branch" --base master --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "$number" ]]; then
+            if [[ "$push" == true ]]; then
+              gh pr edit "$number" --title "$title" --body-file "$body"
+            fi
+            echo "Pull request #$number is open for Grindr $NAME"
+          elif [[ -n "$(gh pr list --head "$branch" --base master --state closed --json number --jq '.[0].number // empty')" ]]; then
+            echo "::notice::The pull request for Grindr $NAME was closed before, so no new one was opened. To look at it again, reopen that pull request."
+          else
+            gh pr create --base master --head "$branch" --title "$title" --body-file "$body"
+          fi

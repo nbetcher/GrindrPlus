@@ -1,0 +1,184 @@
+# Runs when an approved name table lands on master: puts the table into that version's download on the Grindr
+# server and lists it in published/index.json. This is the only way a Grindr version becomes visible to the phone.
+#
+# Rules: never `set -x`, never print secrets, never upload or cache Grindr files. Grindr downloads stay in
+# $RUNNER_TEMP (outside the repo folder) and are never committed.
+name: Publish approved Grindr tables
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'app/src/main/resources/grindrplus/tables/**'
+  workflow_dispatch:
+    inputs:
+      versionCode:
+        description: 'Grindr version code to publish (the table file name without .json), or "all"'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Two publish runs at once could drop a version from index.json, so they never overlap.
+concurrency:
+  group: grindr-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only master holds approved tables.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CI: 'true'
+      APKEEP_VERSION: '1.1.0'
+      APKEEP_SHA256: 'badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140'
+      BUNDLER: tools/bundler/build/install/bundler/bin/bundler
+      TABLES: app/src/main/resources/grindrplus/tables
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pick the tables to publish
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          WANTED: ${{ inputs.versionCode }}
+        run: |
+          set -euo pipefail
+          list="$RUNNER_TEMP/codes.txt"
+          : > "$list"
+          if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            if [[ "$WANTED" == "all" ]]; then
+              for f in "$TABLES"/*.json; do
+                [[ -f "$f" ]] && basename "$f" .json >> "$list"
+              done
+            elif [[ "$WANTED" =~ ^[0-9]+$ ]]; then
+              if [[ ! -f "$TABLES/$WANTED.json" ]]; then
+                echo "::error::There is no table for $WANTED on master"
+                exit 1
+              fi
+              echo "$WANTED" >> "$list"
+            else
+              echo "::error::Type a version code (numbers only) or all"
+              exit 1
+            fi
+          elif [[ "$BEFORE" =~ ^0+$ ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # No earlier commit to compare with: publish every table (publishing an unchanged table changes nothing).
+            for f in "$TABLES"/*.json; do
+              [[ -f "$f" ]] && basename "$f" .json >> "$list"
+            done
+          else
+            # Tables added or changed in this push (deleted ones are left alone).
+            git diff --name-only --diff-filter=ACMR "$BEFORE" "$AFTER" -- "$TABLES" \
+              | sed -n 's#^app/src/main/resources/grindrplus/tables/\([0-9][0-9]*\)\.json$#\1#p' >> "$list"
+          fi
+          sort -n -u -o "$list" "$list"
+          if [[ ! -s "$list" ]]; then
+            echo "No tables to publish."
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Tables to publish: $(tr '\n' ' ' < "$list")"
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Java 17
+        if: steps.pick.outputs.any == 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Install apkeep
+        if: steps.pick.outputs.any == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/apkeep" \
+            "https://github.com/EFForg/apkeep/releases/download/${APKEEP_VERSION}/apkeep-x86_64-unknown-linux-gnu"
+          echo "${APKEEP_SHA256}  $RUNNER_TEMP/bin/apkeep" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/bin/apkeep"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Build the tools
+        if: steps.pick.outputs.any == 'true'
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon :tools:bundler:installDist
+
+      - name: Publish
+        if: steps.pick.outputs.any == 'true'
+        env:
+          GRINDR_SFTP_HOST: ${{ secrets.GRINDR_SFTP_HOST }}
+          GRINDR_SFTP_PORT: ${{ secrets.GRINDR_SFTP_PORT }}
+          GRINDR_SFTP_USER: ${{ secrets.GRINDR_SFTP_USER }}
+          GRINDR_SFTP_KEY: ${{ secrets.GRINDR_SFTP_KEY }}
+          GRINDR_SFTP_KNOWN_HOSTS: ${{ secrets.GRINDR_SFTP_KNOWN_HOSTS }}
+          GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
+        run: |
+          set -euo pipefail
+          errors="$RUNNER_TEMP/publish-errors.txt"
+          failed=()
+
+          # Runs `bundler publish`; its one-line message (if any) is kept in $errors. Returns the bundler's exit code.
+          publish() {
+            local code=$1 rc=0
+            "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
+            return $rc
+          }
+
+          # Downloads and checks Grindr <code> and parks it on the server, for a table whose version was never parked.
+          fetch_and_stage() {
+            local code=$1 name facts got
+            name="$(jq -r '.grindr.versionName' "$TABLES/$code.json")"
+            if [[ ! "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+              echo "::error::The table for $code has no readable Grindr version name"
+              return 1
+            fi
+            echo "Grindr $code is not on the server yet; downloading Grindr $name"
+            facts="$("$BUNDLER" fetch --version "$name" --out "$RUNNER_TEMP/g.zip")" || return 1
+            got="$(jq -r '.versionCode' <<<"$facts")"
+            if [[ "$got" != "$code" ]]; then
+              echo "::error::Grindr $name is version code $got, not $code"
+              rm -f "$RUNNER_TEMP/g.zip"
+              return 1
+            fi
+            "$BUNDLER" stage --zip "$RUNNER_TEMP/g.zip" --version-code "$code" > /dev/null || { rm -f "$RUNNER_TEMP/g.zip"; return 1; }
+            rm -f "$RUNNER_TEMP/g.zip"
+          }
+
+          mapfile -t codes < "$RUNNER_TEMP/codes.txt"
+          for code in "${codes[@]}"; do
+            echo "Publishing Grindr $code"
+            rc=0
+            publish "$code" || rc=$?
+            if [[ $rc -eq 2 ]] && grep -q '^Nothing staged' "$errors"; then
+              if fetch_and_stage "$code"; then
+                rc=0
+                publish "$code" || rc=$?
+              else
+                failed+=("$code")
+                continue
+              fi
+            fi
+            if [[ $rc -eq 0 ]]; then
+              echo "Grindr $code is published"
+            else
+              echo "::error::Grindr $code was not published: $(head -n 1 "$errors")"
+              failed+=("$code")
+            fi
+          done
+
+          if [[ ${#failed[@]} -gt 0 ]]; then
+            echo "::error::Not published: ${failed[*]}"
+            exit 1
+          fi
