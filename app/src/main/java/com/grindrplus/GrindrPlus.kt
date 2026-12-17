@@ -27,6 +27,9 @@ import com.grindrplus.core.connections.ManagerLink
 import com.grindrplus.core.connections.ManagerOutbox
 import com.grindrplus.core.connections.ServerCallLine
 import com.grindrplus.core.connections.SettingsCache
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.HookGate
+import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.utils.TaskManager
 import com.grindrplus.core.Utils.handleImports
 import com.grindrplus.core.http.Client
@@ -87,6 +90,8 @@ object GrindrPlus {
     var myProfileId: String = ""
     var hasCheckedVersions = false
     var shouldShowVersionMismatchDialog = false
+    /** "NAME, CODE" of the running Grindr, for the not-supported dialog. */
+    private var runningGrindrVersion = ""
     var shouldShowBridgeConnectionError = false
 
     private var isInitialized = false
@@ -159,8 +164,11 @@ object GrindrPlus {
     private val ownIdFetchRunning = AtomicBoolean(false)
     private val bridgeErrorShown = AtomicBoolean(false)
 
-    fun init(application: Application,
-             versionCodes: IntArray, versionNames: Array<String>) {
+    /**
+     * [moduleApk] is the mod's own APK, used to find the built-in name tables when the class
+     * loader doesn't serve them (LSPatch); null when unknown.
+     */
+    fun init(application: Application, moduleApk: File?) {
 
         if (isInitialized) {
             Logger.d("GrindrPlus already initialized, skipping", LogSource.MODULE)
@@ -184,7 +192,8 @@ object GrindrPlus {
         Logger.initialize(context, managerLink)
         Logger.i("Initializing GrindrPlus...", LogSource.MODULE)
 
-        checkVersionCodes(versionCodes, versionNames)
+        // Installs the name table before any hook registers; no usable table stops start-up below.
+        loadNameTable(application, moduleApk)
 
         // The only wait on the main thread: a short window for the manager, then go on without it.
         // With no saved copy the fallback is plain defaults, so that one launch waits longer.
@@ -227,7 +236,7 @@ object GrindrPlus {
         registerActivityLifecycleCallbacks(application)
 
         if (shouldShowVersionMismatchDialog) {
-            Logger.i("Version mismatch detected, stopping initialization", LogSource.MODULE)
+            Logger.i("This Grindr version isn't supported, stopping initialization", LogSource.MODULE)
             return
         }
 
@@ -549,7 +558,11 @@ object GrindrPlus {
         }
     }
 
-    private fun checkVersionCodes(versionCodes: IntArray, versionNames: Array<String>) {
+    /**
+     * Finds the name table for the running Grindr version and installs it. No table, or a table
+     * missing a core name, marks this version as unsupported (the mod stays off).
+     */
+    private fun loadNameTable(application: Application, moduleApk: File?) {
         val pkgInfo = context.packageManager.getPackageInfo(context.packageName, 0)
         val versionCode: Long = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             pkgInfo.longVersionCode
@@ -557,50 +570,55 @@ object GrindrPlus {
             @Suppress("DEPRECATION")
             pkgInfo.versionCode.toLong()
         }
+        runningGrindrVersion = "${pkgInfo.versionName}, $versionCode"
 
-        val isVersionNameSupported = pkgInfo.versionName in versionNames
-        val isVersionCodeSupported = versionCodes.any { it.toLong() == versionCode }
+        val table = try {
+            NameTableLoader.choose(
+                NameTableLoader.baked(application.assets),
+                NameTableLoader.builtIn(versionCode, GrindrPlus::class.java.classLoader!!, moduleApk),
+                versionCode
+            )
+        } catch (t: Throwable) {
+            Logger.e("Failed to load the name table: ${t.message}", LogSource.MODULE)
+            Logger.writeRaw(t.stackTraceToString())
+            null
+        }
 
-        if (!isVersionNameSupported || !isVersionCodeSupported) {
-            val installedInfo = "${pkgInfo.versionName} (code: $versionCode)"
-            val expectedInfo = "${versionNames.joinToString(", ")} " +
-                    "(code: ${BuildConfig.TARGET_GRINDR_VERSION_CODES.joinToString(", ")})"
-            shouldShowVersionMismatchDialog = true
-            Logger.w("Version mismatch detected. Installed: $installedInfo, Required: $expectedInfo", LogSource.MODULE)
+        when {
+            table == null -> {
+                shouldShowVersionMismatchDialog = true
+                Logger.w("No name table for Grindr $runningGrindrVersion", LogSource.MODULE)
+            }
+            !HookGate.coreReady(table) -> {
+                shouldShowVersionMismatchDialog = true
+                Logger.w("Name table for Grindr $runningGrindrVersion is missing core names: " +
+                        table.missingFor(HookGate.CORE).joinToString(), LogSource.MODULE)
+            }
+            else -> {
+                GrindrNames.install(table)
+                Logger.i("Using name table revision ${table.revision} for Grindr $runningGrindrVersion", LogSource.MODULE)
+            }
         }
 
         hasCheckedVersions = true
     }
 
     private fun showVersionMismatchDialog(activity: Activity) {
+        val message = "This Grindr version ($runningGrindrVersion) isn't supported yet, so GrindrPlus is off. " +
+                "Install a supported version from the GrindrPlus app."
         try {
-            val pkgInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            val versionCode: Long = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                pkgInfo.longVersionCode
-            } else {
-                @Suppress("DEPRECATION")
-                pkgInfo.versionCode.toLong()
-            }
-
-            val installedInfo = "${pkgInfo.versionName} (code: $versionCode)"
-            val expectedInfo = "${BuildConfig.TARGET_GRINDR_VERSION_NAMES.joinToString(", ")} " +
-                    "(code: ${BuildConfig.TARGET_GRINDR_VERSION_CODES.joinToString(", ")})"
-
             val dialog = android.app.AlertDialog.Builder(activity)
-                .setTitle("GrindrPlus: Version Mismatch")
-                .setMessage("Incompatible Grindr version detected.\n\n" +
-                        "• Installed: $installedInfo\n" +
-                        "• Required: $expectedInfo\n\n" +
-                        "GrindrPlus has been disabled. Please install a compatible Grindr version.")
+                .setTitle("GrindrPlus is off")
+                .setMessage(message)
                 .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .setCancelable(false)
                 .create()
             dialog.show()
-            Logger.i("Version mismatch dialog shown", LogSource.MODULE)
+            Logger.i("Version not supported dialog shown", LogSource.MODULE)
         } catch (e: Exception) {
-            Logger.e("Failed to show version mismatch dialog: ${e.message}", LogSource.MODULE)
-            showToast(Toast.LENGTH_LONG, "Version mismatch detected. Please install a compatible Grindr version.")
+            Logger.e("Failed to show version not supported dialog: ${e.message}", LogSource.MODULE)
+            showToast(Toast.LENGTH_LONG, message)
         }
     }
 

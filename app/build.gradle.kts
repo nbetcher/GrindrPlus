@@ -150,33 +150,19 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        val grindrVersionName = listOf("26.0.1")
-        val grindrVersionCode = listOf(149389)
         val gitCommitHash = getGitCommitHash() ?: "unknown"
 
         applicationId = "com.grindrplus"
         minSdk = 26
         targetSdk = 34
-        versionCode = 501
-        versionName = "5.0.1-${grindrVersionName.joinToString("_")}_$gitCommitHash"
+        versionCode = 510
+        versionName = "5.1.0_$gitCommitHash"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         vectorDrawables {
             useSupportLibrary = true
         }
-
-        buildConfigField(
-            "String[]",
-            "TARGET_GRINDR_VERSION_NAMES",
-            grindrVersionName.let { it.joinToString(prefix = "{", separator = ", ", postfix = "}") { version -> "\"$version\"" } }
-        )
-
-        buildConfigField(
-            "int[]",
-            "TARGET_GRINDR_VERSION_CODES",
-            grindrVersionCode.let { it.joinToString(prefix = "{", separator = ", ", postfix = "}") { code -> "$code" } }
-        )
     }
 
     buildFeatures {

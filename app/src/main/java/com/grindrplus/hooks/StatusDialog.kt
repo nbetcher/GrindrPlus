@@ -11,6 +11,8 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.GrindrPlus.restartGrindr
 import com.grindrplus.core.Config
 import com.grindrplus.core.SettingsSource
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.HookGate
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
 import com.grindrplus.core.logw
@@ -97,7 +99,26 @@ class StatusDialog : Hook(
                     if (managerConnected) {
                         appendLine("• LSPosed: ${GrindrPlus.managerLink.isLSPosed()}")
                     }
+                    val nameTable = GrindrNames.table
+                    if (nameTable != null) {
+                        appendLine("• Name table: revision ${nameTable.revision}")
+                    }
                     appendLine()
+                    if (nameTable != null) {
+                        val switchedOff = nameTable.features.keys
+                            .filter { it != HookGate.CORE }
+                            .sorted()
+                            .mapNotNull { owner ->
+                                nameTable.missingFor(owner).takeIf { it.isNotEmpty() }?.let { owner to it }
+                            }
+                        if (switchedOff.isNotEmpty()) {
+                            appendLine("Switched off on this Grindr version:")
+                            switchedOff.forEach { (owner, missing) ->
+                                appendLine("• $owner (missing ${missing.joinToString()})")
+                            }
+                            appendLine()
+                        }
+                    }
                     appendLine("Device Information:")
                     appendLine("• Device: $deviceModel")
                     appendLine("• Android: $androidVersion")

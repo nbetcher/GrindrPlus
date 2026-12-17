@@ -8,11 +8,20 @@ import com.grindrplus.hooks.sslUnpinning
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
 import de.robv.android.xposed.IXposedHookLoadPackage
+import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.XC_MethodReplacement
 import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.callbacks.XC_LoadPackage
+import java.io.File
 
-class XposedLoader : IXposedHookLoadPackage {
+class XposedLoader : IXposedHookLoadPackage, IXposedHookZygoteInit {
+    /** Path of the mod's own APK, used to find the built-in name tables when resources aren't served. */
+    private var modulePath: String? = null
+
+    override fun initZygote(startupParam: IXposedHookZygoteInit.StartupParam) {
+        modulePath = startupParam.modulePath
+    }
+
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
         if (lpparam.packageName.startsWith("com.grindrplus")) {
             findAndHookMethod(
@@ -32,9 +41,7 @@ class XposedLoader : IXposedHookLoadPackage {
 
         Application::class.java.hook("attach", HookStage.AFTER) {
             val application = it.thisObject()
-            GrindrPlus.init(application,
-                BuildConfig.TARGET_GRINDR_VERSION_CODES,
-                BuildConfig.TARGET_GRINDR_VERSION_NAMES)
+            GrindrPlus.init(application, modulePath?.let { path -> File(path) })
         }
     }
 }

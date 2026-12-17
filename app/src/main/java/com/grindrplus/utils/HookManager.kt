@@ -2,6 +2,8 @@ package com.grindrplus.utils
 
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.HookGate
 import com.grindrplus.hooks.AllowScreenshots
 import com.grindrplus.hooks.AntiBlock
 import com.grindrplus.hooks.AntiDetection
@@ -80,10 +82,15 @@ class HookManager {
 
             hooks = hookList.associateBy { it::class }.toMutableMap()
 
+            val table = GrindrNames.table
+
             hooks.values.forEach { hook ->
                 // One hook failing to start must not stop the hooks after it.
                 try {
-                    if (Config.isHookEnabled(hook.hookName)) {
+                    if (table == null || !HookGate.canRun(table, hook.hookName)) {
+                        val missing = table?.missingFor(hook.hookName) ?: listOf("name table")
+                        Logger.i("Switched off on this Grindr version: ${hook.hookName} (missing ${missing.joinToString()})")
+                    } else if (Config.isHookEnabled(hook.hookName)) {
                         hook.init()
                         Logger.s("Initialized hook: ${hook.hookName}")
                     } else {
