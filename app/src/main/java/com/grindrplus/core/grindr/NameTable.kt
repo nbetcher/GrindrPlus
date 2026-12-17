@@ -24,7 +24,9 @@ class NameTable(
     val entries: Map<String, NameEntry>,
     val features: Map<String, List<String>>
 ) {
-    fun isResolved(key: String): Boolean = entries[key]?.status == STATUS_RESOLVED
+    /** Resolved means marked `resolved` and carrying a name; anything else counts as unknown. */
+    fun isResolved(key: String): Boolean =
+        entries[key]?.let { it.status == STATUS_RESOLVED && it.value.isNotEmpty() } == true
 
     /** The [owner]'s keys that are not resolved, sorted. An owner absent from [features] has none. */
     fun missingFor(owner: String): List<String> =
@@ -33,6 +35,10 @@ class NameTable(
     companion object {
         const val SCHEMA = 1
         const val STATUS_RESOLVED = "resolved"
+
+        /** A short, safe description of [t] for logs: its class and the start of its message. */
+        internal fun describe(t: Throwable): String =
+            "${t.javaClass.simpleName}: ${t.message.orEmpty().take(120)}"
 
         /** Reads a name table. Throws [IllegalArgumentException] for another schema or a missing field. */
         fun parse(json: String): NameTable {
@@ -71,7 +77,8 @@ class NameTable(
                     features = features
                 )
             } catch (e: JSONException) {
-                throw IllegalArgumentException("Invalid name table: ${e.message}", e)
+                // Never pass the message on: org.json puts the table text into it.
+                throw IllegalArgumentException("Invalid name table (${e.javaClass.simpleName})")
             }
         }
     }

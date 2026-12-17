@@ -2,6 +2,7 @@ package com.grindrplus.core.grindr
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +38,22 @@ class NameTableTest {
         assertTrue(table.isResolved("albums.service"))
         assertFalse(table.isResolved("albums.album.expiresAt"))
         assertFalse(table.isResolved("not.in.table"))
+    }
+
+    @Test
+    fun resolvedWithEmptyValueIsNotResolved() {
+        val json = EXAMPLE.replace("\"status\": \"resolved\", \"value\": \"tk.a\"", "\"status\": \"resolved\", \"value\": \"\"")
+        val table = NameTable.parse(json)
+        assertFalse(table.isResolved("albums.service"))
+        assertEquals(listOf("albums.service"), table.missingFor("Unlimited albums"))
+    }
+
+    @Test
+    fun parseErrorDoesNotCarryTableText() {
+        val secret = "tk.secretName"
+        val error = assertThrows(IllegalArgumentException::class.java) { NameTable.parse("{ \"entries\": \"$secret\" ") }
+        assertFalse(error.message.orEmpty().contains(secret))
+        assertNull(error.cause)
     }
 
     companion object {

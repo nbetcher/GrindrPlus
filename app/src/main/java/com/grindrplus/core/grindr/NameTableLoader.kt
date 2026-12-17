@@ -24,7 +24,7 @@ object NameTableLoader {
         try {
             loader.getResourceAsStream(entryName)?.use { return it.readBytes().toString(Charsets.UTF_8) }
         } catch (t: Throwable) {
-            log("Could not read built-in name table from the class loader: ${t.message}")
+            log("Could not read built-in name table from the class loader: ${NameTable.describe(t)}")
         }
         if (moduleApk == null || !moduleApk.isFile) return null
         try {
@@ -33,7 +33,7 @@ object NameTableLoader {
                 return zip.getInputStream(entry).use { it.readBytes().toString(Charsets.UTF_8) }
             }
         } catch (t: Throwable) {
-            log("Could not read built-in name table from the module APK: ${t.message}")
+            log("Could not read built-in name table from the module APK: ${NameTable.describe(t)}")
         }
         return null
     }
@@ -49,7 +49,7 @@ object NameTableLoader {
         } catch (_: FileNotFoundException) {
             return null
         } catch (t: Throwable) {
-            log("Could not read baked name table: ${t.message}")
+            log("Could not read baked name table: ${NameTable.describe(t)}")
             return null
         }
         return parseOrNull(json, "baked")
@@ -75,7 +75,8 @@ object NameTableLoader {
     private fun parseOrNull(json: String, label: String): NameTable? = try {
         NameTable.parse(json)
     } catch (t: Throwable) {
-        log("Ignoring invalid $label name table: ${t.message}")
+        // Class name only: parse errors can carry the table text.
+        log("Ignoring invalid $label name table (${t.javaClass.simpleName})")
         null
     }
 
