@@ -4,12 +4,14 @@ import com.grindrplus.tools.scanner.dex.ClassInfo
 import com.grindrplus.tools.scanner.dex.DexIndex
 import com.grindrplus.tools.scanner.dex.FieldInfo
 import com.grindrplus.tools.scanner.dex.MethodInfo
+import com.grindrplus.tools.scanner.dex.callKey
 import com.grindrplus.tools.scanner.fingerprint.Fingerprint
 import com.grindrplus.tools.scanner.fingerprint.FingerprintMaker
 import com.grindrplus.tools.scanner.fingerprint.Fingerprints
 import com.grindrplus.tools.scanner.fingerprint.Score
 import com.grindrplus.tools.scanner.fingerprint.describeShapeChange
 import com.grindrplus.tools.scanner.fingerprint.items
+import com.grindrplus.tools.scanner.fingerprint.itemsWithoutShape
 import com.grindrplus.tools.scanner.io.CatalogKey
 import com.grindrplus.tools.scanner.io.Pin
 import com.grindrplus.tools.scanner.io.ResolvedEntry
@@ -23,6 +25,8 @@ import java.util.TreeSet
  * The outcome of one run. [entries] holds catalog keys only (what goes into the table). Helper anchors are
  * in [anchors]. [recipeMisses] has, for every key a recipe did not find (catalog keys and anchors), a plain reason.
  * [events] are things a person should look at (conflicts, names found by similarity), sorted by key.
+ * [partlyChecked] lists keys a pin resolved although no class or method is linked to them, so only the checks that
+ * need no link ran.
  */
 data class EngineResult(
     val entries: SortedMap<String, ResolvedEntry>,
@@ -30,6 +34,7 @@ data class EngineResult(
     val events: List<String>,
     val recipeMisses: SortedMap<String, String> = TreeMap(),
     val anchors: SortedMap<String, ResolvedEntry> = TreeMap(),
+    val partlyChecked: SortedSet<String> = TreeSet(),
 )
 
 /**
@@ -100,11 +105,12 @@ class RecipeEngine(
         private val misses = TreeMap<String, String>()
         private val events = ArrayList<Pair<String, String>>()
         private val prints = TreeMap<String, Fingerprint>()
+        private val partlyChecked = TreeSet<String>()
 
         override fun className(key: String): String? = classOf(key)?.name
 
         override fun invokeKeys(key: String): Set<String>? =
-            (targets[key] as? MethodTarget)?.let { t -> t.methods.mapTo(TreeSet()) { invokeKey(t.cls, it) } }
+            (targets[key] as? MethodTarget)?.let { t -> t.methods.mapTo(TreeSet()) { callKey(t.cls.name, it.name, it.params, it.returns) } }
 
         override fun fieldOf(key: String): Pair<String, String>? =
             (targets[key] as? FieldTarget)?.let { it.cls.name to it.field.name }
@@ -116,7 +122,7 @@ class RecipeEngine(
                 if (key in space.catalog) entries[key] = entry else anchors[key] = entry
             }
             val sorted = events.sortedWith(compareBy<Pair<String, String>> { it.first }.thenBy { it.second }).map { it.second }
-            return EngineResult(entries, Fingerprints(prints), sorted, misses, anchors)
+            return EngineResult(entries, Fingerprints(prints), sorted, misses, anchors, partlyChecked)
         }
 
         fun resolve(key: String) {
@@ -152,11 +158,14 @@ class RecipeEngine(
                 is PinOk -> {
                     val agrees = outcome is Found && outcome.value == pin.value
                     val target = if (outcome is Found && outcome.value == pin.value) outcome.target else check.target
-                    if (check.unchecked) {
-                        event(key, "The name a person set for $key could not be checked: no class is linked to it")
+                    if (check.partly != null) {
+                        partlyChecked += key
+                        event(key, "The name a person set for $key was only partly checked: ${check.partly}")
                     }
                     record(key, ResolvedEntry(kind, pin.value, "resolved", "manual"), target)
-                    if (!agrees) misses[key] = "$recipePart; set by a person"
+                    if (!agrees) {
+                        misses[key] = "$recipePart; set by a person" + if (check.partly != null) " (only partly checked)" else ""
+                    }
                 }
                 is PinFailed -> {
                     record(key, ResolvedEntry(kind, "", "unresolved", "manual", "A person set this name, but it failed a check: ${check.why}"), null)
@@ -181,15 +190,32 @@ class RecipeEngine(
             }
         }
 
+        /*
+         * A member pin with no linked class (no recipe, and not named under a class key) can't be checked against its
+         * class. It still gets the check that needs no class: some class in the app has a member of that name. It is
+         * then applied, so the mod keeps working, and reported as only partly checked (event, count, report line).
+         */
+
         private fun pinMethod(key: String, recipe: Recipe?, name: String): PinOutcome {
-            val ownerKey = ownerKeyOf(key, recipe) ?: return PinOk(null, unchecked = true)
+            val ownerKey = ownerKeyOf(key, recipe) ?: return if (index.classes.any { c -> c.methods.any { it.name == name } }) {
+                PinOk(null, partly = "no class is linked to it, so it was only checked that some class has a method named $name")
+            } else {
+                PinFailed("no class has a method named $name")
+            }
             val cls = classOf(ownerKey) ?: return PinFailed("its class ($ownerKey) was not found")
-            val (declaring, methods) = methodsNamed(cls, name) ?: return PinFailed("${cls.name} has no method named $name")
-            return PinOk(MethodTarget(declaring, methods))
+            val places = methodsNamed(cls, name)
+            if (places.isEmpty()) return PinFailed("${cls.name} has no method named $name")
+            // inherited from several interfaces: the name is there, but which declaration is meant is unsure
+            val one = places.singleOrNull() ?: return PinOk(null)
+            return PinOk(MethodTarget(one.first, one.second))
         }
 
         private fun pinField(key: String, recipe: Recipe?, name: String): PinOutcome {
-            val ownerKey = ownerKeyOf(key, recipe) ?: return PinOk(null, unchecked = true)
+            val ownerKey = ownerKeyOf(key, recipe) ?: return if (index.classes.any { c -> c.fields.any { it.name == name } }) {
+                PinOk(null, partly = "no class is linked to it, so it was only checked that some class has a field named $name")
+            } else {
+                PinFailed("no class has a field named $name")
+            }
             val cls = classOf(ownerKey) ?: return PinFailed("its class ($ownerKey) was not found")
             val (declaring, fields) = fieldsNamed(cls, name) ?: return PinFailed("${cls.name} has no field named $name")
             val types = namedTypes(recipe) ?: return PinFailed("the type its recipe names was not found")
@@ -203,7 +229,7 @@ class RecipeEngine(
             val i = if (INPUT_NUMBER.matches(value)) value.toInt() else return PinFailed("\"$value\" is not an input number")
             val site = when (val s = argSite(key, recipe)) {
                 is Site -> s
-                is Unlinked -> return PinOk(null, unchecked = true)
+                is Unlinked -> return PinOk(null, partly = "no method is linked to it, so only its number was checked")
                 is NoSite -> return PinFailed(s.why)
             }
             val withInput = site.methods.filter { i < it.params.size }
@@ -269,8 +295,8 @@ class RecipeEngine(
 
         /** Why a linked key has no class, method or field to use. Only a pin can be resolved without one. */
         private fun whyUnusable(key: String): String = when (results[key]?.status) {
-            "resolved" -> "a person set but which could not be checked"
-            "changed" -> "changed shape in this version"
+            "resolved" -> "a person set, but which can't be tied to one place in the code"
+            "changed" -> "changed in this version"
             else -> "was not found"
         }
 
@@ -288,7 +314,7 @@ class RecipeEngine(
             val earlier = previous
             if (kind == "readable" || earlier == null) return unresolved(key, kind, "recipe", recipeNote)
             val before = earlier.byKey[key]
-                ?: return unresolved(key, kind, "recipe", "$recipeNote; no earlier fingerprint to compare with")
+                ?: return unresolved(key, kind, "recipe", "$recipeNote; nothing from the earlier version to compare with")
             when (val f = lookAlike(key, kind, recipe, before)) {
                 is LookAlikeFound -> {
                     record(key, ResolvedEntry(kind, f.value, "resolved", "fingerprint"), f.target)
@@ -296,7 +322,7 @@ class RecipeEngine(
                     misses[key] = "$recipeNote; found by similarity (${f.percent}% alike)"
                 }
                 is LookAlikeChanged -> {
-                    val note = "$recipeNote; a look-alike was found (${f.percent}% alike), but ${f.what}"
+                    val note = "$recipeNote; a look-alike was found, but ${f.what} (apart from that it is ${f.percent}% alike)"
                     record(key, ResolvedEntry(kind, "", "changed", "fingerprint", note), null)
                     misses[key] = note
                 }
@@ -304,34 +330,33 @@ class RecipeEngine(
             }
         }
 
+        /**
+         * The look-alike of [before]. Only the full score (every item, shape included) can resolve a key, as strict
+         * as ever. Rule 5 is decided apart from that: a member whose score without its shape ([itemsWithoutShape])
+         * clears the same bar and lead, and whose shape differs, is `changed` (a changed shape lowers the full score,
+         * so the full score alone would mostly call it "not found").
+         */
         private fun lookAlike(key: String, kind: String, recipe: Recipe?, before: Fingerprint): LookAlike {
             val candidates: List<Candidate> = when (kind) {
                 "class" -> maker.scoreClasses(index.classes, before, FLOOR_PERCENT)
-                    .map { Candidate(ClassTarget(it.cls), it.cls.name, it.fingerprint, it.score) }
+                    .map { Candidate(ClassTarget(it.cls), it.cls.name, it.fingerprint, it.score, null) }
                 "method" -> {
                     val cls = ownerKeyOf(key, recipe)?.let { classOf(it) } ?: return NoLookAlike(NO_CLASS)
-                    val items = before.items()
-                    cls.methods.map { m ->
-                        val fp = maker.ofMethod(cls, m)
-                        Candidate(MethodTarget(cls, listOf(m)), m.name, fp, Score.of(items, fp.items()))
-                    }
+                    val scorer = MemberScorer(kind, before)
+                    cls.methods.map { m -> scorer.candidate(MethodTarget(cls, listOf(m)), m.name, maker.ofMethod(cls, m)) }
                 }
                 "field" -> {
                     val cls = ownerKeyOf(key, recipe)?.let { classOf(it) } ?: return NoLookAlike(NO_CLASS)
-                    val items = before.items()
-                    cls.fields.map { f ->
-                        val fp = maker.ofField(cls, f)
-                        Candidate(FieldTarget(cls, f), f.name, fp, Score.of(items, fp.items()))
-                    }
+                    val scorer = MemberScorer(kind, before)
+                    cls.fields.map { f -> scorer.candidate(FieldTarget(cls, f), f.name, maker.ofField(cls, f)) }
                 }
                 "arg" -> {
                     val site = argSite(key, recipe) as? Site ?: return NoLookAlike(NO_METHOD)
-                    val items = before.items()
+                    val scorer = MemberScorer(kind, before)
                     val out = ArrayList<Candidate>()
                     for (m in site.methods) {
                         for (i in m.params.indices) {
-                            val fp = maker.ofArg(site.cls, m, i)
-                            out += Candidate(ArgTarget(site.cls, listOf(m), i), i.toString(), fp, Score.of(items, fp.items()))
+                            out += scorer.candidate(ArgTarget(site.cls, listOf(m), i), i.toString(), maker.ofArg(site.cls, m, i))
                         }
                     }
                     out
@@ -339,29 +364,77 @@ class RecipeEngine(
                 else -> return NoLookAlike("no look-alike search for this kind of name")
             }
 
+            val full = pick(candidates) { it.score }
+            val b = full.best
+            val problem = when {
+                b == null || !b.score.atLeast(FLOOR_PERCENT) -> "no close look-alike was found"
+                !b.score.atLeast(ACCEPT_PERCENT) ->
+                    "the closest look-alike is only ${b.score.percent()}% alike (needs $ACCEPT_PERCENT%)"
+                !b.score.leads(full.second, MARGIN_PERCENT) ->
+                    "two look-alikes are too close to tell apart (${b.score.percent()}% and ${full.second.percent()}%)"
+                else -> null
+            }
+            if (problem == null && b != null) {
+                // a member look-alike is always taken from the class found for its owner, so it belongs to it
+                describeShapeChange(kind, before, b.fingerprint)?.let {
+                    return LookAlikeChanged(it, (b.looseScore ?: b.score).percent())
+                }
+                typeProblem(kind, recipe, b.target)?.let { return NoLookAlike("the look-alike failed a check: $it") }
+                linkProblem(recipe, b.target)?.let { return NoLookAlike("the look-alike failed a check: $it") }
+                return LookAlikeFound(b.target, b.value, b.score.percent())
+            }
+            return changedApartFromShape(kind, before, candidates) ?: NoLookAlike(problem ?: "no close look-alike was found")
+        }
+
+        /** Rule 5 when the changed shape itself kept the full score down: judged on the score without the shape. */
+        private fun changedApartFromShape(kind: String, before: Fingerprint, candidates: List<Candidate>): LookAlike? {
+            val loose = pick(candidates) { it.looseScore ?: Score.ZERO }
+            val b = loose.best ?: return null
+            val score = b.looseScore ?: return null
+            if (!score.atLeast(ACCEPT_PERCENT) || !score.leads(loose.second, MARGIN_PERCENT)) return null
+            val what = describeShapeChange(kind, before, b.fingerprint) ?: return null
+            return LookAlikeChanged(what, score.percent())
+        }
+
+        /** Best candidate by [scoreOf] and the next best score; equal scores make the second equal to the best. */
+        private fun pick(candidates: List<Candidate>, scoreOf: (Candidate) -> Score): Pick {
             var best: Candidate? = null
             var second = Score.ZERO
             for (c in candidates) {
                 val b = best
-                if (b == null || c.score > b.score) {
-                    if (b != null) second = b.score
+                if (b == null || scoreOf(c) > scoreOf(b)) {
+                    if (b != null) second = scoreOf(b)
                     best = c
-                } else if (c.score > second) {
-                    second = c.score
+                } else if (scoreOf(c) > second) {
+                    second = scoreOf(c)
                 }
             }
-            val b = best
-            if (b == null || !b.score.atLeast(FLOOR_PERCENT)) return NoLookAlike("no close look-alike was found")
-            if (!b.score.atLeast(ACCEPT_PERCENT)) {
-                return NoLookAlike("the closest look-alike is only ${b.score.percent()}% alike (needs $ACCEPT_PERCENT%)")
+            return Pick(best, second)
+        }
+
+        /**
+         * The recipe's conditions that name another key, run on the accepted look-alike: linked keys must agree
+         * (for example `{"extends": {"key": ...}}` on a class). Top-level `type` conditions are [typeProblem]'s.
+         */
+        private fun linkProblem(recipe: Recipe?, target: Target): String? {
+            if (recipe == null) return null
+            val subject = subjectOf(target) ?: return null
+            for (c in recipe.where) {
+                if (c is TypeIs) continue
+                val links = KeyRefs().also { c.addRefs(it) }.all
+                if (links.isEmpty()) continue
+                for (k in links) if (targets[k] == null) return "it can't be compared with $k, which ${whyUnusable(k)}"
+                if (!c.holds(subject, this)) return "it does not agree with ${links.joinToString(" and ")} (\"${c.jsonName}\")"
             }
-            if (!b.score.leads(second, MARGIN_PERCENT)) {
-                return NoLookAlike("two look-alikes are too close to tell apart (${b.score.percent()}% and ${second.percent()}%)")
-            }
-            // a member look-alike is always taken from the class found for its owner, so it belongs to it
-            describeShapeChange(kind, before, b.fingerprint)?.let { return LookAlikeChanged(it, b.score.percent()) }
-            typeProblem(kind, recipe, b.target)?.let { return NoLookAlike("the look-alike failed a check: $it") }
-            return LookAlikeFound(b.target, b.value, b.score.percent())
+            return null
+        }
+
+        private fun subjectOf(t: Target): Subject? = when (t) {
+            is ClassTarget -> ClassSubject(t.cls)
+            is MethodTarget -> t.methods.singleOrNull()?.let { MethodSubject(t.cls, it) }
+            is FieldTarget -> FieldSubject(t.cls, t.field)
+            is ArgTarget -> t.methods.singleOrNull()?.let { ArgSubject(t.cls, it, t.index) }
+            is TextTarget -> null
         }
 
         /** A field's or input's type against the type its recipe names, if any. */
@@ -403,8 +476,9 @@ class RecipeEngine(
             val ownerKey = recipe.owner
             if (ownerKey != null) {
                 val cls = classOf(ownerKey) ?: return NoSite("its class ($ownerKey) was not found")
-                if (cls.name != t.cls.name) {
-                    return NoSite("its method ($methodKey) is in ${t.cls.name}, not in ${cls.name} (found for $ownerKey)")
+                // a pinned method may be declared in a superclass or interface of the owner (see methodsNamed)
+                if (t.cls.name !in ancestorNames(cls)) {
+                    return NoSite("its method ($methodKey) is in ${t.cls.name}, which is not ${cls.name} (found for $ownerKey) or one it inherits from")
                 }
             }
             return Site(t.cls, t.methods)
@@ -418,28 +492,42 @@ class RecipeEngine(
             if (results[methodKey]?.status == "resolved") Unlinked else NoSite("its method ($methodKey) ${whyUnusable(methodKey)}")
 
         /**
-         * Methods with this name in [cls], else in the nearest superclass that has any, else in the first interface
-         * (of the class or its superclasses, nearest first) that has any. Used for pins: a person may name an
-         * inherited method.
+         * Where a method with this name is declared, for pins (a person may name an inherited method): [cls] or the
+         * nearest superclass that has one (nearest wins, as in Java); else every interface of the class or its
+         * superclasses that has one, sorted by name. Several interfaces means the declaration is unsure; none means
+         * the name isn't there.
          */
-        private fun methodsNamed(cls: ClassInfo, name: String): Pair<ClassInfo, List<MethodInfo>>? {
+        private fun methodsNamed(cls: ClassInfo, name: String): List<Pair<ClassInfo, List<MethodInfo>>> {
             val chain = superChain(cls)
             for (c in chain) {
                 val found = c.methods.filter { it.name == name }
-                if (found.isNotEmpty()) return c to found
+                if (found.isNotEmpty()) return listOf(c to found)
             }
+            return interfacesOf(chain)
+                .mapNotNull { i -> i.methods.filter { it.name == name }.takeIf { it.isNotEmpty() }?.let { i to it } }
+                .sortedBy { it.first.name }
+        }
+
+        /** [cls], its superclasses and every interface they have, as far as they are in this app. */
+        private fun ancestorNames(cls: ClassInfo): Set<String> {
+            val chain = superChain(cls)
+            return (chain + interfacesOf(chain)).mapTo(HashSet()) { it.name }
+        }
+
+        /** Every interface of the given classes, and their interfaces in turn, that is in this app. */
+        private fun interfacesOf(classes: List<ClassInfo>): List<ClassInfo> {
+            val out = ArrayList<ClassInfo>()
             val seen = HashSet<String>()
             val todo = ArrayDeque<String>()
-            for (c in chain) todo.addAll(c.interfaces)
+            for (c in classes) todo.addAll(c.interfaces)
             while (true) {
                 val next = todo.poll() ?: break
                 if (!seen.add(next)) continue
                 val i = index.byName(next) ?: continue
-                val found = i.methods.filter { it.name == name }
-                if (found.isNotEmpty()) return i to found
+                out += i
                 todo.addAll(i.interfaces)
             }
-            return null
+            return out
         }
 
         /** Fields with this name in [cls], else in the nearest superclass that has any. */
@@ -512,9 +600,6 @@ private fun noun(kind: String, n: Int): String {
     return if (n == 1) one else many
 }
 
-private fun invokeKey(cls: ClassInfo, m: MethodInfo): String =
-    cls.name + "#" + m.name + m.params.joinToString(",", "(", ")") + m.returns
-
 /** What a key resolved to. */
 private sealed interface Target
 private class ClassTarget(val cls: ClassInfo) : Target
@@ -531,8 +616,11 @@ private class Miss(val note: String) : RecipeOutcome
 
 private sealed interface PinOutcome
 
-/** The pin passed its checks; [target] is null when nothing can be linked to it ([unchecked]: nothing to check against). */
-private class PinOk(val target: Target?, val unchecked: Boolean = false) : PinOutcome
+/**
+ * The pin passed its checks. [target] is null when nothing can be linked to it. [partly] says, in plain words, what
+ * could not be checked because no class or method is linked to the key; null when every check ran.
+ */
+private class PinOk(val target: Target?, val partly: String? = null) : PinOutcome
 private class PinFailed(val why: String) : PinOutcome
 
 private sealed interface ArgSite
@@ -540,7 +628,25 @@ private class Site(val cls: ClassInfo, val methods: List<MethodInfo>) : ArgSite
 private object Unlinked : ArgSite
 private class NoSite(val why: String) : ArgSite
 
-private class Candidate(val target: Target, val value: String, val fingerprint: Fingerprint, val score: Score)
+/** A look-alike candidate: [score] over all items; [looseScore] without the shape (members only, else null). */
+private class Candidate(
+    val target: Target,
+    val value: String,
+    val fingerprint: Fingerprint,
+    val score: Score,
+    val looseScore: Score?,
+)
+
+/** Scores member candidates against one earlier fingerprint, with and without the shape. */
+private class MemberScorer(private val kind: String, before: Fingerprint) {
+    private val all = before.items()
+    private val loose = before.itemsWithoutShape(kind)
+
+    fun candidate(target: Target, value: String, fp: Fingerprint) =
+        Candidate(target, value, fp, Score.of(all, fp.items()), Score.of(loose, fp.itemsWithoutShape(kind)))
+}
+
+private class Pick(val best: Candidate?, val second: Score)
 
 private sealed interface LookAlike
 private class LookAlikeFound(val target: Target, val value: String, val percent: Int) : LookAlike

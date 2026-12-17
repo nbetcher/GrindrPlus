@@ -28,4 +28,4 @@ dependencies {
 }
 
 // The 26.0.1 baseline test indexes a full Grindr bundle.
-tasks.test { maxHeapSize = "3g" }
+tasks.test { maxHeapSize = "4g" }

@@ -227,6 +227,41 @@ class RecipeEngineTest {
     }
 
     @Test
+    fun unlinkedPinIsOnlyPartlyChecked() {
+        // "k.loose" is no key, so nothing links these pins to a class
+        val catalog = EngineFixtures.catalog("k.loose.path" to "method", "k.loose.gone" to "method")
+        val result = EngineFixtures.run(
+            albumIndex,
+            catalog,
+            emptyList(),
+            listOf(EngineFixtures.pin("k.loose.path", "path"), EngineFixtures.pin("k.loose.gone", "nope")),
+        )
+        assertEquals(ResolvedEntry("method", "path", "resolved", "manual"), result.entries["k.loose.path"])
+        assertEquals(setOf("k.loose.path"), result.partlyChecked)
+        assertTrue(result.events.toString(), result.events.any { it.startsWith("The name a person set for k.loose.path was only partly checked") })
+        assertEquals(
+            ResolvedEntry("method", "", "unresolved", "manual", "A person set this name, but it failed a check: no class has a method named nope"),
+            result.entries["k.loose.gone"],
+        )
+    }
+
+    @Test
+    fun inheritedPinsLinkToTheDeclaringClass() {
+        // a.d declares nothing; its constructor comes from a.b
+        val result = EngineFixtures.run(
+            albumIndex,
+            EngineFixtures.catalog("k.d" to "class", "k.d.make" to "method", "k.d.make.until" to "arg"),
+            EngineFixtures.recipes(
+                """{"key": "k.d.make.until", "kind": "arg", "owner": "k.d", "method": "k.d.make", "where": [{"type": "java.lang.Long"}]}""",
+            ),
+            listOf(EngineFixtures.pin("k.d", "a.d"), EngineFixtures.pin("k.d.make", "<init>")),
+        )
+        assertEquals(ResolvedEntry("method", "<init>", "resolved", "manual"), result.entries["k.d.make"])
+        assertEquals(ResolvedEntry("arg", "2", "resolved", "recipe"), result.entries["k.d.make.until"])
+        assertTrue(result.partlyChecked.isEmpty())
+    }
+
+    @Test
     fun unknownConditionNamesFileAndKey() {
         val e = assertThrows(IllegalArgumentException::class.java) {
             EngineFixtures.recipes("""{"key": "albums.service", "kind": "class", "where": [{"strng": "v1"}]}""")

@@ -25,7 +25,11 @@ object ReportWriter {
         line()
         line("- Found by recipe: ${entries.count { it.status == "resolved" && it.via == "recipe" }}")
         line("- Found by similarity: ${entries.count { it.status == "resolved" && it.via == "fingerprint" }}")
-        line("- Set by a person: ${entries.count { it.status == "resolved" && it.via == "manual" }}")
+        val partly = result.partlyChecked.count { it in result.entries }
+        line(
+            "- Set by a person: ${entries.count { it.status == "resolved" && it.via == "manual" }}" +
+                if (partly > 0) " ($partly of them only partly checked, see Events)" else "",
+        )
         line("- Not found: ${entries.count { it.status == "unresolved" }}")
         line("- Changed: ${entries.count { it.status == "changed" }}")
 
@@ -63,7 +67,7 @@ object ReportWriter {
 
         if (result.anchors.isNotEmpty()) {
             line()
-            line("## Helper anchors")
+            line("## Helper names (used by recipes, not in the table)")
             line()
             for ((key, a) in result.anchors) {
                 val what = if (a.status == "resolved") "`${oneLine(a.value)}` (${source(a.via)})" else oneLine(a.note)

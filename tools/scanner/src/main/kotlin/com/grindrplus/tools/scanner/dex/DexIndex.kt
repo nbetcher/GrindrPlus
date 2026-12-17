@@ -141,9 +141,7 @@ class DexIndex(dexFiles: List<ByteArray>) {
 
         /** `owner#name(p1,p2)returns` with Java-style names. */
         internal fun invokeKey(ref: MethodReference): String =
-            javaName(ref.definingClass) + "#" + ref.name +
-                ref.parameterTypes.joinToString(",", "(", ")") { javaName(it.toString()) } +
-                javaName(ref.returnType)
+            callKey(javaName(ref.definingClass), ref.name, ref.parameterTypes.map { javaName(it.toString()) }, javaName(ref.returnType))
 
         /** Static methods taking or returning a StringBuilder: the shared-append helpers R8 makes for toString(). */
         private fun isAppendHelper(m: Method) =

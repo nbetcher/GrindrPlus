@@ -79,7 +79,7 @@ object Scan {
         } catch (e: RuntimeException) {
             throw BundleRejected(CODE_UNREADABLE)
         } catch (e: OutOfMemoryError) {
-            throw BundleRejected("Not enough memory to read this bundle; run the scanner with JAVA_OPTS=-Xmx3g")
+            throw BundleRejected("Not enough memory to read this bundle; run the scanner with JAVA_OPTS=-Xmx4g")
         }
         if (index.classes.isEmpty()) throw BundleRejected("The main app file in this bundle holds no app code")
         return index

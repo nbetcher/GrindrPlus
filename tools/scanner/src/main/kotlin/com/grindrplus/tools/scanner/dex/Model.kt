@@ -32,6 +32,10 @@ data class MethodInfo(
     internal val toStringPairs: List<Pair<String, String>> = emptyList(),
 )
 
+/** A call target in the form [MethodInfo.invokes] uses: `owner#name(param1,param2)returns`, Java-style names. */
+fun callKey(owner: String, name: String, params: List<String>, returns: String): String =
+    owner + "#" + name + params.joinToString(",", "(", ")") + returns
+
 /**
  * An annotation. [value] is its `value` element: a string as is, a type as its Java name,
  * an enum as its constant name, an array as its items joined with `,`; null when absent or not one of those.

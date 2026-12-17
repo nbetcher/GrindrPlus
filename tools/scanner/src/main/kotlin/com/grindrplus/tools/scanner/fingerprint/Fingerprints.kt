@@ -187,6 +187,21 @@ internal fun Fingerprint.items(): Set<String> {
 }
 
 /**
+ * [items] without the ones that carry the shape rule 5 compares: a method's signature, a field's type, an input's
+ * type and its method's signature. A shape change can't lower this score, so it can tell "the same thing, changed"
+ * from "something else". Classes have no such shape: all items are kept.
+ */
+internal fun Fingerprint.itemsWithoutShape(kind: String): Set<String> {
+    val dropped = when (kind) {
+        "method" -> listOf("shape:")
+        "field" -> listOf("field:")
+        "arg" -> listOf("shape:", "super:")
+        else -> return items()
+    }
+    return items().filterTo(HashSet()) { item -> dropped.none { item.startsWith(it) } }
+}
+
+/**
  * What changed between an earlier fingerprint and its look-alike, in plain words, or null when nothing that matters
  * changed: for a method its number of inputs or its return type, for a field its type, for an input its type or
  * the number of inputs of its method.
