@@ -50,6 +50,86 @@ object TestDex {
         .super La/b;
     """.trimIndent()
 
+    /** `a.d` again but extending Object, to check that the first DEX file wins. */
+    val CLASS_D_OTHER = """
+        .class public La/d;
+        .super Ljava/lang/Object;
+    """.trimIndent()
+
+    /**
+     * Class `a.e` in the shape real builds use: `toString` reads every field first, then builds the text,
+     * and hands part of the work to the shared helper `a.h.a`. Its constructor takes a long.
+     */
+    val CLASS_E = """
+        .class public La/e;
+        .super Ljava/lang/Object;
+
+        .field public final x:J
+        .field public final y:Ljava/lang/String;
+        .field public final z:I
+
+        .method public constructor <init>(JLjava/lang/String;I)V
+            .registers 5
+            invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+            iput-wide p1, p0, La/e;->x:J
+            iput-object p3, p0, La/e;->y:Ljava/lang/String;
+            iput p4, p0, La/e;->z:I
+            return-void
+        .end method
+
+        .method public toString()Ljava/lang/String;
+            .registers 8
+            iget-wide v0, p0, La/e;->x:J
+            iget-object v2, p0, La/e;->y:Ljava/lang/String;
+            iget v3, p0, La/e;->z:I
+            new-instance v4, Ljava/lang/StringBuilder;
+            const-string v5, "E(x="
+            invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+            invoke-virtual {v4, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+            const-string v5, ", y="
+            const-string v6, ", z="
+            invoke-static {v4, v5, v2, v6}, La/h;->a(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+            invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+            const-string v5, ")"
+            invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+            move-result-object v0
+            return-object v0
+        .end method
+    """.trimIndent()
+
+    /** The shared helper: appends its three texts in order. */
+    val CLASS_H = """
+        .class public La/h;
+        .super Ljava/lang/Object;
+
+        .method public static a(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+            .registers 4
+            invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            invoke-virtual {p0, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+            return-void
+        .end method
+    """.trimIndent()
+
+    /** Class `a.f`: the constructor stores `p1 ?: p2`, so which parameter lands in `s` is not certain. */
+    val CLASS_F = """
+        .class public La/f;
+        .super Ljava/lang/Object;
+
+        .field public final s:Ljava/lang/String;
+
+        .method public constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
+            .registers 3
+            invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+            if-nez p1, :keep
+            move-object p1, p2
+            :keep
+            iput-object p1, p0, La/f;->s:Ljava/lang/String;
+            return-void
+        .end method
+    """.trimIndent()
+
     /** Assembles the given smali class texts into one DEX file. */
     fun assemble(vararg classes: String): ByteArray {
         val dir = Files.createTempDirectory("testdex").toFile()

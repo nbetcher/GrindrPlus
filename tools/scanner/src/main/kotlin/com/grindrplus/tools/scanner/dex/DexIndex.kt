@@ -1,12 +1,11 @@
 package com.grindrplus.tools.scanner.dex
 
-import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.Annotation
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
-import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -31,12 +30,17 @@ class DexIndex(dexFiles: List<ByteArray>) {
     private val byName: Map<String, ClassInfo>
 
     init {
+        val dexes = dexFiles.map { DexBackedDexFile(Opcodes.getDefault(), it) }
+        // first pass: shared-append helpers, so toString() can follow calls into other classes
+        val helpers = HashMap<String, Method>()
+        for (dex in dexes) for (def in dex.classes) for (m in def.methods) {
+            if (isAppendHelper(m)) helpers.putIfAbsent(invokeKey(m), m)
+        }
         val map = TreeMap<String, ClassInfo>()
-        for (bytes in dexFiles) {
-            val dex = DexBackedDexFile(Opcodes.getDefault(), bytes)
+        for (dex in dexes) {
             for (def in dex.classes) {
                 val name = javaName(def.type)
-                if (name !in map) map[name] = readClass(def)
+                if (name !in map) map[name] = readClass(def, helpers)
             }
         }
         byName = map
@@ -84,11 +88,9 @@ class DexIndex(dexFiles: List<ByteArray>) {
             return name + "[]".repeat(dims)
         }
 
-        private val LABEL = Regex("([A-Za-z_$][A-Za-z0-9_$]*=)$")
-
-        private fun readClass(def: ClassDef): ClassInfo {
+        private fun readClass(def: ClassDef, helpers: Map<String, Method>): ClassInfo {
             val self = javaName(def.type)
-            val methods = def.methods.map { readMethod(it, def.type) }
+            val methods = def.methods.map { readMethod(it, def.type, helpers) }
             return ClassInfo(
                 name = self,
                 superName = def.superclass?.let(::javaName),
@@ -100,18 +102,25 @@ class DexIndex(dexFiles: List<ByteArray>) {
             )
         }
 
-        private fun readMethod(m: Method, ownerDescriptor: String): MethodInfo {
+        private fun readMethod(m: Method, ownerDescriptor: String, helpers: Map<String, Method>): MethodInfo {
             val strings = LinkedHashSet<String>()
             val invokes = LinkedHashSet<String>()
-            val instructions: List<Instruction> = m.implementation?.instructions?.toList() ?: emptyList()
-            for (insn in instructions) {
+            val impl = m.implementation
+            val flow = impl?.let(::CodeFlow)
+            for (insn in flow?.instructions ?: emptyList()) {
                 val ref = (insn as? ReferenceInstruction)?.reference ?: continue
                 when {
-                    ref is StringReference && isConstString(insn.opcode) -> strings += ref.string
+                    ref is StringReference && CodeFlow.isConstString(insn.opcode) -> strings += ref.string
                     ref is MethodReference -> invokes += invokeKey(ref)
                 }
             }
-            val isToString = m.name == "toString" && m.parameterTypes.isEmpty() && m.returnType == "Ljava/lang/String;"
+            val isToString = m.name == "toString" && m.parameterTypes.isEmpty() && m.returnType == "Ljava/lang/String;" &&
+                !isStatic(m)
+            val toStringPairs = if (isToString) {
+                ToStringWalker(ownerDescriptor, helpers).also { it.walkToString(m) }.pairs.toList()
+            } else {
+                emptyList()
+            }
             return MethodInfo(
                 name = m.name,
                 params = m.parameterTypes.map { javaName(it.toString()) },
@@ -119,49 +128,57 @@ class DexIndex(dexFiles: List<ByteArray>) {
                 strings = strings,
                 annotations = readAnnotations(m.annotations),
                 invokes = invokes,
-                paramStores = if (m.name == "<init>") paramStores(m, instructions, ownerDescriptor) else emptyMap(),
-                toStringPairs = if (isToString) toStringPairs(instructions, ownerDescriptor) else emptyList(),
+                paramStores = if (m.name == "<init>" && flow != null && impl != null) {
+                    paramStores(m, impl.registerCount, flow, ownerDescriptor)
+                } else {
+                    emptyMap()
+                },
+                toStringPairs = toStringPairs,
             )
         }
 
-        private fun isConstString(op: Opcode) = op == Opcode.CONST_STRING || op == Opcode.CONST_STRING_JUMBO
+        private fun isStatic(m: Method) = (m.accessFlags and AccessFlags.STATIC.value) != 0
 
-        private fun invokeKey(ref: MethodReference): String =
+        /** `owner#name(p1,p2)returns` with Java-style names. */
+        internal fun invokeKey(ref: MethodReference): String =
             javaName(ref.definingClass) + "#" + ref.name +
                 ref.parameterTypes.joinToString(",", "(", ")") { javaName(it.toString()) } +
                 javaName(ref.returnType)
 
+        /** Static methods with a StringBuilder parameter: the shared-append helpers R8 makes for toString(). */
+        private fun isAppendHelper(m: Method) =
+            isStatic(m) && m.implementation != null && m.parameterTypes.any { it.toString() == "Ljava/lang/StringBuilder;" }
+
         /**
-         * Best effort: follows plain register moves from the parameter registers and records
-         * `iput param, this, <field of this class>`. The first field a parameter is stored into wins.
+         * Follows plain register moves from the parameter registers and records `iput param, this, <field of this
+         * class>`. A store counts only when no branch and no jump target lies between the parameter's value being
+         * set (method entry, or the move that copied it) and the iput; otherwise that parameter is left out.
+         * The first field a parameter is stored into wins.
          */
-        private fun paramStores(m: Method, instructions: List<Instruction>, owner: String): Map<Int, String> {
-            val impl = m.implementation ?: return emptyMap()
+        private fun paramStores(m: Method, registerCount: Int, flow: CodeFlow, owner: String): Map<Int, String> {
             val types = m.parameterTypes.map { it.toString() }
-            var paramWords = 1
-            for (t in types) paramWords += if (t == "J" || t == "D") 2 else 1
-            val thisRegister: Int = impl.registerCount - paramWords
-            if (thisRegister < 0) return emptyMap()
-            // register → parameter index; THIS marks the `this` register
-            val alias = HashMap<Int, Int>()
-            alias[thisRegister] = THIS
-            var reg = thisRegister + 1
-            types.forEachIndexed { i, t ->
-                alias[reg] = i
-                reg += if (t == "J" || t == "D") 2 else 1
-            }
+            val entry = CodeFlow.entryRegisters(registerCount, types, isStatic = false) ?: return emptyMap()
+            val firstStretch = flow.stretch.firstOrNull() ?: return emptyMap()
+            // register → (parameter index or THIS, stretch where that value was set)
+            val alias = HashMap<Int, Pair<Int, Int>>()
+            alias[entry[0]] = THIS to firstStretch
+            for (i in types.indices) alias[entry[i + 1]] = i to firstStretch
             val out = TreeMap<Int, String>()
-            for (insn in instructions) {
+            for ((i, insn) in flow.instructions.withIndex()) {
                 val op = insn.opcode
-                if (op in IPUTS && insn is ReferenceInstruction && insn is TwoRegisterInstruction) {
+                val st = flow.stretch[i]
+                if (op in CodeFlow.IPUTS && insn is ReferenceInstruction && insn is TwoRegisterInstruction) {
                     val field = insn.reference as? FieldReference ?: continue
                     val value = alias[insn.registerA]
-                    if (field.definingClass == owner && alias[insn.registerB] == THIS && value != null && value != THIS) {
-                        out.putIfAbsent(value, field.name)
+                    val target = alias[insn.registerB]
+                    if (field.definingClass == owner && value != null && target != null &&
+                        target.first == THIS && value.first != THIS && value.second == st && target.second == st
+                    ) {
+                        out.putIfAbsent(value.first, field.name)
                     }
                     continue
                 }
-                if (isPlainMove(op) && insn is TwoRegisterInstruction) {
+                if (op in CodeFlow.MOVES && insn is TwoRegisterInstruction) {
                     val from = alias[insn.registerB]
                     if (from != null) alias[insn.registerA] = from else alias.remove(insn.registerA)
                     if (op.setsWideRegister()) alias.remove(insn.registerA + 1)
@@ -176,46 +193,6 @@ class DexIndex(dexFiles: List<ByteArray>) {
         }
 
         private const val THIS = -1
-
-        private val IGETS = setOf(
-            Opcode.IGET, Opcode.IGET_WIDE, Opcode.IGET_OBJECT, Opcode.IGET_BOOLEAN, Opcode.IGET_BYTE,
-            Opcode.IGET_CHAR, Opcode.IGET_SHORT, Opcode.IGET_VOLATILE, Opcode.IGET_WIDE_VOLATILE,
-            Opcode.IGET_OBJECT_VOLATILE,
-        )
-
-        private val IPUTS = setOf(
-            Opcode.IPUT, Opcode.IPUT_WIDE, Opcode.IPUT_OBJECT, Opcode.IPUT_BOOLEAN, Opcode.IPUT_BYTE,
-            Opcode.IPUT_CHAR, Opcode.IPUT_SHORT, Opcode.IPUT_VOLATILE, Opcode.IPUT_WIDE_VOLATILE,
-            Opcode.IPUT_OBJECT_VOLATILE,
-        )
-
-        private fun isPlainMove(op: Opcode) = when (op) {
-            Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16,
-            Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16, Opcode.MOVE_WIDE_16,
-            Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16 -> true
-            else -> false
-        }
-
-        /**
-         * In instruction order: a const-string ending in `label=` followed by an iget of a field of
-         * this class gives (label, field). Any other const-string or an iget of another class drops the label.
-         */
-        private fun toStringPairs(instructions: List<Instruction>, owner: String): List<Pair<String, String>> {
-            val out = mutableListOf<Pair<String, String>>()
-            var pending: String? = null
-            for (insn in instructions) {
-                val op = insn.opcode
-                val ref = (insn as? ReferenceInstruction)?.reference ?: continue
-                if (ref is StringReference && isConstString(op)) {
-                    pending = LABEL.find(ref.string)?.groupValues?.get(1)
-                } else if (ref is FieldReference && op in IGETS) {
-                    val label = pending
-                    if (label != null && ref.definingClass == owner) out += label to ref.name
-                    pending = null
-                }
-            }
-            return out
-        }
 
         private fun readAnnotations(set: Set<Annotation>): List<AnnotationInfo> =
             set.map { a ->

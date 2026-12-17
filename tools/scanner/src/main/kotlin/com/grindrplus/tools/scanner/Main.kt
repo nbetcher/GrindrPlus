@@ -96,7 +96,7 @@ object Cli {
     private fun show(o: Map<String, String>, out: PrintStream) {
         o.allowOnly("bundle", "class")
         val name = o.need("class")
-        val info = withBundle(o.need("bundle")) { DexIndex.fromBundle(it).byName(name) }
+        val info = withBundle(o.need("bundle")) { readIndex(it).byName(name) }
             ?: throw BadInput("No class named $name in this bundle")
         out.print(describe(info))
     }
@@ -106,12 +106,28 @@ object Cli {
         val text = o.need("string")
         val hits = withBundle(o.need("bundle")) { b ->
             val found = sortedSetOf<String>()
-            for (c in DexIndex.fromBundle(b).classes) {
-                for (m in c.methods) if (m.strings.any { it.contains(text) }) found += "${c.name}#${m.name}"
+            for (c in readIndex(b).classes) {
+                if (c.annotations.any { it.value?.contains(text) == true }) found += c.name
+                for (m in c.methods) {
+                    val inCode = m.strings.any { it.contains(text) }
+                    val inAnnotation = m.annotations.any { it.value?.contains(text) == true }
+                    if (inCode || inAnnotation) found += "${c.name}#${m.name}"
+                }
             }
             found
         }
         for (h in hits) out.println(h)
+    }
+
+    /** Reads the app code; a broken app file ends as one plain line instead of a stack trace. */
+    private fun readIndex(b: BundleFile): DexIndex = try {
+        DexIndex.fromBundle(b)
+    } catch (e: BundleRejected) {
+        throw e
+    } catch (e: IOException) {
+        throw e
+    } catch (e: RuntimeException) {
+        throw BadInput("The app code in this bundle could not be read")
     }
 
     private fun existingFile(p: String): Path {

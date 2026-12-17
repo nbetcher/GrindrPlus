@@ -8,6 +8,7 @@ import com.grindrplus.tools.scanner.io.TableWriter
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +55,15 @@ class TableWriterTest {
 
         // same inputs, same bytes
         assertEquals(text, TableWriter.write(facts, 1, "0.1.0", entries, catalog.reversed()))
+    }
+
+    @Test
+    fun entryThatBreaksTheFormatIsRefused() {
+        val facts = ApkFacts(Grindr.PACKAGE, "26.0.1", 149389L, null, setOf(Grindr.CERT_SHA1))
+        val noNote = mapOf("a.b" to ResolvedEntry("class", "", "unresolved", "recipe"))
+        val badKind = mapOf("a.b" to ResolvedEntry("thing", "x", "resolved", "recipe"))
+        for (entries in listOf(noNote, badKind)) {
+            assertThrows(IllegalArgumentException::class.java) { TableWriter.write(facts, 1, "0.1.0", entries, emptyList()) }
+        }
     }
 }

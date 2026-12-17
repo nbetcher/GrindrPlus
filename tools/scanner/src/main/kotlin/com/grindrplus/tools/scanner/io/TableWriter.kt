@@ -15,6 +15,10 @@ data class ResolvedEntry(
 
 /** Writes a name table (schema 1) as canonical JSON. */
 object TableWriter {
+    val STATUSES = setOf("resolved", "unresolved", "changed")
+    val VIAS = setOf("recipe", "fingerprint", "manual")
+
+    /** Throws [IllegalArgumentException] when an entry breaks the table format. */
     fun write(
         facts: ApkFacts,
         revision: Int,
@@ -24,7 +28,11 @@ object TableWriter {
     ): String {
         val outEntries = TreeMap<String, Any?>()
         for ((key, e) in entries) {
+            require(e.kind in Catalog.KINDS) { "Key $key has an unknown kind \"${e.kind}\"" }
+            require(e.status in STATUSES) { "Key $key has an unknown status \"${e.status}\"" }
+            require(e.via in VIAS) { "Key $key has an unknown source \"${e.via}\"" }
             val resolved = e.status == "resolved"
+            require(resolved || e.note.isNotBlank()) { "Key $key is not resolved but has no note saying why" }
             val m = TreeMap<String, Any?>()
             m["kind"] = e.kind
             m["status"] = e.status

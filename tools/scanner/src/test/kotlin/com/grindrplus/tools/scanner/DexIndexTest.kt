@@ -51,4 +51,33 @@ class DexIndexTest {
         assertEquals("java.lang.String[][]", DexIndex.javaName("[[Ljava/lang/String;"))
         assertEquals("void", DexIndex.javaName("V"))
     }
+
+    @Test
+    fun toStringLabelsWhenFieldsAreReadFirst() {
+        val e = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_E, TestDex.CLASS_H))).byName("a.e")!!
+        assertEquals(mapOf("x=" to "x", "y=" to "y", "z=" to "z"), e.toStringLabels())
+    }
+
+    @Test
+    fun constructorWithLongParam() {
+        val e = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_E, TestDex.CLASS_H))).byName("a.e")!!
+        val init = e.methods.single { it.name == "<init>" }
+        assertEquals(listOf("long", "java.lang.String", "int"), init.params)
+        assertEquals(mapOf(0 to "x", 1 to "y", 2 to "z"), init.paramStores)
+    }
+
+    @Test
+    fun constructorStoreAfterBranchIsLeftOut() {
+        val f = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_F))).byName("a.f")!!
+        assertEquals(emptyMap<Int, String>(), f.methods.single { it.name == "<init>" }.paramStores)
+    }
+
+    @Test
+    fun sameClassInTwoDexFilesFirstWins() {
+        val first = TestDex.assemble(TestDex.CLASS_D)
+        val second = TestDex.assemble(TestDex.CLASS_D_OTHER)
+        assertEquals("a.b", DexIndex(listOf(first, second)).byName("a.d")!!.superName)
+        assertEquals("java.lang.Object", DexIndex(listOf(second, first)).byName("a.d")!!.superName)
+        assertEquals(1, DexIndex(listOf(first, second)).classes.size)
+    }
 }
