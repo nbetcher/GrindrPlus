@@ -39,14 +39,25 @@ object Repacker {
         )
         val noteBytes = CanonicalJson.write(note).toByteArray(Charsets.UTF_8)
 
-        val entries = (named.map { (name, apk) -> Entry(name, { apk.inputStream() }) } +
-            Entry(NOTE_NAME, { noteBytes.inputStream() })).sortedBy { it.name }
+        writeZip(
+            named.map { (name, apk) -> Entry(name) { apk.inputStream() } } + Entry(NOTE_NAME) { noteBytes.inputStream() },
+            out,
+        )
+    }
 
+    /**
+     * Writes [entries] to [out] in the bundle layout: sorted by name, stored, fixed time, no extra field.
+     * Written to `<out>.part` first and moved into place, so [out] is never left half-written.
+     * Publishing uses this too, so a republished zip keeps exactly the same layout.
+     */
+    fun writeZip(entries: List<Entry>, out: File) {
+        val sorted = entries.sortedBy { it.name }
+        require(sorted.map { it.name }.toSet().size == sorted.size) { "Two files would get the same name in the bundle" }
         out.absoluteFile.parentFile?.mkdirs()
         val partial = File(out.absoluteFile.parentFile, out.name + ".part")
         try {
             ZipOutputStream(partial.outputStream().buffered()).use { zip ->
-                for (entry in entries) writeStored(zip, entry)
+                for (entry in sorted) writeStored(zip, entry)
             }
             Files.move(partial.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING)
         } finally {
@@ -61,7 +72,8 @@ object Repacker {
         return "split_$split.apk"
     }
 
-    private class Entry(val name: String, val open: () -> InputStream)
+    /** One file in a bundle zip; [open] is called twice (checksum pass, then write pass). */
+    class Entry(val name: String, val open: () -> InputStream)
 
     /** Stored (not compressed): APKs are already compressed, and stored entries are the same on every JDK. */
     private fun writeStored(zip: ZipOutputStream, entry: Entry) {

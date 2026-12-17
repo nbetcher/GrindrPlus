@@ -1,5 +1,7 @@
 package com.grindrplus.tools.bundler
 
+import com.grindrplus.tools.bundler.remote.Remote
+import com.grindrplus.tools.bundler.remote.SftpRemote
 import com.grindrplus.tools.bundler.sources.AdbSource
 import com.grindrplus.tools.bundler.sources.ApkeepSource
 import com.grindrplus.tools.bundler.sources.BundleSource
@@ -56,13 +58,22 @@ val COMMANDS: Map<String, Command> = mapOf(
     "phone" to Command(setOf("out", "abi"), ::phoneCommand),
     "file" to Command(setOf("in", "out", "abi"), ::fileCommand),
     "latest" to Command(setOf("abi"), ::latestCommand),
+    "stage" to Command(setOf("zip", "version-code"), ::stageCommand),
+    "publish" to Command(setOf("version-code", "table"), ::publishCommand),
 )
+
+/**
+ * Opens the server for `stage` and `publish`. Settings come from GRINDR_SFTP_* environment variables; tests swap this.
+ */
+var openRemote: () -> Remote = { SftpRemote.fromEnv() }
 
 private const val USAGE = """Usage:
   bundler fetch --version <name> --out <zip> [--abi <abi>]
   bundler phone --out <zip> [--abi <abi>]
   bundler file --in <path> --out <zip> [--abi <abi>]
-  bundler latest"""
+  bundler latest
+  bundler stage --zip <zip> --version-code <n>
+  bundler publish --version-code <n> --table <json>"""
 
 fun main(args: Array<String>) {
     exitProcess(runCli(args.toList(), System.out, System.err))
@@ -110,6 +121,30 @@ fun fileCommand(options: Options, out: PrintStream) {
 fun latestCommand(options: Options, out: PrintStream) {
     out.print(CanonicalJson.write(mapOf("versionName" to ApkeepSource.latestVersionName())))
 }
+
+fun stageCommand(options: Options, out: PrintStream) {
+    val zip = File(options.require("zip"))
+    val versionCode = versionCodeOption(options)
+    if (!zip.isFile) throw UsageError("No such file: ${zip.path}")
+    openRemote().use { remote -> Publish.stage(remote, zip, versionCode) }
+    out.print(CanonicalJson.write(mapOf("versionCode" to versionCode)))
+}
+
+fun publishCommand(options: Options, out: PrintStream) {
+    val versionCode = versionCodeOption(options)
+    val table = File(options.require("table"))
+    if (!table.isFile) throw UsageError("No such file: ${table.path}")
+    val workDir = Files.createTempDirectory("grindr-publish").toFile()
+    try {
+        openRemote().use { remote -> Publish.publish(remote, versionCode, table, workDir) }
+    } finally {
+        workDir.deleteRecursively()
+    }
+    out.print(CanonicalJson.write(mapOf("versionCode" to versionCode)))
+}
+
+private fun versionCodeOption(options: Options): Long =
+    options.require("version-code").toLongOrNull()?.takeIf { it > 0 } ?: throw UsageError("--version-code must be a number")
 
 /** Get a bundle, check it, repack it to `--out`, then print its version as JSON. */
 private fun bundleFrom(source: BundleSource, expectVersionName: String?, options: Options, out: PrintStream) {

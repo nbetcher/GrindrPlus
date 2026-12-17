@@ -1,0 +1,4 @@
+# Name tables are compared byte for byte when publishing; keep LF everywhere.
+app/src/main/resources/grindrplus/tables/*.json text eol=lf
+tools/scanner/catalog/*.json text eol=lf
+tools/scanner/data/**/*.json text eol=lf

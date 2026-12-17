@@ -21,6 +21,10 @@ dependencies {
     implementation(project(":tools:common"))
     implementation(libs.json)
     implementation(libs.sshj)
+    // sshj logs through SLF4J; the no-op provider keeps output to one plain line
+    // and never prints host names. BouncyCastle covers every SSH key type.
+    runtimeOnly(libs.slf4j.nop)
+    runtimeOnly(libs.bcprov.jdk18on)
 
     testImplementation(libs.junit)
     testImplementation(testFixtures(project(":tools:common")))
