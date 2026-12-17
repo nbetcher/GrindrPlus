@@ -147,10 +147,88 @@
       "owner": "chat.conversationDeleteNotification",
       "where": [
         {
-          "name": "conversationIds"
+          "toStringLabel": "conversationIds="
         },
         {
           "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringImageBody.duration",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "toStringLabel": "duration="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringImageBody.viewsRemaining",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "toStringLabel": "viewsRemaining="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringPhotoStatusResponse.available",
+      "kind": "field",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "toStringLabel": "available="
+        },
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringPhotoStatusResponse.total",
+      "kind": "field",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "toStringLabel": "total="
+        },
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringVideoBody.maxViews",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "toStringLabel": "maxViews="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringVideoBody.viewsRemaining",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "toStringLabel": "viewsRemaining="
+        },
+        {
+          "type": "java.lang.Integer"
         }
       ]
     },
@@ -213,10 +291,38 @@
     {
       "key": "anchor.g1.httpExceptionResponse",
       "kind": "class",
-      "note": "The fail value of a failed server call",
       "where": [
         {
-          "name": "com.grindrapp.android.network.http.HttpExceptionResponse"
+          "string": "HttpExceptionResponse(httpCallException="
+        },
+        {
+          "toStringLabel": "httpRawErrorBody="
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.profile.isBlockable",
+      "kind": "field",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "toStringLabel": "isBlockable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.profileViewState.isChatPaywalled",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isChatPaywalled="
+        },
+        {
+          "type": "boolean"
         }
       ]
     },
@@ -304,7 +410,7 @@
       "kind": "class",
       "where": [
         {
-          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+          "implements": "kotlin.jvm.functions.Function1"
         },
         {
           "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentBrowseCascadeBinding;"
@@ -319,7 +425,7 @@
       "kind": "class",
       "where": [
         {
-          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+          "implements": "kotlin.jvm.functions.Function1"
         },
         {
           "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/DrawerProfileBinding;"
@@ -353,7 +459,7 @@
       "kind": "class",
       "where": [
         {
-          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+          "implements": "kotlin.jvm.functions.Function1"
         },
         {
           "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/ProfileTagCascadeFragmentBinding;"
@@ -368,7 +474,7 @@
       "kind": "class",
       "where": [
         {
-          "extends": "kotlin.jvm.internal.FunctionReferenceImpl"
+          "implements": "kotlin.jvm.functions.Function1"
         },
         {
           "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentRadarBinding;"
@@ -524,13 +630,10 @@
       "owner": "boost.fabUiModel",
       "where": [
         {
-          "name": "isVisible"
+          "toStringLabel": "isVisible="
         },
         {
           "type": "boolean"
-        },
-        {
-          "toStringLabel": "isVisible="
         }
       ]
     },
@@ -590,13 +693,10 @@
       "owner": "boost.rightNowMicrosFabUiModel",
       "where": [
         {
-          "name": "isBoostFabVisible"
+          "toStringLabel": "isBoostFabVisible="
         },
         {
           "type": "boolean"
-        },
-        {
-          "toStringLabel": "isBoostFabVisible="
         }
       ]
     },
@@ -606,13 +706,10 @@
       "owner": "boost.rightNowMicrosFabUiModel",
       "where": [
         {
-          "name": "isClickEnabled"
+          "toStringLabel": "isClickEnabled="
         },
         {
           "type": "boolean"
-        },
-        {
-          "toStringLabel": "isClickEnabled="
         }
       ]
     },
@@ -622,13 +719,10 @@
       "owner": "boost.rightNowMicrosFabUiModel",
       "where": [
         {
-          "name": "isFabVisible"
+          "toStringLabel": "isFabVisible="
         },
         {
           "type": "boolean"
-        },
-        {
-          "toStringLabel": "isFabVisible="
         }
       ]
     },
@@ -703,6 +797,19 @@
       "where": [
         {
           "toStringLabel": "isShuffling="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "reshowTopBarAfterTurningOffBlockingFilters="
         },
         {
           "type": "boolean"
@@ -797,7 +904,7 @@
       "owner": "anchor.g1.chatMessage",
       "where": [
         {
-          "name": "content"
+          "toStringLabel": "content="
         },
         {
           "type": {
@@ -858,13 +965,12 @@
       "owner": "chat.expiringImageBody",
       "where": [
         {
-          "name": "getDuration"
+          "returnsField": "anchor.g1.expiringImageBody.duration"
         },
         {
-          "returns": "long"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -874,13 +980,12 @@
       "owner": "chat.expiringImageBody",
       "where": [
         {
-          "name": "getUrl"
+          "returnsField": "chat.expiringImageBody.url"
         },
         {
-          "returns": "java.lang.String"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component5"
+          }
         }
       ]
     },
@@ -890,13 +995,12 @@
       "owner": "chat.expiringImageBody",
       "where": [
         {
-          "name": "getViewsRemaining"
+          "returnsField": "anchor.g1.expiringImageBody.viewsRemaining"
         },
         {
-          "returns": "java.lang.Integer"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component7"
+          }
         }
       ]
     },
@@ -906,7 +1010,7 @@
       "owner": "chat.expiringImageBody",
       "where": [
         {
-          "name": "mediaId"
+          "toStringLabel": "mediaId="
         },
         {
           "type": "long"
@@ -919,7 +1023,7 @@
       "owner": "chat.expiringImageBody",
       "where": [
         {
-          "name": "url"
+          "toStringLabel": "url="
         },
         {
           "type": "java.lang.String"
@@ -966,13 +1070,12 @@
       "owner": "chat.expiringPhotoStatusResponse",
       "where": [
         {
-          "name": "getAvailable"
+          "returnsField": "anchor.g1.expiringPhotoStatusResponse.available"
         },
         {
-          "returns": "int"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -982,13 +1085,12 @@
       "owner": "chat.expiringPhotoStatusResponse",
       "where": [
         {
-          "name": "getTotal"
+          "returnsField": "anchor.g1.expiringPhotoStatusResponse.total"
         },
         {
-          "returns": "int"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component2"
+          }
         }
       ]
     },
@@ -1007,13 +1109,12 @@
       "owner": "chat.expiringVideoBody",
       "where": [
         {
-          "name": "getMaxViews"
+          "returnsField": "anchor.g1.expiringVideoBody.maxViews"
         },
         {
-          "returns": "java.lang.Integer"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component5"
+          }
         }
       ]
     },
@@ -1023,13 +1124,12 @@
       "owner": "chat.expiringVideoBody",
       "where": [
         {
-          "name": "getUrl"
+          "returnsField": "chat.expiringVideoBody.url"
         },
         {
-          "returns": "java.lang.String"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component2"
+          }
         }
       ]
     },
@@ -1039,13 +1139,12 @@
       "owner": "chat.expiringVideoBody",
       "where": [
         {
-          "name": "getViewsRemaining"
+          "returnsField": "anchor.g1.expiringVideoBody.viewsRemaining"
         },
         {
-          "returns": "java.lang.Integer"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component6"
+          }
         }
       ]
     },
@@ -1055,7 +1154,7 @@
       "owner": "chat.expiringVideoBody",
       "where": [
         {
-          "name": "mediaId"
+          "toStringLabel": "mediaId="
         },
         {
           "type": "java.lang.Long"
@@ -1068,7 +1167,7 @@
       "owner": "chat.expiringVideoBody",
       "where": [
         {
-          "name": "url"
+          "toStringLabel": "url="
         },
         {
           "type": "java.lang.String"
@@ -1154,7 +1253,7 @@
       "owner": "anchor.g1.chatMessageContent",
       "where": [
         {
-          "name": "body"
+          "toStringLabel": "body="
         },
         {
           "type": "java.lang.String"
@@ -1167,7 +1266,7 @@
       "owner": "anchor.g1.chatMessageContent",
       "where": [
         {
-          "name": "recipient"
+          "toStringLabel": "recipient="
         },
         {
           "type": "java.lang.String"
@@ -1180,7 +1279,7 @@
       "owner": "anchor.g1.chatMessageContent",
       "where": [
         {
-          "name": "sender"
+          "toStringLabel": "sender="
         },
         {
           "type": "java.lang.String"
@@ -1247,7 +1346,7 @@
       "owner": "anchor.g1.chatMessageMetaData",
       "where": [
         {
-          "name": "chatMessage"
+          "toStringLabel": "chatMessage="
         },
         {
           "type": {
@@ -1404,31 +1503,13 @@
       "key": "ctor.bannedArgs.subReason",
       "kind": "arg",
       "method": "<init>",
-      "note": "The String input not printed under another label (toString's last label, bannedSubReason=, is not linked to its field)",
       "owner": "ban.bannedArgs",
       "where": [
         {
+          "toStringLabel": "bannedSubReason="
+        },
+        {
           "type": "java.lang.String"
-        },
-        {
-          "not": {
-            "toStringLabel": "bannedReason="
-          }
-        },
-        {
-          "not": {
-            "toStringLabel": "email="
-          }
-        },
-        {
-          "not": {
-            "toStringLabel": "phoneNumber="
-          }
-        },
-        {
-          "not": {
-            "toStringLabel": "dialCode="
-          }
         }
       ]
     },
@@ -1533,6 +1614,18 @@
       "where": [
         {
           "string": "startStoreActivity: Store is already displaying, ignoring duplicate launch request"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "android.content.Context",
+              "com.grindrapp.android.store.domain.model.StoreEventParams",
+              "com.grindrapp.android.store.domain.model.UpsellType",
+              "boolean",
+              "com.grindrapp.android.chat.presentation.model.StoreToChatRedirectArgs"
+            ],
+            "returns": "void"
+          }
         }
       ]
     },
@@ -1640,13 +1733,12 @@
       "owner": "profile.profile",
       "where": [
         {
-          "name": "isBlockable"
+          "returnsField": "anchor.g1.profile.isBlockable"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component62"
+          }
         }
       ]
     },
@@ -1665,13 +1757,12 @@
       "owner": "profile.profileViewState",
       "where": [
         {
-          "name": "isChatPaywalled"
+          "returnsField": "anchor.g1.profileViewState.isChatPaywalled"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component75"
+          }
         }
       ]
     },

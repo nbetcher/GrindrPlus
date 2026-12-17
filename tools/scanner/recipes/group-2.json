@@ -43,6 +43,45 @@
       ]
     },
     {
+      "key": "anchor.g2.cacheState.items",
+      "kind": "field",
+      "owner": "cascade.cacheState",
+      "where": [
+        {
+          "toStringLabel": "items="
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.cachedProfile.isPartialProfile",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "toStringLabel": "isPartialProfile="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.cachedProfile.upsellType",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "toStringLabel": "upsellType="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
       "key": "anchor.g2.chatRestService.addSavedPhrase",
       "kind": "method",
       "owner": "chat.restService",
@@ -82,11 +121,50 @@
       ]
     },
     {
+      "key": "anchor.g2.inserts.mpuFree",
+      "kind": "field",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "toStringLabel": "mpuFree="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.inserts.mpuXtra",
+      "kind": "field",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "toStringLabel": "mpuXtra="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
       "key": "anchor.g2.profile",
       "kind": "class",
       "where": [
         {
           "name": "com.grindrapp.android.persistence.model.Profile"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profile.profileId",
+      "kind": "field",
+      "owner": "anchor.g2.profile",
+      "where": [
+        {
+          "toStringLabel": "profileId="
+        },
+        {
+          "type": "java.lang.String"
         }
       ]
     },
@@ -138,6 +216,107 @@
       "where": [
         {
           "name": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewState.height",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "height="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewState.shouldLockQuickbar",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "shouldLockQuickbar="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewState.weight",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "weight="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileWithPhoto.profile",
+      "kind": "field",
+      "owner": "profile.profileWithPhoto",
+      "where": [
+        {
+          "toStringLabel": "profile="
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.tap.isViewable",
+      "kind": "field",
+      "owner": "taps.tap",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.tapsInboxEntity.isViewable",
+      "kind": "field",
+      "owner": "taps.tapsInboxEntity",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.upsellsV8.mpuFree",
+      "kind": "field",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "toStringLabel": "mpuFree="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.upsellsV8.mpuXtra",
+      "kind": "field",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "toStringLabel": "mpuXtra="
+        },
+        {
+          "type": "java.lang.Integer"
         }
       ]
     },
@@ -207,10 +386,12 @@
       "owner": "anchor.g2.profile",
       "where": [
         {
-          "name": "getDisplayName"
+          "returnsField": "block.blockedProfile.displayName"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component8"
+          }
         }
       ]
     },
@@ -220,10 +401,12 @@
       "owner": "anchor.g2.profile",
       "where": [
         {
-          "name": "getProfileId"
+          "returnsField": "anchor.g2.profile.profileId"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -318,10 +501,12 @@
       "owner": "cascade.cacheState",
       "where": [
         {
-          "name": "getItems"
+          "returnsField": "anchor.g2.cacheState.items"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -353,10 +538,12 @@
       "owner": "cascade.cachedProfile",
       "where": [
         {
-          "name": "getUpsellType"
+          "returnsField": "anchor.g2.cachedProfile.upsellType"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component29"
+          }
         }
       ]
     },
@@ -366,7 +553,7 @@
       "owner": "cascade.cachedProfile",
       "where": [
         {
-          "name": "isBoosting"
+          "toStringLabel": "isBoosting="
         },
         {
           "type": "boolean"
@@ -379,10 +566,12 @@
       "owner": "cascade.cachedProfile",
       "where": [
         {
-          "name": "isPartialProfile"
+          "returnsField": "anchor.g2.cachedProfile.isPartialProfile"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component2"
+          }
         }
       ]
     },
@@ -392,7 +581,7 @@
       "owner": "cascade.cachedProfile",
       "where": [
         {
-          "name": "profileIdLong"
+          "toStringLabel": "profileIdLong="
         },
         {
           "type": "long"
@@ -405,7 +594,7 @@
       "owner": "anchor.g2.addSavedPhraseRequest",
       "where": [
         {
-          "name": "phrase"
+          "toStringLabel": "phrase="
         },
         {
           "type": "java.lang.String"
@@ -644,6 +833,19 @@
       ]
     },
     {
+      "key": "network.webSocketFactory.create.url",
+      "kind": "arg",
+      "method": "network.webSocketFactory.create",
+      "where": [
+        {
+          "paramName": "webSocketUrl"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
       "key": "notifications.reminderManager",
       "kind": "class",
       "where": [
@@ -689,6 +891,18 @@
       "where": [
         {
           "name": "com.grindrapp.android.model.PhrasesResponse"
+        }
+      ]
+    },
+    {
+      "key": "phrases.restService",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethodAnnotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v3/me/prefs"
+          }
         }
       ]
     },
@@ -780,6 +994,19 @@
       ]
     },
     {
+      "key": "presence.profileUtilsV2.onlineText.onlineUntilThreshold",
+      "kind": "arg",
+      "method": "presence.profileUtilsV2.onlineText",
+      "where": [
+        {
+          "position": 1
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
       "key": "profile.barProfile.approximateDistance",
       "kind": "field",
       "owner": "anchor.g2.profileViewState",
@@ -837,10 +1064,12 @@
       "owner": "anchor.g2.profileViewState",
       "where": [
         {
-          "name": "getDisplayName"
+          "returnsField": "profile.barProfile.displayName"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component5"
+          }
         }
       ]
     },
@@ -850,10 +1079,12 @@
       "owner": "anchor.g2.profileViewState",
       "where": [
         {
-          "name": "getDistance"
+          "returnsField": "profile.barProfile.distance"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component8"
+          }
         }
       ]
     },
@@ -863,10 +1094,12 @@
       "owner": "anchor.g2.profileViewState",
       "where": [
         {
-          "name": "getLastSeenText"
+          "returnsField": "profile.barProfile.lastSeenText"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component2"
+          }
         }
       ]
     },
@@ -1040,15 +1273,43 @@
       ]
     },
     {
+      "key": "profile.distanceUtils.formatDistance.isAbbreviated",
+      "kind": "arg",
+      "method": "profile.distanceUtils.formatDistance",
+      "where": [
+        {
+          "position": 0
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils.formatDistance.isFeet",
+      "kind": "arg",
+      "method": "profile.distanceUtils.formatDistance",
+      "where": [
+        {
+          "position": 2
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
       "key": "profile.profile.getProfileId",
       "kind": "method",
       "owner": "anchor.g2.profile",
       "where": [
         {
-          "name": "getProfileId"
+          "returnsField": "anchor.g2.profile.profileId"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -1094,6 +1355,42 @@
           "params": [
             "long"
           ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarBinding.displayName",
+      "kind": "field",
+      "owner": "anchor.g2.profileBarBinding",
+      "where": [
+        {
+          "storedFromParam": {
+            "index": 2,
+            "params": [
+              {
+                "key": "profile.profileBarView"
+              },
+              "android.widget.TextView",
+              "android.widget.TextView",
+              "android.widget.TextView",
+              "android.widget.LinearLayout",
+              "android.widget.ImageView",
+              "android.widget.TextView",
+              "androidx.constraintlayout.widget.ConstraintLayout",
+              "android.widget.ImageView",
+              "android.widget.TextView",
+              "android.widget.TextView",
+              "android.widget.LinearLayout",
+              "android.widget.ImageView",
+              "android.widget.TextView",
+              "android.widget.LinearLayout",
+              "android.widget.TextView",
+              "android.widget.TextView"
+            ]
+          }
+        },
+        {
+          "type": "android.widget.TextView"
         }
       ]
     },
@@ -1261,10 +1558,12 @@
       "owner": "anchor.g2.profileViewState",
       "where": [
         {
-          "name": "getHeight"
+          "returnsField": "anchor.g2.profileViewState.height"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component28"
+          }
         }
       ]
     },
@@ -1274,10 +1573,12 @@
       "owner": "anchor.g2.profileViewState",
       "where": [
         {
-          "name": "getShouldLockQuickbar"
+          "returnsField": "anchor.g2.profileViewState.shouldLockQuickbar"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component57"
+          }
         }
       ]
     },
@@ -1287,10 +1588,12 @@
       "owner": "anchor.g2.profileViewState",
       "where": [
         {
-          "name": "getWeight"
+          "returnsField": "anchor.g2.profileViewState.weight"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component27"
+          }
         }
       ]
     },
@@ -1309,10 +1612,12 @@
       "owner": "profile.profileWithPhoto",
       "where": [
         {
-          "name": "getProfile"
+          "returnsField": "anchor.g2.profileWithPhoto.profile"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -1345,7 +1650,7 @@
           "string": "JoinPreviousOrRun(name="
         },
         {
-          "toStringLabel": "timeout="
+          "toStringLabel": "name="
         }
       ]
     },
@@ -1453,13 +1758,12 @@
       "owner": "taps.tap",
       "where": [
         {
-          "name": "isViewable"
+          "returnsField": "anchor.g2.tap.isViewable"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component8"
+          }
         }
       ]
     },
@@ -1478,13 +1782,12 @@
       "owner": "taps.tapsInboxEntity",
       "where": [
         {
-          "name": "isViewable"
+          "returnsField": "anchor.g2.tapsInboxEntity.isViewable"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component9"
+          }
         }
       ]
     },
@@ -1503,10 +1806,12 @@
       "owner": "upsell.inserts",
       "where": [
         {
-          "name": "getMpuFree"
+          "returnsField": "anchor.g2.inserts.mpuFree"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -1516,10 +1821,12 @@
       "owner": "upsell.inserts",
       "where": [
         {
-          "name": "getMpuXtra"
+          "returnsField": "anchor.g2.inserts.mpuXtra"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component2"
+          }
         }
       ]
     },
@@ -1538,10 +1845,12 @@
       "owner": "upsell.upsellsV8",
       "where": [
         {
-          "name": "getMpuFree"
+          "returnsField": "anchor.g2.upsellsV8.mpuFree"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -1551,10 +1860,12 @@
       "owner": "upsell.upsellsV8",
       "where": [
         {
-          "name": "getMpuXtra"
+          "returnsField": "anchor.g2.upsellsV8.mpuXtra"
         },
         {
-          "paramCount": 0
+          "not": {
+            "name": "component2"
+          }
         }
       ]
     },

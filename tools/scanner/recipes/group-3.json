@@ -89,13 +89,12 @@
       "owner": "albums.album",
       "where": [
         {
-          "name": "getAlbumViewable"
+          "returnsField": "albums.album.albumViewable"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component11"
+          }
         }
       ]
     },
@@ -153,13 +152,12 @@
       "owner": "albums.albumBody",
       "where": [
         {
-          "name": "isViewable"
+          "returnsField": "albums.albumBody.isViewableField"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component7"
+          }
         }
       ]
     },
@@ -191,13 +189,12 @@
       "owner": "albums.albumBodyUiData",
       "where": [
         {
-          "name": "isViewable"
+          "returnsField": "anchor.g3.albumBodyUiData.isViewable"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component10"
+          }
         }
       ]
     },
@@ -266,13 +263,12 @@
       "owner": "albums.albumClickEvent",
       "where": [
         {
-          "name": "isViewable"
+          "returnsField": "anchor.g3.albumClickEvent.isViewable"
         },
         {
-          "returns": "boolean"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component7"
+          }
         }
       ]
     },
@@ -330,6 +326,9 @@
       "owner": "albums.albumContentItem",
       "where": [
         {
+          "toStringLabel": "remainingViews="
+        },
+        {
           "type": "int"
         }
       ]
@@ -374,6 +373,9 @@
       "kind": "field",
       "owner": "albums.albumsList",
       "where": [
+        {
+          "toStringLabel": "albums="
+        },
         {
           "type": "java.util.List"
         }
@@ -556,13 +558,12 @@
       "owner": "albums.fullScreenUiState",
       "where": [
         {
-          "name": "getContentToPaywall"
+          "returnsField": "anchor.g3.fullScreenUiState.contentToPaywall"
         },
         {
-          "returns": "kotlinx.collections.immutable.PersistentMap"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component5"
+          }
         }
       ]
     },
@@ -594,13 +595,12 @@
       "owner": "anchor.g3.spankBankPaywallContent",
       "where": [
         {
-          "name": "getAlbumId"
+          "returnsField": "anchor.g3.spankBankPaywallContent.albumId"
         },
         {
-          "returns": "long"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
@@ -610,13 +610,12 @@
       "owner": "anchor.g3.spankBankPaywallContent",
       "where": [
         {
-          "name": "getPaywallUrls"
+          "returnsField": "anchor.g3.spankBankPaywallContent.paywallUrls"
         },
         {
-          "returns": "java.util.List"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component4"
+          }
         }
       ]
     },
@@ -697,6 +696,9 @@
       "kind": "field",
       "owner": "albums.sharedAlbumsBrief",
       "where": [
+        {
+          "toStringLabel": "albums="
+        },
         {
           "type": "java.util.List"
         }
@@ -834,6 +836,32 @@
       ]
     },
     {
+      "key": "anchor.g3.albumBodyUiData.isViewable",
+      "kind": "field",
+      "owner": "albums.albumBodyUiData",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumClickEvent.isViewable",
+      "kind": "field",
+      "owner": "albums.albumClickEvent",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
       "key": "anchor.g3.albumsService.getAlbum",
       "kind": "method",
       "owner": "albums.service",
@@ -886,6 +914,78 @@
       ]
     },
     {
+      "key": "anchor.g3.fullScreenUiState.contentToPaywall",
+      "kind": "field",
+      "owner": "albums.fullScreenUiState",
+      "where": [
+        {
+          "toStringLabel": "contentToPaywall="
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.notificationId",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "notificationId="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.payload",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "payload="
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.refValue",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "refValue="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.status",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "status="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.typeValue",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "typeValue="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
       "key": "anchor.g3.spankBankPaywallContent",
       "kind": "class",
       "where": [
@@ -900,6 +1000,32 @@
         },
         {
           "hasFieldType": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankProfile"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.spankBankPaywallContent.albumId",
+      "kind": "field",
+      "owner": "anchor.g3.spankBankPaywallContent",
+      "where": [
+        {
+          "toStringLabel": "albumId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.spankBankPaywallContent.paywallUrls",
+      "kind": "field",
+      "owner": "anchor.g3.spankBankPaywallContent",
+      "where": [
+        {
+          "toStringLabel": "paywallUrls="
+        },
+        {
+          "type": "java.util.List"
         }
       ]
     },
@@ -1042,7 +1168,10 @@
           "string": "system settings insufficient for location request, attempting to resolve"
         },
         {
-          "hasFieldType": "com.google.android.gms.location.FusedLocationProviderClient"
+          "string": "GrindrLocationProvider v2 : "
+        },
+        {
+          "hasFieldType": "android.location.Location"
         }
       ]
     },
@@ -1071,13 +1200,12 @@
       "owner": "network.serverNotification",
       "where": [
         {
-          "name": "getNotificationId"
+          "returnsField": "anchor.g3.serverNotification.notificationId"
         },
         {
-          "returns": "java.lang.String"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component2"
+          }
         }
       ]
     },
@@ -1087,13 +1215,12 @@
       "owner": "network.serverNotification",
       "where": [
         {
-          "name": "getPayload"
+          "returnsField": "anchor.g3.serverNotification.payload"
         },
         {
-          "returns": "org.json.JSONObject"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component5"
+          }
         }
       ]
     },
@@ -1103,13 +1230,12 @@
       "owner": "network.serverNotification",
       "where": [
         {
-          "name": "getRefValue"
+          "returnsField": "anchor.g3.serverNotification.refValue"
         },
         {
-          "returns": "java.lang.String"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component3"
+          }
         }
       ]
     },
@@ -1119,13 +1245,12 @@
       "owner": "network.serverNotification",
       "where": [
         {
-          "name": "getStatus"
+          "returnsField": "anchor.g3.serverNotification.status"
         },
         {
-          "returns": "java.lang.Integer"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component4"
+          }
         }
       ]
     },
@@ -1135,13 +1260,12 @@
       "owner": "network.serverNotification",
       "where": [
         {
-          "name": "getTypeValue"
+          "returnsField": "anchor.g3.serverNotification.typeValue"
         },
         {
-          "returns": "java.lang.String"
-        },
-        {
-          "paramCount": 0
+          "not": {
+            "name": "component1"
+          }
         }
       ]
     },
