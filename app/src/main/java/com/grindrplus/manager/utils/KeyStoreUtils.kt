@@ -25,6 +25,36 @@ import java.util.Locale
 class KeyStoreUtils(context: Context) {
     private val keyStoreFile = File(context.cacheDir, "keystore.jks")
 
+    // Lives in filesDir (not cacheDir) so the record survives the user clearing the manager's
+    // cache, which deletes the keystore and makes a new key on the next install.
+    private val knownKeysFile = File(context.filesDir, "known_signing_keys.txt")
+
+    /**
+     * SHA-1s of every signing key this manager has used, current one included. Grindr installs
+     * signed with an older key stay trusted after the keystore is recreated.
+     */
+    @Synchronized
+    fun knownCertificateSha1s(): Set<String> {
+        val known = try {
+            if (knownKeysFile.exists()) {
+                knownKeysFile.readLines().map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
+            } else {
+                mutableSetOf()
+            }
+        } catch (_: Exception) {
+            mutableSetOf()
+        }
+        val current = certificateSha1()
+        if (current != null && known.add(current)) {
+            try {
+                knownKeysFile.writeText(known.joinToString("\n", postfix = "\n"))
+            } catch (_: Exception) {
+                // Still trusted for this call; recorded next time.
+            }
+        }
+        return known
+    }
+
     val keyStore by lazy {
         keyStoreFile.also {
             if (!it.exists()) {

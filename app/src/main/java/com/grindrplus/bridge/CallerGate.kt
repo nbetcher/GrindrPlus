@@ -88,7 +88,7 @@ object CallerGate {
                     AppCloneUtils.getExistingClones(context)
             val trusted = buildSet {
                 add(GRINDR_OFFICIAL_CERT_SHA1)
-                KeyStoreUtils(context).certificateSha1()?.let { add(it) }
+                addAll(KeyStoreUtils(context).knownCertificateSha1s())
             }
 
             isAllowed(false, packages, certs, allowedPackages, trusted).also { allowed ->

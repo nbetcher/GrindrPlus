@@ -81,13 +81,9 @@ class AssignmentsInterceptor : Hook(
      */
     private fun markAppSettledOnce() {
         if (appSettledMarked) return
-        val line = try {
-            GrindrPlus.serverLine
-        } catch (_: UninitializedPropertyAccessException) {
-            null
-        } ?: return
+        if (!GrindrPlus.isServerLineReady) return
         appSettledMarked = true
-        line.markAppSettled()
+        GrindrPlus.serverLine.markAppSettled()
         logd("First cascade response seen, server line released")
     }
 
