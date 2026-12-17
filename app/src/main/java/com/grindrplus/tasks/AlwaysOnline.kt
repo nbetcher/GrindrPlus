@@ -5,6 +5,8 @@ import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.Utils.coordsToGeoHash
 import com.grindrplus.core.connections.CallPriority
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
 
@@ -36,6 +38,17 @@ class AlwaysOnline :
         val runNumber = runCount
         logd("AlwaysOnline run #$runNumber starting (last run: ${if (lastRunTime > 0) "${(System.currentTimeMillis() - lastRunTime) / 1000}s ago" else "never"})")
 
+        // This task needs two Grindr names; where the name table has no entry for them it stays idle.
+        if (!GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER) ||
+            !GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
+        ) {
+            lastRunTime = System.currentTimeMillis()
+            lastRunSuccess = false
+            lastError = "Not available on this Grindr version."
+            logw("Run #$runNumber skipped: $lastError")
+            return false
+        }
+
         try {
             val grindrLocationProviderInstance =
                 GrindrPlus.instanceManager.getInstance<Any>(GrindrPlus.grindrLocationProvider)
@@ -47,7 +60,10 @@ class AlwaysOnline :
                 return false
             }
 
-            val location = getObjectField(grindrLocationProviderInstance, "e")
+            val location = getObjectField(
+                grindrLocationProviderInstance,
+                GrindrNames.name(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
+            )
             val latitude: Double
             val longitude: Double
 

@@ -16,6 +16,8 @@ import com.grindrplus.GrindrPlus.httpClient
 import com.grindrplus.GrindrPlus.isImportingSomething
 import com.grindrplus.core.Constants.NEWLINE
 import com.grindrplus.core.connections.HumanDelay
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import de.robv.android.xposed.XposedHelpers.callMethod
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -27,17 +29,38 @@ import java.io.File
 import kotlin.math.pow
 
 object Utils {
+    /** True when every key in [keys] has a name on the running Grindr version. */
+    private fun available(vararg keys: String): Boolean = keys.all { GrindrNames.has(it) }
+
+    private fun showNotAvailable() {
+        GrindrPlus.showToast(Toast.LENGTH_LONG, "This isn't available on this Grindr version")
+    }
+
     fun openChat(id: String) {
+        if (!available(
+                K.CHAT_CHAT_ACTIVITY_V2_COMPANION,
+                K.CHAT_CHAT_ARGS,
+                K.PROFILE_PROFILE_TYPE,
+                K.PROFILE_PROFILE_TYPE_FAVORITES,
+                K.PROFILE_REFERRER_TYPE,
+                K.PROFILE_REFERRER_TYPE_UNIFIED_CASCADE,
+                K.CHAT_DIRECT_CONVERSATION_META_DATA
+            )
+        ) {
+            showNotAvailable()
+            return
+        }
+
         val chatActivityInnerClass =
-            GrindrPlus.loadClass("com.grindrapp.android.chat.presentation.ui.ChatActivityV2\$a")
+            GrindrPlus.loadClass(GrindrNames.name(K.CHAT_CHAT_ACTIVITY_V2_COMPANION))
         val chatArgsClass =
-            GrindrPlus.loadClass("com.grindrapp.android.args.ChatArgs")
+            GrindrPlus.loadClass(GrindrNames.name(K.CHAT_CHAT_ARGS))
         val profileTypeClass =
-            GrindrPlus.loadClass("com.grindrapp.android.ui.profileV2.model.ProfileType")
+            GrindrPlus.loadClass(GrindrNames.name(K.PROFILE_PROFILE_TYPE))
         val referrerTypeClass =
-            GrindrPlus.loadClass("com.grindrapp.android.profile.domain.ReferrerType")
+            GrindrPlus.loadClass(GrindrNames.name(K.PROFILE_REFERRER_TYPE))
         val conversationMetadataClass =
-            GrindrPlus.loadClass("com.grindrapp.android.chat.model.DirectConversationMetaData")
+            GrindrPlus.loadClass(GrindrNames.name(K.CHAT_DIRECT_CONVERSATION_META_DATA))
 
         val conversationMetadataInstance = conversationMetadataClass.constructors.first().newInstance(
             id,
@@ -45,8 +68,8 @@ object Utils {
             id.substringAfter(":")
         )
 
-        val profileType = profileTypeClass.getField("FAVORITES").get(null)
-        val refererType = referrerTypeClass.getField("UNIFIED_CASCADE").get(null)
+        val profileType = profileTypeClass.getField(GrindrNames.name(K.PROFILE_PROFILE_TYPE_FAVORITES)).get(null)
+        val refererType = referrerTypeClass.getField(GrindrNames.name(K.PROFILE_REFERRER_TYPE_UNIFIED_CASCADE)).get(null)
 
         val chatArgsInstance = chatArgsClass.constructors.first().newInstance(
             conversationMetadataInstance,
@@ -75,11 +98,21 @@ object Utils {
     }
 
     fun openProfile(id: String) {
+        if (!available(
+                K.PROFILE_REFERRER_TYPE,
+                K.PROFILE_REFERRER_TYPE_NOTIFICATION,
+                K.PROFILE_PROFILES_ACTIVITY_COMPANION
+            )
+        ) {
+            showNotAvailable()
+            return
+        }
+
         val referrerTypeClass =
-            GrindrPlus.loadClass("com.grindrapp.android.profile.domain.ReferrerType")
-        val referrerType = referrerTypeClass.getField("NOTIFICATION").get(null)
+            GrindrPlus.loadClass(GrindrNames.name(K.PROFILE_REFERRER_TYPE))
+        val referrerType = referrerTypeClass.getField(GrindrNames.name(K.PROFILE_REFERRER_TYPE_NOTIFICATION)).get(null)
         val profilesActivityInnerClass =
-            GrindrPlus.loadClass("com.grindrapp.android.ui.profileV2.ProfilesActivity\$a")
+            GrindrPlus.loadClass(GrindrNames.name(K.PROFILE_PROFILES_ACTIVITY_COMPANION))
 
         Logger.i("ProfilesActivity inner class: $profilesActivityInnerClass")
 
@@ -252,7 +285,9 @@ object Utils {
     }
 
     fun handleImports(activity: Activity) {
-        val homeActivity = "com.grindrapp.android.ui.home.HomeActivity"
+        // Runs for every activity, also where the name table has no entry: then there is nothing to import.
+        if (!GrindrNames.has(K.HOME_HOME_ACTIVITY)) return
+        val homeActivity = GrindrNames.name(K.HOME_HOME_ACTIVITY)
 
         if (activity.javaClass.name == homeActivity && !isImportingSomething) {
             val favoritesFile = context.getFileStreamPath("favorites_to_import.txt")

@@ -29,6 +29,7 @@ import com.grindrplus.core.connections.ServerCallLine
 import com.grindrplus.core.connections.SettingsCache
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.HookGate
+import com.grindrplus.core.grindr.K
 import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.utils.TaskManager
 import com.grindrplus.core.Utils.handleImports
@@ -124,14 +125,12 @@ object GrindrPlus {
     val currentActivity: Activity?
         get() = currentActivityRef?.get()
 
-    internal val userAgent = "as.r" // search for 'grindr3/'
-    internal val userSession = "com.grindrapp.android.usersession.b" // search for 'com.grindrapp.android.storage.UserSessionImpl$1'
-    private val deviceInfo =
-        "ek.y" // search for 'AdvertisingIdClient.Info("00000000-0000-0000-0000-000000000000", true)'
-    internal val grindrLocationProvider = "nz.e" // search for 'system settings insufficient for location request, attempting to resolve'
-    internal val ageVerificationActivity = "com.grindrapp.android.ageverification.presentation.ui.AgeVerificationActivity"
-    internal val browseExploreActivity = "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
-    internal val serverNotification = "com.grindrapp.android.network.websocket.model.WebSocketNotification\$ServerNotification"
+    // Looked up when used, never at object creation: the name table is installed after this object starts.
+    internal val userAgent get() = GrindrNames.name(K.HTTP_USER_AGENT) // search for 'grindr3/'
+    internal val userSession get() = GrindrNames.name(K.USERSESSION_USER_SESSION) // search for 'com.grindrapp.android.storage.UserSessionImpl$1'
+    private val deviceInfo
+        get() = GrindrNames.name(K.DEVICE_DEVICE_INFO) // search for 'AdvertisingIdClient.Info("00000000-0000-0000-0000-000000000000", true)'
+    internal val grindrLocationProvider get() = GrindrNames.name(K.LOCATION_GRINDR_LOCATION_PROVIDER) // search for 'system settings insufficient for location request, attempting to resolve'
 
     private val ioScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, t ->
@@ -346,15 +345,28 @@ object GrindrPlus {
     }
 
     private fun setupServerNotificationHook() {
+        // Only block alerts read these events; without all six names there is nothing to hook.
+        val notificationKeys = listOf(
+            K.NETWORK_SERVER_NOTIFICATION,
+            K.NETWORK_SERVER_NOTIFICATION_GET_TYPE_VALUE,
+            K.NETWORK_SERVER_NOTIFICATION_GET_NOTIFICATION_ID,
+            K.NETWORK_SERVER_NOTIFICATION_GET_PAYLOAD,
+            K.NETWORK_SERVER_NOTIFICATION_GET_STATUS,
+            K.NETWORK_SERVER_NOTIFICATION_GET_REF_VALUE
+        )
+        if (!notificationKeys.all { GrindrNames.has(it) }) {
+            Logger.w("Server notification names are not available on this Grindr version, skipping", LogSource.MODULE)
+            return
+        }
         try {
-            classLoader.loadClass(serverNotification).hookConstructor(HookStage.AFTER) { param ->
+            classLoader.loadClass(GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION)).hookConstructor(HookStage.AFTER) { param ->
                 try {
                     val serverNotification = param.thisObject()
-                    val typeValue = callMethod(serverNotification, "getTypeValue") as String
-                    val notificationId = callMethod(serverNotification, "getNotificationId") as String?
-                    val payload = callMethod(serverNotification, "getPayload") as JSONObject?
-                    val status = callMethod(serverNotification, "getStatus") as Int?
-                    val refValue = callMethod(serverNotification, "getRefValue") as String?
+                    val typeValue = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_TYPE_VALUE)) as String
+                    val notificationId = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_NOTIFICATION_ID)) as String?
+                    val payload = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_PAYLOAD)) as JSONObject?
+                    val status = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_STATUS)) as Int?
+                    val refValue = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_REF_VALUE)) as String?
 
                     EventManager.emitServerNotification(typeValue, notificationId, payload, status, refValue)
                     Logger.d("ServerNotification hooked and event emitted: $typeValue", LogSource.MODULE)
@@ -371,10 +383,10 @@ object GrindrPlus {
         application.registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 when {
-                    activity.javaClass.name == ageVerificationActivity -> {
+                    isActivityNamed(activity, K.AGE_VERIFICATION_AGE_VERIFICATION_ACTIVITY) -> {
                         showAgeVerificationComplianceDialog(activity)
                     }
-                    activity.javaClass.name == browseExploreActivity -> {
+                    isActivityNamed(activity, K.BROWSE_BROWSE_EXPLORE_MAP_ACTIVITY) -> {
                         if ((Config.get("maps_api_key", "") as String).isEmpty()) {
                             // Only ask when the manager has said this isn't LSPosed.
                             if (managerLink.isConnected && !managerLink.isLSPosed()) {
@@ -419,6 +431,13 @@ object GrindrPlus {
             override fun onActivityDestroyed(activity: Activity) {}
         })
     }
+
+    /**
+     * True when [activity] is the Grindr screen called [key]. This runs for every activity, also on
+     * Grindr versions with no usable name table, so a missing name means "no" and never throws.
+     */
+    private fun isActivityNamed(activity: Activity, key: String): Boolean =
+        GrindrNames.has(key) && activity.javaClass.name == GrindrNames.name(key)
 
     private fun setupInstanceManager() {
         if (isInstanceManagerInitialized) {

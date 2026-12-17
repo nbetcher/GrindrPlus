@@ -2,6 +2,8 @@ package com.grindrplus.persistence.mappers
 
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Logger
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.persistence.model.AlbumContentEntity
 import com.grindrplus.persistence.model.AlbumEntity
 import de.robv.android.xposed.XposedHelpers.getObjectField
@@ -17,17 +19,18 @@ private val dateFormat = object : ThreadLocal<SimpleDateFormat>() {
 
 private fun formatNow(): String = dateFormat.get()!!.format(Date())
 
-private const val ALBUM_CLASS = "com.grindrapp.android.chat.domain.model.Album"
-private const val ALBUM_BRIEF_CLASS = "com.grindrapp.android.model.albums.AlbumBrief"
-private const val ALBUM_CONTENT_CLASS = "com.grindrapp.android.chat.domain.model.AlbumContent"
+// Looked up when used: the name table is installed after this file is loaded.
+private val ALBUM_CLASS get() = GrindrNames.name(K.ALBUMS_ALBUM)
+private val ALBUM_BRIEF_CLASS get() = GrindrNames.name(K.ALBUMS_ALBUM_BRIEF)
+private val ALBUM_CONTENT_CLASS get() = GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM)
 
 fun Any.asAlbumToAlbumEntity(): AlbumEntity {
     return try {
-        val id = getObjectField(this, "albumId") as Long
-        val name = getObjectField(this, "albumName") as String?
-        val profileId = getObjectField(this, "profileId") as Long
-        val createdAt = getObjectField(this, "createdAt") as String
-        val updatedAt = getObjectField(this, "updatedAt") as String
+        val id = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_ALBUM_ID)) as Long
+        val name = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_ALBUM_NAME)) as String?
+        val profileId = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_PROFILE_ID)) as Long
+        val createdAt = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CREATED_AT)) as String
+        val updatedAt = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_UPDATED_AT)) as String
 
         AlbumEntity(
             id = id,
@@ -51,8 +54,8 @@ fun Any.asAlbumToAlbumEntity(): AlbumEntity {
 
 fun Any.asAlbumBriefToAlbumEntity(): AlbumEntity {
     return try {
-        val id = getObjectField(this, "albumId") as Long
-        val profileIdObj = getObjectField(this, "profileId")
+        val id = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_ALBUM_ID)) as Long
+        val profileIdObj = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_PROFILE_ID))
 
         val profileId = when (profileIdObj) {
             is String -> parseLong(profileIdObj)
@@ -60,9 +63,9 @@ fun Any.asAlbumBriefToAlbumEntity(): AlbumEntity {
             else -> 0L
         }
 
-        val name = try { getObjectField(this, "albumName") as String? } catch (_: Throwable) { null }
-        val createdAt = try { getObjectField(this, "createdAt") as String } catch (_: Throwable) { "" }
-        val updatedAt = try { getObjectField(this, "updatedAt") as String } catch (_: Throwable) { "" }
+        val name = try { getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_ALBUM_NAME)) as String? } catch (_: Throwable) { null }
+        val createdAt = try { getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_CREATED_AT)) as String } catch (_: Throwable) { "" }
+        val updatedAt = try { getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_UPDATED_AT)) as String } catch (_: Throwable) { "" }
 
         AlbumEntity(
             id = id,
@@ -86,11 +89,11 @@ fun Any.asAlbumBriefToAlbumEntity(): AlbumEntity {
 
 fun Any.toAlbumContentEntity(albumId: Long): AlbumContentEntity {
     return try {
-        val id = getObjectField(this, "contentId") as Long
-        val contentType = getObjectField(this, "contentType") as String?
-        val coverUrl = getObjectField(this, "coverUrl") as String?
-        val thumbUrl = getObjectField(this, "thumbUrl") as String?
-        val url = getObjectField(this, "url") as String?
+        val id = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_CONTENT_ID)) as Long
+        val contentType = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_CONTENT_TYPE)) as String?
+        val coverUrl = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_COVER_URL)) as String?
+        val thumbUrl = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_THUMB_URL)) as String?
+        val url = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_URL)) as String?
 
         AlbumContentEntity(
             id = id,

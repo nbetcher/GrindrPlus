@@ -2,6 +2,8 @@ package com.grindrplus.core.http
 
 import com.grindrplus.core.Logger
 import com.grindrplus.core.LogSource
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -18,13 +20,13 @@ class Interceptor(
 
     private fun modifyRequest(originalRequest: Request): Request {
         // search for 'getJwt().length() > 0 &&' in userSession
-        val isLoggedIn = invokeMethodSafe(userSession, "q") as? Boolean ?: false
+        val isLoggedIn = invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_IS_LOGGED_IN)) as? Boolean ?: false
 
         val builder: Builder = originalRequest.newBuilder()
 
         if (isLoggedIn) {
             // search for a one line method that returns a StateFlow<String> in userSession
-            val authTokenFlow = invokeMethodSafe(userSession, "w")
+            val authTokenFlow = invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW))
             val authToken = if (authTokenFlow != null) {
                 invokeMethodSafe(authTokenFlow, "getValue") as? String ?: ""
             } else {
@@ -32,7 +34,7 @@ class Interceptor(
             }
 
             // search for path_segment_encode_set_uri in userSession
-            val roles = invokeMethodSafe(userSession, "D") as? String ?: ""
+            val roles = invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING)) as? String ?: ""
 
             if (authToken.isNotEmpty()) {
                 builder.header("Authorization", "Grindr3 $authToken")
@@ -44,7 +46,7 @@ class Interceptor(
             builder.header("L-Time-Zone", TimeZone.getDefault().id)
 
             // search for 'public final kotlin.Lazy' in deviceInfo
-            val deviceInfoLazy = getFieldSafe(deviceInfo, "d") as? Any
+            val deviceInfoLazy = getFieldSafe(deviceInfo, GrindrNames.name(K.DEVICE_DEVICE_INFO_DEVICE_INFO_LAZY)) as? Any
             val lDeviceInfo = if (deviceInfoLazy != null) {
                 invokeMethodSafe(deviceInfoLazy, "getValue") as? String ?: ""
             } else {
@@ -59,7 +61,7 @@ class Interceptor(
         }
 
         // search for 'getValue().getNameTitleCase()' in userAgent
-        val userAgentString = invokeMethodSafe(userAgent, "a") as? String ?: "Grindr"
+        val userAgentString = invokeMethodSafe(userAgent, GrindrNames.name(K.HTTP_USER_AGENT_USER_AGENT_STRING)) as? String ?: "Grindr"
 
         builder.header("Accept", "application/json; charset=UTF-8")
         builder.header("User-Agent", userAgentString)

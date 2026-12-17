@@ -10,6 +10,8 @@ import com.grindrplus.GrindrPlus.packageName
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.Utils.coordsToGeoHash
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import com.grindrplus.persistence.model.TeleportLocationEntity
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
@@ -322,11 +324,20 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
     }
 
     private fun getGpsLocation(): String? {
+        if (!GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER) ||
+            !GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
+        ) {
+            Logger.w("The GPS location isn't available on this Grindr version")
+            return null
+        }
         try {
             val grindrLocationProviderInstance =
                 GrindrPlus.instanceManager.getInstance<Any>(GrindrPlus.grindrLocationProvider)
 
-            val location = getObjectField(grindrLocationProviderInstance, "e")
+            val location = getObjectField(
+                grindrLocationProviderInstance,
+                GrindrNames.name(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
+            )
             val latitude = callMethod(location, "getLatitude") as Double
             val longitude = callMethod(location, "getLongitude") as Double
 

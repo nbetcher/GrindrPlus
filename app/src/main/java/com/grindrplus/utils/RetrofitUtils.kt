@@ -1,6 +1,8 @@
 package com.grindrplus.utils
 
 import com.grindrplus.GrindrPlus
+import com.grindrplus.core.grindr.GrindrNames
+import com.grindrplus.core.grindr.K
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
 import java.lang.reflect.InvocationHandler
@@ -8,10 +10,11 @@ import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 
 object RetrofitUtils {
-    const val FAIL_CLASS_NAME = "g10.a\$a" // search for '"Fail(failValue="'
-    const val SUCCESS_CLASS_NAME = "g10.a\$b" // search for '"Success(successValue="'
-    const val SUCCESS_VALUE_NAME = "a" // probably the only field in the success class
-    const val FAIL_VALUE_NAME = "a" // probably the only field in the fail class
+    // Looked up when used: the name table is installed after this object is created.
+    val FAIL_CLASS_NAME get() = GrindrNames.name(K.RETROFIT_RESULT_FAIL) // search for '"Fail(failValue="'
+    val SUCCESS_CLASS_NAME get() = GrindrNames.name(K.RETROFIT_RESULT_SUCCESS) // search for '"Success(successValue="'
+    val SUCCESS_VALUE_NAME get() = GrindrNames.name(K.RETROFIT_RESULT_SUCCESS_VALUE) // probably the only field in the success class
+    val FAIL_VALUE_NAME get() = GrindrNames.name(K.RETROFIT_RESULT_FAIL_VALUE) // probably the only field in the fail class
     const val RETROFIT_NAME = "retrofit2.Retrofit"
 
     fun findPOSTMethod(clazz: Class<*>, value: String): Method? {
