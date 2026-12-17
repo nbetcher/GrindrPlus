@@ -14,6 +14,7 @@ import java.io.IOException
 import java.math.BigInteger
 import java.security.KeyPairGenerator
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.PrivateKey
 import java.security.SecureRandom
 import java.security.cert.Certificate
@@ -22,8 +23,10 @@ import java.util.Date
 import java.util.Locale
 
 class KeyStoreUtils(context: Context) {
+    private val keyStoreFile = File(context.cacheDir, "keystore.jks")
+
     val keyStore by lazy {
-        File(context.cacheDir, "keystore.jks").also {
+        keyStoreFile.also {
             if (!it.exists()) {
                 try {
                     newKeystore(it)
@@ -50,6 +53,24 @@ class KeyStoreUtils(context: Context) {
             keyStore.getKey(alias, "password".toCharArray()) as PrivateKey,
             listOf(certificate)
         ).build()
+    }
+
+    /**
+     * SHA-1 of the signing certificate (lowercase hex, no colons), or `null` when no keystore
+     * exists yet. Never creates a keystore.
+     */
+    fun certificateSha1(): String? {
+        if (!keyStoreFile.exists()) return null
+        return try {
+            val store = KeyStore.getInstance(KeyStore.getDefaultType())
+            keyStoreFile.inputStream().use { stream -> store.load(stream, null) }
+            val alias = store.aliases().toList().firstOrNull() ?: return null
+            val certificate = store.getCertificate(alias) ?: return null
+            MessageDigest.getInstance("SHA-1").digest(certificate.encoded)
+                .joinToString("") { "%02x".format(it) }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /**

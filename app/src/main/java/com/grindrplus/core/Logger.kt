@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import com.grindrplus.BuildConfig
 import com.grindrplus.bridge.BridgeClient
+import com.grindrplus.core.connections.ManagerLink
+import com.grindrplus.core.connections.OutboxMessage
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.Task
 import timber.log.Timber
@@ -19,13 +21,25 @@ enum class LogSource { MODULE, MANAGER, HOOK, TASK, BRIDGE, UNKNOWN, HTTP }
 object Logger {
     private const val TAG = "GrindrPlus"
     private var isModuleContext = false
-    private var bridgeClient: BridgeClient? = null
+    @Volatile private var bridgeClient: BridgeClient? = null
+    @Volatile private var managerLink: ManagerLink? = null
     private val hookPrefixes = ConcurrentHashMap<String, String>()
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
 
+    /** Manager process: logs go straight to the manager's own service. */
     fun initialize(context: Context, bridge: BridgeClient, isModule: Boolean) {
         bridgeClient = bridge
         isModuleContext = isModule
+
+        if (Timber.forest().isEmpty()) {
+            Timber.plant(Timber.DebugTree())
+        }
+    }
+
+    /** Grindr process: logs are queued on the manager link and never wait for the manager. */
+    fun initialize(context: Context, link: ManagerLink) {
+        managerLink = link
+        isModuleContext = true
 
         if (Timber.forest().isEmpty()) {
             Timber.plant(Timber.DebugTree())
@@ -88,13 +102,7 @@ object Logger {
             LogLevel.SUCCESS -> Timber.tag(TAG).i(logcatMessage)
         }
 
-        bridgeClient?.let { bridge ->
-            try {
-                bridge.getService()?.writeRawLog(conciseMessage)
-            } catch (e: Exception) {
-                Timber.tag(TAG).e("Failed to send log to bridge service: ${e.message}")
-            }
-        }
+        sendRaw(conciseMessage)
     }
 
     private fun buildLogcatMessage(source: LogSource, subName: String?, message: String, isSuccess: Boolean): String {
@@ -108,12 +116,25 @@ object Logger {
         return "$prefix: $message"
     }
 
-    fun writeRaw(content: String) {
+    fun writeRaw(content: String) = sendRaw(content)
+
+    // Log lines keep the "P/timestamp/source: message" form the manager's log screen reads,
+    // so they travel as raw lines.
+    private fun sendRaw(content: String) {
+        managerLink?.let { link ->
+            try {
+                link.send(OutboxMessage.RawLog(content))
+            } catch (e: Exception) {
+                Timber.tag(TAG).e("Failed to queue log for the manager: ${e.message}")
+            }
+            return
+        }
+
         bridgeClient?.let { bridge ->
             try {
                 bridge.getService()?.writeRawLog(content)
             } catch (e: Exception) {
-                Timber.tag(TAG).e("Failed to write raw log to bridge service: ${e.message}")
+                Timber.tag(TAG).e("Failed to send log to bridge service: ${e.message}")
             }
         }
     }

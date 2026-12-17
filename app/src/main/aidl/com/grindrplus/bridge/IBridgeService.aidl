@@ -1,5 +1,7 @@
 package com.grindrplus.bridge;
 
+import com.grindrplus.bridge.IModuleCallback;
+
 interface IBridgeService {
     String getConfig();
     void setConfig(String config);
@@ -20,5 +22,6 @@ interface IBridgeService {
     void sendNotificationWithActions(String title, String message, int notificationId, String channelId,
                                     String channelName, String channelDescription,
                                     in String[] actionLabels, in String[] actionIntents, in String[] actionData);
-
+    void registerModuleCallback(String packageName, IModuleCallback callback);
+    void requestTaskRun(String packageName, String taskId);
 }

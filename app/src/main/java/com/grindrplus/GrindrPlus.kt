@@ -5,7 +5,6 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -13,18 +12,25 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import com.grindrplus.bridge.BridgeClient
 import com.grindrplus.core.Config
 import com.grindrplus.core.EventManager
 import com.grindrplus.core.InstanceManager
 import com.grindrplus.core.Logger
 import com.grindrplus.core.LogSource
+import com.grindrplus.core.ManagerSettingsBackend
+import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.TaskScheduler
+import com.grindrplus.core.connections.DailyFile
+import com.grindrplus.core.connections.ManagerLink
+import com.grindrplus.core.connections.ManagerOutbox
+import com.grindrplus.core.connections.ServerCallLine
+import com.grindrplus.core.connections.SettingsCache
 import com.grindrplus.utils.TaskManager
 import com.grindrplus.core.Utils.handleImports
 import com.grindrplus.core.http.Client
 import com.grindrplus.core.http.Interceptor
+import com.grindrplus.hooks.antiblock.BlockAlerts
 import com.grindrplus.persistence.GPDatabase
 import com.grindrplus.utils.HookManager
 import com.grindrplus.utils.PCHIP
@@ -33,17 +39,11 @@ import com.grindrplus.utils.hookConstructor
 import de.robv.android.xposed.XposedHelpers.callMethod
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.IOException
+import java.io.File
 import java.lang.ref.WeakReference
 import kotlin.system.measureTimeMillis
 import androidx.core.net.toUri
@@ -57,19 +57,27 @@ object GrindrPlus {
         private set
     lateinit var database: GPDatabase
         private set
+    /** Manager process only. Grindr talks to the manager through [managerLink]. */
     lateinit var bridgeClient: BridgeClient
         internal set
+    /** Grindr process only. */
+    lateinit var managerLink: ManagerLink
+        private set
     lateinit var instanceManager: InstanceManager
         private set
     lateinit var httpClient: Client
+        private set
+    /** All of the mod's own calls to Grindr's servers go through this line. */
+    lateinit var serverLine: ServerCallLine
         private set
     lateinit var packageName: String
         private set
 
     lateinit var hookManager: HookManager
 
-    var shouldTriggerAntiblock = true
-    var blockCaller: String = ""
+    val isServerLineReady: Boolean
+        get() = ::serverLine.isInitialized
+
     var isImportingSomething = false
     var myProfileId: String = ""
     var hasCheckedVersions = false
@@ -115,7 +123,7 @@ object GrindrPlus {
     internal val browseExploreActivity = "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
     internal val serverNotification = "com.grindrapp.android.network.websocket.model.WebSocketNotification\$ServerNotification"
 
-    private val ioScope = CoroutineScope(Dispatchers.IO)
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val taskScheduer = TaskScheduler(ioScope)
     internal val taskManager = TaskManager(taskScheduer)
     private var currentActivityRef: WeakReference<Activity>? = null
@@ -124,6 +132,8 @@ object GrindrPlus {
         "https://raw.githubusercontent.com/gustarmartins/GrindrPlus/refs/heads/master/spline.json"
 
     val serverNotifications = EventManager.serverNotifications
+
+    private const val MANAGER_LAUNCH_WAIT_MS = 1500L
 
     fun init(application: Application,
              versionCodes: IntArray, versionNames: Array<String>) {
@@ -136,29 +146,30 @@ object GrindrPlus {
         setupCrashLogging()
 
         this.context = application
-        this.bridgeClient = BridgeClient(context)
+        this.packageName = application.packageName
 
-        Logger.initialize(context, bridgeClient, true)
+        val settingsCache = SettingsCache(File(context.filesDir, "grindrplus_settings.json"))
+        val outbox = ManagerOutbox(File(context.filesDir, "grindrplus_outbox.jsonl"))
+        this.managerLink = ManagerLink(context, ioScope, settingsCache, outbox)
+        managerLink.onTaskRequested { taskId ->
+            Logger.d("Manual trigger received for task: $taskId", LogSource.MODULE)
+            taskManager.triggerTask(taskId)
+        }
+
+        Logger.initialize(context, managerLink)
         Logger.i("Initializing GrindrPlus...", LogSource.MODULE)
 
         checkVersionCodes(versionCodes, versionNames)
-        val connected = runBlocking {
-            try {
-                withTimeout(10000) {
-                    bridgeClient.connectWithRetry(5, 1000)
-                }
-            } catch (e: Exception) {
-                Logger.e("Connection timeout: ${e.message}", LogSource.MODULE)
-                false
-            }
-        }
 
+        // The only wait on the main thread: a short window for the manager, then go on without it.
+        managerLink.start()
+        val connected = managerLink.awaitConnected(MANAGER_LAUNCH_WAIT_MS)
         if (!connected) {
-            Logger.e("Failed to connect to the bridge service", LogSource.MODULE)
-            shouldShowBridgeConnectionError = true
+            Logger.w("Manager not connected yet, starting without waiting for it", LogSource.MODULE)
         }
 
-        Config.initialize(application.packageName)
+        Config.initialize(packageName, ManagerSettingsBackend(managerLink))
+        shouldShowBridgeConnectionError = Config.source == SettingsSource.DEFAULTS
 
         // Legacy cleanup: remove the grindrplus.dex file that was unnecessarily copied on every launch.
         // This line can be removed in a future version once all users have updated.
@@ -168,32 +179,15 @@ object GrindrPlus {
         this.database = GPDatabase.create(context)
         this.hookManager = HookManager()
         this.instanceManager = InstanceManager(classLoader)
-        this.packageName = context.packageName
 
-        if (bridgeClient.shouldRegenAndroidId(packageName)) {
-            Logger.i("Generating new Android device ID", LogSource.MODULE)
-            val androidId = java.util.UUID.randomUUID()
-                .toString().replace("-", "").lowercase().take(16)
-            Config.put("android_device_id", androidId)
+        if (connected) {
+            // Answered from what the link fetched on connect; no call to the manager here.
+            applyOneTimeInstructions()
         }
 
-        val forcedCoordinates = bridgeClient.getForcedLocation(packageName)
-
-        if (forcedCoordinates.isNotEmpty()) {
-            val parts = forcedCoordinates.split(",").map { it.trim() }
-            if (parts.size != 2 || parts.any { it.toDoubleOrNull() == null }) {
-                Logger.w("Invalid forced coordinates format: $forcedCoordinates", LogSource.MODULE)
-            } else {
-                if (parts[0] == "0.0" && parts[1] == "0.0") {
-                    Logger.w("Ignoring forced coordinates: $forcedCoordinates", LogSource.MODULE)
-                } else {
-                    Logger.i("Using forced coordinates: $forcedCoordinates", LogSource.MODULE)
-                    Config.put("forced_coordinates", forcedCoordinates)
-                }
-            }
-        } else if (Config.get("forced_coordinates", "") != "") {
-            Logger.i("Clearing previously set forced coordinates", LogSource.MODULE)
-            Config.put("forced_coordinates", "")
+        managerLink.onConnected {
+            Config.reloadFromManager()
+            applyOneTimeInstructions()
         }
 
         registerActivityLifecycleCallbacks(application)
@@ -215,21 +209,59 @@ object GrindrPlus {
             return
         }
 
-        fetchRemoteData(splineDataEndpoint) { points ->
-            spline = PCHIP(points)
-            Logger.i("Updated spline with remote data", LogSource.MODULE)
-        }
+        loadSpline()
 
         try {
             val initTime = measureTimeMillis { initializeCore() }
             Logger.i("Initialization completed in $initTime ms", LogSource.MODULE)
-            setupTaskTriggerReceiver()
             isInitialized = true
         } catch (t: Throwable) {
             Logger.e("Failed to initialize: ${t.message}", LogSource.MODULE)
             Logger.writeRaw(t.stackTraceToString())
             showToast(Toast.LENGTH_LONG, "Failed to initialize: ${t.message}")
             return
+        }
+
+        try {
+            BlockAlerts.start()
+        } catch (t: Throwable) {
+            Logger.e("Failed to start block alerts: ${t.message}", LogSource.MODULE)
+            Logger.writeRaw(t.stackTraceToString())
+        }
+    }
+
+    /**
+     * Applies the manager's one-time instructions: a new device ID and the forced location.
+     * Runs at launch (when connected) and again each time the manager link connects.
+     */
+    private fun applyOneTimeInstructions() {
+        val instructions = managerLink.oneTimeInstructions(packageName) ?: return
+
+        if (instructions.regenAndroidId) {
+            Logger.i("Generating new Android device ID", LogSource.MODULE)
+            val androidId = java.util.UUID.randomUUID()
+                .toString().replace("-", "").lowercase().take(16)
+            Config.put("android_device_id", androidId)
+        }
+
+        val forcedCoordinates = instructions.forcedLocation
+        val currentForced = Config.get("forced_coordinates", "") as String
+
+        if (forcedCoordinates.isNotEmpty()) {
+            val parts = forcedCoordinates.split(",").map { it.trim() }
+            if (parts.size != 2 || parts.any { it.toDoubleOrNull() == null }) {
+                Logger.w("Invalid forced coordinates format: $forcedCoordinates", LogSource.MODULE)
+            } else {
+                if (parts[0] == "0.0" && parts[1] == "0.0") {
+                    Logger.w("Ignoring forced coordinates: $forcedCoordinates", LogSource.MODULE)
+                } else if (currentForced != forcedCoordinates) {
+                    Logger.i("Using forced coordinates: $forcedCoordinates", LogSource.MODULE)
+                    Config.put("forced_coordinates", forcedCoordinates)
+                }
+            }
+        } else if (currentForced != "") {
+            Logger.i("Clearing previously set forced coordinates", LogSource.MODULE)
+            Config.put("forced_coordinates", "")
         }
     }
 
@@ -264,13 +296,16 @@ object GrindrPlus {
                     }
                     activity.javaClass.name == browseExploreActivity -> {
                         if ((Config.get("maps_api_key", "") as String).isEmpty()) {
-                            if (!bridgeClient.isLSPosed()) {
+                            // Only ask when the manager has said this isn't LSPosed.
+                            if (managerLink.isConnected && !managerLink.isLSPosed()) {
                                 showMapsApiKeyDialog(activity)
                             }
                         }
                     }
                     shouldShowBridgeConnectionError -> {
-                        showBridgeConnectionError(activity)
+                        if (!managerLink.isConnected) {
+                            showBridgeConnectionError(activity)
+                        }
                         shouldShowBridgeConnectionError = false
                     }
                     shouldShowVersionMismatchDialog -> {
@@ -320,13 +355,18 @@ object GrindrPlus {
         )
 
         instanceManager.setCallback(userSession) { uSession ->
+            // A new user session (for example after logging in again) lets a stopped line run again.
+            if (::serverLine.isInitialized) {
+                serverLine.resume()
+            }
+
             instanceManager.setCallback(userAgent) { uAgent ->
                 instanceManager.setCallback(deviceInfo) { dInfo ->
-                    httpClient = Client(Interceptor(uSession, uAgent, dInfo))
-                    executeAsync {
-                        kotlinx.coroutines.delay(1500)
-                        fetchOwnUserId()
+                    if (!::serverLine.isInitialized) {
+                        serverLine = ServerCallLine(ioScope)
                     }
+                    httpClient = Client(Interceptor(uSession, uAgent, dInfo), serverLine)
+                    fetchOwnUserId()
                     taskManager.registerTasks()
                 }
             }
@@ -473,13 +513,13 @@ object GrindrPlus {
 
             if (targetActivity != null) {
                 val dialog = android.app.AlertDialog.Builder(targetActivity)
-                    .setTitle("Bridge Connection Failed")
-                    .setMessage("Failed to connect to the bridge service. The module will not work properly.\n\n" +
-                            "This may be caused by:\n" +
-                            "• Battery optimization settings\n" +
-                            "• System killing background processes\n" +
-                            "• App being force stopped\n\n" +
-                            "Try restarting the app or reinstalling the module.")
+                    .setTitle("GrindrPlus manager not reachable")
+                    .setMessage("GrindrPlus can't reach its manager app yet, so it's using default settings for now. " +
+                            "It keeps trying in the background.\n\n" +
+                            "If this keeps happening:\n" +
+                            "• Open the GrindrPlus manager app once\n" +
+                            "• Turn off battery optimization for it\n" +
+                            "• Make sure it isn't force stopped")
                     .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
                     .setIcon(android.R.drawable.ic_dialog_alert)
                     .setCancelable(false)
@@ -491,11 +531,11 @@ object GrindrPlus {
 
                 Logger.i("Bridge connection error dialog shown", LogSource.MODULE)
             } else {
-                showToast(Toast.LENGTH_LONG, "Bridge service connection failed - module features unavailable")
+                showToast(Toast.LENGTH_LONG, "GrindrPlus manager not reachable yet - using default settings")
             }
         } catch (e: Exception) {
             Logger.e("Failed to show bridge error dialog: ${e.message}", LogSource.MODULE)
-            showToast(Toast.LENGTH_LONG, "Bridge service connection failed - module features unavailable")
+            showToast(Toast.LENGTH_LONG, "GrindrPlus manager not reachable yet - using default settings")
         }
     }
 
@@ -573,101 +613,41 @@ object GrindrPlus {
         }
     }
 
-    private fun fetchRemoteData(url: String, callback: (List<Pair<Long, Int>>) -> Unit) {
-        val client = OkHttpClient()
-        val request = Request.Builder().url(url).build()
+    private fun loadSpline() {
+        executeAsync {
+            val text = DailyFile(splineDataEndpoint, File(context.filesDir, "spline.json")).get()
+                ?: return@executeAsync
 
-        client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                Logger.e("Failed to fetch remote data: ${e.message}", LogSource.MODULE)
+            try {
+                val jsonArray = JSONArray(text)
+                val parsedPoints = mutableListOf<Pair<Long, Int>>()
+
+                for (i in 0 until jsonArray.length()) {
+                    val obj = jsonArray.getJSONObject(i)
+                    val time = obj.getLong("time")
+                    val id = obj.getInt("id")
+                    parsedPoints.add(time to id)
+                }
+
+                if (parsedPoints.isNotEmpty()) {
+                    spline = PCHIP(parsedPoints)
+                    Logger.i("Updated spline with remote data", LogSource.MODULE)
+                }
+            } catch (e: Exception) {
+                Logger.e("Failed to parse remote data: ${e.message}", LogSource.MODULE)
                 Logger.writeRaw(e.stackTraceToString())
             }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.body?.string()?.let { jsonString ->
-                    try {
-                        val jsonArray = JSONArray(jsonString)
-                        val parsedPoints = mutableListOf<Pair<Long, Int>>()
-
-                        for (i in 0 until jsonArray.length()) {
-                            val obj = jsonArray.getJSONObject(i)
-                            val time = obj.getLong("time")
-                            val id = obj.getInt("id")
-                            parsedPoints.add(time to id)
-                        }
-
-                        callback(parsedPoints)
-                    } catch (e: Exception) {
-                        Logger.e("Failed to parse remote data: ${e.message}", LogSource.MODULE)
-                        Logger.writeRaw(e.stackTraceToString())
-                    }
-                }
-            }
-        })
-    }
-
-    private fun setupTaskTriggerReceiver() {
-        try {
-            val filter = android.content.IntentFilter("com.grindrplus.TRIGGER_TASK")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.registerReceiver(object : android.content.BroadcastReceiver() {
-                    override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
-                        val taskId = intent?.getStringExtra("taskId") ?: return
-                        com.grindrplus.core.Logger.d("Manual trigger received for task: $taskId", com.grindrplus.core.LogSource.MODULE)
-                        taskManager.triggerTask(taskId)
-                    }
-                }, filter, android.content.Context.RECEIVER_EXPORTED)
-            } else {
-                ContextCompat.registerReceiver(context, object : BroadcastReceiver() {
-                    override fun onReceive(context: Context?, intent: Intent?) {
-                        val taskId = intent?.getStringExtra("taskId") ?: return
-                        Logger.d("Manual trigger received for task: $taskId", LogSource.MODULE)
-                        taskManager.triggerTask(taskId)
-                    }
-                }, filter, ContextCompat.RECEIVER_EXPORTED)
-            }
-            Logger.i("Task trigger receiver registered", LogSource.MODULE)
-        } catch (e: Exception) {
-            Logger.e("Failed to register task trigger receiver: ${e.message}", LogSource.MODULE)
         }
     }
 
     private fun fetchOwnUserId() {
         executeAsync {
-            try {
-                Logger.d("Fetching own user ID...", LogSource.MODULE)
-                val response = httpClient.sendRequest(
-                    url = "https://grindr.mobi/v5/me/profile",
-                    method = "GET"
-                )
-
-                if (response.isSuccessful) {
-                    val responseBody = response.body?.string()
-                    if (!responseBody.isNullOrEmpty()) {
-                        val jsonResponse = JSONObject(responseBody)
-                        val profilesArray = jsonResponse.optJSONArray("profiles")
-
-                        if (profilesArray != null && profilesArray.length() > 0) {
-                            val profile = profilesArray.getJSONObject(0)
-                            val profileId = profile.optString("profileId")
-
-                            if (profileId.isNotEmpty()) {
-                                myProfileId = profileId
-                            } else {
-                                Logger.w("Profile ID field is empty in response", LogSource.MODULE)
-                            }
-                        } else {
-                            Logger.w("No profiles array found in response", LogSource.MODULE)
-                        }
-                    } else {
-                        Logger.w("Empty response body from profile endpoint", LogSource.MODULE)
-                    }
-                } else {
-                    Logger.e("Failed to fetch own profile: HTTP ${response.code}", LogSource.MODULE)
-                }
-            } catch (e: Exception) {
-                Logger.e("Error fetching own user ID: ${e.message}", LogSource.MODULE)
-                Logger.writeRaw(e.stackTraceToString())
+            Logger.d("Fetching own user ID...", LogSource.MODULE)
+            val profileId = httpClient.getOwnProfileId()
+            if (!profileId.isNullOrEmpty()) {
+                myProfileId = profileId
+            } else {
+                Logger.w("Could not fetch own user ID", LogSource.MODULE)
             }
         }
     }
@@ -688,6 +668,11 @@ object GrindrPlus {
                 throwable.cause?.let { cause ->
                     Logger.writeRaw("Caused by: ${cause.javaClass.name}: ${cause.message}")
                     Logger.writeRaw(cause.stackTraceToString())
+                }
+
+                // The process is about to die: push the queued lines out now.
+                if (::managerLink.isInitialized) {
+                    managerLink.flushNow()
                 }
             } catch (e: Exception) {
                 Timber.tag("GrindrPlus").e("Failed to log crash: ${e.message}")

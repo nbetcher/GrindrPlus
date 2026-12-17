@@ -2,7 +2,6 @@ package com.grindrplus.manager.installation
 
 import android.content.Context
 import android.widget.Toast
-import com.grindrplus.manager.MainActivity.Companion.plausible
 import com.grindrplus.manager.installation.steps.CheckStorageSpaceStep
 import com.grindrplus.manager.installation.steps.CloneGrindrStep
 import com.grindrplus.manager.installation.steps.DownloadStep
@@ -98,43 +97,24 @@ class Installation(
         print: Print,
     ) = try {
         withContext(Dispatchers.IO) {
-            plausible?.pageView("app://grindrplus/$operationName")
+            for (step in steps) {
+                print("Executing step: ${step.name}")
 
-            val time = measureTimeMillis {
-                for (step in steps) {
-                    print("Executing step: ${step.name}")
-
-                    val time = measureTimeMillis {
-                        step.execute(context, print)
-                    }
-
-                    print("Step ${step.name} completed in ${time / 1000} seconds")
+                val time = measureTimeMillis {
+                    step.execute(context, print)
                 }
-            }
 
-            plausible?.event(
-                "${operationName}_success",
-                "app://grindrplus/${operationName}_success",
-                props = mapOf("time" to time)
-            )
+                print("Step ${step.name} completed in ${time / 1000} seconds")
+            }
 
             onSuccess()
         }
     } catch (e: CancellationException) {
         print("$operationName was cancelled")
         showToast("$operationName was cancelled")
-        plausible?.event(
-            "${operationName}_cancelled",
-            "app://grindrplus/${operationName}_cancelled"
-        )
         throw e
     } catch (e: Exception) {
         val errorMsg = "$operationName failed: ${e.localizedMessage}"
-        plausible?.event(
-            "${operationName}_failed",
-            "app://grindrplus/${operationName}_failure",
-            props = mapOf("error" to e.message)
-        )
         print(errorMsg)
         showToast(errorMsg)
         cleanupOnFailure()

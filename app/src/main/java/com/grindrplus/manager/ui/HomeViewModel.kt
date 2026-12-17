@@ -45,7 +45,7 @@ class HomeViewModel : ViewModel() {
         private val client = OkHttpClient()
     }
     
-    private fun fetchUrlContent(url: String): Result<String> {
+    private suspend fun fetchUrlContent(url: String): Result<String> {
         val maxRetries = 3
         var lastException: Exception? = null
 
@@ -66,7 +66,7 @@ class HomeViewModel : ViewModel() {
                 lastException = e
                 Logger.e("$TAG: Attempt $attempt at fetching data failed: ${e.message}")
                 if (attempt < maxRetries) {
-                    Thread.sleep(2000)
+                    delay(2000)
                 }
             }
         }

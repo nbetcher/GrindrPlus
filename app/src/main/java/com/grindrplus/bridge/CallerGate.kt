@@ -1,0 +1,128 @@
+package com.grindrplus.bridge
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Binder
+import android.os.Build
+import android.os.Process
+import android.os.SystemClock
+import com.grindrplus.core.Constants
+import com.grindrplus.manager.utils.AppCloneUtils
+import com.grindrplus.manager.utils.KeyStoreUtils
+import timber.log.Timber
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Decides who may talk to the manager's [BridgeService]: the manager itself, Grindr, and the
+ * clones the manager made, and only when they are signed with the manager's own key (patched
+ * installs and clones) or Grindr's official certificate (Play Store Grindr under LSPosed).
+ */
+object CallerGate {
+    private const val TAG = "CallerGate"
+    private const val GRINDR_OFFICIAL_CERT_SHA1 = "823f5a17c33b16b4775480b31607e7df35d67af8"
+    private const val DECISION_TTL_MS = 60_000L
+
+    private data class Decision(val allowed: Boolean, val atMs: Long)
+
+    private val decisions = ConcurrentHashMap<Int, Decision>()
+
+    /** Pure rule. Certificate fingerprints are lowercase hex SHA-1 without colons. */
+    fun isAllowed(
+        isOwnUid: Boolean,
+        callerPackages: List<String>,
+        callerCertSha1s: Set<String>,
+        allowedPackages: Set<String>,
+        trustedCertSha1s: Set<String>
+    ): Boolean {
+        if (isOwnUid) return true
+        if (callerPackages.none { it in allowedPackages }) return false
+        return callerCertSha1s.any { it in trustedCertSha1s }
+    }
+
+    /**
+     * Checks the current binder caller and throws [SecurityException] if it isn't allowed.
+     * With [ownUidOnly], only the manager's own process passes.
+     */
+    fun enforce(context: Context, ownUidOnly: Boolean = false) {
+        val uid = Binder.getCallingUid()
+        if (uid == Process.myUid()) return
+        if (ownUidOnly) {
+            throw SecurityException("Only the GrindrPlus manager may do this (uid $uid)")
+        }
+
+        val now = SystemClock.elapsedRealtime()
+        val cached = decisions[uid]
+        val allowed = if (cached != null && now - cached.atMs < DECISION_TTL_MS) {
+            cached.allowed
+        } else {
+            val identity = Binder.clearCallingIdentity()
+            val decision = try {
+                decide(context, uid)
+            } finally {
+                Binder.restoreCallingIdentity(identity)
+            }
+            decisions[uid] = Decision(decision, now)
+            decision
+        }
+
+        if (!allowed) {
+            throw SecurityException("Caller uid $uid is not allowed to use the GrindrPlus bridge")
+        }
+    }
+
+    /** The packages owned by the current binder caller (empty for the manager's own calls). */
+    fun callerPackages(context: Context): List<String> {
+        val uid = Binder.getCallingUid()
+        if (uid == Process.myUid()) return emptyList()
+        return context.packageManager.getPackagesForUid(uid)?.toList().orEmpty()
+    }
+
+    private fun decide(context: Context, uid: Int): Boolean {
+        return try {
+            val pm = context.packageManager
+            val packages = pm.getPackagesForUid(uid)?.toList().orEmpty()
+            val certs = packages.flatMap { certSha1s(pm, it) }.toSet()
+            val allowedPackages = setOf(Constants.GRINDR_PACKAGE_NAME) +
+                    AppCloneUtils.getExistingClones(context)
+            val trusted = buildSet {
+                add(GRINDR_OFFICIAL_CERT_SHA1)
+                KeyStoreUtils(context).certificateSha1()?.let { add(it) }
+            }
+
+            isAllowed(false, packages, certs, allowedPackages, trusted).also { allowed ->
+                if (!allowed) {
+                    Timber.tag(TAG).w("Refused caller uid=$uid packages=$packages")
+                }
+            }
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "Could not check caller uid=$uid")
+            false
+        }
+    }
+
+    @SuppressLint("PackageManagerGetSignatures")
+    @Suppress("DEPRECATION")
+    private fun certSha1s(pm: PackageManager, packageName: String): List<String> {
+        return try {
+            val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                val signingInfo = info.signingInfo ?: return emptyList()
+                if (signingInfo.hasMultipleSigners()) {
+                    signingInfo.apkContentsSigners
+                } else {
+                    signingInfo.signingCertificateHistory
+                }
+            } else {
+                pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures
+            }
+            signatures.orEmpty().map { sha1Hex(it.toByteArray()) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    internal fun sha1Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-1").digest(bytes).joinToString("") { "%02x".format(it) }
+}

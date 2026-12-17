@@ -1,0 +1,534 @@
+package com.grindrplus.core.connections
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.IBinder
+import android.os.Looper
+import android.os.RemoteException
+import com.grindrplus.BuildConfig
+import com.grindrplus.bridge.BridgeService
+import com.grindrplus.bridge.IBridgeService
+import com.grindrplus.bridge.IModuleCallback
+import com.grindrplus.bridge.bindServiceOffMainThread
+import com.grindrplus.core.LogSource
+import com.grindrplus.core.Logger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import timber.log.Timber
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+
+data class OneTimeInstructions(val regenAndroidId: Boolean, val forcedLocation: String)
+
+/**
+ * The module's link to the manager app.
+ *
+ * One background worker owns the connection; nothing here waits on Grindr's main thread
+ * except [awaitConnected], which the caller bounds. While the manager can't be reached,
+ * questions are answered from the saved copy ([SettingsCache]) and messages wait in the
+ * [ManagerOutbox].
+ */
+class ManagerLink(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val cache: SettingsCache,
+    private val outbox: ManagerOutbox
+) {
+    private enum class State { DISCONNECTED, CONNECTING, CONNECTED }
+
+    private class Listener(val block: () -> Unit) {
+        var ranForGeneration = 0L // worker thread only
+    }
+
+    private val workerExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "GrindrPlus-ManagerLink").apply { isDaemon = true }
+    }
+    private val worker = workerExecutor.asCoroutineDispatcher()
+
+    // Pre-Q only: bindService has no Executor overload, so callbacks get their own looper.
+    private val callbackHandler: Handler? by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            null
+        } else {
+            val thread = HandlerThread("GrindrPlus-ManagerLinkBinder").apply { start() }
+            Handler(thread.looper)
+        }
+    }
+
+    // Worker thread only.
+    private var state = State.DISCONNECTED
+    private var started = false
+    private var connection: LinkConnection? = null
+    private var bindTimeoutJob: Job? = null
+    private var reconnectJob: Job? = null
+    private var backoffMs = RECONNECT_START_MS
+    private var generation = 0L
+
+    @Volatile private var service: IBridgeService? = null
+    @Volatile private var connectedGeneration = 0L
+    @Volatile private var lastLiveSettings: String? = null
+    @Volatile private var lsposed = false
+    @Volatile private var connectedLatch = CountDownLatch(1)
+
+    private val prefetchedInstructions = AtomicReference<Pair<String, OneTimeInstructions>?>(null)
+    private val drainRequested = AtomicBoolean(false)
+    private val listeners = CopyOnWriteArrayList<Listener>()
+    @Volatile private var taskRequestListener: ((String) -> Unit)? = null
+
+    private val moduleCallback = object : IModuleCallback.Stub() {
+        override fun runTask(taskId: String?) {
+            if (taskId.isNullOrEmpty()) return
+            try {
+                taskRequestListener?.invoke(taskId)
+            } catch (e: Exception) {
+                Timber.tag(TAG).e("Task request failed: ${e.message}")
+            }
+        }
+    }
+
+    val isConnected: Boolean
+        get() = service != null
+
+    /** Starts connecting in the background. Returns immediately. */
+    fun start() {
+        onWorker {
+            if (started) return@onWorker
+            started = true
+            connect()
+        }
+    }
+
+    /**
+     * Waits up to [timeoutMs] for the link to be ready. Safe on the main thread: binder
+     * callbacks never need the main looper (except the pre-Q fallback, see [bindServiceOffMainThread]).
+     */
+    fun awaitConnected(timeoutMs: Long): Boolean {
+        if (isConnected) return true
+        return try {
+            connectedLatch.await(timeoutMs, TimeUnit.MILLISECONDS) && isConnected
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            isConnected
+        }
+    }
+
+    /**
+     * Runs [listener] on the link's worker each time the link connects. If the link is
+     * already connected, it also runs once for the current connection.
+     */
+    fun onConnected(listener: () -> Unit) {
+        val entry = Listener(listener)
+        listeners.add(entry)
+        onWorker {
+            if (state == State.CONNECTED && entry.ranForGeneration != generation) {
+                runListener(entry)
+            }
+        }
+    }
+
+    /** Called (off the main thread) when the manager asks this app to run a task now. */
+    fun onTaskRequested(listener: (String) -> Unit) {
+        taskRequestListener = listener
+    }
+
+    /**
+     * Live settings from the manager (also refreshing the saved copy), or the saved copy when
+     * not connected. On the main thread this never makes a call: it answers with the settings
+     * fetched when the link connected.
+     */
+    fun settings(): JSONObject? = liveSettings() ?: cache.read()
+
+    /** Live settings only; `null` when not connected or the manager's answer was unusable. */
+    internal fun liveSettings(): JSONObject? {
+        val svc = service ?: return null
+        val gen = connectedGeneration
+
+        if (!isMainThread()) {
+            try {
+                val text = svc.config
+                val json = JSONObject(text)
+                lastLiveSettings = text
+                cache.write(json)
+                return json
+            } catch (e: RemoteException) {
+                reportFailure(gen, "getConfig failed: ${e.message}")
+            } catch (e: SecurityException) {
+                reportFailure(gen, "getConfig refused: ${e.message}")
+            } catch (e: Exception) {
+                Timber.tag(TAG).w("Manager settings unreadable: ${e.message}")
+            }
+        }
+
+        return lastLiveSettings?.let {
+            try {
+                JSONObject(it)
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
+    /** Queues the settings for the manager. Only the newest pending copy is sent. */
+    fun saveSettings(json: JSONObject) {
+        send(OutboxMessage.SettingsSave(json.toString(4)))
+    }
+
+    /** Queues [message] for the manager and returns immediately. */
+    fun send(message: OutboxMessage) {
+        outbox.add(message)
+        requestDrain()
+    }
+
+    /** Last answer the manager gave; `false` until it has answered once. */
+    fun isLSPosed(): Boolean = lsposed
+
+    /**
+     * One-time instructions for [packageName] (new device ID, forced location), or `null` when
+     * not connected. The instructions fetched when the link connected are handed out first, so
+     * this can answer on the main thread; later calls ask the manager (off the main thread only).
+     */
+    fun oneTimeInstructions(packageName: String): OneTimeInstructions? {
+        val svc = service ?: return null
+        val gen = connectedGeneration
+
+        val prefetched = prefetchedInstructions.get()
+        val instructions = if (prefetched != null && prefetched.first == packageName &&
+            prefetchedInstructions.compareAndSet(prefetched, null)
+        ) {
+            prefetched.second
+        } else {
+            if (isMainThread()) return null
+            try {
+                OneTimeInstructions(
+                    regenAndroidId = svc.shouldRegenAndroidId(packageName),
+                    forcedLocation = svc.getForcedLocation(packageName) ?: ""
+                )
+            } catch (e: RemoteException) {
+                reportFailure(gen, "one-time instructions failed: ${e.message}")
+                return null
+            } catch (e: SecurityException) {
+                reportFailure(gen, "one-time instructions refused: ${e.message}")
+                return null
+            }
+        }
+
+        // A delete that hasn't reached the manager yet still wins over its stored location.
+        val deletePending = outbox.hasPending {
+            it is OutboxMessage.ForcedLocationDelete && it.packageName == packageName
+        }
+        return if (deletePending) instructions.copy(forcedLocation = "") else instructions
+    }
+
+    /**
+     * Sends what's queued right now, on the calling thread. Only for when the process is about
+     * to die (crash handler); everything else goes through the worker.
+     */
+    fun flushNow() {
+        val svc = service ?: return
+        outbox.drainTo { message ->
+            try {
+                deliver(svc, message)
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    /** Queues removal of the manager's forced location for [packageName]. */
+    fun deleteForcedLocation(packageName: String) {
+        send(OutboxMessage.ForcedLocationDelete(packageName))
+    }
+
+    // ---- Worker ----
+
+    private fun onWorker(block: () -> Unit) {
+        scope.launch(worker) {
+            try {
+                block()
+            } catch (t: Throwable) {
+                Timber.tag(TAG).e(t, "Manager link worker error")
+            }
+        }
+    }
+
+    private fun connect() {
+        if (state != State.DISCONNECTED) return
+        reconnectJob = null
+        state = State.CONNECTING
+
+        tryStartService()
+
+        val conn = LinkConnection()
+        connection = conn
+
+        val intent = Intent().apply {
+            setClassName(BuildConfig.APPLICATION_ID, BridgeService::class.java.name)
+        }
+
+        val bound = try {
+            bindServiceOffMainThread(context, intent, conn, workerExecutor, callbackHandler)
+        } catch (e: Exception) {
+            Timber.tag(TAG).w("Binding to manager failed: ${e.message}")
+            false
+        }
+
+        if (!bound) {
+            linkLost(conn, "bind refused")
+            return
+        }
+
+        bindTimeoutJob = scope.launch(worker) {
+            delay(BIND_TIMEOUT_MS)
+            if (connection === conn && state == State.CONNECTING) {
+                linkLost(conn, "bind timed out")
+            }
+        }
+    }
+
+    private fun tryStartService() {
+        try {
+            val intent = Intent().apply {
+                setClassName(BuildConfig.APPLICATION_ID, BridgeService::class.java.name)
+            }
+            context.startForegroundService(intent)
+        } catch (e: Exception) {
+            // Background start limits; binding below still creates the service.
+            Timber.tag(TAG).d("startForegroundService not allowed: ${e.message}")
+        }
+    }
+
+    private fun onBound(conn: LinkConnection, binder: IBinder?) {
+        if (connection !== conn || state != State.CONNECTING) return
+        bindTimeoutJob?.cancel()
+        bindTimeoutJob = null
+
+        if (binder == null) {
+            linkLost(conn, "no binder")
+            return
+        }
+
+        val svc = IBridgeService.Stub.asInterface(binder)
+        val packageName = context.packageName
+
+        try {
+            val text = svc.config
+            try {
+                val json = JSONObject(text)
+                cache.write(json)
+                lastLiveSettings = text
+            } catch (e: Exception) {
+                lastLiveSettings = null
+                Timber.tag(TAG).w("Manager settings unreadable: ${e.message}")
+            }
+            lsposed = svc.isLSPosed()
+            svc.registerModuleCallback(packageName, moduleCallback)
+            prefetchedInstructions.set(
+                packageName to OneTimeInstructions(
+                    regenAndroidId = svc.shouldRegenAndroidId(packageName),
+                    forcedLocation = svc.getForcedLocation(packageName) ?: ""
+                )
+            )
+        } catch (e: RemoteException) {
+            linkLost(conn, "setup failed: ${e.message}")
+            return
+        } catch (e: SecurityException) {
+            linkLost(conn, "manager refused this app: ${e.message}")
+            return
+        } catch (e: Exception) {
+            linkLost(conn, "setup failed: ${e.message}")
+            return
+        }
+
+        generation++
+        connectedGeneration = generation
+        backoffMs = RECONNECT_START_MS
+        state = State.CONNECTED
+        service = svc
+        connectedLatch.countDown()
+        Logger.i("Connected to manager", LogSource.BRIDGE)
+
+        listeners.forEach { runListener(it) }
+        drain()
+    }
+
+    private fun runListener(listener: Listener) {
+        listener.ranForGeneration = generation
+        try {
+            listener.block()
+        } catch (e: Exception) {
+            Logger.e("Manager link listener failed: ${e.message}", LogSource.BRIDGE)
+            Logger.writeRaw(e.stackTraceToString())
+        }
+    }
+
+    private fun linkLost(conn: LinkConnection, reason: String) {
+        if (connection !== conn) return
+        val wasConnected = state == State.CONNECTED
+
+        bindTimeoutJob?.cancel()
+        bindTimeoutJob = null
+        service = null
+        connection = null
+        state = State.DISCONNECTED
+        prefetchedInstructions.set(null)
+        if (connectedLatch.count == 0L) connectedLatch = CountDownLatch(1)
+
+        try {
+            context.unbindService(conn)
+        } catch (_: Exception) {
+            // Not bound, or already gone.
+        }
+
+        if (wasConnected) {
+            Logger.w("Lost connection to manager ($reason)", LogSource.BRIDGE)
+        } else {
+            Timber.tag(TAG).w("Manager connection attempt failed ($reason)")
+        }
+        scheduleReconnect()
+    }
+
+    private fun scheduleReconnect() {
+        if (reconnectJob?.isActive == true) return
+        val wait = backoffMs
+        backoffMs = (backoffMs * 2).coerceAtMost(RECONNECT_MAX_MS)
+        reconnectJob = scope.launch(worker) {
+            delay(wait)
+            try {
+                connect()
+            } catch (t: Throwable) {
+                Timber.tag(TAG).e(t, "Manager reconnect failed")
+            }
+        }
+    }
+
+    /** A call made outside the worker failed; drop the connection it was made on. */
+    private fun reportFailure(gen: Long, reason: String) {
+        onWorker {
+            val conn = connection
+            if (conn != null && state == State.CONNECTED && generation == gen) {
+                linkLost(conn, reason)
+            }
+        }
+    }
+
+    private fun requestDrain() {
+        if (!isConnected) return
+        if (!drainRequested.compareAndSet(false, true)) return
+        onWorker {
+            drainRequested.set(false)
+            drain()
+        }
+    }
+
+    private fun drain() {
+        if (state != State.CONNECTED) return
+        val svc = service ?: return
+        val conn = connection ?: return
+        var failure: String? = null
+
+        outbox.drainTo { message ->
+            try {
+                deliver(svc, message)
+                true
+            } catch (e: RemoteException) {
+                failure = "send failed: ${e.message}"
+                false
+            } catch (e: SecurityException) {
+                failure = "send refused: ${e.message}"
+                false
+            } catch (e: Exception) {
+                // The manager rejected this one message; don't let it block the rest.
+                Timber.tag(TAG).e("Dropping message the manager rejected: ${e.message}")
+                true
+            }
+        }
+
+        failure?.let { linkLost(conn, it) }
+    }
+
+    private fun deliver(svc: IBridgeService, message: OutboxMessage) {
+        when (message) {
+            is OutboxMessage.BlockEvent -> svc.logBlockEvent(
+                message.profileId, message.displayName, message.isBlock, message.packageName
+            )
+
+            is OutboxMessage.TaskRun -> svc.logTaskRun(
+                message.taskId, message.success, message.error, message.durationMs
+            )
+
+            is OutboxMessage.Notification -> if (message.actionLabels.isEmpty()) {
+                svc.sendNotification(
+                    message.title, message.message, message.notificationId,
+                    message.channelId, message.channelName, message.channelDescription
+                )
+            } else {
+                svc.sendNotificationWithActions(
+                    message.title, message.message, message.notificationId,
+                    message.channelId, message.channelName, message.channelDescription,
+                    message.actionLabels.toTypedArray(),
+                    message.actionIntents.toTypedArray(),
+                    message.actionData.toTypedArray()
+                )
+            }
+
+            is OutboxMessage.ForcedLocationDelete -> svc.deleteForcedLocation(message.packageName)
+
+            is OutboxMessage.SettingsSave -> {
+                svc.setConfig(message.json)
+                lastLiveSettings = message.json
+                try {
+                    cache.write(JSONObject(message.json))
+                } catch (_: Exception) {
+                    // The manager has it; the saved copy catches up on the next save.
+                }
+            }
+
+            is OutboxMessage.LogLine -> svc.log(
+                message.level, message.source, message.message, message.hookName
+            )
+
+            is OutboxMessage.RawLog -> svc.writeRawLog(message.content)
+        }
+    }
+
+    private fun isMainThread(): Boolean = Looper.myLooper() == Looper.getMainLooper()
+
+    private inner class LinkConnection : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            onWorker { onBound(this@LinkConnection, binder) }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            onWorker { linkLost(this@LinkConnection, "manager stopped") }
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
+            onWorker { linkLost(this@LinkConnection, "binding died") }
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            onWorker { linkLost(this@LinkConnection, "manager returned no binder") }
+        }
+    }
+
+    companion object {
+        private const val TAG = "GrindrPlus"
+        const val BIND_TIMEOUT_MS = 5000L
+        const val RECONNECT_START_MS = 2000L
+        const val RECONNECT_MAX_MS = 60000L
+    }
+}

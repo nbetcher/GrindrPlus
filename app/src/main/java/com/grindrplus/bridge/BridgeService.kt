@@ -11,6 +11,8 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.Process
+import android.os.RemoteCallbackList
+import android.os.RemoteException
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -43,6 +45,7 @@ class BridgeService : Service() {
     private val logLock = ReentrantLock()
     private val MAX_LOG_SIZE = 5 * 1024 * 1024
     private val periodicTasksExecutor = Executors.newSingleThreadScheduledExecutor()
+    private val moduleCallbacks = RemoteCallbackList<IModuleCallback>()
 
     private var isForegroundStarted = false
 
@@ -181,6 +184,7 @@ class BridgeService : Service() {
 
     private val binder = object : IBridgeService.Stub() {
         override fun getConfig(): String {
+            CallerGate.enforce(this@BridgeService)
             Logger.d("getConfig() called")
             return try {
                 if (!configFile.exists()) {
@@ -197,6 +201,7 @@ class BridgeService : Service() {
         }
 
         override fun setConfig(config: String?) {
+            CallerGate.enforce(this@BridgeService)
             Logger.d("setConfig() called")
             try {
                 if (!configFile.exists()) {
@@ -211,6 +216,7 @@ class BridgeService : Service() {
         }
 
         override fun log(level: String, source: String, message: String, hookName: String?) {
+            CallerGate.enforce(this@BridgeService)
             ioExecutor.execute {
                 try {
                     checkAndManageLogSize()
@@ -224,6 +230,7 @@ class BridgeService : Service() {
         }
 
         override fun writeRawLog(content: String) {
+            CallerGate.enforce(this@BridgeService)
             ioExecutor.execute {
                 try {
                     checkAndManageLogSize()
@@ -236,6 +243,7 @@ class BridgeService : Service() {
         }
 
         override fun clearLogs() {
+            CallerGate.enforce(this@BridgeService)
             Logger.d("clearLogs() called")
             try {
                 logLock.withLock {
@@ -258,6 +266,7 @@ class BridgeService : Service() {
             channelName: String,
             channelDescription: String
         ) {
+            CallerGate.enforce(this@BridgeService)
             Logger.d("sendNotification() called")
             try {
                 createNotificationChannel(channelId, channelName, channelDescription)
@@ -289,6 +298,7 @@ class BridgeService : Service() {
             actionIntents: Array<String>,
             actionData: Array<String>
         ) {
+            CallerGate.enforce(this@BridgeService)
             Logger.d("sendNotificationWithActions() called")
             try {
                 createNotificationChannel(channelId, channelName, channelDescription)
@@ -333,6 +343,7 @@ class BridgeService : Service() {
             isBlock: Boolean,
             packageName: String
         ) {
+            CallerGate.enforce(this@BridgeService)
             ioExecutor.execute {
                 try {
                     blockEventsLock.withLock {
@@ -364,6 +375,7 @@ class BridgeService : Service() {
         }
 
         override fun getBlockEvents(): String {
+            CallerGate.enforce(this@BridgeService)
             return try {
                 if (!blockEventsFile.exists()) {
                     blockEventsFile.createNewFile()
@@ -379,6 +391,7 @@ class BridgeService : Service() {
         }
 
         override fun clearBlockEvents() {
+            CallerGate.enforce(this@BridgeService)
             blockEventsLock.withLock {
                 try {
                     if (blockEventsFile.exists()) {
@@ -394,6 +407,7 @@ class BridgeService : Service() {
         }
 
         override fun shouldRegenAndroidId(packageName: String): Boolean {
+            CallerGate.enforce(this@BridgeService)
             val regenFile = File(getExternalFilesDir(null), "$packageName.android_id_regen")
             return regenFile.exists().also { exists ->
                 if (exists) {
@@ -403,6 +417,7 @@ class BridgeService : Service() {
         }
 
         override fun getForcedLocation(packageName: String): String {
+            CallerGate.enforce(this@BridgeService)
             val coordinatesFile = File(getExternalFilesDir(null), "$packageName.location")
             return if (coordinatesFile.exists()) {
                 coordinatesFile.readText().trim().ifBlank { "" }
@@ -412,6 +427,7 @@ class BridgeService : Service() {
         }
 
         override fun deleteForcedLocation(packageName: String) {
+            CallerGate.enforce(this@BridgeService)
             val coordinatesFile = File(getExternalFilesDir(null), "$packageName.location")
             if (coordinatesFile.exists()) {
                 coordinatesFile.delete()
@@ -419,10 +435,12 @@ class BridgeService : Service() {
         }
 
         override fun isLSPosed(): Boolean {
+            CallerGate.enforce(this@BridgeService)
             return com.grindrplus.manager.utils.isLSPosed()
         }
 
         override fun logTaskRun(taskId: String, success: Boolean, error: String?, durationMs: Long) {
+            CallerGate.enforce(this@BridgeService)
             ioExecutor.execute {
                 try {
                     taskRunsLock.withLock {
@@ -453,6 +471,7 @@ class BridgeService : Service() {
         }
 
         override fun getTaskRuns(): String {
+            CallerGate.enforce(this@BridgeService)
             return try {
                 if (!taskRunsFile.exists()) {
                     taskRunsFile.createNewFile()
@@ -468,6 +487,7 @@ class BridgeService : Service() {
         }
 
         override fun clearTaskRuns() {
+            CallerGate.enforce(this@BridgeService)
             taskRunsLock.withLock {
                 try {
                     if (taskRunsFile.exists()) {
@@ -479,6 +499,61 @@ class BridgeService : Service() {
                     Logger.e("Error clearing task runs file", LogSource.BRIDGE)
                     Logger.writeRaw(e.stackTraceToString())
                 }
+            }
+        }
+
+        override fun registerModuleCallback(packageName: String?, callback: IModuleCallback?) {
+            CallerGate.enforce(this@BridgeService)
+            if (packageName.isNullOrEmpty() || callback == null) return
+
+            val callerPackages = CallerGate.callerPackages(this@BridgeService)
+            if (callerPackages.isNotEmpty() && packageName !in callerPackages) {
+                throw SecurityException("Caller can't register a callback for $packageName")
+            }
+
+            synchronized(moduleCallbacks) {
+                // One callback per package: drop any left over from an earlier connection.
+                val stale = mutableListOf<IModuleCallback>()
+                val count = moduleCallbacks.beginBroadcast()
+                try {
+                    for (i in 0 until count) {
+                        if (moduleCallbacks.getBroadcastCookie(i) == packageName) {
+                            stale += moduleCallbacks.getBroadcastItem(i)
+                        }
+                    }
+                } finally {
+                    moduleCallbacks.finishBroadcast()
+                }
+                stale.forEach { moduleCallbacks.unregister(it) }
+                moduleCallbacks.register(callback, packageName)
+            }
+            Logger.d("Module callback registered for $packageName", LogSource.BRIDGE)
+        }
+
+        override fun requestTaskRun(packageName: String?, taskId: String?) {
+            CallerGate.enforce(this@BridgeService, ownUidOnly = true)
+            if (packageName.isNullOrEmpty() || taskId.isNullOrEmpty()) return
+
+            var delivered = false
+            synchronized(moduleCallbacks) {
+                val count = moduleCallbacks.beginBroadcast()
+                try {
+                    for (i in 0 until count) {
+                        if (moduleCallbacks.getBroadcastCookie(i) != packageName) continue
+                        try {
+                            moduleCallbacks.getBroadcastItem(i).runTask(taskId)
+                            delivered = true
+                        } catch (e: RemoteException) {
+                            Logger.w("Could not reach $packageName to run $taskId", LogSource.BRIDGE)
+                        }
+                    }
+                } finally {
+                    moduleCallbacks.finishBroadcast()
+                }
+            }
+
+            if (!delivered) {
+                Logger.w("$packageName isn't running, can't run $taskId now", LogSource.BRIDGE)
             }
         }
     }
@@ -603,6 +678,7 @@ class BridgeService : Service() {
         Logger.i("BridgeService destroyed", LogSource.BRIDGE)
         ioExecutor.shutdown()
         periodicTasksExecutor.shutdown()
+        moduleCallbacks.kill()
     }
 
     companion object {

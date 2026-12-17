@@ -68,6 +68,7 @@ import androidx.navigation.compose.rememberNavController
 import com.grindrplus.GrindrPlus
 import com.grindrplus.bridge.BridgeClient
 import com.grindrplus.bridge.NotificationActionReceiver
+import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.core.Logger
@@ -82,9 +83,6 @@ import com.grindrplus.manager.ui.theme.GrindrPlusTheme
 import com.grindrplus.manager.utils.FileOperationHandler
 import com.grindrplus.utils.HookManager
 import com.grindrplus.utils.TaskManager
-import com.onebusaway.plausible.android.AndroidResourcePlausibleConfig
-import com.onebusaway.plausible.android.NetworkFirstPlausibleClient
-import com.onebusaway.plausible.android.Plausible
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -128,7 +126,6 @@ sealed class MainNavItem(
 
 class MainActivity : ComponentActivity() {
     companion object {
-        var plausible: Plausible? = null
         val showUninstallDialog = mutableStateOf(false)
     }
 
@@ -243,7 +240,7 @@ class MainActivity : ComponentActivity() {
                 GrindrPlus.bridgeClient = BridgeClient(this@MainActivity)
                 GrindrPlus.bridgeClient.connectAsync { connected ->
                     Logger.initialize(this@MainActivity, GrindrPlus.bridgeClient, false)
-                    Config.initialize()
+                    Config.initialize(null, BridgeSettingsBackend(GrindrPlus.bridgeClient))
                     HookManager().registerHooks(false)
                     TaskManager().registerTasks(false)
                     calculatorScreen.value = Config.get("discreet_icon", false) as Boolean
@@ -254,41 +251,9 @@ class MainActivity : ComponentActivity() {
                         checkUnknownSourcesPermission()
                     }
 
-                    if (Config.get("analytics", false) as Boolean) {
-                        val config = AndroidResourcePlausibleConfig(this@MainActivity).also {
-                            it.domain = "grindrplus.lol"
-                            it.host = "https://plausible.gmmz.dev/api/"
-                            it.enable = true
-                        }
-
-                        plausible = Plausible(
-                            config = config,
-                            client = NetworkFirstPlausibleClient(config)
-                        )
-
-                        fun getHooks() =
-                            Config.getCurrentPackageConfig().optJSONObject("hooks")?.let {
-                                val keyToEnabled = mutableMapOf<String, Any>();
-                                for (key in it.keys()) {
-                                    keyToEnabled[key] =
-                                        it.getJSONObject(key).optBoolean("enabled", false) as Any
-                                }
-                                keyToEnabled
-                            } ?: emptyMap<String, Any>().toMutableMap()
-
-                        plausible?.enable(true)
-                        plausible?.pageView(
-                            "app://grindrplus/home",
-                            props = getHooks().apply {
-                                put("android_version", Build.VERSION.SDK_INT)
-                            }
-                        )
-                    }
-
                     if (Config.get("first_launch", true) as Boolean) {
                         firstLaunchDialog = true
                         patchInfoDialog = true
-                        plausible?.pageView("app://grindrplus/first_launch")
                         Config.put("first_launch", false)
                     }
                 }
@@ -380,29 +345,9 @@ class MainActivity : ComponentActivity() {
                                 )
 
                                 Text(
-                                    text =
-                                        "We collect totally anonymous data to improve the app.",
+                                    text = "GrindrPlus doesn't collect any usage data.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(bottom = 16.dp)
-                                )
-
-                                Text(
-                                    text =
-                                        "You can disable this in the settings.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(bottom = 16.dp)
-                                )
-
-                                Text(
-                                    text = "Data collected:",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-
-                                Text(
-                                    text = "• App opens\n• Installation success/failure\n• Eventual failure reason\n• Android version",
-                                    style = MaterialTheme.typography.bodyMedium
                                 )
 
                                 Button(

@@ -11,6 +11,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.grindrplus.GrindrPlus
+import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
 import com.grindrplus.core.FeatureDefinitions
 import com.grindrplus.manager.DATA_URL
@@ -81,7 +83,7 @@ class SettingsViewModel(
             }
 
             try {
-                Config.initialize(Config.getCurrentPackage())
+                Config.initialize(Config.getCurrentPackage(), BridgeSettingsBackend(GrindrPlus.bridgeClient))
                 val hooks = Config.getHooksSettings()
                 val hookSettings = hooks
                     .filterNot { (hookName, _) -> hookName in hookHideList }
@@ -109,11 +111,7 @@ class SettingsViewModel(
                         id = "trigger_${taskId.lowercase().replace(" ", "_")}",
                         title = "Trigger $taskId Now",
                         onClick = {
-                            val intent = android.content.Intent("com.grindrplus.TRIGGER_TASK").apply {
-                                setPackage("com.grindrapp.android")
-                                putExtra("taskId", taskId)
-                            }
-                            context.sendBroadcast(intent)
+                            GrindrPlus.bridgeClient.requestTaskRun(Config.getCurrentPackage(), taskId)
                         }
                     )
                 } + listOf(

@@ -56,7 +56,7 @@ class InstallScreenViewModel : ViewModel() {
         }
     }
 
-    private fun fetchVersions(manifestUrl: String): Result<List<Data>> {
+    private suspend fun fetchVersions(manifestUrl: String): Result<List<Data>> {
         val client = HttpClient.instance
         val maxRetries = 3
         var lastException: Exception? = null
@@ -73,7 +73,7 @@ class InstallScreenViewModel : ViewModel() {
             } catch (e: Exception) {
                 lastException = e
                 Logger.e("Attempt $attempt failed: ${e.message}")
-                if (attempt < maxRetries) Thread.sleep(2000) // Use sleep for non-coroutine delay
+                if (attempt < maxRetries) delay(2000)
             }
         }
         return Result.failure(lastException ?: IOException("Unknown error after $maxRetries retries"))

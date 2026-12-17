@@ -113,7 +113,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.compose.markdown)
-    implementation(libs.plausible.android.sdk)
     implementation(libs.timber)
     implementation(libs.fetch2)
     implementation(libs.fetch2okhttp)
@@ -126,6 +125,10 @@ dependencies {
     implementation(libs.coil.gif)
     implementation(libs.arsclib)
     compileOnly(libs.bcprov.jdk18on)
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("org.json:json:20240303")
 }
 
 tasks.register("setupLSPatch") {

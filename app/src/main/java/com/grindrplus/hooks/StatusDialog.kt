@@ -10,6 +10,7 @@ import com.grindrplus.BuildConfig
 import com.grindrplus.GrindrPlus
 import com.grindrplus.GrindrPlus.restartGrindr
 import com.grindrplus.core.Config
+import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
 import com.grindrplus.core.logw
@@ -65,18 +66,21 @@ class StatusDialog : Hook(
                     "Unknown"
                 }
 
-                val bridgeStatus = if (GrindrPlus.bridgeClient.isConnected()) {
+                val managerConnected = GrindrPlus.managerLink.isConnected
+                val bridgeStatus = if (managerConnected) {
                     "Connected"
                 } else {
                     "Disconnected"
                 }
 
+                val settingsStatus = when (Config.source) {
+                    SettingsSource.LIVE -> "Live"
+                    SettingsSource.SAVED_COPY -> "Saved copy"
+                    SettingsSource.DEFAULTS -> "Defaults"
+                }
+
                 val androidDeviceIdStatus = (Config.get("android_device_id", "") as String)
                     .let { id -> if (id.isNotEmpty()) "Spoofing ($id)" else "Not Spoofing (stock)" }
-
-                if (GrindrPlus.bridgeClient.isConnected()) {
-                    val isLSPosed = GrindrPlus.bridgeClient.isLSPosed()
-                }
 
                 val message = buildString {
                     appendLine("GrindrPlus is active and running")
@@ -89,8 +93,9 @@ class StatusDialog : Hook(
                     appendLine("Module Information:")
                     appendLine("• GrindrPlus: $moduleVersion")
                     appendLine("• Bridge Status: $bridgeStatus")
-                    if (GrindrPlus.bridgeClient.isConnected()) {
-                        appendLine("• LSPosed: ${GrindrPlus.bridgeClient.isLSPosed()}")
+                    appendLine("• Settings: $settingsStatus")
+                    if (managerConnected) {
+                        appendLine("• LSPosed: ${GrindrPlus.managerLink.isLSPosed()}")
                     }
                     appendLine()
                     appendLine("Device Information:")

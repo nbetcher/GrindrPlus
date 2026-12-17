@@ -3,15 +3,58 @@ package com.grindrplus.core
 import android.content.Context
 import com.grindrplus.BuildConfig
 import com.grindrplus.GrindrPlus
+import com.grindrplus.bridge.BridgeClient
+import com.grindrplus.core.connections.ManagerLink
 import com.grindrplus.manager.utils.AppCloneUtils
 import org.json.JSONObject
-import java.io.IOException
+
+/** Where the settings in use came from. Only [LIVE] settings are ever sent back. */
+enum class SettingsSource { LIVE, SAVED_COPY, DEFAULTS }
+
+/** Where [Config] loads settings from and saves them to. */
+interface SettingsBackend {
+    fun load(): Pair<JSONObject?, SettingsSource>
+    fun save(json: JSONObject)
+}
+
+/** Grindr side: live from the manager when connected, else the saved copy, else defaults. */
+class ManagerSettingsBackend(private val link: ManagerLink) : SettingsBackend {
+    override fun load(): Pair<JSONObject?, SettingsSource> {
+        link.liveSettings()?.let { return it to SettingsSource.LIVE }
+        link.settings()?.let { return it to SettingsSource.SAVED_COPY }
+        return null to SettingsSource.DEFAULTS
+    }
+
+    override fun save(json: JSONObject) = link.saveSettings(json)
+}
+
+/** Manager side: straight from the manager's own service. */
+class BridgeSettingsBackend(private val client: BridgeClient) : SettingsBackend {
+    override fun load(): Pair<JSONObject?, SettingsSource> {
+        val json = client.getConfig() ?: return null to SettingsSource.DEFAULTS
+        return json to SettingsSource.LIVE
+    }
+
+    override fun save(json: JSONObject) = client.setConfig(json)
+}
+
+private object NoSettingsBackend : SettingsBackend {
+    override fun load(): Pair<JSONObject?, SettingsSource> = null to SettingsSource.DEFAULTS
+    override fun save(json: JSONObject) {}
+}
 
 object Config {
     private val lock = Any()
     private var localConfig: JSONObject = JSONObject()
-    var isConfigLoaded: Boolean = false
+    private var backend: SettingsBackend = NoSettingsBackend
+
+    @Volatile
+    var source: SettingsSource = SettingsSource.DEFAULTS
         private set
+
+    val isConfigLoaded: Boolean
+        get() = source == SettingsSource.LIVE
+
     private var currentPackageName = Constants.GRINDR_PACKAGE_NAME
     private val GLOBAL_SETTINGS = listOf(
         "first_launch", "analytics", "discreet_icon", "material_you", "debug_mode",
@@ -24,18 +67,33 @@ object Config {
 
     private const val UPGRADE_MIGRATION_BELOW = 501
 
-    fun initialize(packageName: String? = null) = synchronized(lock) {
+    fun initialize(packageName: String?, backend: SettingsBackend) = synchronized(lock) {
         if (packageName != null) {
             Logger.d("Initializing config for package: $packageName", LogSource.MANAGER)
         }
 
-        val remoteConfig = readRemoteConfig()
-        if (remoteConfig != null) {
-            localConfig = remoteConfig
-            isConfigLoaded = true
+        this.backend = backend
+        val (loaded, loadedSource) = try {
+            backend.load()
+        } catch (e: Exception) {
+            Logger.e("Failed to load config: ${e.message}", LogSource.MANAGER)
+            null to SettingsSource.DEFAULTS
+        }
+
+        if (loaded != null && loadedSource != SettingsSource.DEFAULTS) {
+            localConfig = loaded
+            source = loadedSource
         } else {
-            Logger.w("Config failed to load. Falling back to defaults and blocking saves for this session.", LogSource.MANAGER)
-            isConfigLoaded = false
+            localConfig = JSONObject()
+            source = SettingsSource.DEFAULTS
+        }
+
+        when (source) {
+            SettingsSource.LIVE -> {}
+            SettingsSource.SAVED_COPY ->
+                Logger.w("Manager not connected yet. Using the saved copy of the settings; changes stay local until it connects.", LogSource.MANAGER)
+            SettingsSource.DEFAULTS ->
+                Logger.w("No settings available yet. Using defaults; changes stay local until the manager connects.", LogSource.MANAGER)
         }
 
         if (packageName != null) {
@@ -44,6 +102,35 @@ object Config {
 
         migrateToMultiCloneFormat()
         migrateOnUpgrade()
+    }
+
+    /**
+     * Switches from the saved copy or defaults to the manager's live settings, then re-adds any
+     * missing hook entries. Does nothing when the settings in use are already live: those may
+     * hold changes still on their way to the manager.
+     */
+    fun reloadFromManager() {
+        synchronized(lock) {
+            if (source == SettingsSource.LIVE) return
+
+            val (loaded, loadedSource) = try {
+                backend.load()
+            } catch (e: Exception) {
+                Logger.e("Failed to reload config: ${e.message}", LogSource.MANAGER)
+                return
+            }
+            if (loaded == null || loadedSource != SettingsSource.LIVE) return
+
+            localConfig = loaded
+            source = SettingsSource.LIVE
+            Logger.i("Switched to live settings from the manager", LogSource.MANAGER)
+
+            migrateToMultiCloneFormat()
+            migrateOnUpgrade()
+        }
+
+        // Outside the lock: registerHooks waits on another thread that also needs it.
+        GrindrPlus.hookManager.registerHooks(init = false)
     }
 
     private fun migrateOnUpgrade() = synchronized(lock) {
@@ -148,7 +235,7 @@ object Config {
 
     fun readRemoteConfig(): JSONObject? {
         return try {
-            GrindrPlus.bridgeClient.getConfig()
+            backend.load().first
         } catch (e: Exception) {
             Logger.e("Failed to read config file: ${e.message}", LogSource.MANAGER)
             Logger.writeRaw(e.stackTraceToString())
@@ -157,13 +244,13 @@ object Config {
     }
 
     fun writeRemoteConfig(json: JSONObject) = synchronized(lock) {
-        if (!isConfigLoaded) {
-            Logger.w("Refusing to write config because it failed to load initially", LogSource.MANAGER)
+        if (source != SettingsSource.LIVE) {
+            Logger.d("Not sending settings: they aren't live (${source.name.lowercase()})", LogSource.MANAGER)
             return
         }
         try {
-            GrindrPlus.bridgeClient.setConfig(json)
-        } catch (e: IOException) {
+            backend.save(json)
+        } catch (e: Exception) {
             Logger.e("Failed to write config file: ${e.message}", LogSource.MANAGER)
             Logger.writeRaw(e.stackTraceToString())
         }

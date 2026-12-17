@@ -8,7 +8,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
-import android.os.Looper
+import android.os.UserHandle
 import com.grindrplus.BuildConfig
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
@@ -16,33 +16,36 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.Executor
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.coroutines.resume
 
+/**
+ * The manager app's own client for [BridgeService]. Grindr talks to the manager through
+ * [com.grindrplus.core.connections.ManagerLink] instead.
+ */
 class BridgeClient(private val context: Context) {
-    private var bridgeService: IBridgeService? = null
-    private val isConnecting = AtomicBoolean(false)
+    @Volatile private var bridgeService: IBridgeService? = null
     private val isBound = AtomicBoolean(false)
+    private val isBinding = AtomicBoolean(false)
     private val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private val serviceWatchdog = Handler(Looper.getMainLooper())
-    private var lastConnectionAttempt = 0L
-    private var connectionDeferreds = mutableMapOf<String, CompletableDeferred<Boolean>>()
     private val bindingExecutor = Executors.newSingleThreadExecutor()
+    private val bindingHandler: Handler? by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            null
+        } else {
+            Handler(HandlerThread("BridgeClientThread").apply { start() }.looper)
+        }
+    }
+    @Volatile private var pendingConnection = CompletableDeferred<Boolean>()
 
     companion object {
         const val CONNECTION_TIMEOUT_MS = 5000L
-        private const val WATCHDOG_CHECK_INTERVAL_MS = 30000L
-        private const val RECONNECT_DELAY_MS = 2000L
     }
 
     init {
@@ -53,92 +56,23 @@ class BridgeClient(private val context: Context) {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             bridgeService = IBridgeService.Stub.asInterface(binder)
             isBound.set(true)
-            isConnecting.set(false)
-
-            connectionDeferreds.forEach { (_, deferred) ->
-                if (!deferred.isCompleted) deferred.complete(true)
-            }
-            connectionDeferreds.clear()
-
+            isBinding.set(false)
+            pendingConnection.complete(true)
             Logger.i("Connected to bridge service", LogSource.BRIDGE)
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
             bridgeService = null
             isBound.set(false)
+            pendingConnection = CompletableDeferred()
             Logger.i("Disconnected from bridge service", LogSource.BRIDGE)
-
-            if (!isConnecting.get()) {
-                mainHandler.postDelayed({
-                    if (!isBound.get() && !isConnecting.get()) {
-                        Logger.d("Auto-reconnecting after service disconnection", LogSource.BRIDGE)
-                        coroutineScope.launch {
-                            connect()
-                        }
-                    }
-                }, RECONNECT_DELAY_MS)
-            }
+            // The binding stays; Android reconnects it when the service comes back.
         }
     }
 
-    private val watchdogRunnable = object : Runnable {
-        override fun run() {
-            if (!isBound.get() && !isConnecting.get()) {
-                val now = System.currentTimeMillis()
-                if (now - lastConnectionAttempt > 5000) {
-                    Logger.w("Service watchdog detected disconnection, reconnecting...", LogSource.BRIDGE)
-                    coroutineScope.launch {
-                        connectWithRetry()
-                    }
-                }
-            }
-            serviceWatchdog.postDelayed(this, WATCHDOG_CHECK_INTERVAL_MS)
-        }
-    }
-
-    fun startWatchdog() {
-        serviceWatchdog.removeCallbacks(watchdogRunnable)
-        serviceWatchdog.postDelayed(watchdogRunnable, WATCHDOG_CHECK_INTERVAL_MS)
-        Logger.d("Started service watchdog", LogSource.BRIDGE)
-    }
-
-    fun stopWatchdog() {
-        serviceWatchdog.removeCallbacks(watchdogRunnable)
-        Logger.d("Stopped service watchdog", LogSource.BRIDGE)
-    }
-
-    fun isConnected(): Boolean {
-        return isBound.get()
-    }
+    fun isConnected(): Boolean = isBound.get()
 
     fun getService(): IBridgeService? = bridgeService
-
-    suspend fun connectWithRetry(maxRetries: Int = 3, retryDelay: Long = 1000): Boolean {
-        var attempts = 0
-        var connected = false
-
-        while (!connected && attempts < maxRetries) {
-            attempts++
-            Logger.d("Connection attempt $attempts/$maxRetries", LogSource.BRIDGE)
-
-            connected = connect()
-
-            if (connected) {
-                Logger.i("Successfully connected on attempt $attempts", LogSource.BRIDGE)
-                return true
-            }
-
-            if (attempts < maxRetries) {
-                delay(retryDelay)
-            }
-        }
-
-        if (!connected) {
-            Logger.w("Failed to connect after $maxRetries attempts", LogSource.BRIDGE)
-        }
-
-        return connected
-    }
 
     fun connectAsync(onConnected: ((Boolean) -> Unit)? = null) {
         coroutineScope.launch {
@@ -150,210 +84,36 @@ class BridgeClient(private val context: Context) {
     }
 
     suspend fun connect(): Boolean {
-        if (isBound.get()) {
-            return true
-        }
+        if (isBound.get()) return true
 
-        if (isConnecting.getAndSet(true)) {
-            Logger.d("Connection already in progress, waiting...", LogSource.BRIDGE)
-            val connectionKey = "connect-${System.currentTimeMillis()}"
-            val deferred = CompletableDeferred<Boolean>()
-            connectionDeferreds[connectionKey] = deferred
+        if (isBinding.compareAndSet(false, true)) {
+            val intent = Intent().apply {
+                setClassName(BuildConfig.APPLICATION_ID, BridgeService::class.java.name)
+            }
 
-            try {
-                return withTimeout(CONNECTION_TIMEOUT_MS) {
-                    deferred.await()
-                }
+            val bound = try {
+                bindServiceOffMainThread(context, intent, connection, bindingExecutor, bindingHandler)
             } catch (e: Exception) {
-                Logger.w("Timeout waiting for existing connection", LogSource.BRIDGE)
-                connectionDeferreds.remove(connectionKey)
+                Logger.e("Error binding service: ${e.message}", LogSource.BRIDGE)
+                false
+            }
+
+            if (!bound) {
+                Logger.w("bindService returned false", LogSource.BRIDGE)
+                isBinding.set(false)
                 return false
             }
         }
 
-        lastConnectionAttempt = System.currentTimeMillis()
+        val connected = withTimeoutOrNull(CONNECTION_TIMEOUT_MS) {
+            pendingConnection.await()
+        } ?: false
 
-        try {
-            startService()
-        } catch (e: Exception) {
-            Logger.e("Failed to start service: ${e.message}", LogSource.BRIDGE)
-            isConnecting.set(false)
-            return false
+        if (!connected) {
+            Logger.w("Connection timeout", LogSource.BRIDGE)
+            isBinding.set(false)
         }
-
-        val intent = Intent().apply {
-            setClassName(
-                BuildConfig.APPLICATION_ID,
-                BridgeService::class.java.name
-            )
-        }
-
-        return suspendCancellableCoroutine { continuation ->
-            val bindResult = try {
-                bindServiceSafely(intent)
-            } catch (e: Exception) {
-                Logger.e("Error binding service: ${e.message}", LogSource.BRIDGE)
-                isConnecting.set(false)
-                continuation.resume(false)
-                return@suspendCancellableCoroutine
-            }
-
-            if (!bindResult) {
-                Logger.w("bindService returned false", LogSource.BRIDGE)
-                isConnecting.set(false)
-                continuation.resume(false)
-                return@suspendCancellableCoroutine
-            }
-
-            val timeoutHandler = Handler(Looper.getMainLooper())
-            val timeoutOccurred = AtomicBoolean(false)
-
-            val timeoutRunnable = Runnable {
-                if (continuation.isActive && !timeoutOccurred.getAndSet(true)) {
-                    Logger.w("Connection timeout", LogSource.BRIDGE)
-                    try {
-                        context.unbindService(connection)
-                    } catch (e: Exception) {
-                        Logger.e("Error unbinding service after timeout: ${e.message}", LogSource.BRIDGE)
-                    }
-                    isConnecting.set(false)
-                    continuation.resume(false)
-                }
-            }
-
-            timeoutHandler.postDelayed(timeoutRunnable, CONNECTION_TIMEOUT_MS)
-
-            continuation.invokeOnCancellation {
-                timeoutHandler.removeCallbacks(timeoutRunnable)
-                try {
-                    context.unbindService(connection)
-                } catch (e: Exception) {
-                    Logger.e("Error unbinding service on cancellation: ${e.message}", LogSource.BRIDGE)
-                }
-                isConnecting.set(false)
-            }
-
-            val connectionKey = "connect-${continuation.hashCode()}"
-            val deferred = CompletableDeferred<Boolean>()
-            connectionDeferreds[connectionKey] = deferred
-
-            coroutineScope.launch {
-                val result = try {
-                    withTimeout(CONNECTION_TIMEOUT_MS) {
-                        deferred.await()
-                    }
-                } catch (_: Exception) {
-                    false
-                }
-
-                connectionDeferreds.remove(connectionKey)
-                timeoutHandler.removeCallbacks(timeoutRunnable)
-
-                if (continuation.isActive && !timeoutOccurred.get()) {
-                    continuation.resume(result)
-                }
-            }
-        }
-    }
-
-    fun connectBlocking(timeoutMs: Long = CONNECTION_TIMEOUT_MS): Boolean {
-        if (isBound.get()) {
-            return true
-        }
-
-        Logger.d("Attempting to connect to bridge service (blocking)", LogSource.BRIDGE)
-
-        val result = runBlocking {
-            try {
-                withTimeout(timeoutMs) {
-                    connect()
-                }
-            } catch (e: Exception) {
-                Logger.w("Connection timeout in blocking mode", LogSource.BRIDGE)
-                false
-            }
-        }
-
-        return result
-    }
-
-    private fun bindServiceSafely(intent: Intent): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            context.bindService(
-                intent,
-                Context.BIND_AUTO_CREATE,
-                bindingExecutor,
-                connection
-            )
-        } else {
-            try {
-                val handlerThread = HandlerThread("BridgeClientThread")
-                handlerThread.start()
-                val handler = Handler(handlerThread.looper)
-
-                val bindResult = try {
-                    val userHandle = Process::class.java.getMethod("myUserHandle").invoke(null)
-                    context.javaClass.getMethod(
-                        "bindServiceAsUser",
-                        Intent::class.java,
-                        ServiceConnection::class.java,
-                        Int::class.javaPrimitiveType,
-                        Handler::class.java,
-                        userHandle.javaClass
-                    ).invoke(
-                        context,
-                        intent,
-                        connection,
-                        Context.BIND_AUTO_CREATE,
-                        handler,
-                        userHandle
-                    ) as Boolean
-                } catch (e: Exception) {
-                    Logger.w("bindServiceAsUser failed, falling back to bindService: ${e.message}", LogSource.BRIDGE)
-                    context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
-                }
-
-                bindResult
-            } catch (e: Exception) {
-                Logger.e("Failed to bind service with any method: ${e.message}", LogSource.BRIDGE)
-                context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
-            }
-        }
-    }
-
-    private fun startService() {
-        try {
-            val serviceIntent = Intent().apply {
-                setClassName(
-                    BuildConfig.APPLICATION_ID,
-                    "${BuildConfig.APPLICATION_ID}.bridge.BridgeService"
-                )
-            }
-
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(serviceIntent)
-                    Logger.d("Service start attempt via startForegroundService", LogSource.BRIDGE)
-                } else {
-                    context.startService(serviceIntent)
-                    Logger.d("Service start attempt via startService", LogSource.BRIDGE)
-                }
-                Thread.sleep(100)
-            } catch (e: Exception) {
-                Logger.w("Failed to start service directly: ${e.message}", LogSource.BRIDGE)
-
-                try {
-                    val forceStartIntent = ForceStartActivity.createIntent(context)
-                    context.startActivity(forceStartIntent)
-                    Logger.d("Service start attempt via ForceStartActivity (fallback)", LogSource.BRIDGE)
-                    Thread.sleep(50)
-                } catch (e2: Exception) {
-                    Logger.e("All service start methods failed: ${e2.message}", LogSource.BRIDGE)
-                }
-            }
-        } catch (e: Exception) {
-            Logger.e("Failed to start service: ${e.message}", LogSource.BRIDGE)
-        }
+        return connected
     }
 
     fun unbind() {
@@ -368,17 +128,13 @@ class BridgeClient(private val context: Context) {
     }
 
     fun getConfig(): JSONObject? {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for getConfig", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot get config, service not bound", LogSource.BRIDGE)
-                return null
-            }
+        val service = bridgeService ?: run {
+            Logger.w("Cannot get config, service not bound", LogSource.BRIDGE)
+            return null
         }
 
         return try {
-            bridgeService?.config?.let { JSONObject(it) }
+            service.config?.let { JSONObject(it) }
         } catch (e: Exception) {
             Logger.e("Error getting config: ${e.message}", LogSource.BRIDGE)
             null
@@ -386,51 +142,26 @@ class BridgeClient(private val context: Context) {
     }
 
     fun setConfig(config: JSONObject) {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for setConfig", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot set config, service not bound", LogSource.BRIDGE)
-                return
-            }
+        val service = bridgeService ?: run {
+            Logger.w("Cannot set config, service not bound", LogSource.BRIDGE)
+            return
         }
 
         try {
-            bridgeService?.setConfig(config.toString(4))
+            service.setConfig(config.toString(4))
         } catch (e: Exception) {
             Logger.e("Error setting config: ${e.message}", LogSource.BRIDGE)
         }
     }
 
-    fun logBlockEvent(profileId: String, displayName: String, isBlock: Boolean, packageName: String) {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for logBlockEvent", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot log block event, service not bound", LogSource.BRIDGE)
-                return
-            }
-        }
-
-        try {
-            bridgeService?.logBlockEvent(profileId, displayName, isBlock, packageName)
-        } catch (e: Exception) {
-            Logger.e("Error logging block event: ${e.message}", LogSource.BRIDGE)
-        }
-    }
-
     fun getBlockEvents(): JSONArray {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for getBlockEvents", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot get block events, service not bound", LogSource.BRIDGE)
-                return JSONArray()
-            }
+        val service = bridgeService ?: run {
+            Logger.w("Cannot get block events, service not bound", LogSource.BRIDGE)
+            return JSONArray()
         }
 
         return try {
-            bridgeService?.blockEvents?.let { JSONArray(it) } ?: JSONArray()
+            service.blockEvents?.let { JSONArray(it) } ?: JSONArray()
         } catch (e: Exception) {
             Logger.e("Error getting block events: ${e.message}", LogSource.BRIDGE)
             JSONArray()
@@ -438,196 +169,26 @@ class BridgeClient(private val context: Context) {
     }
 
     fun clearBlockEvents() {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for clearBlockEvents", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot clear block events, service not bound", LogSource.BRIDGE)
-                return
-            }
+        val service = bridgeService ?: run {
+            Logger.w("Cannot clear block events, service not bound", LogSource.BRIDGE)
+            return
         }
 
         try {
-            bridgeService?.clearBlockEvents()
+            service.clearBlockEvents()
         } catch (e: Exception) {
             Logger.e("Error clearing block events: ${e.message}", LogSource.BRIDGE)
         }
     }
 
-    fun sendNotification(
-        title: String,
-        message: String,
-        notificationId: Int,
-        channelId: String = "default_channel_id",
-        channelName: String = "Default Channel",
-        channelDescription: String = "Default notifications"
-    ) {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for sendNotification", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot send notification, service not bound", LogSource.BRIDGE)
-                return
-            }
-        }
-
-        try {
-            bridgeService?.sendNotification(
-                title,
-                message,
-                notificationId,
-                channelId,
-                channelName,
-                channelDescription
-            )
-        } catch (e: Exception) {
-            Logger.e("Error sending notification: ${e.message}", LogSource.BRIDGE)
-        }
-    }
-
-    fun sendNotificationWithMultipleActions(
-        title: String,
-        message: String,
-        notificationId: Int,
-        actionLabels: List<String>,
-        actionTypes: List<String>,
-        actionData: List<String>,
-        channelId: String = "default_channel_id",
-        channelName: String = "Default Channel",
-        channelDescription: String = "Default notifications"
-    ) {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for sendNotificationWithActions", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot send notification, service not bound", LogSource.BRIDGE)
-                return
-            }
-        }
-
-        try {
-            bridgeService?.sendNotificationWithActions(
-                title,
-                message,
-                notificationId,
-                channelId,
-                channelName,
-                channelDescription,
-                actionLabels.toTypedArray(),
-                actionTypes.toTypedArray(),
-                actionData.toTypedArray()
-            )
-        } catch (e: Exception) {
-            Logger.e("Error sending notification with multiple actions: ${e.message}", LogSource.BRIDGE)
-        }
-    }
-
-    fun shouldRegenAndroidId(packageName: String): Boolean {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d(
-                    "Connected to service on-demand for shouldRegenAndroidId",
-                    LogSource.BRIDGE
-                )
-            } else {
-                Logger.w(
-                    "Cannot check Android ID regeneration, service not bound",
-                    LogSource.BRIDGE
-                )
-                return false
-            }
-        }
-
-        return try {
-            bridgeService?.shouldRegenAndroidId(packageName) ?: false
-        } catch (e: Exception) {
-            Logger.e("Error checking Android ID regeneration: ${e.message}", LogSource.BRIDGE)
-            false
-        }
-    }
-
-    fun getForcedLocation(packageName: String): String {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for getForcedLocation", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot get forced location, service not bound", LogSource.BRIDGE)
-                return ""
-            }
-        }
-
-        return try {
-            bridgeService?.getForcedLocation(packageName) ?: ""
-        } catch (e: Exception) {
-            Logger.e("Error getting forced location: ${e.message}", LogSource.BRIDGE)
-            ""
-        }
-    }
-
-    fun deleteForcedLocation(packageName: String) {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for deleteForcedLocation", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot delete forced location, service not bound", LogSource.BRIDGE)
-                return
-            }
-        }
-
-        try {
-            bridgeService?.deleteForcedLocation(packageName)
-        } catch (e: Exception) {
-            Logger.e("Error deleting forced location: ${e.message}", LogSource.BRIDGE)
-        }
-    }
-
-    fun isLSPosed(): Boolean {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for isLSPosed", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot check LSPosed status, service not bound", LogSource.BRIDGE)
-                return false
-            }
-        }
-
-        return try {
-            bridgeService?.isLSPosed() ?: false
-        } catch (e: Exception) {
-            Logger.e("Error checking LSPosed status: ${e.message}", LogSource.BRIDGE)
-            false
-        }
-    }
-
-    fun logTaskRun(taskId: String, success: Boolean, error: String?, durationMs: Long) {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for logTaskRun", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot log task run, service not bound", LogSource.BRIDGE)
-                return
-            }
-        }
-
-        try {
-            bridgeService?.logTaskRun(taskId, success, error, durationMs)
-        } catch (e: Exception) {
-            Logger.e("Error logging task run: ${e.message}", LogSource.BRIDGE)
-        }
-    }
-
     fun getTaskRuns(): JSONArray {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for getTaskRuns", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot get task runs, service not bound", LogSource.BRIDGE)
-                return JSONArray()
-            }
+        val service = bridgeService ?: run {
+            Logger.w("Cannot get task runs, service not bound", LogSource.BRIDGE)
+            return JSONArray()
         }
 
         return try {
-            bridgeService?.taskRuns?.let { JSONArray(it) } ?: JSONArray()
+            service.taskRuns?.let { JSONArray(it) } ?: JSONArray()
         } catch (e: Exception) {
             Logger.e("Error getting task runs: ${e.message}", LogSource.BRIDGE)
             JSONArray()
@@ -635,36 +196,67 @@ class BridgeClient(private val context: Context) {
     }
 
     fun clearTaskRuns() {
-        if (!isBound.get()) {
-            if (connectBlocking(3000)) {
-                Logger.d("Connected to service on-demand for clearTaskRuns", LogSource.BRIDGE)
-            } else {
-                Logger.w("Cannot clear task runs, service not bound", LogSource.BRIDGE)
-                return
-            }
+        val service = bridgeService ?: run {
+            Logger.w("Cannot clear task runs, service not bound", LogSource.BRIDGE)
+            return
         }
 
         try {
-            bridgeService?.clearTaskRuns()
+            service.clearTaskRuns()
         } catch (e: Exception) {
             Logger.e("Error clearing task runs: ${e.message}", LogSource.BRIDGE)
         }
     }
-}
 
-private fun <T> runBlocking(block: suspend () -> T): T {
-    return java.util.concurrent.CompletableFuture<T>().let { future ->
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                future.complete(block())
-            } catch (e: Exception) {
-                future.completeExceptionally(e)
-            }
+    /** Asks the running Grindr app [packageName] to run [taskId] now. */
+    fun requestTaskRun(packageName: String, taskId: String) {
+        val service = bridgeService ?: run {
+            Logger.w("Cannot request task run, service not bound", LogSource.BRIDGE)
+            return
         }
+
         try {
-            future.get(BridgeClient.CONNECTION_TIMEOUT_MS + 1000, TimeUnit.MILLISECONDS)
+            service.requestTaskRun(packageName, taskId)
         } catch (e: Exception) {
-            throw e.cause ?: e
+            Logger.e("Error requesting task run: ${e.message}", LogSource.BRIDGE)
         }
     }
+}
+
+/**
+ * Binds so that [connection]'s callbacks never land on the main looper: through [executor]
+ * on API 29+, and through [handler] below that. If the pre-29 handler route isn't available,
+ * falls back to a plain bind (callbacks on the main looper).
+ */
+internal fun bindServiceOffMainThread(
+    context: Context,
+    intent: Intent,
+    connection: ServiceConnection,
+    executor: Executor,
+    handler: Handler?
+): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        return context.bindService(intent, Context.BIND_AUTO_CREATE, executor, connection)
+    }
+
+    if (handler != null) {
+        try {
+            val userHandle = android.os.Process.myUserHandle()
+            val method = context.javaClass.getMethod(
+                "bindServiceAsUser",
+                Intent::class.java,
+                ServiceConnection::class.java,
+                Int::class.javaPrimitiveType,
+                Handler::class.java,
+                UserHandle::class.java
+            )
+            return method.invoke(
+                context, intent, connection, Context.BIND_AUTO_CREATE, handler, userHandle
+            ) as Boolean
+        } catch (e: Exception) {
+            Logger.w("Handler bind unavailable, using a plain bind: ${e.message}", LogSource.BRIDGE)
+        }
+    }
+
+    return context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
 }
