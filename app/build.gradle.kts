@@ -1,11 +1,148 @@
 import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+import java.awt.GraphicsEnvironment
+import java.awt.GridLayout
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 import java.net.URI
+import java.security.KeyStore
+import java.util.Properties
+import javax.swing.JLabel
+import javax.swing.JOptionPane
+import javax.swing.JPanel
+import javax.swing.JPasswordField
+import javax.swing.SwingUtilities
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
     alias(libs.plugins.googleKsp)
     alias(libs.plugins.compose.compiler)
+}
+
+// ---- Release signing --------------------------------------------------------------------
+// Where the passwords come from, first match wins:
+//  1. Environment variables, set for one build by tools/build-release.ps1 or .sh:
+//     RELEASE_KEYSTORE_FILE, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEYSTORE_ALIAS, RELEASE_KEY_PASSWORD.
+//  2. A password window, when local.properties (never committed) names a keystore with
+//     release.keystore.file=... (and optionally release.keystore.alias=..., default key0)
+//     and a release build was asked for. Passwords are checked against the keystore before
+//     the build goes on, and are never written anywhere.
+// Otherwise (CI, other machines, debug builds) release builds keep the debug signature, as
+// before; the CI workflow re-signs its own APK.
+
+data class ReleaseSigning(
+    val file: File,
+    val alias: String,
+    val storePassword: String,
+    val keyPassword: String
+)
+
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+}
+
+val releaseSigning: ReleaseSigning? = resolveReleaseSigning()
+
+fun resolveReleaseSigning(): ReleaseSigning? {
+    val alias = System.getenv("RELEASE_KEYSTORE_ALIAS")?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("release.keystore.alias")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: "key0"
+
+    val envFile = System.getenv("RELEASE_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+    val envPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")?.takeIf { it.isNotEmpty() }
+    if (envFile != null && envPassword != null) {
+        val keystore = file(envFile)
+        if (!keystore.isFile) throw GradleException("Release keystore not found: $keystore")
+        val keyPassword = System.getenv("RELEASE_KEY_PASSWORD")?.takeIf { it.isNotEmpty() } ?: envPassword
+        return ReleaseSigning(keystore, alias, envPassword, keyPassword)
+    }
+
+    val configured = localProperties.getProperty("release.keystore.file")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: return null
+    if (!System.getenv("CI").isNullOrEmpty()) return null
+    if (!releaseBuildRequested()) return null
+
+    val keystore = file(configured)
+    if (!keystore.isFile) {
+        throw GradleException("Release keystore not found: $keystore (release.keystore.file in local.properties)")
+    }
+    return askForReleasePasswords(keystore, alias)
+}
+
+/** True when the tasks asked for build a release: assembleRelease, bundleRelease, build... */
+fun releaseBuildRequested(): Boolean = gradle.startParameter.taskNames.any { requested ->
+    val task = requested.substringAfterLast(':')
+    task.contains("release", ignoreCase = true) || task == "build" || task == "assemble"
+}
+
+fun askForReleasePasswords(keystore: File, alias: String): ReleaseSigning {
+    // Gradle can start its worker JVM without a screen; ask for one before AWT starts.
+    System.setProperty("java.awt.headless", "false")
+    if (GraphicsEnvironment.isHeadless()) {
+        throw GradleException(
+            "There's no screen for the signing password window. " +
+                "Run tools/build-release.ps1 or tools/build-release.sh instead."
+        )
+    }
+
+    var note = "Signing with key \"$alias\" from ${keystore.name}."
+    repeat(3) {
+        val storeField = JPasswordField(24)
+        val keyField = JPasswordField(24)
+        var answer: Any? = null
+
+        SwingUtilities.invokeAndWait {
+            val panel = JPanel(GridLayout(0, 1, 0, 4)).apply {
+                add(JLabel(note))
+                add(JLabel("Keystore password"))
+                add(storeField)
+                add(JLabel("Key password (leave empty if it's the same)"))
+                add(keyField)
+            }
+            val pane = JOptionPane(panel, JOptionPane.PLAIN_MESSAGE, JOptionPane.OK_CANCEL_OPTION)
+            val dialog = pane.createDialog("Sign GrindrPlus release")
+            dialog.isAlwaysOnTop = true
+            dialog.addWindowListener(object : WindowAdapter() {
+                override fun windowOpened(e: WindowEvent) {
+                    storeField.requestFocusInWindow()
+                }
+            })
+            storeField.addActionListener { keyField.requestFocusInWindow() }
+            keyField.addActionListener { pane.value = JOptionPane.OK_OPTION }
+            dialog.isVisible = true
+            answer = pane.value
+            dialog.dispose()
+        }
+
+        if (answer != JOptionPane.OK_OPTION) throw GradleException("Release signing cancelled.")
+
+        val storePassword = storeField.password
+        val keyPassword = keyField.password.takeIf { it.isNotEmpty() } ?: storePassword
+        val problem = checkKeystorePasswords(keystore, alias, storePassword, keyPassword)
+        if (problem == null) {
+            return ReleaseSigning(keystore, alias, String(storePassword), String(keyPassword))
+        }
+        note = "$problem Try again."
+    }
+    throw GradleException("Release signing: the password was wrong 3 times.")
+}
+
+/** Null when the passwords open the keystore and the key; otherwise what's wrong. */
+fun checkKeystorePasswords(file: File, alias: String, storePassword: CharArray, keyPassword: CharArray): String? {
+    val keyStore = listOf("JKS", "PKCS12").firstNotNullOfOrNull { type ->
+        try {
+            KeyStore.getInstance(type).apply { file.inputStream().use { load(it, storePassword) } }
+        } catch (_: Exception) {
+            null
+        }
+    } ?: return "Wrong keystore password."
+    if (!keyStore.containsAlias(alias)) return "The keystore has no key named \"$alias\"."
+    return try {
+        keyStore.getKey(alias, keyPassword)
+        null
+    } catch (_: Exception) {
+        "Wrong key password."
+    }
 }
 
 android {
@@ -48,6 +185,17 @@ android {
         compose = true
     }
 
+    signingConfigs {
+        releaseSigning?.let { signing ->
+            create("release") {
+                storeFile = signing.file
+                storePassword = signing.storePassword
+                keyAlias = signing.alias
+                keyPassword = signing.keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -55,7 +203,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseSigning != null) "release" else "debug")
         }
     }
 

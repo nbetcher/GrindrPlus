@@ -10,3 +10,14 @@ local.properties
 .idea/*
 .idea
 build_keys/*
+
+# Signing keys never belong in the repo
+*.jks
+*.keystore
+*.p12
+
+# Grindr app bundles (large, and not ours to publish)
+*.apkm
+*.aspk
+*.xapk
+*.apks
