@@ -1,0 +1,1326 @@
+{
+  "recipes": [
+    {
+      "key": "ageVerification.ageVerificationActivity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ageverification.presentation.ui.AgeVerificationActivity"
+        }
+      ]
+    },
+    {
+      "key": "albums.album",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.model.Album"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.albumId",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "albumId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.albumName",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "albumName="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.albumViewable",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "albumViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.content",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "content="
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.createdAt",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "createdAt="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.getAlbumViewable",
+      "kind": "method",
+      "owner": "albums.album",
+      "where": [
+        {
+          "name": "getAlbumViewable"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "albums.album.profileId",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "profileId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.updatedAt",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "updatedAt="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.album.viewableUntil",
+      "kind": "field",
+      "owner": "albums.album",
+      "where": [
+        {
+          "toStringLabel": "viewableUntil="
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBody",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.model.messagebody.AlbumBody"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBody.isViewable",
+      "kind": "method",
+      "owner": "albums.albumBody",
+      "where": [
+        {
+          "name": "isViewable"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBody.isViewableField",
+      "kind": "field",
+      "owner": "albums.albumBody",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBodyUiData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.presentation.model.BodyUiData$AlbumBodyUiData"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBodyUiData.isViewable",
+      "kind": "method",
+      "owner": "albums.albumBodyUiData",
+      "where": [
+        {
+          "name": "isViewable"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBrief",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.albums.AlbumBrief"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBrief.albumId",
+      "kind": "field",
+      "owner": "albums.albumBrief",
+      "where": [
+        {
+          "toStringLabel": "albumId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBrief.content",
+      "kind": "field",
+      "owner": "albums.albumBrief",
+      "where": [
+        {
+          "toStringLabel": "content="
+        },
+        {
+          "type": {
+            "key": "albums.albumContentItem"
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBrief.profileId",
+      "kind": "field",
+      "owner": "albums.albumBrief",
+      "where": [
+        {
+          "toStringLabel": "profileId="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumClickEvent",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.ui.model.AlbumClickEvent"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumClickEvent.isViewable",
+      "kind": "method",
+      "owner": "albums.albumClickEvent",
+      "where": [
+        {
+          "name": "isViewable"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "albums.albumContentItem",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.model.AlbumContent"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumContentItem.contentId",
+      "kind": "field",
+      "owner": "albums.albumContentItem",
+      "where": [
+        {
+          "toStringLabel": "contentId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumContentItem.contentType",
+      "kind": "field",
+      "owner": "albums.albumContentItem",
+      "where": [
+        {
+          "toStringLabel": "contentType="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumContentItem.coverUrl",
+      "kind": "field",
+      "owner": "albums.albumContentItem",
+      "where": [
+        {
+          "toStringLabel": "coverUrl="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumContentItem.remainingViews",
+      "kind": "field",
+      "owner": "albums.albumContentItem",
+      "where": [
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumContentItem.thumbUrl",
+      "kind": "field",
+      "owner": "albums.albumContentItem",
+      "where": [
+        {
+          "toStringLabel": "thumbUrl="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumContentItem.url",
+      "kind": "field",
+      "owner": "albums.albumContentItem",
+      "where": [
+        {
+          "toStringLabel": "url="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumsList",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.AlbumsList"
+        }
+      ]
+    },
+    {
+      "key": "albums.albumsList.albums",
+      "kind": "field",
+      "owner": "albums.albumsList",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "albums.dataAlbum",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.data.model.Album"
+        }
+      ]
+    },
+    {
+      "key": "albums.dataAlbum.albumViewable",
+      "kind": "field",
+      "owner": "albums.dataAlbum",
+      "where": [
+        {
+          "toStringLabel": "albumViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.filteredSpankBankAlbumContent",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.spankbank.domain.model.FilteredSpankBankAlbumContent"
+        }
+      ]
+    },
+    {
+      "key": "albums.filteredSpankBankAlbumContent.albumViewable",
+      "kind": "field",
+      "owner": "albums.filteredSpankBankAlbumContent",
+      "where": [
+        {
+          "toStringLabel": "albumViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.freshContent",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.data.model.fresh.FreshContent"
+        }
+      ]
+    },
+    {
+      "key": "albums.freshContent.albumViewable",
+      "kind": "field",
+      "owner": "albums.freshContent",
+      "where": [
+        {
+          "toStringLabel": "albumViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.freshData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.domain.model.FreshData"
+        }
+      ]
+    },
+    {
+      "key": "albums.freshData.paywallStatus",
+      "kind": "field",
+      "owner": "albums.freshData",
+      "where": [
+        {
+          "toStringLabel": "paywallStatus="
+        },
+        {
+          "type": {
+            "key": "albums.freshPaywallStatusDomain"
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.freshFeedContent",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.data.model.fresh.FreshFeedContent"
+        }
+      ]
+    },
+    {
+      "key": "albums.freshFeedContent.paywallStatus",
+      "kind": "field",
+      "owner": "albums.freshFeedContent",
+      "where": [
+        {
+          "toStringLabel": "paywallStatus="
+        },
+        {
+          "type": {
+            "key": "albums.freshPaywallStatusData"
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.freshPaywallStatusData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.data.model.fresh.FreshPaywallStatus"
+        }
+      ]
+    },
+    {
+      "key": "albums.freshPaywallStatusData.allow",
+      "kind": "field",
+      "owner": "albums.freshPaywallStatusData",
+      "where": [
+        {
+          "name": "Allow"
+        },
+        {
+          "type": {
+            "key": "albums.freshPaywallStatusData"
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.freshPaywallStatusDomain",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.domain.model.FreshPaywallStatus"
+        }
+      ]
+    },
+    {
+      "key": "albums.freshPaywallStatusDomain.unlocked",
+      "kind": "field",
+      "owner": "albums.freshPaywallStatusDomain",
+      "where": [
+        {
+          "name": "Unlocked"
+        },
+        {
+          "type": {
+            "key": "albums.freshPaywallStatusDomain"
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.fullScreenUiState",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.spankbank.domain.model.FullScreenUiState"
+        }
+      ]
+    },
+    {
+      "key": "albums.fullScreenUiState.getContentToPaywall",
+      "kind": "method",
+      "owner": "albums.fullScreenUiState",
+      "where": [
+        {
+          "name": "getContentToPaywall"
+        },
+        {
+          "returns": "kotlinx.collections.immutable.PersistentMap"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "albums.onFreshItemClicked",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.presentation.model.fresh.FreshCarouselEvent$OnFreshItemClicked"
+        }
+      ]
+    },
+    {
+      "key": "albums.onFreshItemClicked.isLocked",
+      "kind": "field",
+      "owner": "albums.onFreshItemClicked",
+      "where": [
+        {
+          "toStringLabel": "isLocked="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.paywalledAlbum.getAlbumId",
+      "kind": "method",
+      "owner": "anchor.g3.spankBankPaywallContent",
+      "where": [
+        {
+          "name": "getAlbumId"
+        },
+        {
+          "returns": "long"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "albums.paywalledAlbum.getPaywallUrls",
+      "kind": "method",
+      "owner": "anchor.g3.spankBankPaywallContent",
+      "where": [
+        {
+          "name": "getPaywallUrls"
+        },
+        {
+          "returns": "java.util.List"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "albums.service",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "long",
+              "com.grindrapp.android.model.ShareOrUnshareAlbumRequest",
+              "kotlin.coroutines.Continuation"
+            ]
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.model.albums.ProfileAlbumsStatusRequest",
+              "kotlin.coroutines.Continuation"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.service.getAlbum.albumId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.getAlbum",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.service.getAlbumsShares.profileId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.getAlbumsShares",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.service.removeAlbumShares.albumId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.removeAlbumShares",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.service.viewAlbum.albumId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.viewAlbum",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.sharedAlbumsBrief",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.albums.SharedAlbumsBrief"
+        }
+      ]
+    },
+    {
+      "key": "albums.sharedAlbumsBrief.albums",
+      "kind": "field",
+      "owner": "albums.sharedAlbumsBrief",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbum",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbum"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbum.albumViewable",
+      "kind": "field",
+      "owner": "albums.spankBankAlbum",
+      "where": [
+        {
+          "toStringLabel": "albumViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbum.expiresAt",
+      "kind": "field",
+      "owner": "albums.spankBankAlbum",
+      "where": [
+        {
+          "toStringLabel": "expiresAt="
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumContent",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContent"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumContent.albumViewable",
+      "kind": "field",
+      "owner": "albums.spankBankAlbumContent",
+      "where": [
+        {
+          "toStringLabel": "albumViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumContentType",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContentType"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumContentType.albumImage",
+      "kind": "field",
+      "owner": "albums.spankBankAlbumContentType",
+      "where": [
+        {
+          "name": "AlbumImage"
+        },
+        {
+          "type": {
+            "key": "albums.spankBankAlbumContentType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumContentType.albumMp4Video",
+      "kind": "field",
+      "owner": "albums.spankBankAlbumContentType",
+      "where": [
+        {
+          "name": "AlbumMp4Video"
+        },
+        {
+          "type": {
+            "key": "albums.spankBankAlbumContentType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumForProfileResponse",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumForProfileResponse"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumForProfileResponse.content",
+      "kind": "field",
+      "owner": "albums.spankBankAlbumForProfileResponse",
+      "where": [
+        {
+          "toStringLabel": "content="
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "albums.spankBankAlbumForProfileResponse.paywalledAlbums",
+      "kind": "field",
+      "owner": "albums.spankBankAlbumForProfileResponse",
+      "where": [
+        {
+          "toStringLabel": "paywalledAlbums="
+        },
+        {
+          "type": "java.util.Map"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.getAlbum",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v2/albums/{albumId}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.getAlbumsShares",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v2/albums/shares/{profileId}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.removeAlbumShares",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.PUT",
+            "value": "v1/albums/{albumId}/shares/remove"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.viewAlbum",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v3/albums/{albumId}/view"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.spankBankPaywallContent",
+      "kind": "class",
+      "where": [
+        {
+          "toStringLabel": "paywallCoverUrl="
+        },
+        {
+          "toStringLabel": "paywallUrls="
+        },
+        {
+          "toStringLabel": "albumId="
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankProfile"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.userSession.profileIdText",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "calls": "com.grindrapp.android.usersession.domain.model.UserSessionState#getProfileId()long"
+        },
+        {
+          "calls": "java.lang.String#valueOf(long)java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "browse.browseExploreMapActivity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
+        }
+      ]
+    },
+    {
+      "key": "chat.chatActivityV2Companion",
+      "kind": "class",
+      "where": [
+        {
+          "string": "launch chat activity with entry method: "
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "android.content.Context",
+              {
+                "key": "chat.chatArgs"
+              }
+            ],
+            "returns": "android.content.Intent"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.chatArgs",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.args.ChatArgs"
+        }
+      ]
+    },
+    {
+      "key": "chat.directConversationMetaData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.model.DirectConversationMetaData"
+        }
+      ]
+    },
+    {
+      "key": "device.deviceInfo",
+      "kind": "class",
+      "where": [
+        {
+          "string": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "string": "appConfiguration"
+        },
+        {
+          "hasFieldType": "com.google.android.gms.ads.identifier.AdvertisingIdClient$Info"
+        }
+      ]
+    },
+    {
+      "key": "device.deviceInfo.deviceInfoLazy",
+      "kind": "field",
+      "owner": "device.deviceInfo",
+      "where": [
+        {
+          "type": "kotlin.Lazy"
+        }
+      ]
+    },
+    {
+      "key": "home.homeActivity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.home.HomeActivity"
+        }
+      ]
+    },
+    {
+      "key": "http.userAgent",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "grindr3/"
+        },
+        {
+          "string": ";Android "
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.usersession.UserSession"
+        }
+      ]
+    },
+    {
+      "key": "http.userAgent.userAgentString",
+      "kind": "method",
+      "owner": "http.userAgent",
+      "where": [
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "calls": "com.grindrapp.android.usersession.model.Role#getNameTitleCase()java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "location.grindrLocationProvider",
+      "kind": "class",
+      "where": [
+        {
+          "string": "system settings insufficient for location request, attempting to resolve"
+        },
+        {
+          "hasFieldType": "com.google.android.gms.location.FusedLocationProviderClient"
+        }
+      ]
+    },
+    {
+      "key": "location.grindrLocationProvider.lastLocation",
+      "kind": "field",
+      "owner": "location.grindrLocationProvider",
+      "where": [
+        {
+          "type": "android.location.Location"
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification"
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getNotificationId",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "name": "getNotificationId"
+        },
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getPayload",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "name": "getPayload"
+        },
+        {
+          "returns": "org.json.JSONObject"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getRefValue",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "name": "getRefValue"
+        },
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getStatus",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "name": "getStatus"
+        },
+        {
+          "returns": "java.lang.Integer"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getTypeValue",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "name": "getTypeValue"
+        },
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "profile.profileType",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.model.ProfileType"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileType.favorites",
+      "kind": "field",
+      "owner": "profile.profileType",
+      "where": [
+        {
+          "name": "FAVORITES"
+        },
+        {
+          "type": {
+            "key": "profile.profileType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profilesActivityCompanion",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "android.content.Context",
+              "java.lang.String",
+              {
+                "key": "profile.referrerType"
+              },
+              {
+                "key": "profile.referrerType"
+              }
+            ],
+            "returns": "android.content.Intent"
+          }
+        },
+        {
+          "string": "referrer"
+        },
+        {
+          "string": "profileId"
+        }
+      ]
+    },
+    {
+      "key": "profile.referrerType",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.profile.domain.ReferrerType"
+        }
+      ]
+    },
+    {
+      "key": "profile.referrerType.notification",
+      "kind": "field",
+      "owner": "profile.referrerType",
+      "where": [
+        {
+          "name": "NOTIFICATION"
+        },
+        {
+          "type": {
+            "key": "profile.referrerType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.referrerType.unifiedCascade",
+      "kind": "field",
+      "owner": "profile.referrerType",
+      "where": [
+        {
+          "name": "UNIFIED_CASCADE"
+        },
+        {
+          "type": {
+            "key": "profile.referrerType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "retrofit.result.fail",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Fail(failValue="
+        }
+      ]
+    },
+    {
+      "key": "retrofit.result.fail.value",
+      "kind": "field",
+      "owner": "retrofit.result.fail",
+      "where": [
+        {
+          "toStringLabel": "failValue="
+        }
+      ]
+    },
+    {
+      "key": "retrofit.result.success.value",
+      "kind": "field",
+      "owner": "retrofit.result.success",
+      "where": [
+        {
+          "toStringLabel": "successValue="
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "com.grindrapp.android.usersession.UserSession"
+        },
+        {
+          "string": "jwt_fallback_preferences"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.isLoggedIn",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "calls": "com.grindrapp.android.usersession.domain.model.UserSessionState#getJwt()java.lang.String"
+        },
+        {
+          "calls": "java.lang.CharSequence#length()int"
+        },
+        {
+          "calls": "anchor.g3.userSession.profileIdText"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.rolesString",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "not": {
+            "calls": "com.grindrapp.android.usersession.domain.model.UserSessionState#getProfileId()long"
+          }
+        },
+        {
+          "not": {
+            "calls": "kotlinx.coroutines.BuildersKt#runBlocking(kotlin.coroutines.CoroutineContext,kotlin.jvm.functions.Function2)java.lang.Object"
+          }
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}
