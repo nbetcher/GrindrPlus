@@ -186,6 +186,12 @@ fun CloneDialog(
                                 return@Button
                             }
 
+                            if (!AppCloneUtils.isValidPackageSuffix(packageSuffix)) {
+                                isError = true
+                                errorText = "Use only letters, \"_\" and dots between words"
+                                return@Button
+                            }
+
                             onStartCloning(fullPackageName, appName, debuggable, embedLSPatch)
                         }
                     ) {

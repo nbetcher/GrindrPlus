@@ -11,9 +11,17 @@ object OwnActions {
     /** Pass as `profileId` to [explains] when the partner isn't known. Matches nothing. */
     const val NO_PROFILE = -1L
 
-    /** Replaced by tests. */
+    /** Milliseconds from a clock that only moves forward (not the wall clock). Replaced by tests. */
     @Volatile
-    var clock: () -> Long = { System.currentTimeMillis() }
+    var clock: () -> Long = { System.nanoTime() / 1_000_000 }
+
+    /**
+     * Told about chat partners the user just removed (deleted the chat, or blocked/unblocked
+     * them through the mod), so saved state can forget them at once. Called outside the lock,
+     * on the caller's thread (often Grindr's main thread): must return quickly.
+     */
+    @Volatile
+    var onPartnersRemoved: ((Set<Long>) -> Unit)? = null
 
     private val lock = Any()
     private val deletedConversations = HashMap<String, Long>()
@@ -22,22 +30,34 @@ object OwnActions {
     private var bulkDeleteAt: Long? = null
 
     /** The user deleted these conversations (ids like `"<id>:<id>"`). */
-    fun noteConversationsDeleted(ids: Collection<String>) = synchronized(lock) {
-        val now = clock()
-        prune(now)
-        ids.forEach { conversationId ->
-            deletedConversations[conversationId] = now
-            conversationId.split(":")
-                .mapNotNull { it.toLongOrNull() }
-                .forEach { deletedPartners[it] = now }
+    fun noteConversationsDeleted(ids: Collection<String>) {
+        // Both numbers of each id: one is the user's own, which is never a saved partner.
+        val removed = LinkedHashSet<Long>()
+        synchronized(lock) {
+            val now = clock()
+            prune(now)
+            ids.forEach { conversationId ->
+                deletedConversations[conversationId] = now
+                conversationId.split(":")
+                    .mapNotNull { it.trim().toLongOrNull() }
+                    .forEach {
+                        deletedPartners[it] = now
+                        removed += it
+                    }
+            }
         }
+        notifyRemoved(removed)
     }
 
     /** The user blocked or unblocked this profile. */
-    fun noteBlockChange(profileId: String) = synchronized(lock) {
-        val now = clock()
-        prune(now)
-        profileId.trim().toLongOrNull()?.let { blockChanges[it] = now }
+    fun noteBlockChange(profileId: String) {
+        val id = profileId.trim().toLongOrNull() ?: return
+        synchronized(lock) {
+            val now = clock()
+            prune(now)
+            blockChanges[id] = now
+        }
+        notifyRemoved(setOf(id))
     }
 
     /** The user deleted chats, but we couldn't tell which ones. Explains everything for a while. */
@@ -55,6 +75,35 @@ object OwnActions {
         if (conversationId != null && deletedConversations.containsKey(conversationId)) return true
         if (profileId == NO_PROFILE) return false
         return deletedPartners.containsKey(profileId) || blockChanges.containsKey(profileId)
+    }
+
+    /**
+     * True when a delete of conversation [id] (normally `"<id>:<id>"`, a plain profile id also
+     * works) is the user's own doing. With [myId] unknown the partner can't be told apart from
+     * the user, so a fresh block/unblock note for either number of the id is accepted.
+     */
+    fun explainsDelete(id: String, myId: Long?): Boolean {
+        val partner = myId?.let { ConversationSnapshot.partnerOf(id, it) }
+            ?: id.trim().toLongOrNull()
+        if (partner != null) return explains(partner, id)
+        if (explains(NO_PROFILE, id)) return true
+        if (myId != null) return false
+        // Own id unknown: only block notes count here. Delete notes also hold the user's own
+        // id (from every deleted chat), which would explain any chat at all.
+        val numbers = id.split(":").mapNotNull { it.trim().toLongOrNull() }
+        return synchronized(lock) {
+            prune(clock())
+            numbers.any { blockChanges.containsKey(it) }
+        }
+    }
+
+    private fun notifyRemoved(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        try {
+            onPartnersRemoved?.invoke(ids)
+        } catch (_: Throwable) {
+            // Saved state is a best effort; the note itself is already recorded.
+        }
     }
 
     /** Forget everything. For tests. */

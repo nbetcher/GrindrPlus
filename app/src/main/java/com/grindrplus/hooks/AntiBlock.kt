@@ -3,7 +3,6 @@ package com.grindrplus.hooks
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.logd
-import com.grindrplus.hooks.antiblock.ConversationSnapshot
 import com.grindrplus.hooks.antiblock.OwnActions
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
@@ -75,12 +74,8 @@ class AntiBlock : Hook(
     }
 
     /** [id] is normally a conversation id `"<id>:<id>"`; a plain profile id also works. */
-    private fun isOwnDelete(id: String): Boolean {
-        val myId = GrindrPlus.myProfileId.toLongOrNull()
-        val partner = myId?.let { ConversationSnapshot.partnerOf(id, it) }
-            ?: id.trim().toLongOrNull()
-        return OwnActions.explains(partner ?: OwnActions.NO_PROFILE, id)
-    }
+    private fun isOwnDelete(id: String): Boolean =
+        OwnActions.explainsDelete(id, GrindrPlus.myProfileId.toLongOrNull())
 
     companion object {
         const val NAME = "Anti Block"

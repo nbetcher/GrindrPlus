@@ -65,8 +65,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.grindrplus.GrindrPlus
-import com.grindrplus.bridge.BridgeClient
 import com.grindrplus.bridge.NotificationActionReceiver
 import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
@@ -83,15 +81,10 @@ import com.grindrplus.manager.ui.theme.GrindrPlusTheme
 import com.grindrplus.manager.utils.FileOperationHandler
 import com.grindrplus.utils.HookManager
 import com.grindrplus.utils.TaskManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import timber.log.Timber
 import timber.log.Timber.DebugTree
 
 
-internal val activityScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 internal const val TAG = "GrindrPlus"
 internal const val DATA_URL =
     "https://raw.githubusercontent.com/gustarmartins/GrindrPlus/refs/heads/master/manifest.json"
@@ -237,10 +230,18 @@ class MainActivity : ComponentActivity() {
             var calculatorScreen = remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
-                GrindrPlus.bridgeClient = BridgeClient(this@MainActivity)
-                GrindrPlus.bridgeClient.connectAsync { connected ->
-                    Logger.initialize(this@MainActivity, GrindrPlus.bridgeClient, false)
-                    Config.initialize(null, BridgeSettingsBackend(GrindrPlus.bridgeClient))
+                // One client per process (application context), reused when the screen is recreated.
+                val bridgeClient = ManagerProcess.bridgeClient(this@MainActivity)
+                bridgeClient.connectAsync { connected ->
+                    if (!connected) {
+                        Toast.makeText(
+                            applicationContext,
+                            "Couldn't load settings. Changes won't be saved.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    Logger.initialize(applicationContext, bridgeClient, false)
+                    Config.initialize(null, BridgeSettingsBackend(bridgeClient))
                     HookManager().registerHooks(false)
                     TaskManager().registerTasks(false)
                     calculatorScreen.value = Config.get("discreet_icon", false) as Boolean
@@ -558,7 +559,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        activityScope.cancel()
+        // ManagerProcess.scope is shared by the whole process and is not cancelled here:
+        // a recreated screen must still be able to install, and a running install goes on.
         try {
             if (::receiver.isInitialized) {
                 applicationContext.unregisterReceiver(receiver)

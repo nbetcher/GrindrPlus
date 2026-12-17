@@ -16,18 +16,20 @@ abstract class CommandModule(
                     && (annotation.name == inputCommand || inputCommand in annotation.aliases)
         }
 
-        return commandMethod != null && try {
+        if (commandMethod == null) return false
+        try {
             commandMethod.invoke(this, args)
-            true
-        } catch (e: Exception) {
+        } catch (t: Throwable) {
+            val e = (t as? java.lang.reflect.InvocationTargetException)?.targetException ?: t
             val message = "Unable to execute command. Check logs for more information."
             GrindrPlus.showToast(Toast.LENGTH_LONG, message)
             Logger.apply {
                 e("An error occurred while executing the command: ${e.message ?: "Unknown error"}")
                 writeRaw(e.stackTraceToString())
             }
-            false
         }
+        // The command matched, so the message is a command even when it failed.
+        return true
     }
 
     fun getHelp(): String {

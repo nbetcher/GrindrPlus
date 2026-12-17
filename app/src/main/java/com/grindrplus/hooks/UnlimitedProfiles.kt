@@ -77,12 +77,10 @@ class UnlimitedProfiles : Hook(
                 .getConstructor(profileClass, List::class.java)
             val profileConstructor = profileClass.getConstructor()
 
-            val proxy = Proxy.newProxyInstance(
-                GrindrPlus.classLoader,
-                arrayOf(function2Class)
-            ) { _, _, args ->
+            /** Adds placeholder entries for requested profiles the database doesn't have. */
+            fun addMissingProfiles(input: Any?): Any? {
                 @Suppress("UNCHECKED_CAST")
-                val profilesWithPhoto = args[0] as List<Any>
+                val profilesWithPhoto = input as? List<Any> ?: return input
 
                 if (requestedProfileIds.size > profilesWithPhoto.size) {
                     val profileIds = ArrayList<String>(profilesWithPhoto.size)
@@ -111,11 +109,29 @@ class UnlimitedProfiles : Hook(
                         val result = ArrayList<Any>(profilesWithPhoto.size + missingProfiles.size)
                         result.addAll(profilesWithPhoto)
                         result.addAll(missingProfiles)
-                        return@newProxyInstance result
+                        return result
                     }
                 }
 
-                profilesWithPhoto
+                return profilesWithPhoto
+            }
+
+            val proxy = Proxy.newProxyInstance(
+                GrindrPlus.classLoader,
+                arrayOf(function2Class)
+            ) { self, method, args ->
+                when (method.name.takeIf { method.declaringClass == Any::class.java }) {
+                    "equals" -> return@newProxyInstance self === args?.getOrNull(0)
+                    "hashCode" -> return@newProxyInstance System.identityHashCode(self)
+                    "toString" -> return@newProxyInstance "GrindrPlus profiles mapper"
+                }
+                // Anything going wrong here would be thrown into Grindr's flow: pass the list on unchanged.
+                try {
+                    addMissingProfiles(args?.getOrNull(0))
+                } catch (t: Throwable) {
+                    loge("Adding missing profiles failed: ${t.message}")
+                    args?.getOrNull(0)
+                }
             }
 
             val transformedFlow = callStaticMethod(flowKtClass, "mapLatest", originalFlow, proxy)

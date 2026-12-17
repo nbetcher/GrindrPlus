@@ -103,13 +103,15 @@ class StatusDialog : Hook(
                     appendLine("• Android: $androidVersion")
                     appendLine()
                     appendLine("Long press this tab to show this dialog")
+                    appendLine()
+                    appendLine("\"Clear cache & restart\" deletes Grindr's temporary files and restarts Grindr. Settings, chats and saved media are kept.")
                 }
 
                 AlertDialog.Builder(context)
                     .setTitle("GrindrPlus")
                     .setMessage(message)
                     .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
-                    .setNegativeButton("Restart") { dialog, _ ->
+                    .setNegativeButton("Clear cache & restart") { dialog, _ ->
                         dialog.dismiss()
                         performCacheClearOperation(context)
                     }
@@ -135,13 +137,10 @@ class StatusDialog : Hook(
 
                 cacheDirs.forEach { cacheDir ->
                     if (cacheDir.exists() && cacheDir.canWrite()) {
-                        val clearResult = clearDirectoryContents(cacheDir)
+                        val clearResult = clearDirectoryContents(cacheDir, topLevel = true)
                         operationResult.addResult(clearResult)
                     }
                 }
-
-                clearTemporarySharedPreferences(context, operationResult)
-                clearWebViewCache(context, operationResult)
 
                 val totalSizeMB = operationResult.totalSize / (1024 * 1024)
                 logi("Cache operation completed: ${operationResult.totalFiles} files removed, ${totalSizeMB}MB freed")
@@ -164,7 +163,11 @@ class StatusDialog : Hook(
         return directories
     }
 
-    private fun clearDirectoryContents(directory: File): ClearOperationResult {
+    /**
+     * Deletes what is inside [directory]. At the [topLevel] of a cache folder, entries that
+     * [RestartCleanup.isKept] says must stay (LSPatch's copy of Grindr's APK) are skipped.
+     */
+    private fun clearDirectoryContents(directory: File, topLevel: Boolean = false): ClearOperationResult {
         val result = ClearOperationResult()
 
         if (!directory.exists() || !directory.isDirectory) {
@@ -173,6 +176,10 @@ class StatusDialog : Hook(
 
         try {
             directory.listFiles()?.forEach { file ->
+                if (topLevel && RestartCleanup.isKept(file.name)) {
+                    logi("Keeping ${file.name} in the cache folder")
+                    return@forEach
+                }
                 val fileSize = if (file.isFile) file.length() else 0L
 
                 val deleted = if (file.isDirectory) {
@@ -197,37 +204,6 @@ class StatusDialog : Hook(
         return result
     }
 
-    private fun clearWebViewCache(context: Context, operationResult: CacheClearResult) {
-        try {
-            val webViewCacheDir = File(context.filesDir.parent, "app_webview")
-            if (webViewCacheDir.exists()) {
-                val clearResult = clearDirectoryContents(webViewCacheDir)
-                operationResult.addResult(clearResult)
-            }
-        } catch (e: Exception) {
-            logw("WebView cache clear failed: ${e.message}")
-        }
-    }
-
-    private fun clearTemporarySharedPreferences(context: Context, operationResult: CacheClearResult) {
-        try {
-            val sharedPrefsDir = File(context.filesDir.parent, "shared_prefs")
-            if (sharedPrefsDir.exists()) {
-                sharedPrefsDir.listFiles()
-                    ?.filter { it.name.contains("cache", ignoreCase = true) || it.name.contains("temp", ignoreCase = true) }
-                    ?.forEach { file ->
-                        val size = file.length()
-                        if (file.delete()) {
-                            operationResult.totalFiles++
-                            operationResult.totalSize += size
-                        }
-                    }
-            }
-        } catch (e: Exception) {
-            logw("Temporary shared preferences clear failed: ${e.message}")
-        }
-    }
-
     private data class ClearOperationResult(
         var filesCleared: Int = 0,
         var bytesCleared: Long = 0L
@@ -247,4 +223,16 @@ class StatusDialog : Hook(
             totalSize += result.bytesCleared
         }
     }
+}
+
+/** What "Clear cache & restart" must not delete. */
+internal object RestartCleanup {
+    /**
+     * Top-level entries of Grindr's cache folder that are kept. Under LSPatch, Grindr reads its
+     * own APK (resources, sounds) from `cache/lspatch/`; deleting it while Grindr runs breaks
+     * resource loading (e.g. "file can't be opened, probably compressed" when a sound plays).
+     */
+    private val KEPT_CACHE_ENTRIES = setOf("lspatch")
+
+    fun isKept(name: String): Boolean = KEPT_CACHE_ENTRIES.any { it.equals(name, ignoreCase = true) }
 }

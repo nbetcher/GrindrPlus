@@ -48,29 +48,39 @@ object StorageUtils {
                 }
             }
 
+            // Downloaded Grindr bundles (grindr-<version>.zip) and mods (mod-<version>.zip).
             folder.listFiles()?.forEach { file ->
-                if (file.name.startsWith("grindr-") && file.name.endsWith(".xapk")) {
-                    val version = file.name.removePrefix("grindr-").removeSuffix(".xapk")
-                    if (!keepLatestVersion || version != latestVersion) {
-                        if (file.lastModified() < threeDaysAgo) {
-                            file.delete()
-                        }
+                val version = installFileVersion(file.name) ?: return@forEach
+                if (!keepLatestVersion || version != latestVersion) {
+                    if (file.lastModified() < threeDaysAgo) {
+                        file.delete()
                     }
                 }
             }
 
-            folder.listFiles()?.forEach { file ->
-                if (file.name.startsWith("mod-") && file.name.endsWith(".zip")) {
-                    val version = file.name.removePrefix("mod-").removeSuffix(".zip")
-                    if (!keepLatestVersion || version != latestVersion) {
-                        if (file.lastModified() < threeDaysAgo) {
-                            file.delete()
-                        }
-                    }
-                }
+            // Copies made for "Use Custom Files..." installs are never needed afterwards.
+            context.filesDir.listFiles()?.forEach { file ->
+                if (installFileVersion(file.name) != null) file.delete()
             }
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Error during cleanup")
         }
+    }
+
+    /**
+     * The version in an install file name (`grindr-<version>.zip`, older `grindr-<version>.xapk`,
+     * `mod-<version>.zip`), or null when [name] is not one of those files.
+     */
+    internal fun installFileVersion(name: String): String? {
+        val version = when {
+            name.startsWith("grindr-") && name.endsWith(".zip") ->
+                name.removePrefix("grindr-").removeSuffix(".zip")
+            name.startsWith("grindr-") && name.endsWith(".xapk") ->
+                name.removePrefix("grindr-").removeSuffix(".xapk")
+            name.startsWith("mod-") && name.endsWith(".zip") ->
+                name.removePrefix("mod-").removeSuffix(".zip")
+            else -> return null
+        }
+        return version.ifEmpty { null }
     }
 }

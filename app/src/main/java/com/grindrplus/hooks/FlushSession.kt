@@ -7,6 +7,7 @@ import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hookConstructor
 import de.robv.android.xposed.XposedHelpers
+import kotlinx.coroutines.CancellationException
 
 /**
  * Attempt to force a (POST /v8/sessions) after teleporting without dirty workarounds
@@ -40,8 +41,12 @@ class FlushSession : Hook("Flush session", "Allows instant session refresh after
 
                     Logger.i("FlushSession: refresh result=$result")
                     GrindrPlus.showToast(Toast.LENGTH_SHORT, "Session flushed!")
-                } catch (e: Exception) {
-                    Logger.e("FlushSession: failed — ${e.message}")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (t: Throwable) {
+                    // XposedHelpers wraps Grindr's own errors in Errors (InvocationTargetError),
+                    // which a catch of Exception would let through to crash Grindr.
+                    Logger.e("FlushSession: failed — ${t.cause?.message ?: t.message}")
                 }
             }
         }
@@ -54,8 +59,8 @@ class FlushSession : Hook("Flush session", "Allows instant session refresh after
                 refreshSessionUseCases = param.thisObject()
                 Logger.i("FlushSession: captured RefreshSessionUseCases instance.")
             }
-        } catch (e: Exception) {
-            Logger.e("FlushSession: failed to hook constructor — ${e.message}")
+        } catch (t: Throwable) {
+            Logger.e("FlushSession: failed to hook constructor — ${t.message}")
         }
     }
 }

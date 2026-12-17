@@ -1,6 +1,7 @@
 package com.grindrplus.manager.utils
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
@@ -35,7 +36,14 @@ object FileOperationHandler {
             FileOperationHandler.activity.registerForActivityResult(
                 ActivityResultContracts.CreateDocument("application/json")
             ) { uri ->
-                uri?.let { writeToFile(it) }
+                if (uri != null) {
+                    writeToFile(uri)
+                } else {
+                    // No file chosen: nothing was written.
+                    pendingExportContent = null
+                    onExportDone?.invoke(false)
+                    onExportDone = null
+                }
             }
 
         this.exportZipLauncher =
@@ -49,9 +57,15 @@ object FileOperationHandler {
     private var pendingExportContent: String? = null
     private var pendingExportZipFile: File? = null
     private var onImportComplete: ((String) -> Unit)? = null
+    private var onExportDone: ((Boolean) -> Unit)? = null
 
-    fun exportFile(filename: String, content: String) {
+    /**
+     * Asks the user where to save [content], then writes it. [onDone] gets true only once the
+     * file was written; false when no file was chosen or writing failed.
+     */
+    fun exportFile(filename: String, content: String, onDone: ((Boolean) -> Unit)? = null) {
         pendingExportContent = content
+        onExportDone = onDone
         exportFileLauncher.launch(filename)
     }
 
@@ -66,10 +80,12 @@ object FileOperationHandler {
     }
 
     private fun writeToFile(uri: android.net.Uri) {
+        var written = false
         try {
             val content = pendingExportContent ?: return
             activity.contentResolver.openOutputStream(uri)?.use { outputStream ->
                 outputStream.write(content.toByteArray())
+                written = true
             }
         } catch (e: Exception) {
             Logger.apply {
@@ -78,6 +94,9 @@ object FileOperationHandler {
             }
         } finally {
             pendingExportContent = null
+            val done = onExportDone
+            onExportDone = null
+            done?.invoke(written)
         }
     }
 
@@ -146,7 +165,11 @@ object FileOperationHandler {
 
             val appsSection = JSONObject().apply {
                 val grindrPlusPackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                val grindrPackageInfo = context.packageManager.getPackageInfo(GRINDR_PACKAGE_NAME, 0)
+                val grindrPackageInfo = try {
+                    context.packageManager.getPackageInfo(GRINDR_PACKAGE_NAME, 0)
+                } catch (_: PackageManager.NameNotFoundException) {
+                    null
+                }
 
                 val grindrPlusVersionCode = if (Build.VERSION.SDK_INT >= 28) {
                     grindrPlusPackageInfo.longVersionCode
@@ -155,15 +178,19 @@ object FileOperationHandler {
                     grindrPlusPackageInfo.versionCode.toLong()
                 }
 
-                val grindrVersionCode = if (Build.VERSION.SDK_INT >= 28) {
-                    grindrPackageInfo.longVersionCode
-                } else {
-                    @Suppress("DEPRECATION")
-                    grindrPackageInfo.versionCode.toLong()
-                }
-
                 put("grindrplus_version", "${grindrPlusPackageInfo.versionName} (${grindrPlusVersionCode})")
-                put("grindr_version", "${grindrPackageInfo.versionName} (${grindrVersionCode})")
+
+                if (grindrPackageInfo != null) {
+                    val grindrVersionCode = if (Build.VERSION.SDK_INT >= 28) {
+                        grindrPackageInfo.longVersionCode
+                    } else {
+                        @Suppress("DEPRECATION")
+                        grindrPackageInfo.versionCode.toLong()
+                    }
+                    put("grindr_version", "${grindrPackageInfo.versionName} (${grindrVersionCode})")
+                } else {
+                    put("grindr_version", "not installed")
+                }
                 put("clones", AppCloneUtils.getExistingClones(context).size)
             }
             mainJson.put("apps", appsSection)

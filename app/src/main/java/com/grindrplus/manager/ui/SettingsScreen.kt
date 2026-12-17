@@ -80,9 +80,12 @@ import com.grindrplus.manager.settings.TextSettingWithButtons
 import com.grindrplus.manager.settings.TriStateSetting
 import com.grindrplus.manager.settings.FeatureState
 import com.grindrplus.manager.settings.rememberViewModel
+import com.grindrplus.manager.settings.settingChangedMessage
 import com.grindrplus.manager.ui.components.PackageSelector
 import com.grindrplus.manager.utils.FileOperationHandler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -196,14 +199,24 @@ fun SettingsScreen(
                                 onClick = {
                                     expanded = false
                                     scope.launch {
-                                        val result = Config.readRemoteConfig()
+                                        val result = withContext(Dispatchers.IO) { Config.readRemoteConfig() }
 
+                                        if (result == null || result.length() == 0) {
+                                            snackbarHostState.showSnackbar("Nothing to export: settings couldn't be read")
+                                            return@launch
+                                        }
+
+                                        // Report only once a file was chosen and written.
                                         FileOperationHandler.exportFile(
                                             "grindrplus_settings.json",
-                                            result?.toString(4) ?: ""
-                                        )
-
-                                        snackbarHostState.showSnackbar("Settings exported successfully")
+                                            result.toString(4)
+                                        ) { written ->
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    if (written) "Settings exported" else "Settings not exported"
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             )
@@ -291,7 +304,7 @@ fun SettingsScreen(
                             group = group,
                             onSettingChanged = {
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("Setting updated")
+                                    snackbarHostState.showSnackbar(settingChangedMessage(Config.source))
                                 }
                             }
                         )

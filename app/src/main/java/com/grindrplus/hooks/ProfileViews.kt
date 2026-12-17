@@ -1,5 +1,6 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.RetrofitUtils.RETROFIT_NAME
@@ -19,8 +20,13 @@ class ProfileViews : Hook(
     override fun init() {
         val profileRestServiceClass = findClass(profileRestService)
 
-        val methodBlacklist =
-            blacklistedPaths.mapNotNull { findPOSTMethod(profileRestServiceClass, it)?.name }
+        val blockedMethods =
+            blacklistedPaths.mapNotNull { findPOSTMethod(profileRestServiceClass, it) }.toSet()
+        if (blockedMethods.isEmpty()) {
+            // Without this check an empty list would block every profile call.
+            logw("Profile view call not found, profile views not hidden")
+            return
+        }
 
         findClass(RETROFIT_NAME).hook("create", HookStage.AFTER) { param ->
             val service = param.getResult()
@@ -29,7 +35,7 @@ class ProfileViews : Hook(
                     createServiceProxy(
                         service,
                         profileRestServiceClass,
-                        methodBlacklist.toTypedArray()
+                        blockedMethods
                     )
                 )
             }

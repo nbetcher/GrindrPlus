@@ -141,7 +141,9 @@ class BlockLogViewModel : ViewModel() {
     }
 
     fun exportEventsJson(): String {
-        val eventsToExport = _filteredEvents.value.ifEmpty { _events.value }
+        // With a filter set, export what it matches, even if that is nothing.
+        val filterActive = _filters.value.copy(isActive = false) != BlockLogFilters()
+        val eventsToExport = if (filterActive) _filteredEvents.value else _events.value
         val jsonArray = JSONArray()
 
         eventsToExport.forEach { event ->

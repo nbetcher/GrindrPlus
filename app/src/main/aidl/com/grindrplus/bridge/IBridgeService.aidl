@@ -24,4 +24,13 @@ interface IBridgeService {
                                     in String[] actionLabels, in String[] actionIntents, in String[] actionData);
     void registerModuleCallback(String packageName, IModuleCallback callback);
     void requestTaskRun(String packageName, String taskId);
+
+    // Added at the end so modules built before them (embedded in an older patched Grindr)
+    // keep calling the methods above with the same transaction numbers.
+
+    // Applies a settings patch (com.grindrplus.core.ConfigPatch format) to the current file.
+    void applyConfigPatch(String patchJson);
+    // Same as logBlockEvent / logTaskRun, with the time the event happened.
+    void logBlockEventAt(String profileId, String displayName, boolean isBlock, String packageName, long occurredAt);
+    void logTaskRunAt(String taskId, boolean success, String error, long durationMs, long occurredAt);
 }

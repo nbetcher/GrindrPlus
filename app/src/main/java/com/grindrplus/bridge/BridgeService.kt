@@ -17,12 +17,17 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import com.grindrplus.core.Config
+import com.grindrplus.core.ConfigPatch
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
+import com.grindrplus.core.SettingsBackend
+import com.grindrplus.core.SettingsSource
+import com.grindrplus.core.connections.writeFileAtomically
 import com.grindrplus.manager.fetchNotifs
 import com.grindrplus.manager.fetchRemoteSpoof
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
 import java.io.File
@@ -30,17 +35,17 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 @SuppressLint("MissingPermission")
 class BridgeService : Service() {
-    private val configFile by lazy { File(getExternalFilesDir(null), "grindrplus.json") }
+    private val settingsStore by lazy { SettingsFileStore(File(getExternalFilesDir(null), "grindrplus.json")) }
     private val logFile by lazy { File(getExternalFilesDir(null), "grindrplus.log") }
-    private val blockEventsFile by lazy { File(getExternalFilesDir(null), "block_events.json") }
-    private val blockEventsLock = ReentrantLock()
-    private val taskRunsFile by lazy { File(getExternalFilesDir(null), "task_runs.json") }
-    private val taskRunsLock = ReentrantLock()
+    private val blockEvents by lazy { JsonRecordFile(File(getExternalFilesDir(null), "block_events.json")) }
+    private val taskRuns by lazy { JsonRecordFile(File(getExternalFilesDir(null), "task_runs.json")) }
+    private val periodicTasksScheduled = AtomicBoolean(false)
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val logLock = ReentrantLock()
     private val MAX_LOG_SIZE = 5 * 1024 * 1024
@@ -91,10 +96,15 @@ class BridgeService : Service() {
                 .build()
 
             try {
-                periodicTasksExecutor.scheduleWithFixedDelay(
+                if (periodicTasksScheduled.compareAndSet(false, true)) periodicTasksExecutor.scheduleWithFixedDelay(
                     {
                         try {
-                            if (!Config.isConfigLoaded) return@scheduleWithFixedDelay
+                            // Runs without the manager's screens having loaded the settings:
+                            // load them here straight from the file this service owns.
+                            if (!Config.isConfigLoaded) {
+                                Config.initialize(null, ServiceSettingsBackend())
+                                if (!Config.isConfigLoaded) return@scheduleWithFixedDelay
+                            }
 
                             val now = System.currentTimeMillis()
                             val intervalHours = (Config.get("news_fetch_interval_hours", 6) as Number).toLong()
@@ -157,62 +167,110 @@ class BridgeService : Service() {
     private fun initializeFiles() {
         ioExecutor.execute {
             try {
-                if (!configFile.exists()) {
-                    configFile.createNewFile()
-                    configFile.writeText("{}")
-                }
+                settingsStore.ensureExists()
 
                 if (!logFile.exists()) {
                     logFile.createNewFile()
                 }
-
-                if (!blockEventsFile.exists()) {
-                    blockEventsFile.createNewFile()
-                    blockEventsFile.writeText("[]")
-                }
-
-                if (!taskRunsFile.exists()) {
-                    taskRunsFile.createNewFile()
-                    taskRunsFile.writeText("[]")
-                }
             } catch (e: Exception) {
-                Logger.e("Failed to initialize files: ${e.message}", LogSource.BRIDGE)
-                Logger.writeRaw(e.stackTraceToString())
+                Timber.tag(TAG).e(e, "Failed to initialize files")
             }
         }
     }
 
+    /** The service's own way into the settings, for its periodic checks. */
+    private inner class ServiceSettingsBackend : SettingsBackend {
+        override fun load(): Pair<JSONObject?, SettingsSource> = try {
+            JSONObject(settingsStore.read()) to SettingsSource.LIVE
+        } catch (e: Exception) {
+            Timber.tag(TAG).w("Settings not available: ${e.message}")
+            null to SettingsSource.DEFAULTS
+        }
+
+        override fun savePatch(patch: JSONArray) = settingsStore.applyPatch(patch.toString())
+
+        override fun replaceAll(json: JSONObject) = settingsStore.replace(json.toString(4))
+    }
+
+    private fun storeBlockEvent(
+        profileId: String,
+        displayName: String,
+        isBlock: Boolean,
+        packageName: String,
+        occurredAt: Long
+    ) {
+        // Stored before the call returns: the module deletes its copy as soon as it does.
+        try {
+            blockEvents.append(JSONObject().apply {
+                put("profileId", profileId)
+                put("displayName", displayName)
+                put("eventType", if (isBlock) "block" else "unblock")
+                put("timestamp", occurredAt)
+                put("packageName", packageName)
+            })
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "Error logging block event")
+            return
+        }
+        Logger.d(
+            "Logged ${if (isBlock) "block" else "unblock"} event " +
+                    "for profile ${profileId.take(profileId.length - 4) + "****"}",
+            LogSource.BRIDGE
+        )
+    }
+
+    private fun storeTaskRun(
+        taskId: String,
+        success: Boolean,
+        error: String?,
+        durationMs: Long,
+        occurredAt: Long
+    ) {
+        try {
+            taskRuns.append(JSONObject().apply {
+                put("taskId", taskId)
+                put("success", success)
+                put("error", error ?: JSONObject.NULL)
+                put("timestamp", occurredAt)
+                put("durationMs", durationMs)
+            })
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "Error logging task run")
+            return
+        }
+        Logger.d(
+            "Logged task run for $taskId: ${if (success) "success" else "failure"}",
+            LogSource.BRIDGE
+        )
+    }
+
     private val binder = object : IBridgeService.Stub() {
+        /**
+         * The settings file. Throws [IllegalStateException] (which reaches the caller) when the
+         * file is blank or damaged: callers treat that as "not loaded", never as empty settings.
+         */
         override fun getConfig(): String {
             CallerGate.enforce(this@BridgeService)
             Logger.d("getConfig() called")
             return try {
-                if (!configFile.exists()) {
-                    configFile.createNewFile()
-                    "{}"
-                } else {
-                    configFile.readText().ifBlank { "{}" }
-                }
-            } catch (e: Exception) {
-                Logger.e("Error reading config file", LogSource.BRIDGE)
-                Logger.writeRaw(e.stackTraceToString())
-                "{}"
+                settingsStore.read()
+            } catch (e: IllegalStateException) {
+                Timber.tag(TAG).e("Settings file can't be used: ${e.message}")
+                throw e
             }
         }
 
+        /** Explicit full replacement (Reset / Import). Ordinary changes use [applyConfigPatch]. */
         override fun setConfig(config: String?) {
             CallerGate.enforce(this@BridgeService)
             Logger.d("setConfig() called")
-            try {
-                if (!configFile.exists()) {
-                    configFile.createNewFile()
-                }
+            settingsStore.replace(config ?: throw IllegalArgumentException("No settings given"))
+        }
 
-                configFile.writeText(config ?: "{}")
-            } catch (e: Exception) {
-                Logger.e("Error writing to config file", LogSource.BRIDGE)
-                Logger.writeRaw(e.stackTraceToString())
-            }
+        override fun applyConfigPatch(patchJson: String?) {
+            CallerGate.enforce(this@BridgeService)
+            Logger.d("applyConfigPatch() called")
+            settingsStore.applyPatch(patchJson ?: throw IllegalArgumentException("No patch given"))
         }
 
         override fun log(level: String, source: String, message: String, hookName: String?) {
@@ -223,8 +281,8 @@ class BridgeService : Service() {
                     val formattedLog = formatLogEntry(level, source, message, hookName)
                     appendToLog(formattedLog)
                 } catch (e: Exception) {
-                    Logger.e("Error writing log entry", LogSource.BRIDGE)
-                    Logger.writeRaw(e.stackTraceToString())
+                    // Never back through Logger: that is this same path, and would fail again.
+                    Timber.tag(TAG).e(e, "Error writing log entry")
                 }
             }
         }
@@ -236,8 +294,7 @@ class BridgeService : Service() {
                     checkAndManageLogSize()
                     appendToLog(content + (if (!content.endsWith("\n")) "\n" else ""))
                 } catch (e: Exception) {
-                    Logger.e("Error writing raw log entry", LogSource.BRIDGE)
-                    Logger.writeRaw(e.stackTraceToString())
+                    Timber.tag(TAG).e(e, "Error writing raw log entry")
                 }
             }
         }
@@ -251,10 +308,11 @@ class BridgeService : Service() {
                         logFile.delete()
                         logFile.createNewFile()
                     }
+                    // The rotated copy too: "Clear Logs" must not leave older lines behind.
+                    File("${logFile.absolutePath}.bak").takeIf { it.exists() }?.delete()
                 }
             } catch (e: Exception) {
-                Logger.e("Error clearing log file", LogSource.BRIDGE)
-                Logger.writeRaw(e.stackTraceToString())
+                Timber.tag(TAG).e(e, "Error clearing log file")
             }
         }
 
@@ -344,65 +402,37 @@ class BridgeService : Service() {
             packageName: String
         ) {
             CallerGate.enforce(this@BridgeService)
-            ioExecutor.execute {
-                try {
-                    blockEventsLock.withLock {
-                        if (!blockEventsFile.exists()) {
-                            blockEventsFile.createNewFile()
-                            blockEventsFile.writeText("[]")
-                        }
+            // Older modules send no time; the arrival time is the best there is.
+            storeBlockEvent(profileId, displayName, isBlock, packageName, System.currentTimeMillis())
+        }
 
-                        val eventsArray = JSONArray(blockEventsFile.readText().ifBlank { "[]" })
-                        val event = JSONObject().apply {
-                            put("profileId", profileId)
-                            put("displayName", displayName)
-                            put("eventType", if (isBlock) "block" else "unblock")
-                            put("timestamp", System.currentTimeMillis())
-                            put("packageName", packageName)
-                        }
-                        eventsArray.put(event)
-                        blockEventsFile.writeText(eventsArray.toString(4))
-                        Logger.d(
-                            "Logged ${if (isBlock) "block" else "unblock"} event " +
-                                    "for profile ${profileId.take(profileId.length - 4) + "****"}",
-                            LogSource.BRIDGE
-                        )
-                    }
-                } catch (e: Exception) {
-                    Timber.tag(TAG).e(e, "Error logging block event")
-                }
-            }
+        override fun logBlockEventAt(
+            profileId: String,
+            displayName: String,
+            isBlock: Boolean,
+            packageName: String,
+            occurredAt: Long
+        ) {
+            CallerGate.enforce(this@BridgeService)
+            storeBlockEvent(profileId, displayName, isBlock, packageName, occurredAt)
         }
 
         override fun getBlockEvents(): String {
             CallerGate.enforce(this@BridgeService)
             return try {
-                if (!blockEventsFile.exists()) {
-                    blockEventsFile.createNewFile()
-                    "[]"
-                } else {
-                    blockEventsFile.readText().ifBlank { "[]" }
-                }
+                this@BridgeService.blockEvents.read()
             } catch (e: Exception) {
-                Logger.e("Error reading block events file", LogSource.BRIDGE)
-                Logger.writeRaw(e.stackTraceToString())
+                Timber.tag(TAG).e(e, "Error reading block events file")
                 "[]"
             }
         }
 
         override fun clearBlockEvents() {
             CallerGate.enforce(this@BridgeService)
-            blockEventsLock.withLock {
-                try {
-                    if (blockEventsFile.exists()) {
-                        blockEventsFile.delete()
-                        blockEventsFile.createNewFile()
-                        blockEventsFile.writeText("[]")
-                    }
-                } catch (e: Exception) {
-                    Logger.e("Error clearing block events file", LogSource.BRIDGE)
-                    Logger.writeRaw(e.stackTraceToString())
-                }
+            try {
+                this@BridgeService.blockEvents.clear()
+            } catch (e: Exception) {
+                Timber.tag(TAG).e(e, "Error clearing block events file")
             }
         }
 
@@ -441,64 +471,36 @@ class BridgeService : Service() {
 
         override fun logTaskRun(taskId: String, success: Boolean, error: String?, durationMs: Long) {
             CallerGate.enforce(this@BridgeService)
-            ioExecutor.execute {
-                try {
-                    taskRunsLock.withLock {
-                        if (!taskRunsFile.exists()) {
-                            taskRunsFile.createNewFile()
-                            taskRunsFile.writeText("[]")
-                        }
+            storeTaskRun(taskId, success, error, durationMs, System.currentTimeMillis())
+        }
 
-                        val runsArray = JSONArray(taskRunsFile.readText().ifBlank { "[]" })
-                        val run = JSONObject().apply {
-                            put("taskId", taskId)
-                            put("success", success)
-                            put("error", error ?: JSONObject.NULL)
-                            put("timestamp", System.currentTimeMillis())
-                            put("durationMs", durationMs)
-                        }
-                        runsArray.put(run)
-                        taskRunsFile.writeText(runsArray.toString(4))
-                        Logger.d(
-                            "Logged task run for $taskId: ${if (success) "success" else "failure"}",
-                            LogSource.BRIDGE
-                        )
-                    }
-                } catch (e: Exception) {
-                    Timber.tag(TAG).e(e, "Error logging task run")
-                }
-            }
+        override fun logTaskRunAt(
+            taskId: String,
+            success: Boolean,
+            error: String?,
+            durationMs: Long,
+            occurredAt: Long
+        ) {
+            CallerGate.enforce(this@BridgeService)
+            storeTaskRun(taskId, success, error, durationMs, occurredAt)
         }
 
         override fun getTaskRuns(): String {
             CallerGate.enforce(this@BridgeService)
             return try {
-                if (!taskRunsFile.exists()) {
-                    taskRunsFile.createNewFile()
-                    "[]"
-                } else {
-                    taskRunsFile.readText().ifBlank { "[]" }
-                }
+                this@BridgeService.taskRuns.read()
             } catch (e: Exception) {
-                Logger.e("Error reading task runs file", LogSource.BRIDGE)
-                Logger.writeRaw(e.stackTraceToString())
+                Timber.tag(TAG).e(e, "Error reading task runs file")
                 "[]"
             }
         }
 
         override fun clearTaskRuns() {
             CallerGate.enforce(this@BridgeService)
-            taskRunsLock.withLock {
-                try {
-                    if (taskRunsFile.exists()) {
-                        taskRunsFile.delete()
-                        taskRunsFile.createNewFile()
-                        taskRunsFile.writeText("[]")
-                    }
-                } catch (e: Exception) {
-                    Logger.e("Error clearing task runs file", LogSource.BRIDGE)
-                    Logger.writeRaw(e.stackTraceToString())
-                }
+            try {
+                this@BridgeService.taskRuns.clear()
+            } catch (e: Exception) {
+                Timber.tag(TAG).e(e, "Error clearing task runs file")
             }
         }
 
@@ -686,5 +688,143 @@ class BridgeService : Service() {
         const val CHANNEL_BLOCKS = "grindr_plus_blocks"
         const val CHANNEL_UNBLOCKS = "grindr_plus_unblocks"
         const val CHANNEL_GENERAL = "grindr_plus_general"
+    }
+}
+
+/**
+ * The manager's settings file. Every read and write holds one lock, and writes go through a
+ * temp file + rename, so nobody ever sees half a file. A blank or damaged file is reported as
+ * [IllegalStateException], never as empty settings; only [replace] (Reset / Import) overwrites it.
+ */
+internal class SettingsFileStore(private val file: File) {
+    private val lock = Any()
+
+    fun ensureExists() = synchronized(lock) {
+        if (!file.exists()) writeFileAtomically(file, "{}")
+    }
+
+    /** The settings text; `{}` when there is no file yet (first run). */
+    fun read(): String = synchronized(lock) {
+        if (!file.exists()) {
+            try {
+                writeFileAtomically(file, "{}")
+            } catch (_: Exception) {
+                // Written by the next save.
+            }
+            return "{}"
+        }
+        val text = readValid()
+        return text
+    }
+
+    /** Replaces the whole file with [text]. Throws [IllegalArgumentException] if it isn't a JSON object. */
+    fun replace(text: String) {
+        val json = try {
+            JSONObject(text)
+        } catch (e: JSONException) {
+            throw IllegalArgumentException("Settings aren't valid JSON: ${e.message}")
+        }
+        synchronized(lock) {
+            write(json.toString(4))
+        }
+    }
+
+    /** Applies a [ConfigPatch] to the CURRENT file. */
+    fun applyPatch(patchJson: String) {
+        val patch = try {
+            JSONArray(patchJson)
+        } catch (e: JSONException) {
+            throw IllegalArgumentException("Settings patch isn't valid JSON: ${e.message}")
+        }
+        synchronized(lock) {
+            val current = if (file.exists()) JSONObject(readValid()) else JSONObject()
+            ConfigPatch.apply(current, patch)
+            write(current.toString(4))
+        }
+    }
+
+    /** Lock held. */
+    private fun readValid(): String {
+        val text = try {
+            file.readText()
+        } catch (e: Exception) {
+            throw IllegalStateException("Settings file can't be read: ${e.message}")
+        }
+        if (text.isBlank()) throw IllegalStateException("Settings file is empty")
+        try {
+            JSONObject(text)
+        } catch (e: JSONException) {
+            throw IllegalStateException("Settings file is damaged: ${e.message}")
+        }
+        return text
+    }
+
+    /** Lock held. */
+    private fun write(text: String) {
+        try {
+            writeFileAtomically(file, text)
+        } catch (e: Exception) {
+            throw IllegalStateException("Settings file can't be written: ${e.message}")
+        }
+    }
+}
+
+/**
+ * A JSON array of records (block events, task runs) kept in one file: stored before returning,
+ * written atomically, capped to the newest [maxEntries]. A damaged file is moved aside and a
+ * fresh one started, so one bad write never blocks every later record.
+ */
+internal class JsonRecordFile(private val file: File, private val maxEntries: Int = MAX_RECORDS) {
+    private val lock = Any()
+
+    fun append(record: JSONObject) = synchronized(lock) {
+        val records = readOrStartFresh()
+        records.put(record)
+        writeFileAtomically(file, newest(records, maxEntries).toString())
+    }
+
+    fun read(): String = synchronized(lock) {
+        readOrStartFresh().toString()
+    }
+
+    fun clear() = synchronized(lock) {
+        writeFileAtomically(file, "[]")
+    }
+
+    /** Lock held. */
+    private fun readOrStartFresh(): JSONArray {
+        if (!file.exists()) return JSONArray()
+        val text = try {
+            file.readText()
+        } catch (_: Exception) {
+            null
+        }
+        if (text != null && text.isBlank()) return JSONArray()
+        if (text != null) {
+            try {
+                return JSONArray(text)
+            } catch (_: JSONException) {
+                // Damaged: fall through.
+            }
+        }
+        moveAside()
+        return JSONArray()
+    }
+
+    private fun moveAside() {
+        val aside = File(file.parentFile, "${file.name}.bad-${System.currentTimeMillis()}")
+        if (!file.renameTo(aside)) file.delete()
+    }
+
+    companion object {
+        /** Keeps the list readable in one binder call. */
+        const val MAX_RECORDS = 2000
+
+        internal fun newest(records: JSONArray, max: Int): JSONArray {
+            if (records.length() <= max) return records
+            val trimmed = JSONArray()
+            for (i in records.length() - max until records.length()) trimmed.put(records.get(i))
+            return trimmed
+        }
     }
 }

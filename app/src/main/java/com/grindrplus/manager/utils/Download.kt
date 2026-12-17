@@ -21,12 +21,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
+import java.net.Socket
 import java.security.KeyStore
 import java.security.SecureRandom
+import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
+import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509ExtendedTrustManager
 import javax.net.ssl.X509TrustManager
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -204,6 +209,17 @@ suspend fun download(
     }
 }
 
+/**
+ * Hosts allowed to use the bundled extra certificate (`res/raw/cert.crt`). Every other host
+ * must pass the phone's normal certificate checks. Host names are always checked.
+ *
+ * Downloads are not checked against a known checksum: the manifest does not publish one.
+ */
+internal val EXTRA_CA_HOSTS = setOf("api.estopia.net")
+
+internal fun extraCaAllowedFor(host: String?): Boolean =
+    host != null && host.trimEnd('.').lowercase() in EXTRA_CA_HOSTS
+
 fun getCustomTrustedOkHttpClient(context: Context): OkHttpClient {
     // Load the default trust manager
     val defaultTrustManager =
@@ -228,24 +244,68 @@ fun getCustomTrustedOkHttpClient(context: Context): OkHttpClient {
             init(keyStore)
         }.trustManagers[0] as X509TrustManager
 
-    // Combine both trust managers
+    val defaultExtended = defaultTrustManager as? X509ExtendedTrustManager
+
+    // The phone's own checks first; the extra certificate only for EXTRA_CA_HOSTS.
+    // Android passes the socket (and so the host name) to these hostname-aware methods.
     val combinedTrustManager = @SuppressLint("CustomX509TrustManager")
-    object : X509TrustManager {
-        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
+    object : X509ExtendedTrustManager() {
+        private fun checkServer(
+            chain: Array<X509Certificate>,
+            authType: String,
+            host: String?,
+            platformCheck: () -> Unit,
+        ) {
             try {
-                defaultTrustManager.checkClientTrusted(chain, authType)
-            } catch (_: Exception) {
-                customTrustManager.checkClientTrusted(chain, authType)
+                platformCheck()
+            } catch (e: CertificateException) {
+                if (!extraCaAllowedFor(host)) throw e
+                customTrustManager.checkServerTrusted(chain, authType)
             }
         }
 
         override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
-            try {
-                defaultTrustManager.checkServerTrusted(chain, authType)
-            } catch (_: Exception) {
-                customTrustManager.checkServerTrusted(chain, authType)
+            // No host name available here, so the extra certificate is not allowed.
+            defaultTrustManager.checkServerTrusted(chain, authType)
+        }
+
+        override fun checkServerTrusted(
+            chain: Array<X509Certificate>,
+            authType: String,
+            socket: Socket?
+        ) {
+            val host = (socket as? SSLSocket)?.handshakeSession?.peerHost
+            checkServer(chain, authType, host) {
+                if (defaultExtended != null) defaultExtended.checkServerTrusted(chain, authType, socket)
+                else defaultTrustManager.checkServerTrusted(chain, authType)
             }
         }
+
+        override fun checkServerTrusted(
+            chain: Array<X509Certificate>,
+            authType: String,
+            engine: SSLEngine?
+        ) {
+            checkServer(chain, authType, engine?.peerHost) {
+                if (defaultExtended != null) defaultExtended.checkServerTrusted(chain, authType, engine)
+                else defaultTrustManager.checkServerTrusted(chain, authType)
+            }
+        }
+
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) =
+            defaultTrustManager.checkClientTrusted(chain, authType)
+
+        override fun checkClientTrusted(
+            chain: Array<X509Certificate>,
+            authType: String,
+            socket: Socket?
+        ) = defaultTrustManager.checkClientTrusted(chain, authType)
+
+        override fun checkClientTrusted(
+            chain: Array<X509Certificate>,
+            authType: String,
+            engine: SSLEngine?
+        ) = defaultTrustManager.checkClientTrusted(chain, authType)
 
         override fun getAcceptedIssuers(): Array<X509Certificate> =
             defaultTrustManager.acceptedIssuers + customTrustManager.acceptedIssuers
@@ -255,8 +315,8 @@ fun getCustomTrustedOkHttpClient(context: Context): OkHttpClient {
         init(null, arrayOf(combinedTrustManager), SecureRandom())
     }
 
+    // OkHttp's normal host name check stays on for every host.
     return OkHttpClient.Builder()
         .sslSocketFactory(sslContext.socketFactory, combinedTrustManager)
-        .hostnameVerifier { _, _ -> true }
         .build()
 }

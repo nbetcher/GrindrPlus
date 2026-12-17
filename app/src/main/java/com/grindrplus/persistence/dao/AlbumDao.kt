@@ -86,6 +86,24 @@ interface AlbumDao {
     suspend fun deleteAlbum(id: Long)
 
     /**
+     * Deletes all saved content rows of an album (done explicitly: the foreign key's
+     * cascade only runs when foreign keys are turned on for the connection).
+     */
+    @Query("DELETE FROM AlbumContentEntity WHERE albumId = :albumId")
+    suspend fun deleteAlbumContent(albumId: Long)
+
+    /** Deletes an album's content rows that are not in [keepIds]. */
+    @Query("DELETE FROM AlbumContentEntity WHERE albumId = :albumId AND id NOT IN (:keepIds)")
+    suspend fun deleteAlbumContentExcept(albumId: Long, keepIds: List<Long>)
+
+    /** Deletes an album and all its content rows in one go. */
+    @Transaction
+    suspend fun deleteAlbumWithContent(id: Long) {
+        deleteAlbumContent(id)
+        deleteAlbum(id)
+    }
+
+    /**
      * Checks if an album exists
      * @param id The album ID to check
      * @return True if the album exists, false otherwise

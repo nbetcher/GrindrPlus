@@ -78,7 +78,7 @@ class LocationSpoofer : Hook(
             if (gpsLatitude != null)
                 gpsLocationLatitude = gpsLatitude;
 
-            (Config.get("forced_coordinates", Config.get("current_location", "")) as String).takeIf {
+            SpoofedCoordinates.active().takeIf {
                 it.isNotEmpty()
             }?.split(",")?.firstOrNull()
                 ?.toDoubleOrNull()?.let {
@@ -91,7 +91,7 @@ class LocationSpoofer : Hook(
             if (gpsLongitude != null)
                 gpsLocationLongitude = gpsLongitude;
 
-            (Config.get("forced_coordinates", Config.get("current_location", "")) as String).takeIf {
+            SpoofedCoordinates.active().takeIf {
                 it.isNotEmpty()
             }?.split(",")?.lastOrNull()
                 ?.toDoubleOrNull()?.let {
@@ -480,8 +480,7 @@ class LocationSpoofer : Hook(
                 bottomMargin = 16
             }
             setOnClickListener {
-                val spoofedCoords = (Config.get("forced_coordinates",
-                    Config.get("current_location", "")) as String)
+                val spoofedCoords = SpoofedCoordinates.active()
                     .takeIf { it.isNotEmpty() }
                     ?.split(",")
 
@@ -543,6 +542,14 @@ class LocationSpoofer : Hook(
 
             if (lat == null || lon == null) {
                 GrindrPlus.showToast(Toast.LENGTH_SHORT, "All coordinates are required!")
+                return false
+            }
+
+            if (!SpoofedCoordinates.isValid(lat, lon)) {
+                GrindrPlus.showToast(
+                    Toast.LENGTH_LONG,
+                    "Latitude must be between -90 and 90, longitude between -180 and 180"
+                )
                 return false
             }
 
@@ -708,4 +715,21 @@ class LocationSpoofer : Hook(
     private suspend fun deleteLocation(name: String) = withContext(Dispatchers.IO) {
         GrindrPlus.database.teleportLocationDao().deleteLocation(name)
     }
+}
+
+/** The location the spoofer sends, and checks for coordinates the user types in. */
+internal object SpoofedCoordinates {
+    /** `"lat,lon"` to send instead of the real location, or "" for none. */
+    fun active(): String = pick(
+        Config.get("forced_coordinates", "") as? String,
+        Config.get("current_location", "") as? String,
+    )
+
+    /** Forced coordinates win, but an empty (cleared) value counts as not set. */
+    fun pick(forced: String?, current: String?): String =
+        forced?.trim().orEmpty().ifEmpty { current?.trim().orEmpty() }
+
+    fun isValid(latitude: Double, longitude: Double): Boolean =
+        latitude.isFinite() && longitude.isFinite() &&
+            latitude in -90.0..90.0 && longitude in -180.0..180.0
 }

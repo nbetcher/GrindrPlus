@@ -28,7 +28,9 @@ class ProfileDetails : Hook(
 	"Profile details",
 	"Add extra fields and details to profiles"
 ) {
-    private var boostedProfilesList = emptyList<String>()
+    /** Boosting profiles of the latest grid read. Replaced whole on each read, so it never grows. */
+    @Volatile
+    private var boostedProfiles: Set<String> = emptySet()
     private val blockedProfilesObserver = "ze0.n" // search for 'Intrinsics.checkNotNullParameter(dataList, "dataList");' - typically the last match
     private val profileViewHolder = "vb0.m0\$c" // search for 'Intrinsics.checkNotNullParameter(individualUnblockActivityViewModel, "individualUnblockActivityViewModel");'
 
@@ -43,13 +45,11 @@ class ProfileDetails : Hook(
     @SuppressLint("DefaultLocale")
     override fun init() {
         findClass(serverDrivenCascadeCachedState).hook("getItems", HookStage.AFTER) { param ->
-            (param.getResult() as List<*>)
+            val items = param.getResult() as? List<*> ?: return@hook
+            boostedProfiles = items
                 .filter { (it?.javaClass?.name ?: "") == serverDrivenCascadeCachedProfile }
-                .forEach {
-                    if (getObjectField(it, "isBoosting") as Boolean) {
-                        boostedProfilesList += callMethod(it, "getProfileId") as String
-                    }
-                }
+                .filter { getObjectField(it, "isBoosting") as? Boolean == true }
+                .mapNotNullTo(HashSet()) { callMethod(it, "getProfileId") as? String }
         }
 
         findClass(blockedProfilesObserver).hook("onChanged", HookStage.AFTER) { param ->
@@ -89,7 +89,7 @@ class ProfileDetails : Hook(
             val distance = callMethod(param.arg(0), "getDistance") ?: "Unknown (hidden)"
             setObjectField(param.arg(0), "distance", distance)
 
-            if (profileId in boostedProfilesList) {
+            if (profileId in boostedProfiles) {
                 val lastSeen = callMethod(param.arg(0), "getLastSeenText")
                 setObjectField(param.arg(0), "lastSeenText", "$lastSeen (Boosting)")
             }

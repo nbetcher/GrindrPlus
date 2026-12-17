@@ -85,8 +85,7 @@ class TaskRunViewModel : ViewModel() {
                 val diffMs = sortedRuns[i].timestamp - sortedRuns[i - 1].timestamp
                 if (diffMs <= 0) continue
                 
-                val ratio = if (diffMs <= expectedIntervalMs + 10_000) 1.0 else (expectedIntervalMs.toDouble() / diffMs.toDouble())
-                totalRatio += ratio.coerceIn(0.0, 1.0)
+                totalRatio += runGapScore(diffMs, expectedIntervalMs)
                 count++
             }
             
@@ -145,7 +144,9 @@ class TaskRunViewModel : ViewModel() {
     }
 
     fun exportRunsJson(): String {
-        val runsToExport = _filteredEvents.value.ifEmpty { _events.value }
+        // With a filter set, export what it matches, even if that is nothing.
+        val filterActive = _filters.value.copy(isActive = false) != TaskLogFilters()
+        val runsToExport = if (filterActive) _filteredEvents.value else _events.value
         val jsonArray = JSONArray()
 
         runsToExport.forEach { run ->
@@ -167,6 +168,18 @@ class TaskRunViewModel : ViewModel() {
         val filename = "task_runs_$timestamp.json"
         FileOperationHandler.exportFile(filename, jsonContent)
     }
+}
+
+/**
+ * Score for one gap between two runs: 1.0 when on time, lower when late.
+ * Tasks wait a random 1.0 to 1.3 times their interval on purpose, so a gap up to
+ * 1.3 times the interval (plus 10 s for the run itself) counts as on time.
+ */
+internal fun runGapScore(diffMs: Long, expectedIntervalMs: Long): Double {
+    if (diffMs <= 0 || expectedIntervalMs <= 0) return 1.0
+    val onTimeLimitMs = expectedIntervalMs * 13 / 10 + 10_000
+    val ratio = if (diffMs <= onTimeLimitMs) 1.0 else onTimeLimitMs.toDouble() / diffMs.toDouble()
+    return ratio.coerceIn(0.0, 1.0)
 }
 
 private fun List<TaskRunEvent>.applyTimeFilter(timeRange: FilterTimeRange): List<TaskRunEvent> {

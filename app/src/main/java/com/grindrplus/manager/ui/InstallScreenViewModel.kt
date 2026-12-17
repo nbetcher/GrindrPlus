@@ -95,9 +95,28 @@ class InstallScreenViewModel : ViewModel() {
                     )
                 }
             }
-            result.sortedByDescending { it.modVer }
+            result.sortedWith { a, b -> compareVersionNames(b.modVer, a.modVer) }
         } catch (e: JSONException) {
             throw IOException("Invalid data format: ${e.localizedMessage}")
         }
     }
 }
+
+/**
+ * Compares version names like "v5.0.10-26.0.1" by their numbers, part by part, so 5.0.10
+ * is newer than 5.0.9. Names with the same numbers fall back to text order.
+ */
+internal fun compareVersionNames(a: String, b: String): Int {
+    val partsA = versionNumbers(a)
+    val partsB = versionNumbers(b)
+    for (i in 0 until maxOf(partsA.size, partsB.size)) {
+        val x = partsA.getOrNull(i) ?: return -1
+        val y = partsB.getOrNull(i) ?: return 1
+        val cmp = x.compareTo(y)
+        if (cmp != 0) return cmp
+    }
+    return a.compareTo(b)
+}
+
+private fun versionNumbers(name: String): List<java.math.BigInteger> =
+    Regex("\\d+").findAll(name).map { it.value.toBigInteger() }.toList()

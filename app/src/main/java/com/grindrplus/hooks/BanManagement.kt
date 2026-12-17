@@ -49,11 +49,11 @@ class BanManagement : Hook(
         ) { originalHandler, proxy, method, args ->
             val result = originalHandler.invoke(proxy, method, args)
 
-            val isLogin = args.size > 1 && args[1] != null &&
-                    args[1]!!::class.java.name.contains("LoginEmailRequest")
-            when {
-                isLogin -> {
-                    withSuspendResult(args, result) { args, result ->
+            try {
+                val isLogin = args.size > 1 && args[1] != null &&
+                        args[1]!!::class.java.name.contains("LoginEmailRequest")
+                if (isLogin && result != null) {
+                    withSuspendResult(args, result) { _, result ->
                         try {
                             handleLoginResult(result)
                         } catch (_: Throwable) {
@@ -63,6 +63,9 @@ class BanManagement : Hook(
                         return@withSuspendResult result
                     }
                 }
+            } catch (t: Throwable) {
+                // Never let the mod's extra work break Grindr's login call.
+                loge("Error watching login result: ${t.message}")
             }
 
             result

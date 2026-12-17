@@ -56,12 +56,16 @@ import com.grindrplus.BuildConfig
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.manager.utils.FileOperationHandler
+import com.grindrplus.manager.ui.components.UploadLogsDialog
 import com.grindrplus.manager.utils.uploadAndShare
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.FileSystems
+import java.util.concurrent.TimeUnit
 
 enum class LogType {
     INFO, WARNING, ERROR, DEBUG, VERBOSE, SUCCESS
@@ -83,6 +87,7 @@ fun DebugLogsScreen(
     val scope = rememberCoroutineScope()
     var showExportDialog by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
+    var showUploadConfirm by remember { mutableStateOf(false) }
 
     var debugModeEnabled by remember {
         mutableStateOf(Config.get("debug_mode", false) as Boolean)
@@ -113,26 +118,31 @@ fun DebugLogsScreen(
                         )
                     }
 
-                logs = parseLogs(log.readLines())
+                logs = if (log.exists()) parseLogs(log.readLines()) else emptyList()
 
                 val watchService = FileSystems.getDefault().newWatchService()
+                try {
+                    log.toPath().parent.register(
+                        watchService,
+                        java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY,
+                        java.nio.file.StandardWatchEventKinds.ENTRY_CREATE
+                    )
 
-                log.toPath().parent.register(
-                    watchService,
-                    java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY
-                )
+                    // Poll with a timeout so the loop ends when the screen goes away.
+                    while (isActive) {
+                        val key = watchService.poll(1, TimeUnit.SECONDS) ?: continue
 
-                while (true) {
-                    val key = watchService.take()
-
-                    for (event in key.pollEvents()) {
-                        if (event.context() == log.name) {
-                            val newLog = log.readLines()
-                            logs = parseLogs(newLog)
+                        for (event in key.pollEvents()) {
+                            if (event.context()?.toString() == log.name) {
+                                val newLog = if (log.exists()) log.readLines() else emptyList()
+                                logs = parseLogs(newLog)
+                            }
                         }
-                    }
 
-                    key.reset()
+                        if (!key.reset()) break
+                    }
+                } finally {
+                    watchService.close()
                 }
             }
         }
@@ -161,21 +171,30 @@ fun DebugLogsScreen(
             },
             onUrlExport = {
                 showExportDialog = false
+                showUploadConfirm = true
+            }
+        )
+    }
 
-                scope.launch(Dispatchers.IO) {
+    if (showUploadConfirm) {
+        UploadLogsDialog(
+            onDismiss = { showUploadConfirm = false },
+            onConfirm = {
+                showUploadConfirm = false
+
+                scope.launch {
+                    // Don't wait for the snackbar to go away before uploading.
+                    launch { snackbarHostState.showSnackbar("Generating URL... This may take a while.") }
                     try {
-                        withContext(Dispatchers.Main) {
-                            snackbarHostState.showSnackbar("Generating URL... This may take a while.")
+                        val logContent = withContext(Dispatchers.IO) {
+                            File(context.getExternalFilesDir(null), "grindrplus.log").readText()
                         }
-
-                        val log = File(context.getExternalFilesDir(null), "grindrplus.log")
-                        val logContent = log.readText()
 
                         uploadAndShare(logContent, context)
-                    } catch (e: Exception) {
-                        withContext(Dispatchers.Main) {
-                            snackbarHostState.showSnackbar("Error: ${e.message ?: "Unknown error"}")
-                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        snackbarHostState.showSnackbar("Error: ${e.message ?: "Unknown error"}")
                     }
                 }
             }

@@ -15,6 +15,7 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
 import com.grindrplus.core.FeatureDefinitions
+import com.grindrplus.core.SettingsSource
 import com.grindrplus.manager.DATA_URL
 import com.grindrplus.manager.fetchRemoteSpoof
 import com.grindrplus.manager.settings.SettingsUtils.testMapsApiKey
@@ -165,8 +166,10 @@ class SettingsViewModel(
                                 "Overwritten by the server while auto-update is on.",
                         value = Config.get("spoofed_version_name", "26.9.1") as String,
                         onValueChange = {
-                            viewModelScope.launch { Config.put("spoofed_version_name", it) }
-                        }
+                            val trimmed = it.trim()
+                            viewModelScope.launch { Config.put("spoofed_version_name", trimmed) }
+                        },
+                        validator = ::validateSpoofedVersionName
                     ),
                     TextSetting(
                         id = "spoofed_version_code",
@@ -184,9 +187,15 @@ class SettingsViewModel(
                         onClick = {
                             viewModelScope.launch {
                                 Toast.makeText(context, "Fetching latest spoofed version…", Toast.LENGTH_SHORT).show()
-                                fetchRemoteSpoof(context, force = true)
+                                val outcome = fetchRemoteSpoof(context, force = true)
+
+                                val message = spoofFetchMessage(
+                                    outcome = outcome,
+                                    live = Config.source == SettingsSource.LIVE,
+                                    nameAfter = Config.get("spoofed_version_name", "").toString(),
+                                )
                                 loadSettings()
-                                Toast.makeText(context, "Spoofed version refreshed", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                             }
                         }
                     ),
@@ -210,28 +219,20 @@ class SettingsViewModel(
                     TextSetting(
                         id = "date_format",
                         title = "Date Format",
-                        description = "Format for displaying dates in the app (default: MM/dd/yyyy)",
-                        value = Config.get("date_format", "MM/dd/yyyy") as String,
+                        description = "Format for displaying dates in the app (default: $DEFAULT_DATE_FORMAT)",
+                        value = Config.get("date_format", DEFAULT_DATE_FORMAT) as String,
                         onValueChange = {
                             viewModelScope.launch { Config.put("date_format", it) }
                         },
-                        validator = { input ->
-                            when {
-                                input.isBlank() -> "Date format cannot be empty"
-                                !input.contains("MM") && !input.contains("M") -> "Format must include month (M or MM)"
-                                !input.contains("dd") && !input.contains("d") -> "Format must include day (d or dd)"
-                                !input.contains("yyyy") && !input.contains("yy") -> "Format must include year (yy or yyyy)"
-                                else -> null
-                            }
-                        }
+                        validator = ::validateDateFormat
                     ),
                     TextSetting(
                         id = "online_indicator",
                         title = "Online indicator duration (mins)",
-                        description = "Control when the green dot disappears after inactivity",
-                        value = (Config.get("online_indicator", 5) as Number).toString(),
+                        description = "Control when the green dot disappears after inactivity (default: $DEFAULT_ONLINE_INDICATOR_MINS)",
+                        value = (Config.get("online_indicator", DEFAULT_ONLINE_INDICATOR_MINS) as Number).toString(),
                         onValueChange = {
-                            val value = it.toIntOrNull() ?: 5
+                            val value = it.toIntOrNull() ?: DEFAULT_ONLINE_INDICATOR_MINS
                             viewModelScope.launch { Config.put("online_indicator", value) }
                         },
                         keyboardType = KeyboardType.Number,

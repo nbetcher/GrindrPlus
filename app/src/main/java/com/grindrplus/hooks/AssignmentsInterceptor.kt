@@ -12,9 +12,15 @@ import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
 import com.grindrplus.utils.hookConstructor
+import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.XposedHelpers.callMethod
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
+import java.lang.reflect.InvocationHandler
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Method
+import java.lang.reflect.Proxy
 
 class AssignmentsInterceptor : Hook(
     "Assignments interceptor",
@@ -30,30 +36,69 @@ class AssignmentsInterceptor : Hook(
         hookWebSocket403()
     }
 
+    /**
+     * The handler behind our interceptor proxy. A named class so a Builder that already
+     * carries our proxy (`client.newBuilder()` copies the interceptors) can be recognised.
+     */
+    private inner class ProxyHandler : InvocationHandler {
+        override fun invoke(proxy: Any?, method: Method, args: Array<out Any?>?): Any? =
+            when (method.name) {
+                "intercept" -> {
+                    val chain = args?.singleOrNull()
+                        ?: throw IOException("GrindrPlus interceptor called without a chain")
+                    interceptResponse(chain)
+                }
+                "equals" -> proxy === args?.getOrNull(0)
+                "hashCode" -> System.identityHashCode(proxy)
+                "toString" -> "GrindrPlusAssignmentsInterceptor"
+                else -> null
+            }
+    }
+
+    private fun isOurProxy(interceptor: Any?): Boolean =
+        interceptor != null &&
+            Proxy.isProxyClass(interceptor.javaClass) &&
+            Proxy.getInvocationHandler(interceptor) is ProxyHandler
+
     private fun injectHttpInterceptor() {
         findClass("okhttp3.OkHttpClient\$Builder")
             .hookConstructor(HookStage.AFTER) { param ->
                 try {
-                    val classLoader = param.thisObject().javaClass.classLoader!!
-                    val interceptorClass = classLoader.loadClass("okhttp3.Interceptor")
-                    val chainClass = classLoader.loadClass("okhttp3.Interceptor\$Chain")
-
-                    val proxy = java.lang.reflect.Proxy.newProxyInstance(
-                        classLoader,
-                        arrayOf(interceptorClass)
-                    ) { _, method, args ->
-                        if (method.name == "intercept" && args != null && args.size == 1) {
-                            interceptResponse(args[0])
-                        } else {
-                            null
+                    val builder = param.thisObject()
+                    @Suppress("UNCHECKED_CAST")
+                    val existing = try {
+                        callMethod(builder, "interceptors") as? MutableList<Any?>
+                    } catch (t: Throwable) {
+                        null
+                    }
+                    val ours = existing?.filter { isOurProxy(it) }.orEmpty()
+                    if (ours.isNotEmpty()) {
+                        // `Builder(client)` first runs `Builder()` (which our hook already gave a
+                        // proxy) and then copies the client's interceptors, ours included: keep one.
+                        if (ours.size > 1) {
+                            val keep = ours.first()
+                            try {
+                                existing?.removeAll { isOurProxy(it) && it !== keep }
+                            } catch (t: Throwable) {
+                                loge("Couldn't remove a duplicate interceptor: ${t.message}")
+                            }
                         }
+                        return@hookConstructor
                     }
 
-                    callMethod(param.thisObject(), "addInterceptor", proxy)
+                    val classLoader = builder.javaClass.classLoader!!
+                    val interceptorClass = classLoader.loadClass("okhttp3.Interceptor")
+                    val proxy = Proxy.newProxyInstance(
+                        classLoader,
+                        arrayOf(interceptorClass),
+                        ProxyHandler()
+                    )
+
+                    callMethod(builder, "addInterceptor", proxy)
                     logd("Injected assignments response interceptor via Proxy")
-                } catch (e: Exception) {
-                    loge("Failed to inject assignments interceptor: ${e.message}")
-                    Logger.writeRaw(e.stackTraceToString())
+                } catch (t: Throwable) {
+                    loge("Failed to inject assignments interceptor: ${t.message}")
+                    Logger.writeRaw(t.stackTraceToString())
                 }
             }
     }
@@ -105,65 +150,118 @@ class AssignmentsInterceptor : Hook(
     private fun isDumpMode(): Boolean =
         Config.get("dump_raw_assignments", false) as Boolean
 
+    /** Strips the reflection wrappers (`callMethod` wraps the target's exception in an `Error`). */
+    private fun unwrap(t: Throwable): Throwable {
+        var current = t
+        while (true) {
+            val cause = when (current) {
+                is XposedHelpers.InvocationTargetError -> current.cause
+                is InvocationTargetException -> current.targetException
+                else -> null
+            } ?: return current
+            if (cause === current) return current
+            current = cause
+        }
+    }
+
+    /**
+     * Grindr's own call to its server was accepted, so its login is good again: end a 401
+     * pause of the mod's server line early.
+     */
+    private fun noteGrindrAnswer(host: String?, code: Int) {
+        if (code !in 200..299) return
+        if (host == null || !(host == "grindr.mobi" || host.endsWith(".grindr.mobi"))) return
+        if (!GrindrPlus.isServerLineReady) return
+        val line = GrindrPlus.serverLine
+        if (line.isPausedForAuth) {
+            line.resume()
+            logi("Grindr's own call succeeded: mod server calls resumed")
+        }
+    }
+
+    /**
+     * Runs inside Grindr's OkHttp chain. Nothing may escape from here except an [IOException]
+     * (which OkHttp treats as a normal network failure): any other Throwable crashes Grindr's
+     * network thread.
+     */
     private fun interceptResponse(chainObj: Any): Any {
-        val request = callMethod(chainObj, "request")
-        val response = try {
-            callMethod(chainObj, "proceed", request)
-        } catch (e: de.robv.android.xposed.XposedHelpers.InvocationTargetError) {
-            throw e.cause ?: e
-        } catch (e: java.lang.reflect.InvocationTargetException) {
-            throw e.cause ?: e
+        val (request, response) = try {
+            val request: Any = callMethod(chainObj, "request")
+                ?: throw IOException("No request in chain")
+            val response: Any = callMethod(chainObj, "proceed", request)
+                ?: throw IOException("No response from chain")
+            request to response
+        } catch (t: Throwable) {
+            // Pass the real failure on, exactly as if we weren't in the chain.
+            throw unwrap(t)
         }
 
-        val url = callMethod(request, "url")
-        val path = callMethod(url, "encodedPath") as String
-        val dumpMode = isDumpMode()
+        // Set once the body has been (or is being) read: from then on the original response
+        // can't be returned, because its body is consumed.
+        var bodyTouched = false
+        var path = "?"
+        try {
+            val url = callMethod(request, "url")
+            path = callMethod(url, "encodedPath") as? String ?: return response
+            val host = callMethod(url, "host") as? String
+            val code = callMethod(response, "code") as? Int ?: return response
 
-        val isCascadePath = path.contains("/cascade")
-        if (isCascadePath) {
-            markAppSettledOnce()
-            return try {
-                val body = callMethod(response, "body") ?: return response as Any
-                val contentType = callMethod(body, "contentType")
-                val originalJson = callMethod(body, "string") as String
-                val modifiedJson = rewriteCascade(originalJson, path)
-                rebuildResponse(response, body, modifiedJson, contentType)
-            } catch (e: Exception) {
-                loge("Error intercepting cascade $path: ${e.message}")
-                response as Any
+            noteGrindrAnswer(host, code)
+
+            val dumpMode = isDumpMode()
+            val isCascadePath = path.contains("/cascade")
+            if (isCascadePath) markAppSettledOnce()
+
+            val isInterestingPath = when {
+                isCascadePath -> true
+                dumpMode -> path in dumpPaths || dumpKeywords.any { path.lowercase().contains(it) }
+                else -> path in assignmentPaths
             }
-        }
+            // Only successful answers with a body are rewritten.
+            if (!isInterestingPath || code !in 200..299) return response
 
-        val isInterestingPath = if (dumpMode) {
-            path in dumpPaths || dumpKeywords.any { path.lowercase().contains(it) }
-        } else {
-            path in assignmentPaths
-        }
-
-        if (!isInterestingPath) {
-            return response as Any
-        }
-
-        return try {
-            val body = callMethod(response, "body") ?: return response as Any
+            val body = callMethod(response, "body") ?: return response
+            val contentLength = callMethod(body, "contentLength") as? Long ?: -1L
+            if (contentLength == 0L) return response
             val contentType = callMethod(body, "contentType")
-            val originalJson = callMethod(body, "string") as String
 
-            if (dumpMode) {
-                logi("=== RAW DUMP: $path ===")
-                Logger.writeRaw("--- RAW_DUMP_START $path ---")
-                Logger.writeRaw(originalJson)
-                Logger.writeRaw("--- RAW_DUMP_END $path ---")
+            bodyTouched = true
+            val originalJson = callMethod(body, "string") as? String ?: ""
 
-                return rebuildResponse(response, body, originalJson, contentType)
+            val newJson = if (originalJson.isEmpty()) {
+                originalJson
+            } else {
+                try {
+                    when {
+                        isCascadePath -> rewriteCascade(originalJson, path)
+                        dumpMode -> {
+                            logi("=== RAW DUMP: $path ===")
+                            Logger.writeRaw("--- RAW_DUMP_START $path ---")
+                            Logger.writeRaw(originalJson)
+                            Logger.writeRaw("--- RAW_DUMP_END $path ---")
+                            originalJson
+                        }
+                        else -> modifyAssignments(originalJson, path)
+                    }
+                } catch (t: Throwable) {
+                    loge("Error rewriting $path: ${t.message}")
+                    originalJson
+                }
             }
 
-            val modifiedJson = modifyAssignments(originalJson, path)
-            rebuildResponse(response, body, modifiedJson, contentType)
-        } catch (e: Exception) {
-            loge("Error intercepting $path: ${e.message}")
-            Logger.writeRaw(e.stackTraceToString())
-            response as Any
+            // Always rebuild from the text that was read, changed or not.
+            return rebuildResponse(response, body, newJson, contentType)
+        } catch (t: Throwable) {
+            val cause = unwrap(t)
+            if (!bodyTouched) {
+                loge("Error intercepting $path: ${cause.message}")
+                return response
+            }
+            // The body is (partly) consumed: fail the call the way OkHttp expects.
+            if (cause is IOException) throw cause
+            loge("Error intercepting $path after reading the body: ${cause.message}")
+            Logger.writeRaw(cause.stackTraceToString())
+            throw IOException("GrindrPlus failed to rebuild the response for $path", cause)
         }
     }
 

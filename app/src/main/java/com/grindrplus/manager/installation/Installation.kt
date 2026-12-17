@@ -2,6 +2,7 @@ package com.grindrplus.manager.installation
 
 import android.content.Context
 import android.widget.Toast
+import com.grindrplus.manager.installation.steps.ApplyMapsApiKeyStep
 import com.grindrplus.manager.installation.steps.CheckStorageSpaceStep
 import com.grindrplus.manager.installation.steps.CloneGrindrStep
 import com.grindrplus.manager.installation.steps.DownloadStep
@@ -37,17 +38,22 @@ class Installation(
     private val bundleFile = File(folder, "grindr-$version.zip")
 
     private val installStep = InstallApkStep(outputDir)
-    private val patchApkStep = PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore, mapsApiKey)
     private val commonSteps = listOf(
         // Order matters
-        CheckStorageSpaceStep(folder),
+        CheckStorageSpaceStep(folder, bundleFile),
         DownloadStep(bundleFile, grindrUrl, "Grindr bundle"),
         DownloadStep(modFile, modUrl, "mod"),
+        // Again, now that the bundle's size is known.
+        CheckStorageSpaceStep(folder, bundleFile),
         ExtractBundleStep(bundleFile, unzipFolder),
     )
 
     suspend fun install(print: Print) = performOperation(
-        steps = commonSteps + listOf(patchApkStep, installStep),
+        steps = commonSteps + listOf(
+            ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
+            installStep
+        ),
         operationName = "install-$version",
         print = print,
     )
@@ -66,9 +72,11 @@ class Installation(
                 appName = appName,
                 debuggable = debuggable,
             ),
+            // The Maps key must go in before signing: without LSPatch nothing signs again.
+            ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             SignClonedGrindrApk(keyStoreUtils, unzipFolder),
             PatchApkStep(unzipFolder, outputDir, modFile,
-                keyStoreUtils.keyStore, mapsApiKey, embedLSpatch),
+                keyStoreUtils.keyStore, embedLSpatch),
             installStep
         ),
         operationName = "clone",
@@ -81,9 +89,10 @@ class Installation(
         print: Print
     ) = performOperation(
         steps = listOf(
-            CheckStorageSpaceStep(folder),
+            CheckStorageSpaceStep(folder, bundleFile),
             ExtractBundleStep(bundleFile, unzipFolder),
-            PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore, mapsApiKey),
+            ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
             InstallApkStep(outputDir)
         ),
         operationName = "custom_install",

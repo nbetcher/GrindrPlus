@@ -135,12 +135,31 @@ class BridgeClient(private val context: Context) {
 
         return try {
             service.config?.let { JSONObject(it) }
+        } catch (e: IllegalStateException) {
+            // The settings file is blank or damaged: "not loaded" (Reset or Import repairs it).
+            Logger.e("Settings file can't be used: ${e.message}", LogSource.BRIDGE)
+            null
         } catch (e: Exception) {
             Logger.e("Error getting config: ${e.message}", LogSource.BRIDGE)
             null
         }
     }
 
+    /** Sends settings changes ([com.grindrplus.core.ConfigPatch] format) to apply to the current file. */
+    fun applyConfigPatch(patch: JSONArray) {
+        val service = bridgeService ?: run {
+            Logger.w("Cannot change settings, service not bound", LogSource.BRIDGE)
+            return
+        }
+
+        try {
+            service.applyConfigPatch(patch.toString())
+        } catch (e: Exception) {
+            Logger.e("Error changing settings: ${e.message}", LogSource.BRIDGE)
+        }
+    }
+
+    /** Replaces ALL settings (Reset / Import). Ordinary changes use [applyConfigPatch]. */
     fun setConfig(config: JSONObject) {
         val service = bridgeService ?: run {
             Logger.w("Cannot set config, service not bound", LogSource.BRIDGE)

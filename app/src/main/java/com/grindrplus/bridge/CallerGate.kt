@@ -17,7 +17,9 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Decides who may talk to the manager's [BridgeService]: the manager itself, Grindr, and the
  * clones the manager made, and only when they are signed with the manager's own key (patched
- * installs and clones) or Grindr's official certificate (Play Store Grindr under LSPosed).
+ * installs and clones) or Grindr's official certificate (Play Store Grindr under LSPosed), or
+ * when this manager is their installer of record (its key may since have been lost; their
+ * certificate is then recorded as trusted).
  */
 object CallerGate {
     private const val TAG = "CallerGate"
@@ -28,16 +30,21 @@ object CallerGate {
 
     private val decisions = ConcurrentHashMap<Int, Decision>()
 
-    /** Pure rule. Certificate fingerprints are lowercase hex SHA-1 without colons. */
+    /**
+     * Pure rule. Certificate fingerprints are lowercase hex SHA-1 without colons.
+     * [installedByManager]: one of the caller's allowed packages was installed by this manager.
+     */
     fun isAllowed(
         isOwnUid: Boolean,
         callerPackages: List<String>,
         callerCertSha1s: Set<String>,
         allowedPackages: Set<String>,
-        trustedCertSha1s: Set<String>
+        trustedCertSha1s: Set<String>,
+        installedByManager: Boolean = false
     ): Boolean {
         if (isOwnUid) return true
         if (callerPackages.none { it in allowedPackages }) return false
+        if (installedByManager) return true
         return callerCertSha1s.any { it in trustedCertSha1s }
     }
 
@@ -86,20 +93,41 @@ object CallerGate {
             val certs = packages.flatMap { certSha1s(pm, it) }.toSet()
             val allowedPackages = setOf(Constants.GRINDR_PACKAGE_NAME) +
                     AppCloneUtils.getExistingClones(context)
+            val keyStore = KeyStoreUtils(context)
             val trusted = buildSet {
                 add(GRINDR_OFFICIAL_CERT_SHA1)
-                addAll(KeyStoreUtils(context).knownCertificateSha1s())
+                addAll(keyStore.knownCertificateSha1s())
+            }
+            val installedByManager = packages.any { pkg ->
+                pkg in allowedPackages && installerOf(pm, pkg) == context.packageName
             }
 
-            isAllowed(false, packages, certs, allowedPackages, trusted).also { allowed ->
+            isAllowed(false, packages, certs, allowedPackages, trusted, installedByManager).also { allowed ->
                 if (!allowed) {
                     Timber.tag(TAG).w("Refused caller uid=$uid packages=$packages")
+                } else if (installedByManager && certs.none { it in trusted }) {
+                    // This manager installed it: remember its key so it stays trusted.
+                    keyStore.recordCertificateSha1s(certs)
+                    Timber.tag(TAG).i("Trusted caller uid=$uid installed by this manager; recorded its certificate")
                 }
             }
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Could not check caller uid=$uid")
             false
         }
+    }
+
+    /** The installer of record of [packageName], or `null` when unknown. */
+    @Suppress("DEPRECATION")
+    private fun installerOf(pm: PackageManager, packageName: String): String? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val info = pm.getInstallSourceInfo(packageName)
+            info.installingPackageName ?: info.initiatingPackageName
+        } else {
+            pm.getInstallerPackageName(packageName)
+        }
+    } catch (_: Exception) {
+        null
     }
 
     @SuppressLint("PackageManagerGetSignatures")

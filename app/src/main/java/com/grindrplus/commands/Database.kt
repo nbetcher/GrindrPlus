@@ -59,7 +59,7 @@ class Database(
                     .create()
                     .show()
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             GrindrPlus.showToast(Toast.LENGTH_LONG, "Error: ${e.message}")
         }
     }
@@ -121,7 +121,7 @@ class Database(
                     .create()
                     .show()
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             GrindrPlus.showToast(Toast.LENGTH_LONG, "Error: ${e.message}")
         }
     }
@@ -171,7 +171,7 @@ class Database(
                     .create()
                     .show()
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             GrindrPlus.showToast(Toast.LENGTH_LONG, "Error: ${e.message}")
         }
     }

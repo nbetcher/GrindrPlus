@@ -10,11 +10,13 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.RemoteException
+import android.os.TransactionTooLargeException
 import com.grindrplus.BuildConfig
 import com.grindrplus.bridge.BridgeService
 import com.grindrplus.bridge.IBridgeService
 import com.grindrplus.bridge.IModuleCallback
 import com.grindrplus.bridge.bindServiceOffMainThread
+import com.grindrplus.core.ConfigPatch
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import timber.log.Timber
 import java.util.concurrent.CopyOnWriteArrayList
@@ -76,6 +79,8 @@ class ManagerLink(
     private var reconnectJob: Job? = null
     private var backoffMs = RECONNECT_START_MS
     private var generation = 0L
+    private var failedHead: OutboxMessage? = null
+    private var failedHeadCount = 0
 
     @Volatile private var service: IBridgeService? = null
     @Volatile private var connectedGeneration = 0L
@@ -87,6 +92,11 @@ class ManagerLink(
     private val drainRequested = AtomicBoolean(false)
     private val listeners = CopyOnWriteArrayList<Listener>()
     @Volatile private var taskRequestListener: ((String) -> Unit)? = null
+    @Volatile private var refusedListener: (() -> Unit)? = null
+
+    /** `true` once the manager has refused this app (its caller check failed); cleared on connect. */
+    @Volatile var isRefused = false
+        private set
 
     private val moduleCallback = object : IModuleCallback.Stub() {
         override fun runTask(taskId: String?) {
@@ -107,6 +117,8 @@ class ManagerLink(
         onWorker {
             if (started) return@onWorker
             started = true
+            // Read the saved outbox here, off Grindr's main thread, before anything is sent.
+            outbox.load()
             connect()
         }
     }
@@ -144,6 +156,11 @@ class ManagerLink(
         taskRequestListener = listener
     }
 
+    /** Called (off the main thread) each time the manager refuses this app. */
+    fun onRefused(listener: () -> Unit) {
+        refusedListener = listener
+    }
+
     /**
      * Live settings from the manager (also refreshing the saved copy), or the saved copy when
      * not connected. On the main thread this never makes a call: it answers with the settings
@@ -166,7 +183,13 @@ class ManagerLink(
             } catch (e: RemoteException) {
                 reportFailure(gen, "getConfig failed: ${e.message}")
             } catch (e: SecurityException) {
+                markRefused()
                 reportFailure(gen, "getConfig refused: ${e.message}")
+            } catch (e: IllegalStateException) {
+                // The manager can't read its own settings file: not loaded, not "empty".
+                Timber.tag(TAG).w("Manager settings not available: ${e.message}")
+                lastLiveSettings = null
+                return null
             } catch (e: Exception) {
                 Timber.tag(TAG).w("Manager settings unreadable: ${e.message}")
             }
@@ -181,9 +204,13 @@ class ManagerLink(
         }
     }
 
-    /** Queues the settings for the manager. Only the newest pending copy is sent. */
-    fun saveSettings(json: JSONObject) {
-        send(OutboxMessage.SettingsSave(json.toString(4)))
+    /**
+     * Queues settings changes for the manager ([com.grindrplus.core.ConfigPatch] format).
+     * Pending changes are merged; the manager applies them to its current file.
+     */
+    fun sendSettingsPatch(patch: JSONArray) {
+        if (patch.length() == 0) return
+        send(OutboxMessage.SettingsPatch(patch.toString()))
     }
 
     /** Queues [message] for the manager and returns immediately. */
@@ -325,12 +352,16 @@ class ManagerLink(
         val packageName = context.packageName
 
         try {
-            val text = svc.config
             try {
+                val text = svc.config
                 val json = JSONObject(text)
                 cache.write(json)
                 lastLiveSettings = text
-            } catch (e: Exception) {
+            } catch (e: IllegalStateException) {
+                // The manager's settings file is damaged: stay connected, but not on live settings.
+                lastLiveSettings = null
+                Timber.tag(TAG).w("Manager settings not available: ${e.message}")
+            } catch (e: org.json.JSONException) {
                 lastLiveSettings = null
                 Timber.tag(TAG).w("Manager settings unreadable: ${e.message}")
             }
@@ -346,6 +377,7 @@ class ManagerLink(
             linkLost(conn, "setup failed: ${e.message}")
             return
         } catch (e: SecurityException) {
+            markRefused()
             linkLost(conn, "manager refused this app: ${e.message}")
             return
         } catch (e: Exception) {
@@ -353,6 +385,7 @@ class ManagerLink(
             return
         }
 
+        isRefused = false
         generation++
         connectedGeneration = generation
         backoffMs = RECONNECT_START_MS
@@ -415,6 +448,15 @@ class ManagerLink(
         }
     }
 
+    private fun markRefused() {
+        isRefused = true
+        try {
+            refusedListener?.invoke()
+        } catch (e: Exception) {
+            Timber.tag(TAG).e("Refusal listener failed: ${e.message}")
+        }
+    }
+
     /** A call made outside the worker failed; drop the connection it was made on. */
     private fun reportFailure(gen: Long, reason: String) {
         onWorker {
@@ -443,11 +485,31 @@ class ManagerLink(
         outbox.drainTo { message ->
             try {
                 deliver(svc, message)
+                if (failedHead === message) clearHeadFailures()
+                true
+            } catch (e: TransactionTooLargeException) {
+                // Can never fit in one call: drop it rather than dropping the link.
+                Timber.tag(TAG).e("Dropping a ${message::class.java.simpleName} too large for the manager")
+                clearHeadFailures()
                 true
             } catch (e: RemoteException) {
-                failure = "send failed: ${e.message}"
-                false
+                if (failedHead === message) {
+                    failedHeadCount++
+                } else {
+                    failedHead = message
+                    failedHeadCount = 1
+                }
+                if (failedHeadCount >= MAX_HEAD_FAILURES) {
+                    // The same message failed every time: don't let it block everything behind it.
+                    Timber.tag(TAG).e("Dropping a ${message::class.java.simpleName} that failed $failedHeadCount times: ${e.message}")
+                    clearHeadFailures()
+                    true
+                } else {
+                    failure = "send failed: ${e.message}"
+                    false
+                }
             } catch (e: SecurityException) {
+                markRefused()
                 failure = "send refused: ${e.message}"
                 false
             } catch (e: Exception) {
@@ -460,14 +522,21 @@ class ManagerLink(
         failure?.let { linkLost(conn, it) }
     }
 
+    private fun clearHeadFailures() {
+        failedHead = null
+        failedHeadCount = 0
+    }
+
     private fun deliver(svc: IBridgeService, message: OutboxMessage) {
         when (message) {
-            is OutboxMessage.BlockEvent -> svc.logBlockEvent(
-                message.profileId, message.displayName, message.isBlock, message.packageName
+            is OutboxMessage.BlockEvent -> svc.logBlockEventAt(
+                message.profileId, message.displayName, message.isBlock, message.packageName,
+                message.occurredAt
             )
 
-            is OutboxMessage.TaskRun -> svc.logTaskRun(
-                message.taskId, message.success, message.error, message.durationMs
+            is OutboxMessage.TaskRun -> svc.logTaskRunAt(
+                message.taskId, message.success, message.error, message.durationMs,
+                message.occurredAt
             )
 
             is OutboxMessage.Notification -> if (message.actionLabels.isEmpty()) {
@@ -487,13 +556,19 @@ class ManagerLink(
 
             is OutboxMessage.ForcedLocationDelete -> svc.deleteForcedLocation(message.packageName)
 
-            is OutboxMessage.SettingsSave -> {
-                svc.setConfig(message.json)
-                lastLiveSettings = message.json
+            is OutboxMessage.SettingsPatch -> {
+                svc.applyConfigPatch(message.patch)
+                // Keep the last live copy and the saved copy in step with what the manager now has.
                 try {
-                    cache.write(JSONObject(message.json))
+                    val live = lastLiveSettings?.let { JSONObject(it) } ?: cache.read()
+                    if (live != null) {
+                        ConfigPatch.apply(live, JSONArray(message.patch))
+                        val text = live.toString()
+                        if (lastLiveSettings != null) lastLiveSettings = text
+                        cache.write(live)
+                    }
                 } catch (_: Exception) {
-                    // The manager has it; the saved copy catches up on the next save.
+                    // The manager has it; the saved copy catches up on the next connect.
                 }
             }
 
@@ -530,5 +605,7 @@ class ManagerLink(
         const val BIND_TIMEOUT_MS = 5000L
         const val RECONNECT_START_MS = 2000L
         const val RECONNECT_MAX_MS = 60000L
+        /** A message that fails this many times in a row is dropped instead of blocking the rest. */
+        const val MAX_HEAD_FAILURES = 3
     }
 }

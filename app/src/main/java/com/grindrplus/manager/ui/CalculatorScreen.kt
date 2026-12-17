@@ -232,8 +232,7 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
                                 "÷" -> if (secondNumber != 0.0) firstNumber!! / secondNumber else Double.POSITIVE_INFINITY
                                 else -> secondNumber
                             }
-                            display = if (result % 1 == 0.0) result.toInt()
-                                .toString() else result.toString()
+                            display = formatCalculatorResult(result)
                             operation = null
                             firstNumber = null
                             newNumber = true

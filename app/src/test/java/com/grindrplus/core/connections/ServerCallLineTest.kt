@@ -9,7 +9,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -175,27 +175,108 @@ class ServerCallLineTest {
     }
 
     @Test
-    fun line_401StopsUntilResume() = runTest {
+    fun line_401PausesThenProbes() = runTest {
         val line = newLine()
+        var firstEnd = -1L
 
         val first = async {
             line.call(CallPriority.USER) {
                 delay(1_000)
+                firstEnd = currentTime
                 CallOutcome<String>(401, null)
             }
         }
         advanceTimeBy(100)
-        val pending = async {
-            line.call(CallPriority.USER) { CallOutcome(200, "pending") }
+        var queuedBackgroundRan = false
+        val queuedBackground = async {
+            line.call(CallPriority.BACKGROUND) {
+                queuedBackgroundRan = true
+                CallOutcome(200, "background")
+            }
+        }
+        var userStart = -1L
+        val queuedUser = async {
+            line.call(CallPriority.USER) {
+                userStart = currentTime
+                CallOutcome(200, "user")
+            }
         }
 
         first.await()
-        assertNull(pending.await())
-        assertNull(line.call(CallPriority.USER) { CallOutcome(200, "new") })
+        // Queued background calls are dropped, queued user calls wait.
+        assertNull(queuedBackground.await())
+        assertTrue(!queuedBackgroundRan)
+        assertTrue(line.isPausedForAuth)
+        assertFalse(line.isAccepting)
+        // New background calls are refused during the pause.
+        assertNull(line.call(CallPriority.BACKGROUND) { CallOutcome(200, "new") })
 
+        // After the pause (about 60 s) the waiting user call goes out as the probe.
+        assertEquals("user", queuedUser.await())
+        val waited = userStart - firstEnd
+        assertTrue("probe after $waited ms", waited in 48_000..78_000)
+        assertFalse(line.isPausedForAuth)
+        assertTrue(line.isAccepting)
+    }
+
+    @Test
+    fun line_401PauseDoublesUntilAnswered() = runTest {
+        val line = newLine()
+        line.call(CallPriority.USER) { CallOutcome<String>(401, null) }
+        val firstEnd = currentTime
+
+        var secondStart = -1L
+        line.call(CallPriority.USER) {
+            secondStart = currentTime
+            CallOutcome<String>(401, null)
+        }
+        val secondEnd = currentTime
+
+        var thirdStart = -1L
+        line.call(CallPriority.USER) {
+            thirdStart = currentTime
+            CallOutcome(200, "ok")
+        }
+
+        assertTrue("first pause ${secondStart - firstEnd}", secondStart - firstEnd in 48_000..78_000)
+        assertTrue("second pause ${thirdStart - secondEnd}", thirdStart - secondEnd in 96_000..156_000)
+        assertTrue(line.isAccepting)
+    }
+
+    @Test
+    fun line_resumeEndsPauseAtOnce() = runTest {
+        val line = newLine()
+        line.call(CallPriority.USER) { CallOutcome<String>(401, null) }
+        val pausedAt = currentTime
+
+        var start = -1L
+        val waiting = async {
+            line.call(CallPriority.USER) {
+                start = currentTime
+                CallOutcome(200, "resumed")
+            }
+        }
+        advanceTimeBy(5_000)
         line.resume()
-        val afterResume = line.call(CallPriority.USER) { CallOutcome(200, "resumed") }
-        assertNotNull(afterResume)
-        assertEquals("resumed", afterResume)
+
+        assertEquals("resumed", waiting.await())
+        assertTrue("ran ${start - pausedAt} ms after 401", start - pausedAt in 5_000..6_000)
+        assertTrue(line.isAccepting)
+    }
+
+    @Test
+    fun line_thrownRequestIsPlainFailure() = runTest {
+        val line = newLine()
+        assertNull(line.call<String>(CallPriority.USER) { throw java.io.IOException("offline") })
+        val failedAt = currentTime
+        assertTrue(line.isAccepting)
+
+        var nextStart = -1L
+        assertEquals("next", line.call(CallPriority.BACKGROUND) {
+            nextStart = currentTime
+            CallOutcome(200, "next")
+        })
+        // Normal spacing, no back-off.
+        assertTrue("gap ${nextStart - failedAt}", nextStart - failedAt in 2_000..3_250)
     }
 }

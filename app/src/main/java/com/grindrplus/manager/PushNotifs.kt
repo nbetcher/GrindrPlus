@@ -33,6 +33,16 @@ val tgMessages = MutableStateFlow<List<GPlusMessage>>(listOf())
 private val fetchMutex = Mutex()
 private val spoofFetchMutex = Mutex()
 
+private val SPOOFED_VERSION_NAME = Regex("""^\d+(\.\d+)*$""")
+
+/** A remote spoofed version name is used only when it is plain dotted numbers ("26.24.0"). */
+internal fun isValidSpoofedVersionName(name: String?): Boolean =
+    name != null && SPOOFED_VERSION_NAME.matches(name.trim())
+
+/** Orders news by message id as a number (text order puts "10" before "9"). */
+internal fun sortNewsById(messages: List<GPlusMessage>): List<GPlusMessage> =
+    messages.sortedWith(compareBy<GPlusMessage> { it.id.trim().toLongOrNull() ?: Long.MIN_VALUE }.thenBy { it.id })
+
 fun isNetworkAvailable(context: Context): Boolean {
     val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     val network = cm.activeNetwork ?: return false
@@ -75,7 +85,7 @@ suspend fun fetchNotifs(context: Context) {
                                 )
                             }
                             .filterNot { it.content.isBlank() }
-                            .sortedBy { it.id }.toList()
+                            .let { sortNewsById(it) }
                     
                     val msg = tgMessages.value.lastOrNull() ?: return@use
 
@@ -100,14 +110,29 @@ suspend fun fetchNotifs(context: Context) {
     }
 }
 
-suspend fun fetchRemoteSpoof(context: Context, force: Boolean = false) {
-    if (spoofFetchMutex.isLocked) return
+/** What [fetchRemoteSpoof] did. */
+enum class SpoofFetchOutcome {
+    /** Fetched, and the stored spoofed name/code changed. */
+    UPDATED,
+    /** Fetched and already the same, or nothing fetched because automatic updates are off
+     *  (and not forced) or another fetch was already running. */
+    UNCHANGED,
+    /** No network, a network error, or the remote answer was unreadable or invalid. */
+    FAILED,
+    /** The settings aren't loaded, so nothing could be stored. */
+    NOT_LOADED
+}
 
-    spoofFetchMutex.withLock {
+suspend fun fetchRemoteSpoof(context: Context, force: Boolean = false): SpoofFetchOutcome {
+    if (spoofFetchMutex.isLocked) return SpoofFetchOutcome.UNCHANGED
+
+    return spoofFetchMutex.withLock {
         withContext(Dispatchers.IO) {
-            if (!isNetworkAvailable(context)) return@withContext
-            if (!Config.isConfigLoaded) return@withContext
-            if (!force && !(Config.get("auto_update_spoof", true) as Boolean)) return@withContext
+            if (!Config.isConfigLoaded) return@withContext SpoofFetchOutcome.NOT_LOADED
+            if (!force && !(Config.get("auto_update_spoof", true) as Boolean)) {
+                return@withContext SpoofFetchOutcome.UNCHANGED
+            }
+            if (!isNetworkAvailable(context)) return@withContext SpoofFetchOutcome.FAILED
 
             val client = OkHttpClient.Builder()
                 .callTimeout(30.seconds.toJavaDuration()).build()
@@ -130,16 +155,27 @@ suspend fun fetchRemoteSpoof(context: Context, force: Boolean = false) {
 
                     Config.put("last_spoof_fetch_ms", System.currentTimeMillis())
 
-                    if (!name.isNullOrEmpty() && !code.isNullOrEmpty() && code.toIntOrNull() != null) {
-                        Config.put("spoofed_version_name", name)
-                        Config.put("spoofed_version_code", code)
-                        Logger.i("Applied remote spoofed version: $name ($code)")
+                    // A name that isn't plain dotted numbers breaks Grindr's version checks.
+                    if (name != null && isValidSpoofedVersionName(name) &&
+                        !code.isNullOrEmpty() && code.toIntOrNull() != null) {
+                        val oldName = Config.get("spoofed_version_name", "").toString()
+                        val oldCode = Config.get("spoofed_version_code", "").toString()
+                        if (oldName == name && oldCode == code) {
+                            SpoofFetchOutcome.UNCHANGED
+                        } else {
+                            Config.put("spoofed_version_name", name)
+                            Config.put("spoofed_version_code", code)
+                            Logger.i("Applied remote spoofed version: $name ($code)")
+                            SpoofFetchOutcome.UPDATED
+                        }
                     } else {
                         Logger.w("fetchRemoteSpoof: remote payload missing/invalid name or code")
+                        SpoofFetchOutcome.FAILED
                     }
                 }
             } catch (e: Exception) {
                 Logger.e("fetchRemoteSpoof: Failed to fetch spoofed version: ${e.message}")
+                SpoofFetchOutcome.FAILED
             }
         }
     }
@@ -165,11 +201,15 @@ fun sendNotification(
         setSmallIcon(R.drawable.ic_launcher_foreground)
         setContentTitle("GrindrPlus News")
         setContentText(msg)
+        // The launch intent follows whichever launcher entry is enabled (the camouflage alias
+        // disables MainActivity's own one).
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent(context, MainActivity::class.java)
         setContentIntent(
             PendingIntent.getActivity(
                 context,
                 0,
-                Intent(context, MainActivity::class.java),
+                launchIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         )

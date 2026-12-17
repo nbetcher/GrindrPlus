@@ -26,7 +26,9 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.draw.clip
 import androidx.core.content.ContextCompat.getSystemService
+import com.grindrplus.manager.ui.components.UploadLogsDialog
 import com.grindrplus.manager.utils.uploadAndShare
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -42,7 +44,36 @@ fun ConsoleOutput(
     var showCopiedToast by remember { mutableStateOf(false) }
     val logs = logEntries.joinToString("\n") { it.message }
     var uploadingLogs by remember { mutableStateOf(false) }
+    var showUploadConfirm by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    if (showUploadConfirm) {
+        UploadLogsDialog(
+            onDismiss = { showUploadConfirm = false },
+            onConfirm = {
+                showUploadConfirm = false
+                if (uploadingLogs) return@UploadLogsDialog
+                uploadingLogs = true
+                scope.launch {
+                    try {
+                        Toast.makeText(context, "Uploading logs...", Toast.LENGTH_SHORT).show()
+                        uploadAndShare(logs, context)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        Toast.makeText(
+                            context,
+                            "Couldn't upload logs: ${e.message ?: "no connection"}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    delay(1000) // Prevent from spamming upload button
+                }.invokeOnCompletion {
+                    uploadingLogs = false // should be always invoked
+                }
+            }
+        )
+    }
 
     LaunchedEffect(logEntries.size) {
         if (logEntries.isNotEmpty()) {
@@ -97,14 +128,7 @@ fun ConsoleOutput(
                 IconButton(
                     onClick = {
                         if (uploadingLogs) return@IconButton
-                        uploadingLogs = true
-                        scope.launch {
-                            Toast.makeText(context, "Uploading logs...", Toast.LENGTH_SHORT).show()
-                            uploadAndShare(logs, context)
-                            delay(1000) // Prevent from spamming upload button
-                        }.invokeOnCompletion {
-                            uploadingLogs = false // should be always invoked
-                        }
+                        showUploadConfirm = true
                     }
                 ) {
                     Icon(

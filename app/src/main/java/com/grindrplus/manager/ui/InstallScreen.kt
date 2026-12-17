@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,8 +52,8 @@ import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.core.Logger
 import com.grindrplus.manager.DATA_URL
 import com.grindrplus.manager.MainActivity
+import com.grindrplus.manager.ManagerProcess
 import com.grindrplus.manager.TAG
-import com.grindrplus.manager.activityScope
 import com.grindrplus.manager.installation.Installation
 import com.grindrplus.manager.installation.Print
 import com.grindrplus.manager.ui.components.BannerType
@@ -60,7 +62,9 @@ import com.grindrplus.manager.ui.components.MessageBanner
 import com.grindrplus.manager.ui.components.VersionSelector
 import com.grindrplus.manager.utils.ErrorHandler
 import com.grindrplus.manager.utils.StorageUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -69,6 +73,17 @@ import com.grindrplus.manager.ui.components.FileDialog
 import com.grindrplus.manager.utils.isLSPosed
 
 private val logEntries = mutableStateListOf<LogEntry>()
+private val mainHandler = Handler(Looper.getMainLooper())
+
+/**
+ * Install state for the whole process. The work runs in [ManagerProcess.scope], so this must
+ * outlive the screen too: after a rotation the buttons still show what is running.
+ */
+private object InstallJobState {
+    var isInstalling by mutableStateOf(false)
+    var isCloning by mutableStateOf(false)
+    var installationSuccessful by mutableStateOf(false)
+}
 
 @Composable
 fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: InstallScreenViewModel = viewModel()) {
@@ -77,11 +92,14 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     val errorMessage by viewModel.errorMessage.collectAsState()
     val versionData = viewModel.versionData
 
+    // Long-running work must not hold on to this screen.
+    val appContext = context.applicationContext
+
     // 2. UI-Specific State
     var selectedVersion by remember { mutableStateOf<Data?>(null) }
-    var isInstalling by remember { mutableStateOf(false) }
-    var isCloning by remember { mutableStateOf(false) }
-    var installationSuccessful by remember { mutableStateOf(false) }
+    val isInstalling = InstallJobState.isInstalling
+    val isCloning = InstallJobState.isCloning
+    val installationSuccessful = InstallJobState.installationSuccessful
     val isLSPosed = remember { isLSPosed() }
     var showCloneDialog by remember { mutableStateOf(false) }
     var installation by remember { mutableStateOf<Installation?>(null) }
@@ -95,10 +113,10 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     var customModUri by remember { mutableStateOf<Uri?>(null) }
 
     // 3. Side Effects
-    val manifestUrl = (Config.get("custom_manifest", DATA_URL) as String).ifBlank { null }
+    val manifestUrl = (Config.get("custom_manifest", DATA_URL) as String).ifBlank { DATA_URL }
 
     LaunchedEffect(Unit) {
-        viewModel.loadVersionData(manifestUrl.toString())
+        viewModel.loadVersionData(manifestUrl)
     }
 
     // Creates a background task to auto-select the latest version
@@ -110,48 +128,52 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     }
 
     LaunchedEffect(selectedVersion) {
-        if (selectedVersion == null) return@LaunchedEffect
+        val version = selectedVersion ?: return@LaunchedEffect
+        installation = null
 
-        val mapsApiKey = (Config.get("maps_api_key", "") as String).ifBlank { null }
-
-        installation = Installation(
-            context,
-            selectedVersion!!.modVer,
-            selectedVersion!!.modUrl,
-            selectedVersion!!.grindrUrl,
-            mapsApiKey
-        )
+        // Building it may create the signing key: slow, and it can fail. Not on the main thread.
+        installation = try {
+            createInstallation(appContext, version.modVer, version.modUrl, version.grindrUrl)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            addLog("Couldn't get ready to install: ${e.localizedMessage ?: e.javaClass.simpleName}", LogType.ERROR)
+            showToast(appContext, "Couldn't get ready to install. See the log below.")
+            null
+        }
     }
 
     val print: Print = { output ->
         val logType = ConsoleLogger.parseLogType(output)
-        context.runOnUiThread {
+        mainHandler.post {
             addLog(output, logType)
         }
     }
 
     fun startCustomInstallation() {
-        if (customBundleUri == null || customModUri == null) {
+        val bundleUri = customBundleUri
+        val modUri = customModUri
+        if (bundleUri == null || modUri == null) {
             showToast(context, "Please select both bundle and mod files")
             return
         }
+        val versionName = customVersionName
 
-        isInstalling = true
-        addLog("Starting custom installation with version name: $customVersionName...", LogType.INFO)
+        InstallJobState.isInstalling = true
+        addLog("Starting custom installation with version name: $versionName...", LogType.INFO)
 
-        activityScope.launch {
+        ManagerProcess.scope.launch {
+            var bundleFile: File? = null
+            var modFile: File? = null
             try {
-                val bundleFile = createTempFileFromUri(context, customBundleUri!!, "grindr-$customVersionName.zip")
-                val modFile = createTempFileFromUri(context, customModUri!!, "mod-$customVersionName.zip")
+                bundleFile = createTempFileFromUri(appContext, bundleUri, "grindr-$versionName.zip")
+                modFile = createTempFileFromUri(appContext, modUri, "mod-$versionName.zip")
 
-                val mapsApiKey = (Config.get("maps_api_key", "") as String).ifBlank { null }
-
-                val customInstallation = Installation(
-                    context,
-                    customVersionName,
+                val customInstallation = createInstallation(
+                    appContext,
+                    versionName,
                     modFile.absolutePath,
-                    bundleFile.absolutePath,
-                    mapsApiKey
+                    bundleFile.absolutePath
                 )
 
                 withContext(Dispatchers.IO) {
@@ -163,12 +185,19 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                 }
 
                 addLog("Custom installation completed successfully!", LogType.SUCCESS)
-                showToast(context, "Installation complete!")
-                installationSuccessful = true
-            } catch (e: Exception) {
-                handleInstallationError(e, context)
+                showToast(appContext, "Installation complete!")
+                InstallJobState.installationSuccessful = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                handleInstallationError(e, appContext)
             } finally {
-                isInstalling = false
+                // The copies in filesDir are only needed for this install.
+                withContext(NonCancellable + Dispatchers.IO) {
+                    bundleFile?.delete()
+                    modFile?.delete()
+                }
+                InstallJobState.isInstalling = false
             }
         }
     }
@@ -179,22 +208,31 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
             onDismiss = { showCloneDialog = false },
             onStartCloning = { packageName, appName, debuggable, embedLSPatch ->
                 showCloneDialog = false
-                isCloning = true
-                activityScope.launch {
+                val cloneInstallation = installation
+                if (cloneInstallation == null) {
+                    showToast(context, "Not ready yet. Pick a version and try again.")
+                    return@CloneDialog
+                }
+                InstallJobState.isCloning = true
+                ManagerProcess.scope.launch {
                     addLog("Starting Grindr cloning process...", LogType.INFO)
                     addLog("Target package: $packageName", LogType.INFO)
                     addLog("Target app name: $appName", LogType.INFO)
 
                     val success = try {
-                        installation!!.cloneGrindr(
+                        cloneInstallation.cloneGrindr(
                             packageName, appName, debuggable, embedLSPatch,
                             print
                         )
                         true
-                    } catch (e: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
                         Logger.i("Cloning failed: ${e.localizedMessage}")
                         addLog("Cloning failed: ${e.localizedMessage}", LogType.ERROR)
                         false
+                    } finally {
+                        InstallJobState.isCloning = false
                     }
 
                     if (success) {
@@ -202,8 +240,6 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                     } else {
                         addLog("Failed to clone Grindr", LogType.ERROR)
                     }
-
-                    isCloning = false
                 }
             }
         )
@@ -326,11 +362,12 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
             ) {
                 OutlinedButton(
                     onClick = {
-                        activityScope.launch {
+                        val keepVersion = selectedVersion?.modVer
+                        ManagerProcess.scope.launch {
                             try {
                                 withContext(Dispatchers.IO) {
                                     StorageUtils.cleanupOldInstallationFiles(
-                                        context, true, selectedVersion?.modVer
+                                        appContext, true, keepVersion
                                     )
                                 }
                                 addLog(
@@ -377,12 +414,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
 
                                 startInstallation(
                                     selectedVersion!!,
-                                    onStarted = { isInstalling = true },
-                                    onCompleted = { success ->
-                                        isInstalling = false
-                                        installationSuccessful = success
-                                    },
-                                    context,
+                                    appContext,
                                     print
                                 )
                             }
@@ -498,27 +530,33 @@ fun ErrorScreen(errorMessage: String, onRetry: () -> Unit) {
     }
 }
 
+/** Builds an [Installation] off the main thread (it may create the signing key). */
+private suspend fun createInstallation(
+    appContext: Context,
+    version: String,
+    modUrl: String,
+    grindrUrl: String,
+): Installation = withContext(Dispatchers.IO) {
+    val mapsApiKey = (Config.get("maps_api_key", "") as String).ifBlank { null }
+    Installation(appContext, version, modUrl, grindrUrl, mapsApiKey)
+}
+
 private fun startInstallation(
     version: Data,
-    onStarted: () -> Unit,
-    onCompleted: (Boolean) -> Unit,
-    context: Activity,
+    appContext: Context,
     print: Print
 ) {
-    onStarted()
+    InstallJobState.isInstalling = true
 
     addLog("Starting installation for version ${version.modVer}...", LogType.INFO)
 
-    activityScope.launch {
+    ManagerProcess.scope.launch {
         try {
-            val mapsApiKey = (Config.get("maps_api_key", "") as String).ifBlank { null }
-
-            val installation = Installation(
-                context,
+            val installation = createInstallation(
+                appContext,
                 version.modVer,
                 version.modUrl,
-                version.grindrUrl,
-                mapsApiKey
+                version.grindrUrl
             )
 
             withContext(Dispatchers.IO) {
@@ -528,11 +566,15 @@ private fun startInstallation(
             }
 
             addLog("Installation completed successfully!", LogType.SUCCESS)
-            showToast(context, "Installation complete!")
-            onCompleted(true)
-        } catch (e: Exception) {
-            handleInstallationError(e, context)
-            onCompleted(false)
+            showToast(appContext, "Installation complete!")
+            InstallJobState.installationSuccessful = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            handleInstallationError(e, appContext)
+            InstallJobState.installationSuccessful = false
+        } finally {
+            InstallJobState.isInstalling = false
         }
     }
 }
@@ -549,16 +591,13 @@ private suspend fun createTempFileFromUri(context: Context, uri: Uri, filename: 
     }
 }
 
-private fun handleInstallationError(e: Exception, context: Context) {
+private fun handleInstallationError(e: Throwable, context: Context) {
     val errorMessage = "ERROR: ${e.localizedMessage ?: "Unknown error"}"
     addLog(errorMessage, LogType.ERROR)
 
     if (errorMessage.contains("INCOMPATIBLE") || e.message?.contains("INCOMPATIBLE") == true) {
-        if (context is MainActivity) {
-            context.runOnUiThread { MainActivity.showUninstallDialog.value = true }
-        } else {
-            showToast(context, "Installation failed: Signature mismatch. Please uninstall Grindr first.")
-        }
+        // Shared state: the current screen (even a recreated one) shows the dialog.
+        mainHandler.post { MainActivity.showUninstallDialog.value = true }
     } else {
         showToast(context, "Installation failed: ${e.localizedMessage}")
     }

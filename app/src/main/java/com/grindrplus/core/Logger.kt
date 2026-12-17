@@ -9,8 +9,8 @@ import com.grindrplus.core.connections.OutboxMessage
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.Task
 import timber.log.Timber
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -24,7 +24,11 @@ object Logger {
     @Volatile private var bridgeClient: BridgeClient? = null
     @Volatile private var managerLink: ManagerLink? = null
     private val hookPrefixes = ConcurrentHashMap<String, String>()
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    // DateTimeFormatter is thread-safe (SimpleDateFormat is not, and every thread logs).
+    private val dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+
+    /** Longest raw log text sent to the manager; longer text is cut and marked. */
+    internal const val MAX_RAW_LOG_CHARS = 64 * 1024
 
     /** Manager process: logs go straight to the manager's own service. */
     fun initialize(context: Context, bridge: BridgeClient, isModule: Boolean) {
@@ -85,7 +89,7 @@ object Logger {
             LogLevel.SUCCESS -> "S"
         }
 
-        val timestamp = dateFormat.format(Date())
+        val timestamp = LocalDateTime.now().format(dateFormat)
         val sourceName = source.toString().lowercase()
         val conciseMessage = if (subName != null) {
             "$priorityChar/$timestamp/$sourceName/$subName: $message"
@@ -120,7 +124,8 @@ object Logger {
 
     // Log lines keep the "P/timestamp/source: message" form the manager's log screen reads,
     // so they travel as raw lines.
-    private fun sendRaw(content: String) {
+    private fun sendRaw(rawContent: String) {
+        val content = capRawLog(rawContent)
         managerLink?.let { link ->
             try {
                 link.send(OutboxMessage.RawLog(content))
@@ -147,6 +152,13 @@ object Logger {
                 Timber.tag(TAG).e("Failed to clear logs in bridge service: ${e.message}")
             }
         }
+    }
+
+    /** Cuts [content] to [MAX_RAW_LOG_CHARS], saying how much was left out. */
+    internal fun capRawLog(content: String): String {
+        if (content.length <= MAX_RAW_LOG_CHARS) return content
+        val dropped = content.length - MAX_RAW_LOG_CHARS
+        return content.take(MAX_RAW_LOG_CHARS) + "\n[truncated: $dropped more characters not logged]"
     }
 
     private fun getDefaultSource(): LogSource =

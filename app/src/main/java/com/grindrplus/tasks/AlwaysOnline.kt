@@ -12,6 +12,7 @@ import com.grindrplus.core.logw
 import com.grindrplus.utils.Task
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
+import kotlinx.coroutines.CancellationException
 
 class AlwaysOnline :
     Task(
@@ -30,7 +31,7 @@ class AlwaysOnline :
     var runCount: Int = 0
         private set
 
-    override suspend fun execute(): Boolean {
+    override suspend fun execute(priority: CallPriority): Boolean {
         runCount++
         val runNumber = runCount
         logd("AlwaysOnline run #$runNumber starting (last run: ${if (lastRunTime > 0) "${(System.currentTimeMillis() - lastRunTime) / 1000}s ago" else "never"})")
@@ -56,14 +57,12 @@ class AlwaysOnline :
             } else {
                 // app does not have Location access permissions or something else
                 // for task to work anyway we can fall back to spoofed coordinates (if present) from Config.
-                val coords = (Config.get("forced_coordinates",
-                    Config.get("current_location", "")) as String)
-                    .takeIf { it.isNotEmpty() }
-                    ?.split(",")
+                // An empty forced_coordinates means "not set": fall back to the teleport location.
+                val coords = fallbackCoordinates()
 
-                if (coords != null && coords.size == 2) {
-                    latitude = coords[0].toDoubleOrNull() ?: 0.0
-                    longitude = coords[1].toDoubleOrNull() ?: 0.0
+                if (coords != null) {
+                    latitude = coords.first
+                    longitude = coords.second
                     val locationName = (Config.get("current_location_name", "") as String)
                         .takeIf { it.isNotEmpty() }
                     logd("Run #$runNumber: using fallback location ${locationName ?: "($latitude, $longitude)"}")
@@ -79,7 +78,7 @@ class AlwaysOnline :
             val geoHash = coordsToGeoHash(latitude, longitude)
 
             logd("Run #$runNumber: fetching cascade for geoHash $geoHash")
-            val result = GrindrPlus.httpClient.fetchCascade(geoHash, priority = CallPriority.BACKGROUND)
+            val result = GrindrPlus.httpClient.fetchCascade(geoHash, priority = priority)
 
             lastRunTime = System.currentTimeMillis()
             if (result.has("items")) {
@@ -93,7 +92,9 @@ class AlwaysOnline :
                 loge("Run #$runNumber failed: $lastError")
                 return false
             }
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
             lastRunTime = System.currentTimeMillis()
             lastRunSuccess = false
             lastError = "Cascade fetch failed: ${e.message}"
@@ -101,5 +102,17 @@ class AlwaysOnline :
             Logger.writeRaw(e.stackTraceToString())
             return false
         }
+    }
+
+    /** Forced coordinates if set (non-blank), else the teleport location; null if neither is valid. */
+    private fun fallbackCoordinates(): Pair<Double, Double>? {
+        val forced = (Config.get("forced_coordinates", "") as? String).orEmpty()
+        val text = forced.ifBlank { (Config.get("current_location", "") as? String).orEmpty() }
+        val parts = text.split(",").map { it.trim() }
+        if (parts.size != 2) return null
+        val lat = parts[0].toDoubleOrNull() ?: return null
+        val lon = parts[1].toDoubleOrNull() ?: return null
+        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return lat to lon
     }
 }

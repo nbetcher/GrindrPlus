@@ -480,8 +480,16 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                 }
             }
 
+            // Albums missing from Grindr's answer were unshared: delete their saved rows and
+            // files before the list below is built from the saved rows.
             if (result.isSuccess()) {
-                sharedAlbumIds(result)?.let { AlbumBackup.onSharedListLoaded(it) }
+                sharedAlbumIds(result)?.let { ids ->
+                    try {
+                        runBlocking { AlbumBackup.onSharedListLoaded(ids) }
+                    } catch (e: Throwable) {
+                        loge("Error removing unshared albums: ${e.message}")
+                    }
+                }
             }
 
             try {
@@ -558,8 +566,16 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                 }
             }
 
+            // Albums missing from Grindr's answer were unshared: delete their saved rows and
+            // files before the list below is built from the saved rows.
             if (result.isSuccess()) {
-                sharedAlbumIds(result)?.let { AlbumBackup.onSharedListLoaded(it, profileId) }
+                sharedAlbumIds(result)?.let { ids ->
+                    try {
+                        runBlocking { AlbumBackup.onSharedListLoaded(ids, profileId) }
+                    } catch (e: Throwable) {
+                        loge("Error removing unshared albums: ${e.message}")
+                    }
+                }
             }
 
             try {

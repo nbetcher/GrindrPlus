@@ -15,6 +15,7 @@ import okhttp3.Response
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -78,12 +79,83 @@ object MediaUtils {
     fun String.fromBase64(): ByteArray = Base64.decode(this, Base64.DEFAULT)
 
     /**
-     * Saves a ByteArray to the specified file
+     * Saves a ByteArray to the specified file. Written to a temporary file first and renamed
+     * when complete, so [file] never exists half-written.
      * @return Result containing true on success or an exception on failure
      */
     fun ByteArray.saveToFile(file: File): Result<Boolean> = runCatching {
-        FileOutputStream(file).use { it.write(this) }
+        writeFileAtomically(file) { it.write(this) }
         true
+    }
+
+    /**
+     * Writes [target] through a temporary `.part` file next to it and renames it into place only
+     * after [write] finished, so a file under the final name is always complete. On failure the
+     * temporary file is deleted and [target] is left as it was.
+     */
+    internal fun writeFileAtomically(target: File, write: (OutputStream) -> Unit) {
+        target.parentFile?.mkdirs()
+        val temp = File(target.path + ".part")
+        try {
+            FileOutputStream(temp).use { out ->
+                write(out)
+                out.flush()
+                out.fd.sync()
+            }
+            if (!temp.renameTo(target)) {
+                // renameTo can refuse to replace an existing file on some file systems.
+                target.delete()
+                if (!temp.renameTo(target)) throw IOException("Could not move ${temp.name} to ${target.name}")
+            }
+        } catch (t: Throwable) {
+            temp.delete()
+            throw t
+        }
+    }
+
+    /** Where a saved media file lives. [extension] defaults to jpg / mp4 / bin. */
+    fun mediaFile(mediaId: Long, mediaType: MediaType, extension: String? = null): File {
+        val directory = when (mediaType) {
+            MediaType.IMAGE -> imageDir
+            MediaType.VIDEO -> videoDir
+            MediaType.UNKNOWN -> mediaDir
+        }
+        val fileExtension = extension ?: when (mediaType) {
+            MediaType.IMAGE -> "jpg"
+            MediaType.VIDEO -> "mp4"
+            MediaType.UNKNOWN -> "bin"
+        }
+        return File(directory, "$mediaId.$fileExtension")
+    }
+
+    /**
+     * Downloads [url] straight into the saved-media file of [mediaId] (streamed, not held in
+     * memory) and returns its `file://` URL. The file appears under its final name only once
+     * the download is complete. An already saved file is not downloaded again.
+     */
+    suspend fun downloadMediaToFile(
+        url: String,
+        mediaId: Long,
+        mediaType: MediaType,
+        extension: String? = null
+    ): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val target = mediaFile(mediaId, mediaType, extension)
+            if (!target.exists()) {
+                val request = Request.Builder().url(url).get().build()
+                httpClient.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        throw IOException("Unexpected HTTP response: ${response.code}")
+                    }
+                    val body = response.body ?: throw IOException("Empty response body")
+                    writeFileAtomically(target) { out -> body.byteStream().use { it.copyTo(out) } }
+                }
+                Logger.d("Saved ${mediaType.name.lowercase()} for mediaId $mediaId to ${target.absolutePath} (${target.length()} bytes)")
+            }
+            "file://${target.absolutePath}"
+        }.onFailure {
+            Logger.e("Error downloading ${mediaType.name.lowercase()} for mediaId $mediaId: ${it.message}")
+        }
     }
 
     /**

@@ -6,7 +6,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
@@ -21,7 +20,9 @@ data class LineTimings(
     val spacingMs: Long = 2_500,
     val backgroundShelfLifeMs: Long = 60_000,
     val backoffStartMs: Long = 30_000,
-    val backoffMaxMs: Long = 600_000
+    val backoffMaxMs: Long = 600_000,
+    val authPauseStartMs: Long = 60_000,
+    val authPauseMaxMs: Long = 600_000
 )
 
 /**
@@ -31,15 +32,22 @@ data class LineTimings(
  * - Held after start until [markAppSettled] (Grindr's first grid load) or [LineTimings.startupHoldMs].
  * - Calls are spaced by [HumanDelay.jitter] of [LineTimings.spacingMs].
  * - USER calls go first and are never dropped. BACKGROUND calls expire after
- *   [LineTimings.backgroundShelfLifeMs], are dropped during a backoff, and merge by dedupe key.
- * - 429/5xx back off (jittered, doubling up to the max). 401 stops the line until [resume].
+ *   [LineTimings.backgroundShelfLifeMs], are dropped during a back-off or a 401 pause, and
+ *   merge by dedupe key.
+ * - 429/5xx back off (jittered, doubling up to the max).
+ * - 401 pauses the line (jittered, starting at [LineTimings.authPauseStartMs] and doubling up
+ *   to [LineTimings.authPauseMaxMs]); queued BACKGROUND calls are dropped, USER calls wait.
+ *   When the pause ends one call goes out as a probe. [resume] ends the pause at once.
+ * - A request that throws (network error, no HTTP answer) is a failed call: normal spacing,
+ *   no back-off.
  *
- * [call] returns `null` when the call was dropped, the line is stopped, or the request threw.
+ * [call] returns `null` when the call was dropped or the request threw.
  */
 class ServerCallLine(
     private val scope: CoroutineScope,
     private val timings: LineTimings = LineTimings(),
-    private val clock: () -> Long = System::currentTimeMillis,
+    // Monotonic: a change to the phone's clock must not stall or rush the line.
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
     private val random: Random = Random.Default
 ) {
     private class Entry(
@@ -57,14 +65,32 @@ class ServerCallLine(
     private val settled = CompletableDeferred<Unit>()
     private val createdAt = clock()
 
-    private var stopped = false
-    private var nextAllowedAt = 0L
-    private var backoffUntil = 0L
+    // All times below are on [clock]; starting them at [createdAt] keeps the differences
+    // safe whatever the monotonic clock's origin is.
+    private var nextAllowedAt = createdAt
+    private var backoffUntil = createdAt
     private var currentBackoffMs = 0L
+    private var authPausedUntil = createdAt
+    private var authPaused = false
+    private var currentAuthPauseMs = 0L
 
     init {
         scope.launch { runWorker() }
     }
+
+    /**
+     * True when a new call would go out normally: the line is not paused after a 401 and
+     * not backing off after a 429/5xx.
+     */
+    val isAccepting: Boolean
+        get() = synchronized(lock) {
+            val now = clock()
+            now >= authPausedUntil && now >= backoffUntil
+        }
+
+    /** True while the line is paused because the server answered 401. */
+    val isPausedForAuth: Boolean
+        get() = synchronized(lock) { authPaused && clock() < authPausedUntil }
 
     suspend fun <T> call(
         priority: CallPriority,
@@ -73,8 +99,10 @@ class ServerCallLine(
     ): T? {
         val result: CompletableDeferred<Any?>
         synchronized(lock) {
-            if (stopped) return null
-            if (priority == CallPriority.BACKGROUND && clock() < backoffUntil) return null
+            val now = clock()
+            if (priority == CallPriority.BACKGROUND && (now < backoffUntil || now < authPausedUntil)) {
+                return null
+            }
 
             val existing = dedupeKey?.let { byKey[it] }
             if (existing != null) {
@@ -85,7 +113,7 @@ class ServerCallLine(
                 }
                 result = existing.result
             } else {
-                val entry = Entry(priority, dedupeKey, clock(), request)
+                val entry = Entry(priority, dedupeKey, now, request)
                 pending.add(entry)
                 dedupeKey?.let { byKey[it] = entry }
                 result = entry.result
@@ -103,9 +131,16 @@ class ServerCallLine(
         wake.trySend(Unit)
     }
 
-    /** The session was rebuilt: let calls flow again after a 401. */
+    /**
+     * The session was rebuilt or Grindr's own authenticated call succeeded: end a 401 pause
+     * now. Spacing still applies. The pause length keeps growing until a call is answered
+     * with something other than 401.
+     */
     fun resume() {
-        synchronized(lock) { stopped = false }
+        synchronized(lock) {
+            authPaused = false
+            authPausedUntil = minOf(authPausedUntil, clock())
+        }
         wake.trySend(Unit)
     }
 
@@ -119,9 +154,10 @@ class ServerCallLine(
 
                 awaitStartupHold()
 
-                val wait = synchronized(lock) { nextAllowedAt } - clock()
+                val wait = synchronized(lock) { maxOf(nextAllowedAt, authPausedUntil) } - clock()
                 if (wait > 0) {
-                    delay(wait)
+                    // Woken early by [resume] or a new call: just look again.
+                    withTimeoutOrNull(wait) { wake.receive() }
                     continue
                 }
 
@@ -135,7 +171,7 @@ class ServerCallLine(
         }
     }
 
-    private fun hasRunnable(): Boolean = synchronized(lock) { !stopped && pending.isNotEmpty() }
+    private fun hasRunnable(): Boolean = synchronized(lock) { pending.isNotEmpty() }
 
     private suspend fun awaitStartupHold() {
         if (settled.isCompleted) return
@@ -149,8 +185,6 @@ class ServerCallLine(
     private fun takeNext(): Entry? {
         val dropped = mutableListOf<Entry>()
         val next = synchronized(lock) {
-            if (stopped) return@synchronized null
-
             val now = clock()
             val iterator = pending.iterator()
             while (iterator.hasNext()) {
@@ -187,18 +221,25 @@ class ServerCallLine(
 
         val status = outcome?.status ?: -1
         val dropped = mutableListOf<Entry>()
+        var pauseMs = 0L
         synchronized(lock) {
             forgetKey(entry)
             val now = clock()
             when {
                 status == 401 -> {
-                    stopped = true
-                    dropped.addAll(pending)
-                    pending.clear()
-                    dropped.forEach { forgetKey(it) }
+                    currentAuthPauseMs = if (currentAuthPauseMs == 0L) {
+                        timings.authPauseStartMs
+                    } else {
+                        (currentAuthPauseMs * 2).coerceAtMost(timings.authPauseMaxMs)
+                    }
+                    pauseMs = HumanDelay.jitter(currentAuthPauseMs, random)
+                    authPaused = true
+                    authPausedUntil = now + pauseMs
                     nextAllowedAt = now + HumanDelay.jitter(timings.spacingMs, random)
+                    dropped.addAll(dropBackground())
                 }
                 status == 429 || status in 500..599 -> {
+                    clearAuthPause()
                     currentBackoffMs = if (currentBackoffMs == 0L) {
                         timings.backoffStartMs
                     } else {
@@ -206,12 +247,15 @@ class ServerCallLine(
                     }
                     nextAllowedAt = now + HumanDelay.jitter(currentBackoffMs, random)
                     backoffUntil = nextAllowedAt
-                    val background = pending.filter { it.priority == CallPriority.BACKGROUND }
-                    pending.removeAll(background)
-                    background.forEach { forgetKey(it) }
-                    dropped.addAll(background)
+                    dropped.addAll(dropBackground())
+                }
+                status < 0 -> {
+                    // No HTTP answer (the request threw): a failed call, not a server
+                    // signal. Normal spacing; back-off and pause state stay as they were.
+                    nextAllowedAt = now + HumanDelay.jitter(timings.spacingMs, random)
                 }
                 else -> {
+                    clearAuthPause()
                     currentBackoffMs = 0L
                     nextAllowedAt = now + HumanDelay.jitter(timings.spacingMs, random)
                 }
@@ -219,13 +263,27 @@ class ServerCallLine(
         }
 
         when {
-            status == 401 -> log("Server answered 401: line stopped until the session is rebuilt")
+            status == 401 -> log("Server answered 401: mod calls paused for ${pauseMs / 1000}s")
             status == 429 || status in 500..599 ->
                 log("Server answered $status: backing off ${currentBackoffMs / 1000}s")
         }
 
         entry.result.complete(outcome?.value)
         dropped.forEach { it.result.complete(null) }
+    }
+
+    /** Caller holds [lock]. */
+    private fun clearAuthPause() {
+        authPaused = false
+        currentAuthPauseMs = 0L
+    }
+
+    /** Caller holds [lock]. Removes every queued BACKGROUND call and returns them. */
+    private fun dropBackground(): List<Entry> {
+        val background = pending.filter { it.priority == CallPriority.BACKGROUND }
+        pending.removeAll(background)
+        background.forEach { forgetKey(it) }
+        return background
     }
 
     private fun forgetKey(entry: Entry) {

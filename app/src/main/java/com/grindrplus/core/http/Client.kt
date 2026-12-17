@@ -109,7 +109,7 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
 
         return when {
             reply == null -> {
-                Logger.w("Failed to $what: call not sent", LogSource.HTTP)
+                Logger.w("Failed to $what: no answer (network error, or the call was dropped)", LogSource.HTTP)
                 false
             }
             !reply.isSuccessful -> {
@@ -130,9 +130,9 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
         if (ok && reflectInDb) {
             withContext(Dispatchers.IO) {
                 try {
-                    val order = DatabaseHelper.query(
+                    val order = (DatabaseHelper.query(
                         "SELECT MAX(order_) AS order_ FROM blocks"
-                    ).firstOrNull()?.get("order_") as? Int ?: 0
+                    ).firstOrNull()?.get("order_") as? Number)?.toLong() ?: 0L
                     DatabaseHelper.insert(
                         "blocks",
                         ContentValues().apply {
@@ -345,7 +345,7 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
         val reply = line.call(priority, dedupeKey) {
             val reply = exchange(url, "GET")
             CallOutcome(reply.code, reply)
-        } ?: throw IOException("Cascade call not sent (server line paused or busy)")
+        } ?: throw IOException("Cascade call got no answer (network error, or the server line dropped it)")
 
         if (!reply.isSuccessful) {
             val errorBody = reply.body?.take(200).orEmpty()
@@ -478,7 +478,7 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
         }
         return when {
             reply == null -> {
-                Logger.w("Failed to $what: call not sent", LogSource.HTTP)
+                Logger.w("Failed to $what: no answer (network error, or the call was dropped)", LogSource.HTTP)
                 null
             }
             !reply.isSuccessful -> {

@@ -4,8 +4,7 @@ import android.net.Uri
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
-import com.grindrplus.core.connections.CallOutcome
-import com.grindrplus.core.connections.CallPriority
+import com.grindrplus.core.connections.HumanDelay
 import com.grindrplus.persistence.mappers.asAlbumToAlbumEntity
 import com.grindrplus.persistence.mappers.toAlbumContentEntity
 import com.grindrplus.persistence.mappers.toGrindrAlbumContent
@@ -13,47 +12,87 @@ import com.grindrplus.persistence.mappers.toGrindrAlbumWithoutContent
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
 import de.robv.android.xposed.XposedHelpers.setObjectField
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.lang.reflect.Modifier
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * A backup of albums shared with no time or view limit, used only while Grindr can't be
- * reached. Saved files are deleted as soon as Grindr reports the share is gone.
+ * reached. Saved files and rows are deleted as soon as Grindr reports the share is gone.
+ *
+ * Files come straight from the picture servers on the backup's own queue (one download at a
+ * time, spaced like a person browsing), never on the server line used for Grindr's API.
  */
 object AlbumBackup {
     private const val FULL = "full"
     private const val THUMB = "thumb"
     private const val HOOK_NAME = "Unlimited albums"
+    private const val DOWNLOAD_SPACING_MS = 1_500L
+    private const val QUEUE_LIMIT = 500
 
     private val store by lazy {
         AlbumMediaStore(File(GrindrPlus.context.filesDir, "album_backup"))
     }
 
-    // Plain client: CDN links need no Grindr session headers.
-    private val downloader by lazy { OkHttpClient() }
+    // Plain client: CDN links need no Grindr session headers. The call timeout stops one slow
+    // file from holding the queue for long.
+    private val downloader by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(120, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /**
+     * Albums the backup may currently save files for, with the load that asked for them.
+     * [purge] removes the entry, which stops downloads already queued or running.
+     */
+    private val wanted = ConcurrentHashMap<Long, Long>()
+    private val loadCounter = AtomicLong()
+
+    private class Download(
+        val albumId: Long,
+        val load: Long,
+        val contentId: Long,
+        val part: String,
+        val url: String
+    )
+
+    private val queue = Channel<Download>(QUEUE_LIMIT)
+
+    init {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { runQueue() }
+    }
+
+    private fun isWanted(albumId: Long, load: Long): Boolean = wanted[albumId] == load
 
     /** What a failed album answer from Grindr means for the backup. */
     fun inspectFailure(failValue: Any?): AlbumFailureKind {
         if (failValue == null) return AlbumFailureKind.OTHER
-        if (failValue is Throwable) {
-            return AlbumBackupRules.classify(
-                httpCode = httpCodeOf(failValue),
-                isConnectionError = AlbumBackupRules.isConnectionError(failValue)
-            )
+        val found = FailureScan().also { it.scan(failValue, depth = 0) }
+        val kind = AlbumBackupRules.classify(found.httpCode(), found.connectionError)
+        if (kind == AlbumFailureKind.OTHER) {
+            logw("Album failure not understood (${failValue.javaClass.name}): backup neither used nor deleted")
         }
-        val nested = listOf("throwable", "exception", "cause", "error")
-            .firstNotNullOfOrNull { readField(failValue, it) as? Throwable }
-        return AlbumBackupRules.classify(
-            httpCode = httpCodeOf(failValue) ?: nested?.let { httpCodeOf(it) },
-            isConnectionError = AlbumBackupRules.isConnectionError(nested)
-        )
+        return kind
     }
 
     /**
      * Grindr loaded [album] fine. Untimed shares are saved (details now, files in the
-     * background); timed or view-limited ones have any old save removed.
+     * background); timed or view-limited ones have any old save removed. Items no longer in
+     * Grindr's answer are deleted from the save.
      */
     fun onAlbumLoaded(album: Any) {
         val albumId = (readField(album, "albumId") as? Long) ?: return
@@ -66,19 +105,33 @@ object AlbumBackup {
             return
         }
 
+        val load = loadCounter.incrementAndGet()
+        wanted[albumId] = load
+
         GrindrPlus.executeAsync {
             val dao = GrindrPlus.database.albumDao()
             val entity = album.asAlbumToAlbumEntity()
             val contentEntities = contents.map { it.toAlbumContentEntity(albumId) }
+            if (!isWanted(albumId, load)) return@executeAsync
             dao.saveAlbumWithContent(entity, contentEntities)
 
-            if (!GrindrPlus.isServerLineReady) return@executeAsync
-            contentEntities.forEach { item ->
-                item.url?.takeIf { it.isNotBlank() }?.let { download(albumId, item.id, FULL, it) }
-                (item.thumbUrl ?: item.coverUrl)?.takeIf { it.isNotBlank() }
-                    ?.let { download(albumId, item.id, THUMB, it) }
+            // Items the owner removed from the album go from the save too.
+            val keepIds = contentEntities.map { it.id }
+            dao.deleteAlbumContentExcept(albumId, keepIds)
+            store.retainOnly(albumId, keepIds.toSet())
+
+            if (!isWanted(albumId, load)) {
+                // Purged while saving: undo what was just written.
+                dao.deleteAlbumWithContent(albumId)
+                store.purge(albumId)
+                return@executeAsync
             }
-            store.trim()
+
+            contentEntities.forEach { item ->
+                item.url?.takeIf { it.isNotBlank() }?.let { enqueue(Download(albumId, load, item.id, FULL, it)) }
+                (item.thumbUrl ?: item.coverUrl)?.takeIf { it.isNotBlank() }
+                    ?.let { enqueue(Download(albumId, load, item.id, THUMB, it)) }
+            }
         }
     }
 
@@ -115,68 +168,195 @@ object AlbumBackup {
 
     fun hasBackup(albumId: Long): Boolean = albumId in store.savedAlbumIds()
 
+    /**
+     * The share is gone (or now has a limit): stop any download for it, delete its saved
+     * files now and its saved rows in the background.
+     */
     fun purge(albumId: Long, reason: String) {
-        if (hasBackup(albumId)) {
-            store.purge(albumId)
-            logi("Deleted saved album $albumId ($reason)")
+        val hadFiles = forgetFiles(albumId)
+        GrindrPlus.executeAsync {
+            GrindrPlus.database.albumDao().deleteAlbumWithContent(albumId)
         }
+        if (hadFiles) logi("Deleted saved album $albumId ($reason)")
+    }
+
+    /** Like [purge], but the rows are gone when this returns. */
+    private suspend fun purgeNow(albumId: Long, reason: String) {
+        val hadFiles = forgetFiles(albumId)
+        GrindrPlus.database.albumDao().deleteAlbumWithContent(albumId)
+        logi("Deleted saved album $albumId ($reason${if (hadFiles) ", with its files" else ""})")
+    }
+
+    private fun forgetFiles(albumId: Long): Boolean {
+        wanted.remove(albumId)
+        val hadFiles = hasBackup(albumId)
+        store.purge(albumId)
+        return hadFiles
     }
 
     /**
-     * Grindr's full list of albums shared with this user (or with this user by [profileId]).
-     * Saved albums missing from it were unshared: their files are deleted.
+     * Grindr's full list of albums shared with this user (or with this user by [profileId])
+     * came back. Saved albums missing from it were unshared: their rows and files are deleted
+     * before this returns, so a list built from the saved rows afterwards no longer shows them.
+     * The user's own albums are left alone.
      */
-    fun onSharedListLoaded(currentlySharedIds: Set<Long>, profileId: Long? = null) {
-        GrindrPlus.executeAsync {
-            val saved = store.savedAlbumIds()
-            val candidates = if (profileId == null) {
-                saved
-            } else {
-                val dao = GrindrPlus.database.albumDao()
-                saved.filter { dao.getAlbum(it)?.profileId == profileId }.toSet()
-            }
-            AlbumBackupRules.endedShares(candidates, currentlySharedIds)
-                .forEach { purge(it, "no longer shared") }
+    suspend fun onSharedListLoaded(currentlySharedIds: Set<Long>, profileId: Long? = null) {
+        val dao = GrindrPlus.database.albumDao()
+        val ownId = GrindrPlus.myProfileId.toLongOrNull()
+        val rows = if (profileId == null) dao.getAlbums() else dao.getAlbums(profileId)
+        val rowIds = rows.filter { ownId == null || it.profileId != ownId }.map { it.id }
+
+        val withFiles = store.savedAlbumIds() + wanted.keys
+        val fileIds = if (profileId == null) {
+            withFiles
+        } else {
+            // Files of albums whose rows are already gone can't be tied to a profile here;
+            // the full list (no profile) removes those.
+            withFiles.filter { dao.getAlbum(it)?.profileId == profileId }
+        }
+
+        AlbumBackupRules.endedShares(rowIds.toSet() + fileIds, currentlySharedIds)
+            .forEach { purgeNow(it, "no longer shared") }
+    }
+
+    private fun enqueue(download: Download) {
+        if (queue.trySend(download).isFailure) {
+            logw("Album backup queue full: skipped ${download.albumId}/${download.contentId}")
         }
     }
 
-    private suspend fun download(albumId: Long, contentId: Long, part: String, url: String) {
-        if (store.has(albumId, contentId, part)) return
-        GrindrPlus.serverLine.call(
-            CallPriority.BACKGROUND,
-            dedupeKey = "album-backup:$albumId:$contentId:$part"
-        ) {
-            downloader.newCall(Request.Builder().url(url).build()).execute().use { response ->
-                val body = response.body
-                val saved = response.isSuccessful && body != null &&
-                        store.write(albumId, contentId, part, body.byteStream())
-                if (!saved) logw("Album backup: couldn't save $albumId/$contentId ($part)")
-                CallOutcome(response.code, saved)
+    private suspend fun runQueue() {
+        for (download in queue) {
+            try {
+                if (!isWanted(download.albumId, download.load)) continue
+                val fetched = download(download)
+                if (fetched) {
+                    store.trim()
+                    // Space downloads like a person scrolling through photos.
+                    HumanDelay.pause(DOWNLOAD_SPACING_MS)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                logw("Album backup download failed: ${t.message}")
             }
         }
-        logd("Album backup: saved $albumId/$contentId ($part)")
+    }
+
+    /** Downloads one file. Returns true when a request went out to the picture server. */
+    private fun download(d: Download): Boolean {
+        if (store.has(d.albumId, d.contentId, d.part)) return false
+        if (store.isTooLarge(d.albumId, d.contentId, d.part)) return false
+        val stillWanted = { isWanted(d.albumId, d.load) }
+
+        downloader.newCall(Request.Builder().url(d.url).build()).execute().use { response ->
+            val body = response.body
+            if (!response.isSuccessful || body == null) {
+                logw("Album backup: couldn't fetch ${d.albumId}/${d.contentId} (${d.part}): HTTP ${response.code}")
+                return true
+            }
+            val length = body.contentLength()
+            if (length > store.maxFileBytes) {
+                store.markTooLarge(d.albumId, d.contentId, d.part, stillWanted)
+                logw("Album backup: ${d.albumId}/${d.contentId} (${d.part}) is too large ($length bytes), skipped")
+                return true
+            }
+            val saved = store.write(d.albumId, d.contentId, d.part, body.byteStream(), stillWanted)
+            if (saved) {
+                logd("Album backup: saved ${d.albumId}/${d.contentId} (${d.part})")
+            } else {
+                logw("Album backup: couldn't save ${d.albumId}/${d.contentId} (${d.part})")
+            }
+        }
+        return true
     }
 
     private fun fileUri(albumId: Long, contentId: Long, part: String): String =
         Uri.fromFile(store.file(albumId, contentId, part)).toString()
 
-    private fun httpCodeOf(obj: Any): Int? {
-        for (name in listOf("code", "getCode", "statusCode", "getStatusCode", "httpCode", "getHttpCode")) {
-            val value = try {
-                callMethod(obj, name)
-            } catch (_: Throwable) {
-                readField(obj, name)
+    /**
+     * Looks through Grindr's failure object (whose fields are mostly obfuscated) for the HTTP
+     * status and for a network error. Readable names are tried first, then every field:
+     * an OkHttp/Retrofit response (`code()`), a nested Throwable, or a plain number in 100..599.
+     */
+    private class FailureScan {
+        private var namedCode: Int? = null
+        private var responseCode: Int? = null
+        private val bareCodes = mutableSetOf<Int>()
+        var connectionError = false
+            private set
+        private val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Any, Boolean>())
+
+        /** The status found, or null when none (or several different bare numbers) was found. */
+        fun httpCode(): Int? = namedCode ?: responseCode ?: bareCodes.singleOrNull()
+
+        fun scan(obj: Any, depth: Int) {
+            if (depth > 3 || !seen.add(obj)) return
+
+            if (obj is Throwable) {
+                if (AlbumBackupRules.isConnectionError(obj)) connectionError = true
             }
-            (value as? Number)?.toInt()?.let { return it }
-        }
-        // retrofit2.HttpException and friends keep the response inside.
-        readField(obj, "response")?.let { response ->
-            try {
-                (callMethod(response, "code") as? Number)?.toInt()?.let { return it }
-            } catch (_: Throwable) {
+            if (isHttpResponse(obj)) {
+                responseCode = responseCode ?: codeOf(obj)
+                return
             }
+
+            // Plain numbers only count on the failure object itself or on an exception:
+            // deeper objects (error bodies, models) carry unrelated numbers.
+            val mayHoldStatus = depth == 0 || obj is Throwable
+
+            if (mayHoldStatus && namedCode == null) {
+                for (name in NAMED_CODES) {
+                    val value = readField(obj, name) ?: continue
+                    (value as? Number)?.toInt()?.takeIf { it in 100..599 }?.let { namedCode = it }
+                    if (namedCode != null) break
+                }
+            }
+
+            var type: Class<*>? = obj.javaClass
+            while (type != null && type != Any::class.java && !type.name.startsWith("java.")) {
+                for (field in type.declaredFields) {
+                    if (Modifier.isStatic(field.modifiers)) continue
+                    val value = try {
+                        field.isAccessible = true
+                        field.get(obj)
+                    } catch (_: Throwable) {
+                        null
+                    } ?: continue
+                    when {
+                        value is Int || value is Short -> {
+                            val code = (value as Number).toInt()
+                            if (mayHoldStatus && code in 100..599) bareCodes.add(code)
+                        }
+                        value is Throwable || isHttpResponse(value) -> scan(value, depth + 1)
+                        value.javaClass.name.startsWith("com.grindrapp.") -> scan(value, depth + 1)
+                    }
+                }
+                type = type.superclass
+            }
+
+            // Throwables keep their cause in java.lang.Throwable, which the loop skips.
+            if (obj is Throwable) obj.cause?.takeIf { it !== obj }?.let { scan(it, depth + 1) }
         }
-        return null
+
+        private fun isHttpResponse(obj: Any): Boolean {
+            var type: Class<*>? = obj.javaClass
+            while (type != null) {
+                if (type.name == "okhttp3.Response" || type.name == "retrofit2.Response") return true
+                type = type.superclass
+            }
+            return false
+        }
+
+        private fun codeOf(response: Any): Int? = try {
+            (callMethod(response, "code") as? Number)?.toInt()?.takeIf { it in 100..599 }
+        } catch (_: Throwable) {
+            null
+        }
+
+        companion object {
+            private val NAMED_CODES = listOf("code", "statusCode", "httpCode", "responseCode")
+        }
     }
 
     private fun logd(message: String) = Logger.d(message, LogSource.HOOK, HOOK_NAME)

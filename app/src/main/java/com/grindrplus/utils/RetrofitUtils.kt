@@ -76,19 +76,28 @@ object RetrofitUtils {
         return successClass.constructors.first().newInstance(value)
     }
 
+    /**
+     * Wraps a Retrofit service so the [blockedMethods] answer `Success(Unit)` without reaching
+     * the server; every other call goes through unchanged. Matching is by [Method], so other
+     * methods that happen to share a (short, obfuscated) name are not affected.
+     * With nothing to block (e.g. the endpoint wasn't found), the service is returned unwrapped.
+     */
     fun createServiceProxy(
         originalService: Any,
         serviceClass: Class<*>,
-        blacklist: Array<String> = emptyArray()
+        blockedMethods: Collection<Method>
     ): Any {
+        if (blockedMethods.isEmpty()) return originalService
+        val blocked = blockedMethods.toHashSet()
         val invocationHandler = Proxy.getInvocationHandler(originalService)
         val successConstructor =
             GrindrPlus.loadClass(SUCCESS_CLASS_NAME).constructors.firstOrNull()
+                ?: return originalService
         return Proxy.newProxyInstance(
             originalService.javaClass.classLoader,
             arrayOf(serviceClass)
         ) { proxy, method, args ->
-            if (successConstructor != null && (blacklist.isEmpty() || method.name in blacklist)) {
+            if (method in blocked) {
                 successConstructor.newInstance(Unit)
             } else {
                 invocationHandler.invoke(proxy, method, args)
@@ -101,6 +110,10 @@ object RetrofitUtils {
      * return COROUTINE_SUSPENDED constant instead of the actual result. The coroutine
      * case is handled by [withSuspendResult], so don't add isResult() early-return
      * guards here — they prevent the continuation from being hooked.
+     *
+     * [invoke] always gets a non-null `args` (empty for methods without arguments) and is
+     * never called for `equals`/`hashCode`/`toString`, which the proxy answers itself.
+     * [withSuspendResult] only works when called (directly) from inside [invoke].
      */
     fun hookService(
         serviceClass: Class<*>,
@@ -115,9 +128,25 @@ object RetrofitUtils {
                         serviceInstance.javaClass.classLoader,
                         arrayOf(serviceClass)
                     ) { proxy, method, args ->
-                        invoke(invocationHandler, proxy, method, args)
+                        val safeArgs: Array<Any?> = args ?: emptyArray()
+                        if (method.declaringClass == Any::class.java) {
+                            objectMethod(proxy, serviceClass, method, safeArgs)
+                        } else {
+                            SuspendRewrites.track(safeArgs) {
+                                invoke(invocationHandler, proxy, method, safeArgs)
+                            }
+                        }
                     })
                 }
             }
     }
+
+    /** `equals`, `hashCode` and `toString` of a service proxy, answered without the network handler. */
+    private fun objectMethod(proxy: Any, serviceClass: Class<*>, method: Method, args: Array<Any?>): Any? =
+        when (method.name) {
+            "equals" -> proxy === args.getOrNull(0)
+            "hashCode" -> System.identityHashCode(proxy)
+            "toString" -> "GrindrPlus proxy for ${serviceClass.name}"
+            else -> null
+        }
 }

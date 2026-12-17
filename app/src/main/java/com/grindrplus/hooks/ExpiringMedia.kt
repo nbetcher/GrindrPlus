@@ -12,11 +12,12 @@ import com.grindrplus.utils.MediaUtils
 import com.grindrplus.utils.MediaUtils.MediaType
 import com.grindrplus.utils.hook
 import de.robv.android.xposed.XposedHelpers.getObjectField
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 class ExpiringMedia : Hook(
     "Expiring media",
@@ -30,7 +31,8 @@ class ExpiringMedia : Hook(
     )
 
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val filePathCache = mutableMapOf<Long, String>()
+    private val filePathCache = ConcurrentHashMap<Long, String>()
+    private val downloadsInFlight: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     override fun init() {
         findClass(classMap["expiringImageBodyUiData"]!!)
@@ -90,6 +92,7 @@ class ExpiringMedia : Hook(
             return
         }
 
+        // Only complete files exist under the final name (downloads go through a temp file).
         MediaUtils.getMediaFileUrl(mediaId, mediaType)?.let { existingFilePath ->
             logd("Using existing saved $mediaTypeStr: $existingFilePath")
             filePathCache[mediaId] = existingFilePath
@@ -97,58 +100,31 @@ class ExpiringMedia : Hook(
             return
         }
 
-        if (!originalUrl.isNullOrEmpty() && !originalUrl.startsWith("file://")) {
-            coroutineScope.launch {
-                try {
-                    logd("Downloading $mediaTypeStr from URL: ${originalUrl.take(50)}...")
+        if (originalUrl.isNullOrEmpty() || originalUrl.startsWith("file://")) return
+        // Grindr reads the URL many times while binding: one download per media at a time.
+        if (!downloadsInFlight.add(mediaId)) return
 
-                    MediaUtils.downloadMedia(originalUrl).fold(
-                        onSuccess = { mediaData ->
-                            logi("$mediaTypeStr downloaded: ${mediaData.size} bytes")
-                            saveMediaAndUpdateUrl(param, mediaId, mediaData, mediaType)
-                        },
-                        onFailure = { error ->
-                            loge("Failed to download $mediaTypeStr: ${error.message}")
-                            param.setResult(originalUrl)
-                        }
-                    )
-                } catch (e: Exception) {
-                    loge("Error processing expiring $mediaTypeStr: ${e.message}")
-                    Logger.writeRaw(e.stackTraceToString())
-                    param.setResult(originalUrl)
-                }
+        coroutineScope.launch {
+            try {
+                logd("Downloading $mediaTypeStr from URL: ${originalUrl.take(50)}...")
+                val fileExtension = if (mediaType == MediaType.IMAGE) "jpg" else "mp4"
+                MediaUtils.downloadMediaToFile(originalUrl, mediaId, mediaType, fileExtension).fold(
+                    onSuccess = { filePath ->
+                        logi("Saved $mediaTypeStr permanently for mediaId: $mediaId")
+                        filePathCache[mediaId] = filePath
+                    },
+                    onFailure = { error ->
+                        loge("Failed to save $mediaTypeStr: ${error.message}")
+                    }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                loge("Error processing expiring $mediaTypeStr: ${t.message}")
+                Logger.writeRaw(t.stackTraceToString())
+            } finally {
+                downloadsInFlight.remove(mediaId)
             }
         }
-    }
-
-    private suspend fun saveMediaAndUpdateUrl(
-        param: HookAdapter<*>,
-        mediaId: Long,
-        mediaData: ByteArray,
-        mediaType: MediaType
-    ) {
-        val mediaTypeStr = if (mediaType == MediaType.IMAGE) "photo" else "video"
-        val fileExtension = if (mediaType == MediaType.IMAGE) "jpg" else "mp4"
-
-        MediaUtils.saveMedia(mediaId, mediaData, mediaType, fileExtension).fold(
-            onSuccess = { filePath ->
-                logi("Saved $mediaTypeStr permanently for mediaId: $mediaId")
-                filePathCache[mediaId] = filePath
-
-                withContext(Dispatchers.Main) {
-                    param.setResult(filePath)
-                }
-            },
-            onFailure = { error ->
-                loge("Failed to save $mediaTypeStr: ${error.message}")
-
-                val originalUrl = getObjectField(param.thisObject(), "url")?.toString()
-                if (!originalUrl.isNullOrEmpty()) {
-                    withContext(Dispatchers.Main) {
-                        param.setResult(originalUrl)
-                    }
-                }
-            }
-        )
     }
 }

@@ -4,6 +4,7 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Logger
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
+import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
@@ -49,9 +50,9 @@ class DisableUpdates : Hook(
     }
 
     private fun readConfigAndUpdate() {
-        val spoofedName = Config.get("spoofed_version_name", "26.9.1") as String
+        val spoofedName = (Config.get("spoofed_version_name", "26.9.1") as String).trim()
         val spoofedCodeStr = Config.get("spoofed_version_code", "163471") as String
-        val spoofedCode = spoofedCodeStr.toIntOrNull() ?: 0
+        val spoofedCode = spoofedCodeStr.trim().toIntOrNull() ?: 0
 
         if (spoofedName.isNotEmpty() && spoofedCode > 0) {
             versionName = spoofedName
@@ -60,26 +61,19 @@ class DisableUpdates : Hook(
         }
     }
 
-    private fun compareVersions(v1: String, v2: String): Int {
-        val parts1 = v1.split(".").map { it.toInt() }
-        val parts2 = v2.split(".").map { it.toInt() }
-        val maxLength = maxOf(parts1.size, parts2.size)
-
-        for (i in 0 until maxLength) {
-            val part1 = if (i < parts1.size) parts1[i] else 0
-            val part2 = if (i < parts2.size) parts2[i] else 0
-            if (part1 != part2) return part1.compareTo(part2)
-        }
-        return 0
-    }
-
     private fun updateVersionInfo() {
         val currentVersion = GrindrPlus.context.packageManager.getPackageInfo(
             GrindrPlus.context.packageName,
             0
         ).versionName.toString()
 
-        if (compareVersions(versionName, currentVersion) > 0) {
+        val comparison = VersionNames.compare(versionName, currentVersion)
+        if (comparison == null) {
+            logw("Version name not understood (spoofed \"$versionName\", installed \"$currentVersion\"), not spoofing the version")
+            return
+        }
+
+        if (comparison > 0) {
             findClass(appConfiguration).hookConstructor(HookStage.AFTER) { param ->
                 setObjectField(param.thisObject(), "d", "$versionName.$versionCode")
             }
@@ -97,5 +91,28 @@ class DisableUpdates : Hook(
         } else {
             logd("Current version is up-to-date: $versionName ($versionCode)")
         }
+    }
+}
+
+/** Dotted version names such as "26.9.1". */
+internal object VersionNames {
+    /** The numbers of a version name, or null when any part isn't a number. */
+    fun parse(version: String): List<Int>? {
+        val parts = version.trim().split(".").map { it.trim().toIntOrNull() ?: return null }
+        return parts.takeIf { it.isNotEmpty() }
+    }
+
+    /** Like [Comparable.compareTo]; null when either name isn't plain dotted numbers. */
+    fun compare(v1: String, v2: String): Int? {
+        val parts1 = parse(v1) ?: return null
+        val parts2 = parse(v2) ?: return null
+        val maxLength = maxOf(parts1.size, parts2.size)
+
+        for (i in 0 until maxLength) {
+            val part1 = if (i < parts1.size) parts1[i] else 0
+            val part2 = if (i < parts2.size) parts2[i] else 0
+            if (part1 != part2) return part1.compareTo(part2)
+        }
+        return 0
     }
 }

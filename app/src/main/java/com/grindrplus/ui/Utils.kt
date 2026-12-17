@@ -33,15 +33,25 @@ object Utils {
         GrindrPlus.showToast(Toast.LENGTH_LONG, "$label copied to clipboard.")
     }
 
+    private const val DEFAULT_DATE_FORMAT = "yyyy-MM-dd"
+
+    /**
+     * Formats a UTC time with the "date_format" setting. A pattern Java can't use (bad letters,
+     * or fields a plain date-time doesn't have, like a time zone) falls back to yyyy-MM-dd
+     * instead of throwing into the hook that asked.
+     */
     fun formatEpochSeconds(epochSec: Long): String {
-        val formatter = DateTimeFormatter.ofPattern(Config.get(
-            "date_format", "yyyy-MM-dd") as String)
+        val pattern = Config.get("date_format", DEFAULT_DATE_FORMAT) as? String ?: DEFAULT_DATE_FORMAT
         return try {
-            val instant = Instant.ofEpochSecond(epochSec)
-            val dt = LocalDateTime.ofInstant(instant, ZoneOffset.UTC)
-            dt.format(formatter)
+            val dt = LocalDateTime.ofInstant(Instant.ofEpochSecond(epochSec), ZoneOffset.UTC)
+            try {
+                dt.format(DateTimeFormatter.ofPattern(pattern))
+            } catch (e: Exception) {
+                Logger.w("Date format \"$pattern\" can't be used, using $DEFAULT_DATE_FORMAT: ${e.message}")
+                dt.format(DateTimeFormatter.ofPattern(DEFAULT_DATE_FORMAT))
+            }
         } catch (e: Exception) {
-            Logger.e("Error formatting date: $epochSec with format: $formatter")
+            Logger.e("Error formatting date: $epochSec with format: $pattern")
             Logger.writeRaw(e.stackTraceToString())
             "Unknown"
         }

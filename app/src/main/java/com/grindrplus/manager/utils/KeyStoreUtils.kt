@@ -22,37 +22,70 @@ import java.security.cert.X509Certificate
 import java.util.Date
 import java.util.Locale
 
-class KeyStoreUtils(context: Context) {
-    private val keyStoreFile = File(context.cacheDir, "keystore.jks")
+class KeyStoreUtils(private val context: Context) {
+    // In filesDir, not cacheDir: Android or the user may empty the cache at any time, and a new
+    // key makes every update of the installed Grindr fail and the manager refuse it.
+    private val keyStoreFile = File(context.filesDir, "keystore.jks")
+    private val legacyKeyStoreFile = File(context.cacheDir, "keystore.jks")
 
-    // Lives in filesDir (not cacheDir) so the record survives the user clearing the manager's
-    // cache, which deletes the keystore and makes a new key on the next install.
+    // Lives in filesDir so the record survives the user clearing the manager's cache.
     private val knownKeysFile = File(context.filesDir, "known_signing_keys.txt")
+
+    init {
+        migrateLegacyKeystore()
+    }
+
+    /** Moves a keystore left in the cache folder by older versions (once). */
+    private fun migrateLegacyKeystore() {
+        synchronized(fileLock) {
+            if (keyStoreFile.exists() || !legacyKeyStoreFile.exists()) return
+            try {
+                keyStoreFile.parentFile?.mkdirs()
+                if (!legacyKeyStoreFile.renameTo(keyStoreFile)) {
+                    legacyKeyStoreFile.copyTo(keyStoreFile, overwrite = false)
+                    legacyKeyStoreFile.delete()
+                }
+            } catch (_: Exception) {
+                // Left in place; tried again next time.
+                return
+            }
+        }
+        certificateSha1()?.let { recordCertificateSha1s(listOf(it)) }
+    }
 
     /**
      * SHA-1s of every signing key this manager has used, current one included. Grindr installs
      * signed with an older key stay trusted after the keystore is recreated.
      */
-    @Synchronized
     fun knownCertificateSha1s(): Set<String> {
-        val known = try {
-            if (knownKeysFile.exists()) {
-                knownKeysFile.readLines().map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
-            } else {
-                mutableSetOf()
-            }
-        } catch (_: Exception) {
-            mutableSetOf()
-        }
-        val current = certificateSha1()
-        if (current != null && known.add(current)) {
+        certificateSha1()?.let { recordCertificateSha1s(listOf(it)) }
+        return readKnown()
+    }
+
+    /** Adds [sha1s] (lowercase hex, no colons) to the record of trusted signing certificates. */
+    fun recordCertificateSha1s(sha1s: Collection<String>) {
+        synchronized(fileLock) {
+            val known = readKnown().toMutableSet()
+            val added = sha1s.map { it.trim().lowercase() }.filter { it.isNotEmpty() && known.add(it) }
+            if (added.isEmpty()) return
             try {
                 knownKeysFile.writeText(known.joinToString("\n", postfix = "\n"))
             } catch (_: Exception) {
                 // Still trusted for this call; recorded next time.
             }
         }
-        return known
+    }
+
+    private fun readKnown(): Set<String> = synchronized(fileLock) {
+        try {
+            if (knownKeysFile.exists()) {
+                knownKeysFile.readLines().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+            } else {
+                emptySet()
+            }
+        } catch (_: Exception) {
+            emptySet()
+        }
     }
 
     val keyStore by lazy {
@@ -65,6 +98,8 @@ class KeyStoreUtils(context: Context) {
                     throw e
                 }
             }
+            // Record the key whenever it is created or used, not only when Grindr first calls in.
+            certificateSha1()?.let { sha1 -> recordCertificateSha1s(listOf(sha1)) }
         }
     }
 
@@ -183,6 +218,8 @@ class KeyStoreUtils(context: Context) {
             .sign()
     }
 }
+
+private val fileLock = Any()
 
 /**
  * Data class to hold a key pair for APK signing

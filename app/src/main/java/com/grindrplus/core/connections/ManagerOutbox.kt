@@ -1,5 +1,6 @@
 package com.grindrplus.core.connections
 
+import com.grindrplus.core.ConfigPatch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -13,14 +14,18 @@ sealed class OutboxMessage(val durable: Boolean) {
         val profileId: String,
         val displayName: String,
         val isBlock: Boolean,
-        val packageName: String
+        val packageName: String,
+        /** When it happened (not when it reached the manager). */
+        val occurredAt: Long = System.currentTimeMillis()
     ) : OutboxMessage(true)
 
     data class TaskRun(
         val taskId: String,
         val success: Boolean,
         val error: String?,
-        val durationMs: Long
+        val durationMs: Long,
+        /** When it happened (not when it reached the manager). */
+        val occurredAt: Long = System.currentTimeMillis()
     ) : OutboxMessage(true)
 
     data class Notification(
@@ -38,8 +43,11 @@ sealed class OutboxMessage(val durable: Boolean) {
     /** Removes the manager's forced location for [packageName]. */
     data class ForcedLocationDelete(val packageName: String) : OutboxMessage(true)
 
-    /** Only the newest pending copy is ever sent. */
-    data class SettingsSave(val json: String) : OutboxMessage(false)
+    /**
+     * Settings changes as a [ConfigPatch] JSON array. Pending patches are merged into one
+     * (same key: the newest value wins).
+     */
+    data class SettingsPatch(val patch: String) : OutboxMessage(false)
 
     data class LogLine(
         val level: String,
@@ -57,13 +65,18 @@ sealed class OutboxMessage(val durable: Boolean) {
 /**
  * One ordered queue of messages for the manager.
  *
- * - Durable messages are stored as JSON lines in [durableFile] and reloaded on creation.
- * - Settings saves are merged: a new one replaces any pending one.
- * - Log lines are capped at [maxLogLines]; the oldest are dropped first. Nothing else is dropped.
+ * - Durable messages are stored as JSON lines in [durableFile]. The file is read by [load]
+ *   (called on the link's worker, never on Grindr's main thread); [add] works before that.
+ * - Settings patches are merged: a new one is folded into any pending one.
+ * - Log lines are capped at [maxLogLines]; the oldest are dropped first.
+ * - Durable messages are capped: above [maxDurable] the oldest task results go first; block
+ *   alerts and notifications are only dropped above [hardMaxDurable].
  */
 class ManagerOutbox(
     private val durableFile: File,
-    private val maxLogLines: Int = 500
+    private val maxLogLines: Int = 500,
+    private val maxDurable: Int = 500,
+    private val hardMaxDurable: Int = 2000
 ) {
     private class Entry(val message: OutboxMessage)
 
@@ -71,17 +84,53 @@ class ManagerOutbox(
     private val drainLock = Any()
     private val queue = ArrayList<Entry>()
     private var droppableCount = 0
+    private var durableCount = 0
+    private var loaded = false
+    private var fileNeedsRewrite = false
 
-    init {
-        loadDurable()
+    /**
+     * Reads the durable messages saved by earlier sessions and puts them ahead of anything
+     * added since. Runs once; later calls do nothing.
+     */
+    fun load() {
+        if (synchronized(lock) { loaded }) return
+
+        val saved = readDurable()
+
+        synchronized(lock) {
+            if (loaded) return
+            val addedBeforeLoad = queue.toList()
+            queue.clear()
+            saved.forEach { queue.add(Entry(it)) }
+            queue.addAll(addedBeforeLoad)
+            durableCount = queue.count { it.message.durable }
+            loaded = true
+
+            trimDurable()
+            // Durable messages added before the load were only kept in memory.
+            if (fileNeedsRewrite || addedBeforeLoad.any { it.message.durable }) {
+                rewriteDurable()
+            }
+        }
     }
 
     fun add(message: OutboxMessage) {
         synchronized(lock) {
             when {
-                message is OutboxMessage.SettingsSave -> {
-                    queue.removeAll { it.message is OutboxMessage.SettingsSave }
-                    queue.add(Entry(message))
+                message is OutboxMessage.SettingsPatch -> {
+                    val pending = queue.indexOfLast { it.message is OutboxMessage.SettingsPatch }
+                    val merged = if (pending >= 0) {
+                        val older = queue[pending].message as OutboxMessage.SettingsPatch
+                        mergePatches(older, message)
+                    } else {
+                        null
+                    }
+                    if (merged != null) {
+                        queue.removeAt(pending)
+                        queue.add(Entry(merged))
+                    } else {
+                        queue.add(Entry(message))
+                    }
                 }
 
                 message.droppable -> {
@@ -97,7 +146,13 @@ class ManagerOutbox(
 
                 else -> {
                     queue.add(Entry(message))
-                    if (message.durable) appendDurable(message)
+                    if (message.durable) {
+                        durableCount++
+                        val trimmed = trimDurable()
+                        if (loaded) {
+                            if (trimmed || fileNeedsRewrite) rewriteDurable() else appendDurable(message)
+                        }
+                    }
                 }
             }
         }
@@ -105,28 +160,40 @@ class ManagerOutbox(
 
     /**
      * Sends pending messages in order. Stops at the first message [send] returns `false` for
-     * (or throws on), keeping that message and everything after it.
+     * (or throws on), keeping that message and everything after it. The saved file is
+     * rewritten once at the end (and every [REWRITE_EVERY] durable messages on long drains).
      */
     fun drainTo(send: (OutboxMessage) -> Boolean) {
         synchronized(drainLock) {
-            while (true) {
-                val head = synchronized(lock) { queue.firstOrNull() } ?: return
+            var removedDurable = 0
+            try {
+                while (true) {
+                    val head = synchronized(lock) { queue.firstOrNull() } ?: return
 
-                val delivered = try {
-                    send(head.message)
-                } catch (_: Exception) {
-                    false
-                }
-                if (!delivered) return
-
-                synchronized(lock) {
-                    // The head may already be gone (merged or dropped while it was being sent).
-                    val index = queue.indexOfFirst { it === head }
-                    if (index >= 0) {
-                        queue.removeAt(index)
-                        if (head.message.droppable) droppableCount--
+                    val delivered = try {
+                        send(head.message)
+                    } catch (_: Exception) {
+                        false
                     }
-                    if (head.message.durable) rewriteDurable()
+                    if (!delivered) return
+
+                    synchronized(lock) {
+                        // The head may already be gone (merged or dropped while it was being sent).
+                        val index = queue.indexOfFirst { it === head }
+                        if (index >= 0) {
+                            queue.removeAt(index)
+                            if (head.message.droppable) droppableCount--
+                            if (head.message.durable) {
+                                durableCount--
+                                removedDurable++
+                                if (removedDurable % REWRITE_EVERY == 0) rewriteDurable()
+                            }
+                        }
+                    }
+                }
+            } finally {
+                if (removedDurable % REWRITE_EVERY != 0) {
+                    synchronized(lock) { rewriteDurable() }
                 }
             }
         }
@@ -137,22 +204,52 @@ class ManagerOutbox(
     fun hasPending(predicate: (OutboxMessage) -> Boolean): Boolean =
         synchronized(lock) { queue.any { predicate(it.message) } }
 
-    private fun loadDurable() {
+    private fun mergePatches(
+        older: OutboxMessage.SettingsPatch,
+        newer: OutboxMessage.SettingsPatch
+    ): OutboxMessage.SettingsPatch? = try {
+        OutboxMessage.SettingsPatch(
+            ConfigPatch.merge(JSONArray(older.patch), JSONArray(newer.patch)).toString()
+        )
+    } catch (_: Exception) {
+        null // Unreadable: keep both as they are.
+    }
+
+    /**
+     * Keeps the durable part within its caps. Lock held. Returns `true` if anything was dropped.
+     */
+    private fun trimDurable(): Boolean {
+        var dropped = false
+        while (durableCount > maxDurable) {
+            val oldestTaskRun = queue.indexOfFirst { it.message is OutboxMessage.TaskRun }
+            if (oldestTaskRun < 0) break
+            queue.removeAt(oldestTaskRun)
+            durableCount--
+            dropped = true
+        }
+        while (durableCount > hardMaxDurable) {
+            val oldest = queue.indexOfFirst { it.message.durable }
+            if (oldest < 0) break
+            queue.removeAt(oldest)
+            durableCount--
+            dropped = true
+        }
+        return dropped
+    }
+
+    private fun readDurable(): List<OutboxMessage> {
         val lines = try {
-            if (durableFile.exists()) durableFile.readLines() else return
+            if (durableFile.exists()) durableFile.readLines() else return emptyList()
         } catch (_: Exception) {
-            return
+            return emptyList()
         }
 
-        synchronized(lock) {
-            for (line in lines) {
-                if (line.isBlank()) continue
-                val message = try {
-                    decode(JSONObject(line))
-                } catch (_: Exception) {
-                    null
-                } ?: continue
-                queue.add(Entry(message))
+        return lines.mapNotNull { line ->
+            if (line.isBlank()) return@mapNotNull null
+            try {
+                decode(JSONObject(line))
+            } catch (_: Exception) {
+                null
             }
         }
     }
@@ -162,18 +259,22 @@ class ManagerOutbox(
             durableFile.parentFile?.mkdirs()
             durableFile.appendText(encode(message).toString() + "\n")
         } catch (_: Exception) {
-            // Still delivered from memory while this process lives.
+            // Still delivered from memory while this process lives; the next rewrite catches up.
+            fileNeedsRewrite = true
         }
     }
 
+    /** Lock held. Before [load] the file still holds the earlier sessions' messages: left alone. */
     private fun rewriteDurable() {
+        if (!loaded) return
         try {
             val text = queue
                 .filter { it.message.durable }
                 .joinToString(separator = "") { encode(it.message).toString() + "\n" }
             writeFileAtomically(durableFile, text)
+            fileNeedsRewrite = false
         } catch (_: Exception) {
-            // The next successful rewrite catches up.
+            fileNeedsRewrite = true
         }
     }
 
@@ -184,6 +285,7 @@ class ManagerOutbox(
             .put("displayName", message.displayName)
             .put("isBlock", message.isBlock)
             .put("packageName", message.packageName)
+            .put("occurredAt", message.occurredAt)
 
         is OutboxMessage.TaskRun -> JSONObject()
             .put("type", "task_run")
@@ -191,6 +293,7 @@ class ManagerOutbox(
             .put("success", message.success)
             .put("error", message.error ?: JSONObject.NULL)
             .put("durationMs", message.durationMs)
+            .put("occurredAt", message.occurredAt)
 
         is OutboxMessage.Notification -> JSONObject()
             .put("type", "notification")
@@ -216,14 +319,17 @@ class ManagerOutbox(
             profileId = json.getString("profileId"),
             displayName = json.getString("displayName"),
             isBlock = json.getBoolean("isBlock"),
-            packageName = json.getString("packageName")
+            packageName = json.getString("packageName"),
+            // Saved by an older version without a time: the best we have is now.
+            occurredAt = json.optLong("occurredAt", System.currentTimeMillis())
         )
 
         "task_run" -> OutboxMessage.TaskRun(
             taskId = json.getString("taskId"),
             success = json.getBoolean("success"),
             error = if (json.isNull("error")) null else json.getString("error"),
-            durationMs = json.getLong("durationMs")
+            durationMs = json.getLong("durationMs"),
+            occurredAt = json.optLong("occurredAt", System.currentTimeMillis())
         )
 
         "notification" -> OutboxMessage.Notification(
@@ -246,5 +352,9 @@ class ManagerOutbox(
     private fun JSONArray?.toStringList(): List<String> {
         if (this == null) return emptyList()
         return (0 until length()).map { getString(it) }
+    }
+
+    private companion object {
+        const val REWRITE_EVERY = 100
     }
 }

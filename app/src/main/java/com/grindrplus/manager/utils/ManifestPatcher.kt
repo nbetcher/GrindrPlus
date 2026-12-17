@@ -210,21 +210,21 @@ object ManifestPatcher {
                                     if (addLegacyStorage) super.attr(
                                         ANDROID_NAMESPACE,
                                         REQUEST_LEGACY_EXTERNAL_STORAGE,
-                                        -1,
+                                        android.R.attr.requestLegacyExternalStorage,
                                         TYPE_INT_BOOLEAN,
                                         1
                                     )
                                     if (addDebuggable) super.attr(
                                         ANDROID_NAMESPACE,
                                         DEBUGGABLE,
-                                        -1,
+                                        android.R.attr.debuggable,
                                         TYPE_INT_BOOLEAN,
                                         1
                                     )
                                     if (addUseClearTextTraffic) super.attr(
                                         ANDROID_NAMESPACE,
                                         USES_CLEARTEXT_TRAFFIC,
-                                        -1,
+                                        android.R.attr.usesCleartextTraffic,
                                         TYPE_INT_BOOLEAN,
                                         1
                                     )

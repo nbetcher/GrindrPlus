@@ -40,6 +40,12 @@
             android:name=".bridge.BridgeService"
             android:exported="true"
             android:foregroundServiceType="specialUse">
+            <!-- Makes the manager visible to stock Grindr (LSPosed) on Android 11+ package
+                 visibility rules; CallerGate still checks every call. -->
+            <intent-filter>
+                <action android:name="android.intent.action.GET_CONTENT" />
+                <category android:name="android.intent.category.OPENABLE" />
+            </intent-filter>
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="xposed_module" />

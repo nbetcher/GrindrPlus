@@ -30,9 +30,13 @@ class Profile(
         }
     }
 
+    /** The profile ID given as first argument, unless that argument is an option word. */
+    private fun targetId(args: List<String>): String =
+        args.firstOrNull()?.takeIf { it !in OPTION_WORDS } ?: sender
+
     @Command("block", help = "Block a user")
     fun block(args: List<String>) {
-        val profileId = if (args.isNotEmpty()) args[0] else sender
+        val profileId = targetId(args)
         val silent = args.contains("silent")
         val reflectInDb = !args.contains("no-reflect")
         GrindrPlus.executeAsync {
@@ -50,9 +54,24 @@ class Profile(
     fun reset(args: List<String>) {
         val profileId = if (args.isNotEmpty()) args[0] else sender
         GrindrPlus.executeAsync {
-            GrindrPlus.httpClient.blockUser(profileId, reflectInDb = false)
+            if (!GrindrPlus.httpClient.blockUser(profileId, reflectInDb = false)) {
+                // Nothing changed on the server: don't unblock someone who wasn't blocked.
+                GrindrPlus.showToast(Toast.LENGTH_LONG, "Couldn't reset the chat (block failed)")
+                return@executeAsync
+            }
             HumanDelay.pause(200)
-            GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
+            var unblocked = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
+            if (!unblocked) {
+                HumanDelay.pause(3_000)
+                unblocked = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
+            }
+            if (!unblocked) {
+                GrindrPlus.showToast(
+                    Toast.LENGTH_LONG,
+                    "Chat reset failed: $profileId is still blocked. Unblock them with /unblock $profileId"
+                )
+                return@executeAsync
+            }
             HumanDelay.pause(200)
             GrindrPlus.runOnMainThread { openChat("$recipient:$profileId") }
         }
@@ -60,7 +79,7 @@ class Profile(
 
     @Command("unblock", help = "Unblock a user")
     fun unblock(args: List<String>) {
-        val profileId = if (args.isNotEmpty()) args[0] else sender
+        val profileId = targetId(args)
         val silent = args.contains("silent")
         val reflectInDb = !args.contains("no-reflect")
         GrindrPlus.executeAsync {
@@ -308,5 +327,9 @@ class Profile(
                     }
                 }
         }
+    }
+
+    private companion object {
+        val OPTION_WORDS = setOf("silent", "no-reflect")
     }
 }

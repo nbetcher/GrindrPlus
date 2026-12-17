@@ -5,9 +5,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 class TaskScheduler(private val scope: CoroutineScope) {
-    private val runningJobs = mutableMapOf<String, Job>()
+    // Touched from the caller's thread and from the jobs themselves.
+    private val runningJobs = ConcurrentHashMap<String, Job>()
 
     /**
      * Runs [action] after a jittered [initialDelayMs], then again after a jittered [intervalMs]
@@ -26,7 +28,9 @@ class TaskScheduler(private val scope: CoroutineScope) {
                     action()
                 } catch (e: CancellationException) {
                     throw e
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
+                    // Throwable: Xposed reflection failures are Errors, and one escaping
+                    // here would crash Grindr.
                     Logger.e("$name failed: ${e.message}", LogSource.MODULE)
                     Logger.writeRaw(e.stackTraceToString())
                 }
@@ -41,7 +45,9 @@ class TaskScheduler(private val scope: CoroutineScope) {
         val job = scope.launch {
             try {
                 action()
-            } catch (e: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
                 Logger.e("$name failed: ${e.message}", LogSource.MODULE)
                 Logger.writeRaw(e.stackTraceToString())
             } finally {
@@ -64,11 +70,13 @@ class TaskScheduler(private val scope: CoroutineScope) {
                     try {
                         action()
                         return@launch
-                    } catch (e: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
                         if (attempt == retries - 1) {
-                            Logger.e("$name failed after $retries attempts", LogSource.MODULE)
+                            // Logged, not rethrown: an uncaught failure here would crash Grindr.
+                            Logger.e("$name failed after $retries attempts: ${e.message}", LogSource.MODULE)
                             Logger.writeRaw(e.stackTraceToString())
-                            throw e
                         } else {
                             Logger.w("$name retry ${attempt+1}/$retries", LogSource.MODULE)
                             HumanDelay.pause(delayMs)

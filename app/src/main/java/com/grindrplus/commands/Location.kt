@@ -13,14 +13,36 @@ import com.grindrplus.core.Utils.coordsToGeoHash
 import com.grindrplus.persistence.model.TeleportLocationEntity
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
+/** True for a finite latitude in -90..90 and longitude in -180..180. */
+internal fun isValidCoordinate(lat: Double, lon: Double): Boolean =
+    lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0
+
+/** Parses "lat,lon" into a valid coordinate pair, or null. */
+internal fun parseCoordinates(text: String): Pair<Double, Double>? {
+    val parts = text.split(",").map { it.trim() }
+    if (parts.size != 2) return null
+    val lat = parts[0].toDoubleOrNull() ?: return null
+    val lon = parts[1].toDoubleOrNull() ?: return null
+    return if (isValidCoordinate(lat, lon)) lat to lon else null
+}
+
 class Location(recipient: String, sender: String) : CommandModule("Location", recipient, sender) {
-    private val coroutineScope = CoroutineScope(Dispatchers.Main)
+    // Nothing thrown in these coroutines may reach Grindr's main thread uncaught.
+    private val coroutineScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, t ->
+            Logger.e("Location command failed: ${t.message}")
+            GrindrPlus.showToast(Toast.LENGTH_LONG, "Location command failed")
+        }
+    )
 
     @Command(name = "teleport", aliases = ["tp"], help = "Teleport to a location")
     fun teleport(args: List<String>) {
@@ -79,14 +101,14 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                 return GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleportation disabled")
             }
             args.size == 1 && args[0].contains(",") -> {
-                val (lat, lon) = args[0].split(",").map { it.toDouble() }
-                Config.put("current_location_name", "")
-                teleportToCoordinates(lat, lon)
+                val (lat, lon) = parseCoordinates(args[0])
+                    ?: return GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
+                if (teleportToCoordinates(lat, lon)) Config.put("current_location_name", "")
             }
             args.size == 2 && args.all { arg -> arg.toDoubleOrNull() != null } -> {
-                val (lat, lon) = args.map { it.toDouble() }
-                Config.put("current_location_name", "")
-                teleportToCoordinates(lat, lon)
+                val (lat, lon) = parseCoordinates("${args[0]},${args[1]}")
+                    ?: return GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
+                if (teleportToCoordinates(lat, lon)) Config.put("current_location_name", "")
             }
             else -> {
                 /**
@@ -94,23 +116,26 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                  * it could be either a saved location or an actual city.
                  */
                 coroutineScope.launch {
-                    val locationName = args.joinToString(" ")
-                    val location = getLocation(locationName)
-                    if (location != null) {
-                        Config.put("current_location_name", locationName)
-                        teleportToCoordinates(location.first, location.second)
-                    } else {
-                        /**
-                         * No valid saved location was found, try to get the actual location
-                         * using Android's native Geocoder.
-                         */
-                        val apiLocation = getLocationFromGeocoder(locationName)
-                        if (apiLocation != null) {
-                            Config.put("current_location_name", locationName)
-                            teleportToCoordinates(apiLocation.first, apiLocation.second)
+                    try {
+                        val locationName = args.joinToString(" ")
+                        val location = getLocation(locationName)
+                            /**
+                             * No valid saved location was found, try to get the actual location
+                             * using Android's native Geocoder.
+                             */
+                            ?: getLocationFromGeocoder(locationName)
+                        if (location != null) {
+                            if (teleportToCoordinates(location.first, location.second)) {
+                                Config.put("current_location_name", locationName)
+                            }
                         } else {
                             GrindrPlus.showToast(Toast.LENGTH_LONG, "Location not found")
                         }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (t: Throwable) {
+                        Logger.e("Teleport failed: ${t.message}")
+                        GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleport failed")
                     }
                 }
                 return
@@ -128,47 +153,55 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
         val name = args[0]
 
         coroutineScope.launch {
-            val location =
-                when {
-                    args.size == 1 -> {
-                        val currentAppliedLocation = Config.get("current_location", "") as String
-                        currentAppliedLocation.ifEmpty { getGpsLocation() }
+            try {
+                val location =
+                    when {
+                        args.size == 1 -> {
+                            val currentAppliedLocation = Config.get("current_location", "") as String
+                            currentAppliedLocation.ifEmpty { getGpsLocation() }
+                        }
+                        args.size == 2 && args[1].contains(",") -> args[1]
+                        args.size == 3 &&
+                                args[1].toDoubleOrNull() != null &&
+                                args[2].toDoubleOrNull() != null -> "${args[1]},${args[2]}"
+                        args.size > 1 ->
+                            getLocationFromGeocoder(args.drop(1).joinToString(" "))?.let {
+                                "${it.first},${it.second}"
+                            }
+                        else -> ""
                     }
-                    args.size == 2 && args[1].contains(",") -> args[1]
-                    args.size == 3 &&
-                            args[1].toDoubleOrNull() != null &&
-                            args[2].toDoubleOrNull() != null -> "${args[1]},${args[2]}"
-                    args.size > 1 ->
-                        getLocationFromGeocoder(args.drop(1).joinToString(" "))?.let {
-                            "${it.first},${it.second}"
+
+                if (!location.isNullOrEmpty()) {
+                    val coordinates = parseCoordinates(location)
+                    if (coordinates != null) {
+                        try {
+                            val (lat, lon) = coordinates
+
+                            val existingLocation = getLocation(name)
+
+                            if (existingLocation != null) {
+                                updateLocation(name, lat, lon)
+                                GrindrPlus.showToast(Toast.LENGTH_LONG, "Successfully updated $name")
+                            } else {
+                                addLocation(name, lat, lon)
+                                GrindrPlus.showToast(Toast.LENGTH_LONG, "Successfully saved $name")
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Throwable) {
+                            GrindrPlus.showToast(Toast.LENGTH_LONG, "Couldn't save $name: ${e.message}")
                         }
-                    else -> ""
-                   }
-
-            if (!location.isNullOrEmpty()) {
-                val coordinates = location.split(",")
-                if (coordinates.size == 2) {
-                    try {
-                        val lat = coordinates[0].toDouble()
-                        val lon = coordinates[1].toDouble()
-
-                        val existingLocation = getLocation(name)
-
-                        if (existingLocation != null) {
-                            updateLocation(name, lat, lon)
-                            GrindrPlus.showToast(Toast.LENGTH_LONG, "Successfully updated $name")
-                        } else {
-                            addLocation(name, lat, lon)
-                            GrindrPlus.showToast(Toast.LENGTH_LONG, "Successfully saved $name")
-                        }
-                    } catch (e: Exception) {
-                        GrindrPlus.showToast(Toast.LENGTH_LONG, "Invalid coordinates format")
+                    } else {
+                        GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
                     }
                 } else {
-                    GrindrPlus.showToast(Toast.LENGTH_LONG, "Invalid coordinates format")
+                    GrindrPlus.showToast(Toast.LENGTH_LONG, "No location provided")
                 }
-            } else {
-                GrindrPlus.showToast(Toast.LENGTH_LONG, "No location provided")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Logger.e("Saving location failed: ${t.message}")
+                GrindrPlus.showToast(Toast.LENGTH_LONG, "Saving location failed")
             }
         }
     }
@@ -182,14 +215,21 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
         val name = args.joinToString(" ")
 
         coroutineScope.launch {
-            val location = getLocation(name)
-            if (location == null) {
-                GrindrPlus.showToast(Toast.LENGTH_LONG, "Location not found")
-                return@launch
-            }
+            try {
+                // Looked up by name directly: an invalid saved entry can still be deleted.
+                if (!locationExists(name)) {
+                    GrindrPlus.showToast(Toast.LENGTH_LONG, "Location not found")
+                    return@launch
+                }
 
-            deleteLocation(name)
-            GrindrPlus.showToast(Toast.LENGTH_LONG, "Location deleted")
+                deleteLocation(name)
+                GrindrPlus.showToast(Toast.LENGTH_LONG, "Location deleted")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Logger.e("Deleting location failed: ${t.message}")
+                GrindrPlus.showToast(Toast.LENGTH_LONG, "Deleting location failed")
+            }
         }
     }
 
@@ -197,7 +237,15 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
         withContext(Dispatchers.IO) {
             val locationDao = GrindrPlus.database.teleportLocationDao()
             val entity = locationDao.getLocation(name)
-            return@withContext entity?.let { Pair(it.latitude, it.longitude) }
+            // An invalid saved location is treated as not saved.
+            return@withContext entity
+                ?.takeIf { isValidCoordinate(it.latitude, it.longitude) }
+                ?.let { Pair(it.latitude, it.longitude) }
+        }
+
+    private suspend fun locationExists(name: String): Boolean =
+        withContext(Dispatchers.IO) {
+            GrindrPlus.database.teleportLocationDao().getLocation(name) != null
         }
 
     private suspend fun addLocation(name: String, latitude: Double, longitude: Double) =
@@ -259,7 +307,9 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                     else Pair(addresses[0].latitude, addresses[0].longitude)
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
             val message =
                 "An error occurred while geocoding: ${e.message ?: "Unknown error"}"
             withContext(Dispatchers.Main) { GrindrPlus.showToast(Toast.LENGTH_LONG, message) }
@@ -281,15 +331,27 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
             val longitude = callMethod(location, "getLongitude") as Double
 
             return "$latitude,$longitude"
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Logger.e("Error getting GPS location: ${e.message}")
             return null
         }
     }
 
-    private fun teleportToCoordinates(lat: Double, lon: Double, silent: Boolean = false) {
+    /** Returns false (and changes nothing) when the coordinates are invalid. */
+    private fun teleportToCoordinates(lat: Double, lon: Double, silent: Boolean = false): Boolean {
+        if (!isValidCoordinate(lat, lon)) {
+            GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
+            return false
+        }
+        // Worked out before saving, so a value that can't be used is never stored.
+        val geohash = try {
+            coordsToGeoHash(lat, lon)
+        } catch (t: Throwable) {
+            Logger.e("Couldn't compute geohash for $lat,$lon: ${t.message}")
+            GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
+            return false
+        }
         Config.put("current_location", "$lat,$lon")
-        val geohash = coordsToGeoHash(lat, lon)
 
         GrindrPlus.executeAsync {
             val success = GrindrPlus.httpClient.updateLocation(geohash)
@@ -301,5 +363,11 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
 
         if (!silent)
             GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleported to $lat, $lon")
+        return true
+    }
+
+    private companion object {
+        const val INVALID_COORDINATES =
+            "Invalid coordinates: latitude must be -90 to 90 and longitude -180 to 180"
     }
 }

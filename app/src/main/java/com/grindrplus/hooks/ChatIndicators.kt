@@ -1,5 +1,6 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.RetrofitUtils
@@ -19,8 +20,13 @@ class ChatIndicators : Hook(
     override fun init() {
         val chatRestServiceClass = findClass(chatRestService)
 
-        val methodBlacklist = blacklistedPaths.mapNotNull {
-            RetrofitUtils.findPOSTMethod(chatRestServiceClass, it)?.name
+        val blockedMethods = blacklistedPaths.mapNotNull {
+            RetrofitUtils.findPOSTMethod(chatRestServiceClass, it)
+        }.toSet()
+        if (blockedMethods.isEmpty()) {
+            // Without this check an empty list would block every chat call.
+            logw("Typing status call not found, chat indicators not hidden")
+            return
         }
 
         findClass(RETROFIT_NAME)
@@ -30,7 +36,7 @@ class ChatIndicators : Hook(
                     param.setResult(createServiceProxy(
                         service,
                         chatRestServiceClass,
-                        methodBlacklist.toTypedArray()
+                        blockedMethods
                     ))
                 }
             }

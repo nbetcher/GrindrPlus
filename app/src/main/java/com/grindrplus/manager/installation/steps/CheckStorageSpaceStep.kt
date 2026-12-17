@@ -9,15 +9,35 @@ import com.grindrplus.manager.utils.StorageUtils
 import java.io.File
 import java.io.IOException
 
-// 1st
-class CheckStorageSpaceStep(private val installFolder: File) : BaseStep() {
+// 1st (and again once the bundle is downloaded)
+class CheckStorageSpaceStep(
+    private val installFolder: File,
+    private val bundleFile: File? = null,
+) : BaseStep() {
     override val name = "Checking system resources"
+
+    companion object {
+        const val MIN_FREE_BYTES = 200L * 1024 * 1024
+
+        /**
+         * An install needs about four times the bundle at once: the bundle, the extracted
+         * APKs, the patched APKs and the installer's copy. The bundle is already on disk
+         * when its size is known, so three more times its size must be free.
+         * Unknown size (not downloaded yet): just the minimum.
+         */
+        fun requiredFreeBytes(bundleBytes: Long?): Long {
+            if (bundleBytes == null || bundleBytes <= 0) return MIN_FREE_BYTES
+            val needed = if (bundleBytes > Long.MAX_VALUE / 3) Long.MAX_VALUE else bundleBytes * 3
+            return maxOf(MIN_FREE_BYTES, needed)
+        }
+    }
 
     override suspend fun doExecute(
         context: Context,
         print: Print,
     ) {
-        val required = 200 * 1024 * 1024
+        val bundleBytes = bundleFile?.takeIf { it.exists() }?.length()
+        val required = requiredFreeBytes(bundleBytes)
         val availableStorage = StorageUtils.getAvailableSpace(installFolder)
 
         print("Available storage space: ${availableStorage / 1024 / 1024}MB")
@@ -37,11 +57,8 @@ class CheckStorageSpaceStep(private val installFolder: File) : BaseStep() {
             0L
         }
 
+        // Shown for troubleshooting only; patching streams files, so RAM is not a hard limit.
         print("Available RAM: ${availableRam / 1024 / 1024}MB")
-
-        if (availableRam < required) {
-            throw IOException("Not enough RAM. Need ${required / 1024 / 1024}MB, but only ${availableRam / 1024 / 1024}MB available.")
-        }
 
         print("System resource checks passed")
     }

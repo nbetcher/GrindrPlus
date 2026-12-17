@@ -7,8 +7,10 @@ import android.widget.Toast
 import androidx.appcompat.widget.AppCompatTextView
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
-import java.io.BufferedReader
-import java.io.InputStreamReader
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
 
 class Utils(
     recipient: String,
@@ -25,26 +27,66 @@ class Utils(
             return
         }
 
-        val command = args.joinToString(" ")
-        val output = StringBuilder()
-
-        try {
-            val process = Runtime.getRuntime().exec(command)
-            val reader = BufferedReader(InputStreamReader(process.inputStream))
-            var line: String? = reader.readLine()
-
-            while (line != null) {
-                output.append(line).append("\n")
-                line = reader.readLine()
+        // Runs on a background thread: the chat hook that called us must not wait for it.
+        GrindrPlus.executeAsync {
+            val output = try {
+                withContext(Dispatchers.IO) { runShell(args) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                "Error executing command: ${t.message}"
             }
-            reader.close()
+            showOutput(output)
+        }
+    }
 
-            process.waitFor()
+    /**
+     * Runs [args] with stderr merged into stdout. Stops it after [SHELL_TIMEOUT_MS] and keeps
+     * at most [SHELL_MAX_OUTPUT] characters of output.
+     */
+    private fun runShell(args: List<String>): String {
+        val process = ProcessBuilder(args).redirectErrorStream(true).start()
+        val output = StringBuilder()
+        var truncated = false
 
-        } catch (e: Exception) {
-            output.append("Error executing command: ${e.message}")
+        // Read on its own thread so a process that never closes its output can't hang us.
+        val reader = Thread {
+            try {
+                process.inputStream.bufferedReader().use { reader ->
+                    val buffer = CharArray(4096)
+                    while (true) {
+                        val read = reader.read(buffer)
+                        if (read < 0) break
+                        synchronized(output) {
+                            val room = SHELL_MAX_OUTPUT - output.length
+                            if (room > 0) output.append(buffer, 0, minOf(read, room))
+                            if (read > room) truncated = true
+                        }
+                        // Past the cap the rest is read and dropped so the process isn't blocked.
+                    }
+                }
+            } catch (_: Throwable) {
+            }
+        }.apply {
+            isDaemon = true
+            start()
         }
 
+        val finished = process.waitFor(SHELL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        if (!finished) process.destroyForcibly()
+        reader.join(2_000)
+
+        return synchronized(output) {
+            buildString {
+                append(output)
+                if (truncated) append("\n… (output cut at $SHELL_MAX_OUTPUT characters)")
+                if (!finished) append("\n… (stopped after ${SHELL_TIMEOUT_MS / 1000} s)")
+                else if (process.exitValue() != 0) append("\n(exit code ${process.exitValue()})")
+            }
+        }
+    }
+
+    private fun showOutput(text: String) {
         GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
             val dialogView = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -56,7 +98,7 @@ class Utils(
             }
 
             val textView = AppCompatTextView(activity).apply {
-                text = output.toString()
+                this.text = text
                 textSize = 14f
                 setTextColor(Color.WHITE)
                 setPadding(20, 20, 20, 20)
@@ -120,5 +162,10 @@ class Utils(
                 )
             }
         }
+    }
+
+    private companion object {
+        const val SHELL_TIMEOUT_MS = 15_000L
+        const val SHELL_MAX_OUTPUT = 4_000
     }
 }

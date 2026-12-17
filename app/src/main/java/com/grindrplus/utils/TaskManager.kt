@@ -5,8 +5,10 @@ import com.grindrplus.core.Config
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
 import com.grindrplus.core.TaskScheduler
+import com.grindrplus.core.connections.CallPriority
 import com.grindrplus.core.connections.OutboxMessage
 import com.grindrplus.tasks.AlwaysOnline
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
@@ -114,7 +116,8 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
             val startTime = System.currentTimeMillis()
             try {
                 Logger.i("Manually triggering task: ${task.id}", LogSource.MODULE)
-                val success = task.execute()
+                // The user asked for this run: its calls must not be dropped like background ones.
+                val success = task.execute(CallPriority.USER)
                 val durationMs = System.currentTimeMillis() - startTime
                 try {
                     GrindrPlus.managerLink.send(
@@ -132,13 +135,15 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
                     Logger.w("Manual run of task ${task.id} failed", LogSource.MODULE)
                     GrindrPlus.showToast(android.widget.Toast.LENGTH_LONG, "Task ${task.id} failed. Check logs.")
                 }
-            } catch (e: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
                 val durationMs = System.currentTimeMillis() - startTime
                 try {
                     GrindrPlus.managerLink.send(
                         OutboxMessage.TaskRun(task.id, false, e.message, durationMs)
                     )
-                } catch (_: Exception) {}
+                } catch (_: Throwable) {}
                 Logger.e("Manual run of task ${task.id} failed with error: ${e.message}", LogSource.MODULE)
                 Logger.writeRaw(e.stackTraceToString())
                 GrindrPlus.showToast(android.widget.Toast.LENGTH_LONG, "Task ${task.id} failed: ${e.message}")

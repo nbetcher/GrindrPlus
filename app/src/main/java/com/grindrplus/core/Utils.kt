@@ -17,8 +17,10 @@ import com.grindrplus.GrindrPlus.isImportingSomething
 import com.grindrplus.core.Constants.NEWLINE
 import com.grindrplus.core.connections.HumanDelay
 import de.robv.android.xposed.XposedHelpers.callMethod
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -256,13 +258,18 @@ object Utils {
             val favoritesFile = context.getFileStreamPath("favorites_to_import.txt")
             val blocksFile = context.getFileStreamPath("blocks_to_import.txt")
 
+            if (favoritesFile.exists() || blocksFile.exists()) {
+                // Set now, so a second resume while a dialog is up doesn't start another import.
+                isImportingSomething = true
+            }
+
             if (favoritesFile.exists() && blocksFile.exists()) {
                 showWarningDialog(
                     context = activity,
                     message = "Favorites and Blocks import files detected. GrindrPlus will process the favorites list first. " +
                             "Blocks import will be done on the next app restart.",
                     onConfirm = {
-                        val threshold = (Config.get("favorites_import_threshold", "500") as String).toInt()
+                        val threshold = (Config.get("favorites_import_threshold", "500") as? String)?.toIntOrNull() ?: 500
                         val favorites = favoritesFile.readLines()
 
                         if (favorites.size > 50 && threshold < 1000) {
@@ -274,6 +281,7 @@ object Utils {
                                     startFavoritesImport(activity, favorites, favoritesFile, threshold)
                                 },
                                 onCancel = {
+                                    isImportingSomething = false
                                     Logger.i("Favorites import canceled by the user.")
                                 }
                             )
@@ -282,11 +290,12 @@ object Utils {
                         }
                     },
                     onCancel = {
+                        isImportingSomething = false
                         Logger.i("Imports canceled by the user.")
                     }
                 )
             } else if (favoritesFile.exists()) {
-                val threshold = (Config.get("favorites_import_threshold", "500") as String).toInt()
+                val threshold = (Config.get("favorites_import_threshold", "500") as? String)?.toIntOrNull() ?: 500
                 val favorites = favoritesFile.readLines()
 
                 if (favorites.size > 50 && threshold < 1000) {
@@ -306,7 +315,7 @@ object Utils {
                     startFavoritesImport(activity, favorites, favoritesFile, threshold)
                 }
             } else if (blocksFile.exists()) {
-                val threshold = (Config.get("block_import_threshold", "500") as String).toInt()
+                val threshold = (Config.get("block_import_threshold", "500") as? String)?.toIntOrNull() ?: 500
                 val blocks = blocksFile.readLines()
 
                 if (blocks.size > 100 && threshold < 1000) {
@@ -335,6 +344,7 @@ object Utils {
         favoritesFile: File,
         threshold: Int
     ) {
+        isImportingSomething = true
         try {
 
             showProgressDialog(
@@ -349,34 +359,38 @@ object Utils {
                 onRunInBackground = { updateProgress, onComplete ->
                     CoroutineScope(Dispatchers.IO).launch {
                         try {
-                            favorites.forEachIndexed { index, id ->
-                                val parts = id.split("|||")
-                                val profileId = parts.getOrNull(0) ?: ""
+                            // Lines whose calls failed stay in the file for the next run.
+                            val failed = mutableListOf<String>()
+                            favorites.forEachIndexed { index, line ->
+                                val parts = line.split("|||")
+                                val profileId = parts.getOrNull(0)?.trim() ?: ""
                                 val note = parts.getOrNull(1)?.replace(NEWLINE, "\n") ?: ""
                                 val phoneNumber = parts.getOrNull(2)?.replace(NEWLINE, "\n") ?: ""
-                                httpClient.favorite(
-                                    profileId,
-                                    reflectInDb = false
-                                )
-                                if (note.isNotEmpty() || phoneNumber.isNotEmpty()) {
-                                    httpClient.addProfileNote(
+                                if (profileId.isNotEmpty()) {
+                                    var ok = httpClient.favorite(
                                         profileId,
-                                        note,
-                                        phoneNumber
+                                        reflectInDb = false
                                     )
+                                    if (ok && (note.isNotEmpty() || phoneNumber.isNotEmpty())) {
+                                        ok = httpClient.addProfileNote(
+                                            profileId,
+                                            note,
+                                            phoneNumber
+                                        )
+                                    }
+                                    if (!ok) failed.add(line)
+                                    HumanDelay.pause(threshold.toLong())
                                 }
-                                favoritesFile.writeText(favorites.drop(index + 1).joinToString("\n"))
+                                favoritesFile.writeText((failed + favorites.drop(index + 1)).joinToString("\n"))
                                 val progress = ((index + 1) * 100) / favorites.size
                                 withContext(Dispatchers.Main) { updateProgress(progress) }
-                                HumanDelay.pause(threshold.toLong())
                             }
 
-                            withContext(Dispatchers.Main) {
-                                favoritesFile.delete()
-                                onComplete(true)
-                            }
-                        } catch (e: Exception) {
-                            withContext(Dispatchers.Main) {
+                            finishImport("favorites", favorites.size, failed, favoritesFile, onComplete)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Throwable) {
+                            withContext(NonCancellable + Dispatchers.Main) {
                                 val message = "An error occurred while importing favorites: ${e.message ?: "Unknown error"}"
                                 GrindrPlus.showToast(Toast.LENGTH_LONG, message)
                                 Logger.apply {
@@ -392,6 +406,7 @@ object Utils {
                 }
             )
         } catch (e: Exception) {
+            isImportingSomething = false
             val message = "An error occurred while importing favorites: ${e.message ?: "Unknown error"}"
             GrindrPlus.showToast(Toast.LENGTH_LONG, message)
             Logger.apply {
@@ -407,6 +422,7 @@ object Utils {
         blocksFile: File,
         threshold: Int
     ) {
+        isImportingSomething = true
         try {
             showProgressDialog(
                 context = activity,
@@ -420,23 +436,28 @@ object Utils {
                 onRunInBackground = { updateProgress, onComplete ->
                     CoroutineScope(Dispatchers.IO).launch {
                         try {
-                            blocks.forEachIndexed { index, id ->
-                                httpClient.blockUser(
-                                    id,
-                                    reflectInDb = false
-                                )
-                                blocksFile.writeText(blocks.drop(index + 1).joinToString("\n"))
+                            // Lines whose calls failed stay in the file for the next run.
+                            val failed = mutableListOf<String>()
+                            blocks.forEachIndexed { index, line ->
+                                val id = line.trim()
+                                if (id.isNotEmpty()) {
+                                    val ok = httpClient.blockUser(
+                                        id,
+                                        reflectInDb = false
+                                    )
+                                    if (!ok) failed.add(line)
+                                    HumanDelay.pause(threshold.toLong())
+                                }
+                                blocksFile.writeText((failed + blocks.drop(index + 1)).joinToString("\n"))
                                 val progress = ((index + 1) * 100) / blocks.size
                                 withContext(Dispatchers.Main) { updateProgress(progress) }
-                                HumanDelay.pause(threshold.toLong())
                             }
 
-                            withContext(Dispatchers.Main) {
-                                blocksFile.delete()
-                                onComplete(true)
-                            }
-                        } catch (e: Exception) {
-                            withContext(Dispatchers.Main) {
+                            finishImport("blocks", blocks.size, failed, blocksFile, onComplete)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Throwable) {
+                            withContext(NonCancellable + Dispatchers.Main) {
                                 val message = "An error occurred while importing blocks: ${e.message ?: "Unknown error"}"
                                 GrindrPlus.showToast(Toast.LENGTH_LONG, message)
                                 Logger.apply {
@@ -452,11 +473,38 @@ object Utils {
                 }
             )
         } catch (e: Exception) {
+            isImportingSomething = false
             val message = "An error occurred while importing blocks: ${e.message ?: "Unknown error"}"
             GrindrPlus.showToast(Toast.LENGTH_LONG, message)
             Logger.apply {
                 e(message)
                 writeRaw(e.stackTraceToString())
+            }
+        }
+    }
+
+    /**
+     * Ends an import: deletes the file when everything went through, otherwise keeps the
+     * failed lines in it and reports the import as failed.
+     */
+    private suspend fun finishImport(
+        what: String,
+        total: Int,
+        failed: List<String>,
+        file: File,
+        onComplete: (Boolean) -> Unit
+    ) {
+        withContext(Dispatchers.Main) {
+            if (failed.isEmpty()) {
+                file.delete()
+                onComplete(true)
+            } else {
+                file.writeText(failed.joinToString("\n"))
+                val message = "Imported ${total - failed.size} of $total $what. " +
+                        "${failed.size} failed and will be tried again next time."
+                GrindrPlus.showToast(Toast.LENGTH_LONG, message)
+                Logger.w(message)
+                onComplete(false)
             }
         }
     }

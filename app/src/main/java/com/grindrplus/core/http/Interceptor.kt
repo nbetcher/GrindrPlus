@@ -2,17 +2,13 @@ package com.grindrplus.core.http
 
 import com.grindrplus.core.Logger
 import com.grindrplus.core.LogSource
-import de.robv.android.xposed.XposedBridge
 import okhttp3.Interceptor
-import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 import java.util.TimeZone
 import okhttp3.Request.Builder
-import okhttp3.ResponseBody.Companion.toResponseBody
 import java.net.SocketTimeoutException
-import java.util.concurrent.TimeoutException
 
 class Interceptor(
     private val userSession: Any,
@@ -114,37 +110,28 @@ class Interceptor(
         }
     }
 
+    /**
+     * Adds Grindr's headers and sends the request. Network errors are NOT turned into made-up
+     * HTTP answers: they leave as [IOException], so the caller (and the server line) sees a
+     * failed call rather than a fake 503 that would trigger a back-off.
+     */
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
 
-        return try {
-            val modifiedRequest = modifyRequest(request)
-            Logger.d("Intercepting request to: ${request.url}", LogSource.HTTP)
-            chain.proceed(modifiedRequest)
-        } catch (e: SocketTimeoutException) {
-            Logger.e("Request timeout: ${e.message}", LogSource.HTTP)
-            createErrorResponse(request, 408, "Request Timeout")
-        } catch (e: TimeoutException) {
-            Logger.e("Request timeout: ${e.message}", LogSource.HTTP)
-            createErrorResponse(request, 408, "Request Timeout")
-        } catch (e: IOException) {
-            Logger.e("Network error: ${e.message}", LogSource.HTTP)
-            Logger.writeRaw(e.stackTraceToString())
-            createErrorResponse(request, 503, "Network Error")
-        } catch (e: Exception) {
-            Logger.e("Unexpected error: ${e.message}", LogSource.HTTP)
-            Logger.writeRaw(e.stackTraceToString())
-            createErrorResponse(request, 500, "Internal Error")
+        val modifiedRequest = try {
+            modifyRequest(request)
+        } catch (t: Throwable) {
+            Logger.e("Failed to prepare request: ${t.message}", LogSource.HTTP)
+            throw IOException("Failed to prepare request to ${request.url.encodedPath}", t)
         }
-    }
 
-    private fun createErrorResponse(request: Request, code: Int, message: String): Response {
-        return Response.Builder()
-            .request(request)
-            .protocol(Protocol.HTTP_1_1)
-            .code(code)
-            .message(message)
-            .body("".toResponseBody(null))
-            .build()
+        Logger.d("Intercepting request to: ${request.url}", LogSource.HTTP)
+        return try {
+            chain.proceed(modifiedRequest)
+        } catch (e: IOException) {
+            val kind = if (e is SocketTimeoutException) "Request timeout" else "Network error"
+            Logger.w("$kind: ${e.message}", LogSource.HTTP)
+            throw e
+        }
     }
 }

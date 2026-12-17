@@ -71,7 +71,7 @@ class LocalSavedPhrases : Hook(
             originalService.javaClass.classLoader,
             arrayOf(findClass(chatRestService))
         ) { proxy, method, args ->
-            when {
+            val handled = handleLocally("chat") { when {
                 method.isPOST("v3/me/prefs/phrases") -> {
                     val phrase = getObjectField(args[0], "phrase") as String
                     logi("Adding new local phrase: \"$phrase\"")
@@ -117,8 +117,9 @@ class LocalSavedPhrases : Hook(
                     }
                 }
 
-                else -> invocationHandler.invoke(proxy, method, args)
-            }
+                else -> NOT_HANDLED
+            } }
+            if (handled === NOT_HANDLED) invocationHandler.invoke(proxy, method, args) else handled
         }
     }
 
@@ -135,7 +136,7 @@ class LocalSavedPhrases : Hook(
             originalService.javaClass.classLoader,
             arrayOf(findClass(phrasesRestService))
         ) { proxy, method, args ->
-            when {
+            val handled = handleLocally("phrases") { when {
                 method.isGET("v3/me/prefs") -> {
                     logd("Intercepted GET v3/me/prefs - pulling from local database")
                     runBlocking {
@@ -152,9 +153,27 @@ class LocalSavedPhrases : Hook(
                     }
                 }
 
-                else -> invocationHandler.invoke(proxy, method, args)
-            }
+                else -> NOT_HANDLED
+            } }
+            if (handled === NOT_HANDLED) invocationHandler.invoke(proxy, method, args) else handled
         }
+    }
+
+    /**
+     * Runs the local (database) version of a call. Returns [NOT_HANDLED] when the call isn't one
+     * of ours or the local version failed, so the proxy lets Grindr's own handler answer instead
+     * of throwing into Grindr (Xposed reflection errors are `Error`s, hence `Throwable`).
+     */
+    private inline fun handleLocally(service: String, block: () -> Any?): Any? = try {
+        block()
+    } catch (t: Throwable) {
+        loge("Local $service call failed, letting Grindr handle it: ${t.message}")
+        NOT_HANDLED
+    }
+
+    private companion object {
+        /** Marker: the proxy should pass the call to Grindr's own handler. */
+        val NOT_HANDLED = Any()
     }
 
     private suspend fun getPhraseList(): List<SavedPhraseEntity> = withContext(Dispatchers.IO) {

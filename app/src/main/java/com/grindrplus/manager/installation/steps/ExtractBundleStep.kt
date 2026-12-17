@@ -33,6 +33,10 @@ class ExtractBundleStep(
                 print("  ${index + 1}. ${file.name} (${file.length() / 1024}KB)")
             }
         } catch (e: Exception) {
+            // A bundle that can't be extracted is damaged: remove it so the next try downloads it again.
+            if (bundleFile.delete()) {
+                print("Removed the damaged bundle; it will be downloaded again next time")
+            }
             throw IOException("Failed to extract bundle file: ${e.localizedMessage}")
         }
     }

@@ -22,6 +22,15 @@ class SettingsCache(private val file: File) {
         }
     }
 
+    /** Whether a saved copy exists at all (cheap: no read, safe on the main thread). */
+    fun hasCopy(): Boolean = synchronized(lock) {
+        try {
+            file.isFile && file.length() > 0
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /** Replaces the saved copy (temp file + rename, so a crash never leaves half a file). */
     fun write(json: JSONObject) = synchronized(lock) {
         writeFileAtomically(file, json.toString())

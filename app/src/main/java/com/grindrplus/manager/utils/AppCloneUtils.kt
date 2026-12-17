@@ -54,6 +54,15 @@ object AppCloneUtils {
         return nextNum
     }
 
+    /** One or more dot-separated parts, each a letter followed by letters, digits or `_`. */
+    private val PACKAGE_SUFFIX_PATTERN = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$")
+
+    /**
+     * True when [suffix] can follow [GRINDR_PACKAGE_PREFIX] in a valid Android package name
+     * (no spaces, hyphens, empty parts or leading/trailing dots).
+     */
+    fun isValidPackageSuffix(suffix: String): Boolean = PACKAGE_SUFFIX_PATTERN.matches(suffix)
+
     /**
      * Check if maximum number of clones is reached
      */

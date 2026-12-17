@@ -30,6 +30,36 @@ object ConversationSnapshot {
     }
 
     fun vanished(previous: Set<Long>, current: Set<Long>): Set<Long> = previous - current
+
+    /**
+     * The saved state of account [myId]: [saved] when it was stored for that account, otherwise
+     * an empty one (another account's partners, or a file from before the owner was stored,
+     * must not be compared with this account's chats).
+     */
+    fun forOwner(saved: Snapshot?, myId: Long): Snapshot =
+        saved?.takeIf { it.owner == myId } ?: Snapshot(emptySet(), emptySet(), owner = myId)
+}
+
+/**
+ * Partners the user removed themselves in the last [keepMs] (by the [clock]). Grindr deletes a
+ * chat from its database a moment after the user asked, so a background check reading the
+ * database in between would otherwise save the partner again.
+ */
+class RecentlyRemoved(private val keepMs: Long, private val clock: () -> Long) {
+    private val removedAt = HashMap<Long, Long>()
+
+    @Synchronized
+    fun add(ids: Collection<Long>) {
+        val now = clock()
+        ids.forEach { removedAt[it] = now }
+    }
+
+    @Synchronized
+    fun current(): Set<Long> {
+        val now = clock()
+        removedAt.values.removeAll { now - it >= keepMs }
+        return removedAt.keys.toSet()
+    }
 }
 
 /**
@@ -37,12 +67,21 @@ object ConversationSnapshot {
  * [partners]: chat partners seen last time (plus vanished ones still waiting for a lookup).
  * [alerted]: partners we already sent a "blocked" alert for.
  * [names]: last known chat names, so alerts can show a name after the chat is gone.
+ * [owner]: profile id of the account all this belongs to; null in files saved before it was kept.
+ * [retry]: partners from live delete events whose profile lookup got no answer; looked up again
+ * at the next background check (their chat stays, so they never "vanish").
  */
 data class Snapshot(
     val partners: Set<Long>,
     val alerted: Set<Long>,
     val names: Map<Long, String> = emptyMap(),
-)
+    val owner: Long? = null,
+    val retry: Set<Long> = emptySet(),
+) {
+    /** The user removed these partners themselves: forget them (an "alerted" mark stays). */
+    fun withoutPartners(ids: Set<Long>): Snapshot =
+        copy(partners = partners - ids, names = names - ids, retry = retry - ids)
+}
 
 class SnapshotStore(private val file: File) {
     fun read(): Snapshot? {
@@ -59,6 +98,8 @@ class SnapshotStore(private val file: File) {
                 partners = json.optJSONArray("partners").toLongSet(),
                 alerted = json.optJSONArray("alerted").toLongSet(),
                 names = names,
+                owner = json.opt("owner")?.toString()?.toLongOrNull(),
+                retry = json.optJSONArray("retry").toLongSet(),
             )
         } catch (_: Exception) {
             null
@@ -70,6 +111,8 @@ class SnapshotStore(private val file: File) {
             put("partners", JSONArray().apply { s.partners.forEach { put(it) } })
             put("alerted", JSONArray().apply { s.alerted.forEach { put(it) } })
             put("names", JSONObject().apply { s.names.forEach { (id, name) -> put(id.toString(), name) } })
+            s.owner?.let { put("owner", it) }
+            put("retry", JSONArray().apply { s.retry.forEach { put(it) } })
         }
         file.parentFile?.mkdirs()
         val temp = File(file.path + ".tmp")

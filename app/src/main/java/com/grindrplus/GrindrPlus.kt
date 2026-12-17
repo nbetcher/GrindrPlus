@@ -22,6 +22,7 @@ import com.grindrplus.core.ManagerSettingsBackend
 import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.TaskScheduler
 import com.grindrplus.core.connections.DailyFile
+import com.grindrplus.core.connections.HumanDelay
 import com.grindrplus.core.connections.ManagerLink
 import com.grindrplus.core.connections.ManagerOutbox
 import com.grindrplus.core.connections.ServerCallLine
@@ -37,14 +38,18 @@ import com.grindrplus.utils.PCHIP
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hookConstructor
 import de.robv.android.xposed.XposedHelpers.callMethod
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.lang.ref.WeakReference
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 import androidx.core.net.toUri
 import timber.log.Timber
@@ -123,7 +128,16 @@ object GrindrPlus {
     internal val browseExploreActivity = "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
     internal val serverNotification = "com.grindrapp.android.network.websocket.model.WebSocketNotification\$ServerNotification"
 
-    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val ioScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, t ->
+            try {
+                Logger.e("Background work failed: ${t.javaClass.simpleName}: ${t.message}", LogSource.MODULE)
+                Logger.writeRaw(t.stackTraceToString())
+            } catch (_: Throwable) {
+                Timber.tag("GrindrPlus").e(t, "Background work failed")
+            }
+        }
+    )
     private val taskScheduer = TaskScheduler(ioScope)
     internal val taskManager = TaskManager(taskScheduer)
     private var currentActivityRef: WeakReference<Activity>? = null
@@ -133,7 +147,17 @@ object GrindrPlus {
 
     val serverNotifications = EventManager.serverNotifications
 
+    /** Launch wait for the manager when a saved copy of the settings exists. */
     private const val MANAGER_LAUNCH_WAIT_MS = 1500L
+    /** Launch wait when there is no saved copy (first launch, data cleared): defaults are the risk. */
+    private const val MANAGER_FIRST_LAUNCH_WAIT_MS = 5000L
+    /** Still not connected this long after launch: tell the user (once per launch). */
+    private const val BRIDGE_CHECK_DELAY_MS = 8000L
+    private const val OWN_ID_RETRY_START_MS = 15_000L
+    private const val OWN_ID_RETRY_MAX_MS = 10 * 60_000L
+
+    private val ownIdFetchRunning = AtomicBoolean(false)
+    private val bridgeErrorShown = AtomicBoolean(false)
 
     fun init(application: Application,
              versionCodes: IntArray, versionNames: Array<String>) {
@@ -155,6 +179,7 @@ object GrindrPlus {
             Logger.d("Manual trigger received for task: $taskId", LogSource.MODULE)
             taskManager.triggerTask(taskId)
         }
+        managerLink.onRefused { reportBridgeProblem() }
 
         Logger.initialize(context, managerLink)
         Logger.i("Initializing GrindrPlus...", LogSource.MODULE)
@@ -162,14 +187,21 @@ object GrindrPlus {
         checkVersionCodes(versionCodes, versionNames)
 
         // The only wait on the main thread: a short window for the manager, then go on without it.
+        // With no saved copy the fallback is plain defaults, so that one launch waits longer.
+        val hasSavedCopy = settingsCache.hasCopy()
+        val launchWaitMs = if (hasSavedCopy) MANAGER_LAUNCH_WAIT_MS else MANAGER_FIRST_LAUNCH_WAIT_MS
         managerLink.start()
-        val connected = managerLink.awaitConnected(MANAGER_LAUNCH_WAIT_MS)
+        val connected = managerLink.awaitConnected(launchWaitMs)
         if (!connected) {
-            Logger.w("Manager not connected yet, starting without waiting for it", LogSource.MODULE)
+            Logger.w("Manager not connected after $launchWaitMs ms, starting without waiting for it", LogSource.MODULE)
         }
 
         Config.initialize(packageName, ManagerSettingsBackend(managerLink))
-        shouldShowBridgeConnectionError = Config.source == SettingsSource.DEFAULTS
+
+        // Whatever the settings source: if the link is still down a few seconds in, say so once.
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (!managerLink.isConnected) reportBridgeProblem()
+        }, BRIDGE_CHECK_DELAY_MS)
 
         // Legacy cleanup: remove the grindrplus.dex file that was unnecessarily copied on every launch.
         // This line can be removed in a future version once all users have updated.
@@ -186,7 +218,9 @@ object GrindrPlus {
         }
 
         managerLink.onConnected {
-            Config.reloadFromManager()
+            if (Config.reloadFromManager()) {
+                onLiveSettingsLoaded()
+            }
             applyOneTimeInstructions()
         }
 
@@ -198,9 +232,9 @@ object GrindrPlus {
         }
 
         try {
-            Logger.e("Setting Up Instance Manager")
+            Logger.d("Setting Up Instance Manager", LogSource.MODULE)
             setupInstanceManager()
-            Logger.e("Setting Up Notification Hook")
+            Logger.d("Setting Up Notification Hook", LogSource.MODULE)
             setupServerNotificationHook()
         } catch (t: Throwable) {
             Logger.e("Failed to hook critical classes: ${t.message}", LogSource.MODULE)
@@ -227,6 +261,43 @@ object GrindrPlus {
         } catch (t: Throwable) {
             Logger.e("Failed to start block alerts: ${t.message}", LogSource.MODULE)
             Logger.writeRaw(t.stackTraceToString())
+        }
+    }
+
+    /**
+     * The settings just switched to the manager's live copy: re-check which hooks and tasks
+     * should run. Runs on the manager link's worker, outside the settings lock.
+     */
+    private fun onLiveSettingsLoaded() {
+        try {
+            if (::hookManager.isInitialized) {
+                hookManager.registerHooks(init = false)
+            }
+            // Tasks are registered once the HTTP client exists; before that there is nothing to reload.
+            if (::httpClient.isInitialized) {
+                taskManager.reloadTasks()
+            }
+        } catch (t: Throwable) {
+            Logger.e("Failed to apply live settings: ${t.message}", LogSource.MODULE)
+            Logger.writeRaw(t.stackTraceToString())
+        }
+    }
+
+    /**
+     * The manager is still unreachable, or refused this app: show the bridge-error dialog once
+     * this launch (now if an activity is showing, else when the next one opens).
+     */
+    private fun reportBridgeProblem() {
+        runOnMainThread {
+            if (bridgeErrorShown.get()) return@runOnMainThread
+            val activity = currentActivity
+            if (activity != null && !activity.isFinishing) {
+                if (bridgeErrorShown.compareAndSet(false, true)) {
+                    showBridgeConnectionError(activity)
+                }
+            } else {
+                shouldShowBridgeConnectionError = true
+            }
         }
     }
 
@@ -303,7 +374,7 @@ object GrindrPlus {
                         }
                     }
                     shouldShowBridgeConnectionError -> {
-                        if (!managerLink.isConnected) {
+                        if (!managerLink.isConnected && bridgeErrorShown.compareAndSet(false, true)) {
                             showBridgeConnectionError(activity)
                         }
                         shouldShowBridgeConnectionError = false
@@ -314,9 +385,8 @@ object GrindrPlus {
                     }
                 }
 
-                if (isImportingSomething) {
-                    handleImports(activity)
-                }
+                // handleImports checks the activity and whether an import is already running.
+                handleImports(activity)
             }
 
             override fun onActivityStarted(activity: Activity) {}
@@ -384,13 +454,37 @@ object GrindrPlus {
         Logger.i("Initializing GrindrPlus core...", LogSource.MODULE)
 
         if ((Config.get("reset_database", false) as Boolean)) {
-            Logger.i("Resetting database...", LogSource.MODULE)
-            database.clearAllTables()
-            Config.put("reset_database", false)
+            resetLocalData()
         }
 
         hookManager.init()
         isMainInitialized = true
+    }
+
+    /**
+     * "Reset database": clears the mod's database and the files kept beside it. Room refuses to
+     * run on the main thread, so the work runs on the IO pool while start-up waits for it. The
+     * switch is turned off even when the reset fails, so it can't fail the same way every launch.
+     */
+    private fun resetLocalData() {
+        Logger.i("Resetting database...", LogSource.MODULE)
+        try {
+            runBlocking(Dispatchers.IO) {
+                database.clearAllTables()
+                listOf("album_backup", "saved_media").forEach { name ->
+                    val dir = File(context.filesDir, name)
+                    if (dir.exists() && !dir.deleteRecursively()) {
+                        Logger.w("Could not fully delete $name", LogSource.MODULE)
+                    }
+                }
+            }
+            Logger.i("Database reset done", LogSource.MODULE)
+        } catch (t: Throwable) {
+            Logger.e("Database reset failed: ${t.message}", LogSource.MODULE)
+            Logger.writeRaw(t.stackTraceToString())
+        } finally {
+            Config.put("reset_database", false)
+        }
     }
 
     fun runOnMainThread(appContext: Context? = null, block: (Context) -> Unit) {
@@ -412,9 +506,12 @@ object GrindrPlus {
         ioScope.launch {
             try {
                 block()
-            } catch (e: Exception) {
-                Logger.e("Async operation failed: ${e.message}", LogSource.MODULE)
-                Logger.writeRaw(e.stackTraceToString())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                // Throwable, not Exception: Xposed reflection failures are Errors.
+                Logger.e("Async operation failed: ${t.message}", LogSource.MODULE)
+                Logger.writeRaw(t.stackTraceToString())
             }
         }
     }
@@ -511,15 +608,30 @@ object GrindrPlus {
         try {
             val targetActivity = activity ?: currentActivity
 
+            val settingsInUse = when (Config.source) {
+                SettingsSource.LIVE -> "your settings"
+                SettingsSource.SAVED_COPY -> "the last saved copy of your settings"
+                SettingsSource.DEFAULTS -> "default settings"
+            }
+
             if (targetActivity != null) {
+                val (title, message) = if (managerLink.isRefused) {
+                    "GrindrPlus manager refused this app" to
+                            ("The GrindrPlus manager doesn't recognise this Grindr, so settings changes, " +
+                                    "block alerts and logs can't get through. GrindrPlus is using $settingsInUse for now.\n\n" +
+                                    "To fix it, reinstall Grindr from the GrindrPlus manager.")
+                } else {
+                    "GrindrPlus manager not reachable" to
+                            ("GrindrPlus can't reach its manager app yet, so it's using $settingsInUse for now. " +
+                                    "It keeps trying in the background.\n\n" +
+                                    "If this keeps happening:\n" +
+                                    "• Open the GrindrPlus manager app once\n" +
+                                    "• Turn off battery optimization for it\n" +
+                                    "• Make sure it isn't force stopped")
+                }
                 val dialog = android.app.AlertDialog.Builder(targetActivity)
-                    .setTitle("GrindrPlus manager not reachable")
-                    .setMessage("GrindrPlus can't reach its manager app yet, so it's using default settings for now. " +
-                            "It keeps trying in the background.\n\n" +
-                            "If this keeps happening:\n" +
-                            "• Open the GrindrPlus manager app once\n" +
-                            "• Turn off battery optimization for it\n" +
-                            "• Make sure it isn't force stopped")
+                    .setTitle(title)
+                    .setMessage(message)
                     .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
                     .setIcon(android.R.drawable.ic_dialog_alert)
                     .setCancelable(false)
@@ -640,14 +752,35 @@ object GrindrPlus {
         }
     }
 
+    /**
+     * Fetches the own profile ID, trying again with growing, human-like waits until it gets one.
+     * Only one such loop runs; it always uses the newest HTTP client (a new session replaces it).
+     */
     private fun fetchOwnUserId() {
+        if (!ownIdFetchRunning.compareAndSet(false, true)) return
         executeAsync {
-            Logger.d("Fetching own user ID...", LogSource.MODULE)
-            val profileId = httpClient.getOwnProfileId()
-            if (!profileId.isNullOrEmpty()) {
-                myProfileId = profileId
-            } else {
-                Logger.w("Could not fetch own user ID", LogSource.MODULE)
+            try {
+                var waitMs = OWN_ID_RETRY_START_MS
+                while (true) {
+                    Logger.d("Fetching own user ID...", LogSource.MODULE)
+                    val profileId = try {
+                        httpClient.getOwnProfileId()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Logger.w("Own user ID fetch failed: ${e.message}", LogSource.MODULE)
+                        null
+                    }
+                    if (!profileId.isNullOrEmpty()) {
+                        myProfileId = profileId
+                        return@executeAsync
+                    }
+                    Logger.w("Could not fetch own user ID, trying again in about ${waitMs / 1000} s", LogSource.MODULE)
+                    HumanDelay.pause(waitMs)
+                    waitMs = (waitMs * 2).coerceAtMost(OWN_ID_RETRY_MAX_MS)
+                }
+            } finally {
+                ownIdFetchRunning.set(false)
             }
         }
     }

@@ -32,6 +32,26 @@ class CallerGateTest {
     }
 
     @Test
+    fun gate_allowsGrindrThisManagerInstalledEvenWithUnknownCert() {
+        assertTrue(
+            CallerGate.isAllowed(
+                false, listOf("com.grindrapp.android"), setOf("cc33"), allowed, trusted,
+                installedByManager = true
+            )
+        )
+    }
+
+    @Test
+    fun gate_installerDoesNotOpenUpOtherPackages() {
+        assertFalse(
+            CallerGate.isAllowed(
+                false, listOf("com.evil"), setOf("cc33"), allowed, trusted,
+                installedByManager = true
+            )
+        )
+    }
+
+    @Test
     fun gate_rejectsUnknownPackage() {
         assertFalse(
             CallerGate.isAllowed(false, listOf("com.evil"), setOf("aa11"), allowed, trusted)

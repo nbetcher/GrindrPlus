@@ -43,12 +43,15 @@ object BlockAlerts {
     private const val CHECK_INTERVAL_MS = 120_000L
     private const val MAX_LOOKUPS_PER_CHECK = 10
     private const val SNAPSHOT_FILE = "grindrplus_chat_partners.json"
+    /** How long a partner the user removed is kept out of the saved list in memory. */
+    private const val REMOVED_MEMORY_MS = 10 * 60_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val started = AtomicBoolean(false)
     private val checkRunning = AtomicBoolean(false)
     private val storeLock = Mutex()
     private lateinit var store: SnapshotStore
+    private val recentlyRemoved = RecentlyRemoved(REMOVED_MEMORY_MS) { SystemClock.elapsedRealtime() }
 
     /** Earliest time (elapsed realtime) an app resume may start a background check. Opens after the first check. */
     @Volatile
@@ -68,6 +71,7 @@ object BlockAlerts {
 
         try {
             store = SnapshotStore(File(GrindrPlus.context.filesDir, SNAPSHOT_FILE))
+            OwnActions.onPartnersRemoved = ::forgetPartners
             scope.launch { collectLiveEvents() }
             registerResumeTrigger()
             scope.launch {
@@ -109,10 +113,6 @@ object BlockAlerts {
             logd("Own profile id not known yet, skipping delete event")
             return
         }
-        val client = clientOrNull() ?: run {
-            logd("Server client not ready yet, skipping delete event")
-            return
-        }
 
         val (conversationId, partner) = conversationIds.firstNotNullOfOrNull { id ->
             ConversationSnapshot.partnerOf(id, myId)?.let { id to it }
@@ -127,7 +127,19 @@ object BlockAlerts {
         }
         if (isBlockedByMe(partner)) return
 
+        val client = clientOrNull() ?: run {
+            logd("Server client not ready yet, checking $partner at the next background check")
+            rememberForRetry(partner, myId)
+            return
+        }
+
         val lookup = client.getProfile(partner.toString(), CallPriority.BACKGROUND)
+        if (lookup is ProfileLookup.Unknown) {
+            // Never drop the event: the chat stays (Anti Block), so only a retry can catch it.
+            logd("No answer for $partner, checking again at the next background check")
+            rememberForRetry(partner, myId)
+            return
+        }
         when (decide(lookup, fromLiveEvent = true, alreadyAlerted = isAlerted(partner))) {
             BlockDecision.ALERT_BLOCKED ->
                 alertBlocked(partner, chatName(conversationId) ?: savedName(partner))
@@ -189,48 +201,70 @@ object BlockAlerts {
                 if (name != null) currentNames[partner] = name
             }
 
-            val previous = storeLock.withLock { store.read() }
-            if (previous == null || previous.partners.isEmpty()) {
-                // First check: just remember who we chat with.
-                storeLock.withLock {
-                    val alerted = store.read()?.alerted.orEmpty()
-                    store.write(Snapshot(current, alerted, currentNames))
-                }
-                logd("Saved ${current.size} chat partners for later block checks")
-                return true
+            val saved = storeLock.withLock { store.read() }
+            // Only this account's saved state counts (U18): another account's partners, or a
+            // file from before the owner was stored, start fresh instead of being compared.
+            val previous = ConversationSnapshot.forOwner(saved, myId)
+            val compare = previous.partners.isNotEmpty()
+            if (saved != null && saved.owner != myId) {
+                logd("Saved chat partners are not this account's, starting fresh")
             }
 
-            val blockedByMe = readBlockedIds()
-            val toLookUp = ConversationSnapshot.vanished(previous.partners, current)
-                .filterNot { OwnActions.explains(it, null) || it in blockedByMe }
-            val retryLater = LinkedHashSet(toLookUp.drop(MAX_LOOKUPS_PER_CHECK))
-            if (toLookUp.isNotEmpty()) logd("${toLookUp.size} chat partners vanished, checking")
+            val removedByUser = recentlyRemoved.current()
+            val liveRetry = previous.retry
+            val blockedByMe = if (compare || liveRetry.isNotEmpty()) readBlockedIds() else emptySet()
+            fun ownDoing(partner: Long) =
+                partner in removedByUser || partner in blockedByMe || OwnActions.explains(partner, null)
 
-            for (partner in toLookUp.take(MAX_LOOKUPS_PER_CHECK)) {
+            val vanished = if (compare) {
+                ConversationSnapshot.vanished(previous.partners, current).filterNot(::ownDoing)
+            } else {
+                emptyList()
+            }
+            val retryNow = liveRetry.filterNot(::ownDoing)
+            // Live events first (older); the rest waits for the next check.
+            val queue = LinkedHashSet<Long>().apply { addAll(retryNow); addAll(vanished) }.toList()
+            val notNow = queue.drop(MAX_LOOKUPS_PER_CHECK).toSet()
+            val stillRetry = LinkedHashSet(retryNow.filter { it in notNow })
+            val vanishedLater = LinkedHashSet(vanished.filter { it in notNow && it !in retryNow })
+            if (vanished.isNotEmpty()) logd("${vanished.size} chat partners vanished, checking")
+            if (retryNow.isNotEmpty()) logd("Checking ${retryNow.size} partners from earlier delete events again")
+
+            for (partner in queue.take(MAX_LOOKUPS_PER_CHECK)) {
+                val fromLiveEvent = partner in retryNow
                 val lookup = client.getProfile(partner.toString(), CallPriority.BACKGROUND)
                 if (lookup is ProfileLookup.Unknown) {
-                    retryLater += partner
+                    if (fromLiveEvent) stillRetry += partner else vanishedLater += partner
                     continue
                 }
                 if (OwnActions.explains(partner, null)) continue
-                val decision = decide(lookup, fromLiveEvent = false, alreadyAlerted = isAlerted(partner))
-                if (decision == BlockDecision.ALERT_BLOCKED) {
-                    alertBlocked(partner, previous.names[partner])
+                when (decide(lookup, fromLiveEvent = fromLiveEvent, alreadyAlerted = isAlerted(partner))) {
+                    BlockDecision.ALERT_BLOCKED ->
+                        alertBlocked(partner, currentNames[partner] ?: previous.names[partner])
+                    BlockDecision.ALERT_UNBLOCKED ->
+                        alertUnblocked(partner, (lookup as? ProfileLookup.Visible)?.displayName)
+                    BlockDecision.NOTHING -> {}
                 }
             }
 
             storeLock.withLock {
-                val latest = store.read() ?: previous
-                val reappeared = current - previous.partners
-                val partners = current + retryLater
+                // Re-read: live events and alerts may have changed it during the lookups.
+                val latest = ConversationSnapshot.forOwner(store.read(), myId)
+                val removedNow = removedByUser + recentlyRemoved.current()
+                val reappeared = if (compare) current - previous.partners else emptySet()
+                val partners = (current + vanishedLater) - removedNow
+                val retry = ((latest.retry - liveRetry) + stillRetry) - removedNow
                 store.write(
                     Snapshot(
                         partners = partners,
                         alerted = latest.alerted - reappeared,
-                        names = (latest.names + currentNames).filterKeys { it in partners },
+                        names = (latest.names + currentNames).filterKeys { it in partners || it in retry },
+                        owner = myId,
+                        retry = retry,
                     )
                 )
             }
+            if (!compare) logd("Saved ${current.size} chat partners for later block checks")
             return true
         } catch (e: CancellationException) {
             throw e
@@ -318,20 +352,59 @@ object BlockAlerts {
 
     // ---- Saved state ----
 
+    /** This account's saved state, or null when the own id isn't known. */
+    private suspend fun ownSnapshot(): Snapshot? {
+        val myId = myIdOrNull() ?: return null
+        return storeLock.withLock { ConversationSnapshot.forOwner(store.read(), myId) }
+    }
+
     private suspend fun isAlerted(profileId: Long): Boolean =
-        storeLock.withLock { store.read()?.alerted.orEmpty() }.contains(profileId)
+        ownSnapshot()?.alerted.orEmpty().contains(profileId)
 
     private suspend fun savedName(profileId: Long): String? =
-        storeLock.withLock { store.read()?.names?.get(profileId) }
+        ownSnapshot()?.names?.get(profileId)
 
     private suspend fun setAlerted(profileId: Long, alerted: Boolean) {
+        val myId = myIdOrNull() ?: return
         storeLock.withLock {
             try {
-                val saved = store.read() ?: Snapshot(emptySet(), emptySet())
+                val saved = ConversationSnapshot.forOwner(store.read(), myId)
                 val updated = if (alerted) saved.alerted + profileId else saved.alerted - profileId
                 store.write(saved.copy(alerted = updated))
             } catch (e: Exception) {
                 loge("Failed to save block alert state: ${e.message}")
+            }
+        }
+    }
+
+    /** A live delete event whose lookup got no answer: look the partner up at the next check. */
+    private suspend fun rememberForRetry(partner: Long, myId: Long) {
+        storeLock.withLock {
+            try {
+                val saved = ConversationSnapshot.forOwner(store.read(), myId)
+                store.write(saved.copy(retry = saved.retry + partner))
+            } catch (e: Exception) {
+                loge("Failed to remember $partner for a later check: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * The user removed these chat partners (deleted the chat, or blocked/unblocked through the
+     * mod): drop them from the saved list now, so a later check doesn't see them "vanish".
+     * Called from [OwnActions], often on Grindr's main thread: the file work goes to IO.
+     */
+    private fun forgetPartners(ids: Set<Long>) {
+        recentlyRemoved.add(ids)
+        scope.launch {
+            storeLock.withLock {
+                try {
+                    val saved = store.read() ?: return@withLock
+                    val updated = saved.withoutPartners(ids)
+                    if (updated != saved) store.write(updated)
+                } catch (e: Exception) {
+                    loge("Failed to update saved chat partners: ${e.message}")
+                }
             }
         }
     }

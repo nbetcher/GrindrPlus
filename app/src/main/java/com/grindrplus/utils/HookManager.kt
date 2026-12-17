@@ -81,11 +81,17 @@ class HookManager {
             hooks = hookList.associateBy { it::class }.toMutableMap()
 
             hooks.values.forEach { hook ->
-                if (Config.isHookEnabled(hook.hookName)) {
-                    hook.init()
-                    Logger.s("Initialized hook: ${hook.hookName}")
-                } else {
-                    Logger.i("Hook ${hook.hookName} is disabled.")
+                // One hook failing to start must not stop the hooks after it.
+                try {
+                    if (Config.isHookEnabled(hook.hookName)) {
+                        hook.init()
+                        Logger.s("Initialized hook: ${hook.hookName}")
+                    } else {
+                        Logger.i("Hook ${hook.hookName} is disabled.")
+                    }
+                } catch (t: Throwable) {
+                    Logger.e("Failed to initialize hook ${hook.hookName}: ${t.message ?: t.javaClass.simpleName}")
+                    Logger.writeRaw(t.stackTraceToString())
                 }
             }
         }
