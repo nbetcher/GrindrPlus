@@ -2,16 +2,12 @@ package com.grindrplus.tools.bundler.remote
 
 import net.schmizz.sshj.DefaultConfig
 import net.schmizz.sshj.SSHClient
-import net.schmizz.sshj.common.KeyType
+import net.schmizz.sshj.sftp.FileMode
 import net.schmizz.sshj.sftp.RenameFlags
 import net.schmizz.sshj.sftp.SFTPClient
 import net.schmizz.sshj.sftp.SFTPException
-import net.schmizz.sshj.transport.verification.HostKeyVerifier
-import net.schmizz.sshj.transport.verification.OpenSSHKnownHosts
 import net.schmizz.sshj.xfer.FileSystemFile
 import java.io.File
-import java.io.StringReader
-import java.security.PublicKey
 import java.util.EnumSet
 
 /**
@@ -62,6 +58,15 @@ class SftpRemote(
             }
             // Don't copy local file modes: temp files are owner-only, and the web server must be able to read uploads.
             client.fileTransfer.preserveAttributes = false
+            // A mistyped root must not quietly become a new folder tree that the web server never serves.
+            val rootFolder = if (root == "/") root else root.trimEnd('/')
+            val rootAttributes = try {
+                client.statExistence(rootFolder)
+            } catch (e: Exception) {
+                error("Could not check the folder in $ROOT on the server")
+            }
+            if (rootAttributes == null) error("The folder in $ROOT does not exist on the server")
+            if (rootAttributes.type != FileMode.Type.DIRECTORY) error("The path in $ROOT is not a folder on the server")
             return client
         } catch (e: Exception) {
             runCatching { ssh.disconnect() }
@@ -76,8 +81,12 @@ class SftpRemote(
     }
 
     override fun upload(from: File, path: String) = io("upload $path") {
-        val folder = full(path).substringBeforeLast('/', "")
-        if (folder.isNotEmpty() && sftp.statExistence(folder) == null) sftp.mkdirs(folder)
+        // Create missing folders inside the root only (`staging`, `published`); the root itself was checked on connect.
+        val segments = path.split('/').dropLast(1)
+        for (i in segments.indices) {
+            val folder = full(segments.subList(0, i + 1).joinToString("/"))
+            if (sftp.statExistence(folder) == null) sftp.mkdir(folder)
+        }
         sftp.put(FileSystemFile(from), full(path))
     }
 
@@ -120,36 +129,6 @@ class SftpRemote(
         error("Could not $what on the server ($reason)")
     } catch (e: Exception) {
         error("Could not $what on the server (${e.javaClass.simpleName})")
-    }
-
-    /**
-     * Trusts the server only if it shows one of the keys in the pinned known_hosts text. The host name part of the
-     * line is not used: the text is pinned for exactly this connection, so the key is what matters.
-     * `@revoked` and `@cert-authority` lines are ignored, never trusted.
-     */
-    private class PinnedHostKey(knownHosts: String) : HostKeyVerifier {
-        private val entries: List<OpenSSHKnownHosts.KnownHostEntry> = knownHosts.lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("@") }
-            .flatMap { line -> runCatching { OpenSSHKnownHosts(StringReader(line)).entries() }.getOrDefault(emptyList()) }
-            .filter { it is OpenSSHKnownHosts.HostEntry && it.type != KeyType.UNKNOWN }
-
-        /** Set when the server showed a key that is not pinned. */
-        @Volatile var refused = false
-
-        init {
-            if (entries.isEmpty()) error("GRINDR_SFTP_KNOWN_HOSTS has no usable host key line")
-        }
-
-        override fun verify(hostname: String?, port: Int, key: PublicKey?): Boolean {
-            val ok = key != null && entries.any { runCatching { it.verify(key) }.getOrDefault(false) }
-            if (!ok) refused = true
-            return ok
-        }
-
-        /** Ask the server for the pinned key types, so it doesn't offer one we can't check. */
-        override fun findExistingAlgorithms(hostname: String?, port: Int): List<String> =
-            entries.map { it.type.toString() }.distinct()
     }
 
     companion object {
