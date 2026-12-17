@@ -113,22 +113,36 @@ jobs:
         run: |
           set -euo pipefail
           rm -f "$RUNNER_TEMP/g.zip"
-          # Same shape as before: two keys, 2-space indent, no newline at the end.
-          python3 - <<'EOF'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Someone may merge to master while this runs, so start from the newest master each time and try again
+          # if the push loses the race.
+          for attempt in 1 2 3 4 5; do
+            git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
+            git reset --quiet --hard refs/remotes/origin/master
+            # Same shape as before: two keys, 2-space indent, no newline at the end.
+            python3 - <<'EOF'
           import json, os
           data = {"versionName": os.environ["NAME"], "versionCode": int(os.environ["CODE"])}
           with open("version.json", "w", encoding="utf-8") as f:
               json.dump(data, f, indent=2)
           EOF
-          if git diff --quiet -- version.json; then
-            echo "version.json is already up to date."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- version.json
-          git commit -m "Newest supported Grindr: $NAME ($CODE)" -- version.json
-          git push origin HEAD:refs/heads/master
+            if git diff --quiet -- version.json; then
+              echo "version.json is already up to date."
+              exit 0
+            fi
+            git add -- version.json
+            git commit --quiet -m "Newest supported Grindr: $NAME ($CODE)" -- version.json
+            if git push origin HEAD:refs/heads/master; then
+              echo "version.json now says Grindr $NAME ($CODE)"
+              exit 0
+            fi
+            echo "Master changed while saving version.json; trying again ($attempt of 5)"
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not save version.json to master after 5 tries. Run this workflow again later."
+          exit 1
 
       - name: Make the name table
         if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'false'
@@ -143,13 +157,14 @@ jobs:
             --out "$RUNNER_TEMP/scan")
 
           # Compare with the newest version that already has fingerprints.
-          previous="$(
-            for f in tools/scanner/data/*/fingerprints.json; do
-              [[ -f "$f" ]] || continue
-              d="$(basename "$(dirname "$f")")"
-              [[ "$d" =~ ^[0-9]+$ ]] && echo "$d"
-            done | sort -n | tail -n 1
-          )"
+          previous=""
+          for f in tools/scanner/data/*/fingerprints.json; do
+            if [[ ! -f "$f" ]]; then continue; fi
+            d="$(basename "$(dirname "$f")")"
+            if [[ "$d" =~ ^[0-9]+$ ]] && { [[ -z "$previous" ]] || (( 10#$d > 10#$previous )); }; then
+              previous="$d"
+            fi
+          done
           if [[ -n "$previous" ]]; then
             echo "Comparing with version code $previous"
             args+=(--previous "tools/scanner/data/$previous")
@@ -181,7 +196,22 @@ jobs:
           GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
         run: |
           set -euo pipefail
-          "$BUNDLER" stage --zip "$RUNNER_TEMP/g.zip" --version-code "$CODE" > /dev/null
+          # The server settings go to `bundler stage` only: take them out of the step's environment first, so no
+          # other program started here can see them.
+          # (Kept in plain shell variables, which child programs don't get; never on a command line.)
+          for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
+            n="GRINDR_SFTP_$v"
+            printf -v "SFTP_$v" '%s' "${!n}"
+            unset "$n"
+          done
+          with_sftp() (
+            for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
+              s="SFTP_$v"
+              export "GRINDR_SFTP_$v=${!s}"
+            done
+            exec "$@"
+          )
+          with_sftp "$BUNDLER" stage --zip "$RUNNER_TEMP/g.zip" --version-code "$CODE" > /dev/null
           rm -f "$RUNNER_TEMP/g.zip"
           echo "Grindr $CODE is parked on the server (not visible to the phone yet)"
 
@@ -208,6 +238,12 @@ jobs:
           git add -- "${files[@]}"
           git commit -m "$title" -- "${files[@]}"
 
+          number="$(gh pr list --head "$branch" --base master --state open --json number --jq '.[0].number // empty')"
+          if [[ -z "$number" && -n "$(gh pr list --head "$branch" --base master --state closed --json number --jq '.[0].number // empty')" ]]; then
+            echo "::notice::The pull request for Grindr $NAME was closed before, so it was left alone. To look at it again, reopen that pull request."
+            exit 0
+          fi
+
           # If the branch is already on GitHub: never overwrite changes a person made there, and don't push
           # when nothing changed.
           push=true
@@ -230,33 +266,26 @@ jobs:
             git push "$lease" origin "HEAD:refs/heads/$branch"
           fi
 
-          # Pull request text: a short intro, then the counts and the "Switched off" part of the report.
+          # Pull request text: a short intro, then the start of the report (GitHub limits the text's length).
+          # `head` reads the file itself (no pipe into it), so a long report can't stop this step.
           body="$RUNNER_TEMP/pr-body.md"
+          head -c 60000 "tools/scanner/data/$CODE/report.md" > "$RUNNER_TEMP/report-start.md"
           {
-            echo "A new Grindr version, **$NAME** ($CODE), was found. It was checked (real Grindr, right version) and parked on the Grindr server."
-            echo
-            echo "This pull request adds its name table. The phone can't see this version until you merge it."
-            echo "Merging publishes it to the server."
+            echo "A new Grindr version, **$NAME** ($CODE), was found, checked and parked on the Grindr server. The phone can't see it until you merge this. Merging publishes it."
             echo
             echo "Full report: \`tools/scanner/data/$CODE/report.md\`"
             echo
             echo "---"
             echo
-            awk '
-              /^#/ && seen && !/[Ss]witched off/ { exit }
-              /[Ss]witched off/ { seen = 1 }
-              { print }
-            ' "tools/scanner/data/$CODE/report.md" | head -c 60000
+            # Drop a character cut in half at the 60,000-byte mark.
+            iconv -c -f UTF-8 -t UTF-8 "$RUNNER_TEMP/report-start.md" || true
           } > "$body"
 
-          number="$(gh pr list --head "$branch" --base master --state open --json number --jq '.[0].number // empty')"
           if [[ -n "$number" ]]; then
             if [[ "$push" == true ]]; then
               gh pr edit "$number" --title "$title" --body-file "$body"
             fi
             echo "Pull request #$number is open for Grindr $NAME"
-          elif [[ -n "$(gh pr list --head "$branch" --base master --state closed --json number --jq '.[0].number // empty')" ]]; then
-            echo "::notice::The pull request for Grindr $NAME was closed before, so no new one was opened. To look at it again, reopen that pull request."
           else
             gh pr create --base master --head "$branch" --title "$title" --body-file "$body"
           fi

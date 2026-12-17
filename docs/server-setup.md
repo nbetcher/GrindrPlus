@@ -14,6 +14,16 @@ How it fits together:
 
 A new version only reaches the phone after you merge its pull request on GitHub.
 
+**Do things in this order:**
+
+1. Set up the server (steps 1 to 5 below).
+2. Add the secrets and settings on GitHub (step 6).
+3. Do the first manual test from the PC (step 7). It puts Grindr 26.0.1 (149389) on the server: parked first, then
+   published.
+4. Only then merge this work into `master`. Merging starts the publishing on GitHub, and it expects 26.0.1 to be on
+   the server already. If it isn't, GitHub tries to download 26.0.1 itself, which may no longer be offered, and the
+   run fails.
+
 You need:
 
 - A Linux server (these steps assume Ubuntu or Debian) that you can log in to with `sudo`.
@@ -323,5 +333,9 @@ Tap **Test connection**. It should say how many versions are available.
 - You look it over and merge it. Merging publishes it: the table goes into the download, the download moves to
   `published/`, and `index.json` lists it. Then the phone can install it.
 - If something fails, GitHub emails you.
-- To publish again by hand (for example after a failed run): on GitHub, Actions → "Publish approved Grindr tables"
-  → Run workflow, and type the version code (or `all`).
+- **If you merge several versions close together**, GitHub may skip one of the publishing runs (it only keeps one
+  waiting at a time), and a version you merged may not show up on the phone. To fix it, publish everything by hand:
+  on GitHub, Actions → "Publish approved Grindr tables" → Run workflow, and type `all` as the version code. Versions
+  that are already up to date are left as they are.
+- To publish one version again by hand (for example after a failed run): same place, and type its version code
+  instead of `all`.

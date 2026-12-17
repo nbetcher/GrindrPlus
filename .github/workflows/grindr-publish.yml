@@ -126,13 +126,29 @@ jobs:
           GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
         run: |
           set -euo pipefail
+          # The server settings go to `bundler stage` and `bundler publish` only (never to `bundler fetch`, apkeep,
+          # jq or anything else): take them out of the step's environment first and keep them in plain shell
+          # variables, which child programs don't get. They are never put on a command line.
+          for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
+            n="GRINDR_SFTP_$v"
+            printf -v "SFTP_$v" '%s' "${!n}"
+            unset "$n"
+          done
+          with_sftp() (
+            for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
+              s="SFTP_$v"
+              export "GRINDR_SFTP_$v=${!s}"
+            done
+            exec "$@"
+          )
+
           errors="$RUNNER_TEMP/publish-errors.txt"
           failed=()
 
           # Runs `bundler publish`; its one-line message (if any) is kept in $errors. Returns the bundler's exit code.
           publish() {
             local code=$1 rc=0
-            "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
+            with_sftp "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
             return $rc
           }
 
@@ -152,7 +168,7 @@ jobs:
               rm -f "$RUNNER_TEMP/g.zip"
               return 1
             fi
-            "$BUNDLER" stage --zip "$RUNNER_TEMP/g.zip" --version-code "$code" > /dev/null || { rm -f "$RUNNER_TEMP/g.zip"; return 1; }
+            with_sftp "$BUNDLER" stage --zip "$RUNNER_TEMP/g.zip" --version-code "$code" > /dev/null || { rm -f "$RUNNER_TEMP/g.zip"; return 1; }
             rm -f "$RUNNER_TEMP/g.zip"
           }
 
