@@ -1,8 +1,63 @@
+/*
+ * Recipe conditions: the exact JSON shapes (recipe writers, read this).
+ *
+ * A recipe's "where" list holds conditions; every one must hold. Each condition is an object with exactly one
+ * field. T is a type: a Java name as the scanner writes it ("java.lang.String", "int", "byte[]", "a.b$c") or
+ * {"key": "<class key>"} for the class found for that key. A name in "returnsField", "readsField", "calls" and
+ * "storedToField" is the key of a field or method recipe. Kinds: C = class (and readable), M = method,
+ * F = field, A = arg (a method input).
+ *
+ *   {"string": "text"}                       C M  the code holds exactly this text
+ *   {"stringPrefix": "text"}                 C M  the code holds a text starting with this
+ *   {"name": "exact"}                        C M F  exactly this name (a class's full dotted name)
+ *   {"inPackage": "a.b"}                     C    directly in this package (not a sub-package)
+ *   {"extends": T}                           C    the direct superclass is T
+ *   {"implements": T}                        C    the class itself lists interface T
+ *   {"hasFieldType": T}                      C    declares a field of type T
+ *   {"hasMethod": {"returns": T, "params": [T, ...]}}
+ *                                            C    declares a method with this return and/or these inputs
+ *   {"hasMethodAnnotation": {"type": T, "value": "text"}}
+ *                                            C    some method of the class carries annotation T ("value" is
+ *                                                 optional; when given, the annotation's value must be exactly it,
+ *                                                 e.g. a Retrofit {"type": "retrofit2.http.GET", "value": "v3/me/prefs"})
+ *   {"annotation": {"type": T, "value": "text"}}
+ *                                            C M  the class or method itself carries annotation T ("value" optional)
+ *   {"calls": "<method key>"}                C M  calls the method found for that key; a text holding "#" is a
+ *                                                 written-out call instead: "java.lang.String#length()int"
+ *   {"returns": T}                           M    returns T
+ *   {"params": [T, ...]}                     M    takes exactly these inputs, in this order
+ *   {"paramCount": n}                        M    takes n inputs
+ *   {"returnsField": "<field key>"}          M    getter shape: the whole body reads that field of this class from
+ *                                                 `this` and returns it (nothing else)
+ *   {"readsField": "<field key>"}            M    reads that field somewhere in its code
+ *   {"toStringLabel": "label="}              C F A  C: toString() prints this label; F: the field printed right
+ *                                                 after it; A: the constructor input stored into that field
+ *   {"type": T}                              F A  the field's or the input's type is T
+ *   {"storedFromParam": {"index": n, "params": [T, ...]}}
+ *                                            F    the constructor with exactly these inputs stores its input n
+ *                                                 (0-based, `this` not counted) into this field, and no other
+ *                                                 input. "params" may be left out only if every constructor
+ *                                                 that stores an input into this field stores input n.
+ *   {"storedByConstructor": true}            F    some constructor stores one of its inputs into this field
+ *                                                 (only `true` is allowed; use "not" for the opposite)
+ *   {"storedToField": "<field key>"}         A    the constructor stores this input into that field
+ *   {"position": n}                          A    the input is input n (0-based). Only as safe as the method
+ *                                                 match: use it with a method found by stable anchors.
+ *   {"paramName": "x"}                       A    Kotlin's Intrinsics.checkNotNullParameter(input, "x") names
+ *                                                 this input (some builds strip these checks; then nothing matches)
+ *   {"not": <condition>}                     any  the inner condition does not hold (allowed where the inner one is)
+ *
+ * A recipe runs only when every key it names (its owner, its method, and every key in its conditions, inside
+ * "not" too) was found; otherwise its key stays unresolved ("Recipe needs X"). It resolves only when exactly one
+ * candidate meets every condition. An unknown condition, a wrong shape, or a condition the recipe's kind can't
+ * use is an error that names the file and the recipe key.
+ */
 package com.grindrplus.tools.scanner.recipe
 
 import com.grindrplus.tools.scanner.dex.ClassInfo
 import com.grindrplus.tools.scanner.dex.FieldInfo
 import com.grindrplus.tools.scanner.dex.MethodInfo
+import com.grindrplus.tools.scanner.dex.fieldKey
 import com.grindrplus.tools.scanner.dex.toStringLabels
 import org.json.JSONArray
 import org.json.JSONObject
@@ -84,6 +139,31 @@ data class StoredToField(val field: String) : Condition
 /** `{"not": condition}`: the inner condition does not hold. */
 data class Not(val condition: Condition) : Condition
 
+/**
+ * `{"storedFromParam": {"index": n, "params": [T]}}`: the constructor taking exactly [params] stores its input
+ * [index] (and no other input) into the field. Without [params], every constructor that stores an input into the
+ * field must store input [index], and at least one must.
+ */
+data class StoredFromParam(val index: Int, val params: List<TypeRef>?) : Condition
+
+/** `{"storedByConstructor": true}`: some constructor stores one of its inputs into the field. */
+data object StoredByConstructor : Condition
+
+/** `{"returnsField": fieldKey}`: the method is a plain getter of that field of its own class. */
+data class ReturnsField(val field: String) : Condition
+
+/** `{"readsField": fieldKey}`: the method reads that field. */
+data class ReadsField(val field: String) : Condition
+
+/** `{"position": n}`: the input is input n (0-based). */
+data class Position(val index: Int) : Condition
+
+/** `{"paramName": "x"}`: Kotlin's `Intrinsics.checkNotNullParameter(input, "x")` names the input. */
+data class ParamName(val name: String) : Condition
+
+/** `{"hasMethodAnnotation": {"type": T, "value": s}}`: some method of the class carries annotation T (with this value, if given). */
+data class HasMethodAnnotation(val type: TypeRef, val value: String?) : Condition
+
 /** What a condition is tested on. */
 internal sealed interface Subject
 internal class ClassSubject(val cls: ClassInfo) : Subject
@@ -135,6 +215,13 @@ internal val Condition.jsonName: String
         is TypeIs -> "type"
         is StoredToField -> "storedToField"
         is Not -> "not"
+        is StoredFromParam -> "storedFromParam"
+        is StoredByConstructor -> "storedByConstructor"
+        is ReturnsField -> "returnsField"
+        is ReadsField -> "readsField"
+        is Position -> "position"
+        is ParamName -> "paramName"
+        is HasMethodAnnotation -> "hasMethodAnnotation"
     }
 
 private val CLASS_KINDS = setOf("class", "readable")
@@ -150,7 +237,10 @@ private fun Condition.allowedIn(kind: String): Boolean = when (this) {
     is Returns, is Params, is ParamCount -> kind == "method"
     is HasToStringLabel -> kind != "method"
     is TypeIs -> kind == "field" || kind == "arg"
-    is StoredToField -> kind == "arg"
+    is StoredToField, is Position, is ParamName -> kind == "arg"
+    is StoredFromParam, is StoredByConstructor -> kind == "field"
+    is ReturnsField, is ReadsField -> kind == "method"
+    is HasMethodAnnotation -> kind in CLASS_KINDS
     is Not -> condition.allowedIn(kind)
 }
 
@@ -171,7 +261,12 @@ internal fun Condition.addRefs(into: KeyRefs) {
         is TypeIs -> type.addRef(into)
         is StoredToField -> into.fields += field
         is Not -> condition.addRefs(into)
-        is HasString, is HasStringPrefix, is NameIs, is InPackage, is ParamCount, is HasToStringLabel -> Unit
+        is StoredFromParam -> params?.forEach { it.addRef(into) }
+        is ReturnsField -> into.fields += field
+        is ReadsField -> into.fields += field
+        is HasMethodAnnotation -> type.addRef(into)
+        is HasString, is HasStringPrefix, is NameIs, is InPackage, is ParamCount, is HasToStringLabel,
+        is StoredByConstructor, is Position, is ParamName -> Unit
     }
 }
 
@@ -223,6 +318,34 @@ internal fun Condition.holds(s: Subject, keys: KeyLookup): Boolean = when (this)
         f != null && f.first == s.cls.name && s.method.paramStores[s.index] == f.second
     }
     is Not -> !condition.holds(s, keys)
+    is StoredFromParam -> s is FieldSubject && matches(s, keys)
+    is StoredByConstructor -> s is FieldSubject && s.cls.methods.any { it.name == CONSTRUCTOR && inputsStoredInto(it, s.field).isNotEmpty() }
+    is ReturnsField -> s is MethodSubject && keys.fieldOf(field).let { f ->
+        f != null && f.first == s.cls.name && s.method.returnsOwnField == f.second
+    }
+    is ReadsField -> s is MethodSubject && keys.fieldOf(field).let { f -> f != null && fieldKey(f.first, f.second) in s.method.fieldReads }
+    is Position -> s is ArgSubject && s.index == index
+    is ParamName -> s is ArgSubject && s.method.paramNames[s.index] == name
+    is HasMethodAnnotation -> s is ClassSubject && type.resolve(keys).let { t ->
+        t != null && s.cls.methods.any { m -> m.annotations.any { it.type == t && (value == null || it.value == value) } }
+    }
+}
+
+/** The inputs of constructor [ctor] that it stores into [field] (by [MethodInfo.paramStores]). */
+private fun inputsStoredInto(ctor: MethodInfo, field: FieldInfo): Set<Int> =
+    ctor.paramStores.filterValues { it == field.name }.keys
+
+private fun StoredFromParam.matches(s: FieldSubject, keys: KeyLookup): Boolean {
+    val constructors = s.cls.methods.filter { it.name == CONSTRUCTOR }
+    val wanted = setOf(index)
+    if (params != null) {
+        val types = resolveAll(params, keys) ?: return false
+        if (index >= types.size) return false
+        return constructors.any { it.params == types && inputsStoredInto(it, s.field) == wanted }
+    }
+    // without a list of inputs, every constructor that fills the field must agree on which input it is
+    val storing = constructors.map { inputsStoredInto(it, s.field) }.filter { it.isNotEmpty() }
+    return storing.isNotEmpty() && storing.all { it == wanted }
 }
 
 private fun codeTexts(s: Subject): Set<String>? = when (s) {
@@ -296,8 +419,32 @@ internal fun parseCondition(value: Any?, at: String): Condition {
         "type" -> TypeIs(typeRef(v, what))
         "storedToField" -> StoredToField(text(v, what))
         "not" -> Not(parseCondition(v, at))
+        "storedFromParam" -> storedFromParam(v, what)
+        "storedByConstructor" -> {
+            if (v != true) throw IllegalArgumentException("$what must be true (for the opposite, put it inside \"not\")")
+            StoredByConstructor
+        }
+        "returnsField" -> ReturnsField(text(v, what))
+        "readsField" -> ReadsField(text(v, what))
+        "position" -> Position(count(v, what))
+        "paramName" -> ParamName(text(v, what))
+        "hasMethodAnnotation" -> annotation(v, what).let { HasMethodAnnotation(it.type, it.value) }
         else -> throw IllegalArgumentException("$at has an unknown condition \"$name\"")
     }
+}
+
+private fun storedFromParam(v: Any?, what: String): StoredFromParam {
+    val o = v as? JSONObject ?: throw IllegalArgumentException("$what needs an object with \"index\" and maybe \"params\"")
+    for (field in o.keySet().sorted()) {
+        if (field != "index" && field != "params") throw IllegalArgumentException("$what has an unknown field \"$field\"")
+    }
+    if (!o.has("index")) throw IllegalArgumentException("$what needs an \"index\" (the input number, counting from 0)")
+    val index = count(o.opt("index"), what)
+    val params = if (o.has("params")) typeList(o.opt("params"), what) else null
+    if (params != null && index >= params.size) {
+        throw IllegalArgumentException("$what: input $index is not in a list of ${params.size} inputs")
+    }
+    return StoredFromParam(index, params)
 }
 
 private fun text(v: Any?, what: String): String =

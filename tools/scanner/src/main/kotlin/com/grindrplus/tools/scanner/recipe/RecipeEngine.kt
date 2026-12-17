@@ -392,6 +392,10 @@ class RecipeEngine(
             val b = loose.best ?: return null
             val score = b.looseScore ?: return null
             if (!score.atLeast(ACCEPT_PERCENT) || !score.leads(loose.second, MARGIN_PERCENT)) return null
+            // A field's name shape (usually just `*`) is no evidence on its own: something else must be shared too
+            // (a toString label, a stored input, a text, a call).
+            val shared = before.itemsWithoutShape(kind).intersect(b.fingerprint.itemsWithoutShape(kind))
+            if (shared.all { it.startsWith(NAME_SHAPE_ITEM) }) return null
             val what = describeShapeChange(kind, before, b.fingerprint) ?: return null
             return LookAlikeChanged(what, score.percent())
         }
@@ -480,6 +484,10 @@ class RecipeEngine(
                 if (t.cls.name !in ancestorNames(cls)) {
                     return NoSite("its method ($methodKey) is in ${t.cls.name}, which is not ${cls.name} (found for $ownerKey) or one it inherits from")
                 }
+                // ... but constructors are not inherited
+                if (t.cls.name != cls.name && t.methods.any { it.name == CONSTRUCTOR }) {
+                    return NoSite("its method ($methodKey) is a constructor of ${t.cls.name}, not of ${cls.name} (found for $ownerKey)")
+                }
             }
             return Site(t.cls, t.methods)
         }
@@ -495,9 +503,13 @@ class RecipeEngine(
          * Where a method with this name is declared, for pins (a person may name an inherited method): [cls] or the
          * nearest superclass that has one (nearest wins, as in Java); else every interface of the class or its
          * superclasses that has one, sorted by name. Several interfaces means the declaration is unsure; none means
-         * the name isn't there.
+         * the name isn't there. Constructors and static initialisers are never inherited: only [cls]'s own count.
          */
         private fun methodsNamed(cls: ClassInfo, name: String): List<Pair<ClassInfo, List<MethodInfo>>> {
+            if (name == CONSTRUCTOR || name == STATIC_INIT) {
+                val own = cls.methods.filter { it.name == name }
+                return if (own.isEmpty()) emptyList() else listOf(cls to own)
+            }
             val chain = superChain(cls)
             for (c in chain) {
                 val found = c.methods.filter { it.name == name }
@@ -585,6 +597,11 @@ class RecipeEngine(
         }
     }
 }
+
+private const val STATIC_INIT = "<clinit>"
+
+/** How [Fingerprint.items] tags the shape (for a field: its name shape). */
+private const val NAME_SHAPE_ITEM = "shape:"
 
 private const val NO_CLASS = "no class to look in for a look-alike"
 private const val NO_METHOD = "no method to look in for a look-alike"

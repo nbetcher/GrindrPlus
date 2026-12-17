@@ -30,11 +30,26 @@ data class MethodInfo(
     val paramStores: Map<Int, String>,
     /** `toString()` only: (`"label="`, field of this class appended right after that label), in the order found. */
     internal val toStringPairs: List<Pair<String, String>> = emptyList(),
+    /** Every field the method reads (iget or sget, of any class), as [fieldKey] gives it: `owner#name`. */
+    val fieldReads: Set<String> = emptySet(),
+    /**
+     * Getter shape: the whole body reads one field of this class from `this` and returns it. That field's name;
+     * null for every other method.
+     */
+    val returnsOwnField: String? = null,
+    /**
+     * Inputs named by Kotlin's `Intrinsics.checkNotNullParameter(input, "name")`: input index (0-based, `this` not
+     * counted) → name. An input given two different names is left out.
+     */
+    val paramNames: Map<Int, String> = emptyMap(),
 )
 
 /** A call target in the form [MethodInfo.invokes] uses: `owner#name(param1,param2)returns`, Java-style names. */
 fun callKey(owner: String, name: String, params: List<String>, returns: String): String =
     owner + "#" + name + params.joinToString(",", "(", ")") + returns
+
+/** A field in the form [MethodInfo.fieldReads] uses: `owner#name`, Java-style owner name. */
+fun fieldKey(owner: String, name: String): String = "$owner#$name"
 
 /**
  * An annotation. [value] is its `value` element: a string as is, a type as its Java name,

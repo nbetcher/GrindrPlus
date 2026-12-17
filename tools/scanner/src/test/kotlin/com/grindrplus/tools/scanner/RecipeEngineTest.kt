@@ -247,17 +247,65 @@ class RecipeEngineTest {
 
     @Test
     fun inheritedPinsLinkToTheDeclaringClass() {
-        // a.d declares nothing; its constructor comes from a.b
+        // q.sub declares nothing: send() is inherited from q.base, but q.base's constructor is not q.sub's
+        val base = """
+            .class public Lq/base;
+            .super Ljava/lang/Object;
+
+            .method public constructor <init>(ILjava/lang/Long;)V
+                .registers 3
+                invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+                return-void
+            .end method
+
+            .method public send(Ljava/lang/String;Ljava/lang/Long;)V
+                .registers 3
+                return-void
+            .end method
+        """.trimIndent()
+        val sub = ".class public Lq/sub;\n.super Lq/base;\n"
         val result = EngineFixtures.run(
-            albumIndex,
-            EngineFixtures.catalog("k.d" to "class", "k.d.make" to "method", "k.d.make.until" to "arg"),
-            EngineFixtures.recipes(
-                """{"key": "k.d.make.until", "kind": "arg", "owner": "k.d", "method": "k.d.make", "where": [{"type": "java.lang.Long"}]}""",
+            EngineFixtures.index(base, sub),
+            EngineFixtures.catalog(
+                "k.base" to "class",
+                "k.base.make" to "method",
+                "k.d" to "class",
+                "k.d.make" to "method",
+                "k.d.make.until" to "arg",
+                "k.d.send" to "method",
+                "k.d.send.until" to "arg",
+                "k.d.viaBase" to "arg",
             ),
-            listOf(EngineFixtures.pin("k.d", "a.d"), EngineFixtures.pin("k.d.make", "<init>")),
+            EngineFixtures.recipes(
+                """{"key": "k.base.make", "kind": "method", "owner": "k.base", "where": [{"name": "<init>"}]}""",
+                """{"key": "k.d.make.until", "kind": "arg", "owner": "k.d", "method": "k.d.make", "where": [{"type": "java.lang.Long"}]}""",
+                """{"key": "k.d.send.until", "kind": "arg", "owner": "k.d", "method": "k.d.send", "where": [{"type": "java.lang.Long"}]}""",
+                """{"key": "k.d.viaBase", "kind": "arg", "owner": "k.d", "method": "k.base.make", "where": [{"type": "java.lang.Long"}]}""",
+            ),
+            listOf(
+                EngineFixtures.pin("k.base", "q.base"),
+                EngineFixtures.pin("k.d", "q.sub"),
+                EngineFixtures.pin("k.d.make", "<init>"),
+                EngineFixtures.pin("k.d.send", "send"),
+            ),
         )
-        assertEquals(ResolvedEntry("method", "<init>", "resolved", "manual"), result.entries["k.d.make"])
-        assertEquals(ResolvedEntry("arg", "2", "resolved", "recipe"), result.entries["k.d.make.until"])
+        // an ordinary inherited method links to the class that declares it
+        assertEquals(ResolvedEntry("method", "send", "resolved", "manual"), result.entries["k.d.send"])
+        assertEquals(ResolvedEntry("arg", "1", "resolved", "recipe"), result.entries["k.d.send.until"])
+        // constructors are not inherited: the pin fails, and its input stays unresolved
+        assertEquals(
+            ResolvedEntry("method", "", "unresolved", "manual", "A person set this name, but it failed a check: q.sub has no method named <init>"),
+            result.entries["k.d.make"],
+        )
+        assertEquals(
+            ResolvedEntry("arg", "", "unresolved", "recipe", "Recipe needs k.d.make, which was not found"),
+            result.entries["k.d.make.until"],
+        )
+        // the parent's constructor, found by its own recipe, is not a constructor of the child either
+        assertEquals(ResolvedEntry("method", "<init>", "resolved", "recipe"), result.entries["k.base.make"])
+        val viaBase = result.entries.getValue("k.d.viaBase")
+        assertEquals("unresolved", viaBase.status)
+        assertTrue(viaBase.note, viaBase.note.contains("is a constructor of q.base, not of q.sub"))
         assertTrue(result.partlyChecked.isEmpty())
     }
 

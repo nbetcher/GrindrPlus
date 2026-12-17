@@ -31,34 +31,67 @@ internal class CodeFlow(impl: MethodImplementation) {
     val written: Set<Int>
 
     /**
+     * True when [reg], untouched so far in code order, still certainly holds its value from method entry at
+     * instruction [index]: it is never written at all, or no jump back has landed yet ([firstBackTarget]).
+     */
+    fun entryValueHolds(reg: Int, index: Int): Boolean = reg !in written || index < firstBackTarget
+
+    /**
      * True when code can jump back to the first instruction. Values present at method entry are then
      * not certain anywhere, so they must not be trusted.
      */
     val entryIsTarget: Boolean
 
+    /**
+     * Index of the first instruction that code further on can jump back to (a branch or switch case that lands at
+     * or before itself, or a catch handler at or before the end of its try range); the number of instructions when
+     * there is none. Before it the code only runs forward, so a register that no earlier instruction (in code
+     * order) wrote still holds its value from method entry.
+     */
+    val firstBackTarget: Int
+
     init {
         val addresses = IntArray(instructions.size)
+        val indexAt = HashMap<Int, Int>()
         var addr = 0
         for ((i, insn) in instructions.withIndex()) {
             addresses[i] = addr
+            indexAt[addr] = i
             addr += insn.codeUnits
         }
         val targets = HashSet<Int>()
+        val backTargets = HashSet<Int>()
         val switchAt = HashMap<Int, Int>() // payload address -> switch instruction address
         for ((i, insn) in instructions.withIndex()) {
             if (insn !is OffsetInstruction || insn.opcode == Opcode.FILL_ARRAY_DATA) continue
             val target = addresses[i] + insn.codeOffset
-            if (insn.opcode == Opcode.PACKED_SWITCH || insn.opcode == Opcode.SPARSE_SWITCH) switchAt[target] = addresses[i]
-            else targets += target
+            if (insn.opcode == Opcode.PACKED_SWITCH || insn.opcode == Opcode.SPARSE_SWITCH) {
+                switchAt[target] = addresses[i]
+            } else {
+                targets += target
+                if (target <= addresses[i]) backTargets += target
+            }
         }
         for ((i, insn) in instructions.withIndex()) {
             if (insn !is SwitchPayload) continue
             val base = switchAt[addresses[i]] ?: continue
-            for (e in insn.switchElements) targets += base + e.offset
+            for (e in insn.switchElements) {
+                targets += base + e.offset
+                if (e.offset <= 0) backTargets += base + e.offset
+            }
         }
-        for (block in impl.tryBlocks) for (h in block.exceptionHandlers) targets += h.handlerCodeAddress
+        for (block in impl.tryBlocks) {
+            val end = block.startCodeAddress + block.codeUnitCount
+            for (h in block.exceptionHandlers) {
+                targets += h.handlerCodeAddress
+                // an instruction of the range at or after the handler can throw back to it
+                if (h.handlerCodeAddress < end) backTargets += h.handlerCodeAddress
+            }
+        }
 
         entryIsTarget = 0 in targets
+        // an address that is no instruction start is unexpected: then trust nothing from entry
+        firstBackTarget = backTargets.minOfOrNull { indexAt[it] ?: 0 } ?: instructions.size
         var current = 0
         var afterBranch = false
         for ((i, insn) in instructions.withIndex()) {
@@ -113,6 +146,12 @@ internal class CodeFlow(impl: MethodImplementation) {
             Opcode.IGET_OBJECT_VOLATILE,
         )
 
+        val SGETS = setOf(
+            Opcode.SGET, Opcode.SGET_WIDE, Opcode.SGET_OBJECT, Opcode.SGET_BOOLEAN, Opcode.SGET_BYTE,
+            Opcode.SGET_CHAR, Opcode.SGET_SHORT, Opcode.SGET_VOLATILE, Opcode.SGET_WIDE_VOLATILE,
+            Opcode.SGET_OBJECT_VOLATILE,
+        )
+
         val IPUTS = setOf(
             Opcode.IPUT, Opcode.IPUT_WIDE, Opcode.IPUT_OBJECT, Opcode.IPUT_BOOLEAN, Opcode.IPUT_BYTE,
             Opcode.IPUT_CHAR, Opcode.IPUT_SHORT, Opcode.IPUT_VOLATILE, Opcode.IPUT_WIDE_VOLATILE,
@@ -129,13 +168,21 @@ internal class CodeFlow(impl: MethodImplementation) {
  * walked in order: appending a label to a builder makes it pending for that builder, appending a field to the
  * same builder right after records the pair. Anything else drops the pending label: another append, a call on a
  * different or unknown builder, and every call that is not recognised. Static helpers that take or return a
- * StringBuilder (R8 shares repeated appends that way) are followed by mapping the call's argument registers onto
- * the helper's parameters; a helper that returns one builder on every path hands that builder back. Anything unsure (values crossing a branch, code that can jump back to the start,
- * helpers that end with different pending labels) gives no pair.
+ * StringBuilder, or that build one and return its text (R8 shares repeated appends that way, including the last
+ * label and the closing text), are followed by mapping the call's argument registers onto the helper's
+ * parameters; a helper that returns one builder on every path hands that builder back. A label text counts only
+ * when the toString() itself holds it (a helper's own texts belong to some other class). A call that only turns
+ * one field into text ([isTextOfOneValue]) stands for that field.
+ *
+ * Values are certain only where no other path can bring a different one: a value set in the body counts only in
+ * the stretch it was set in; a value from method entry (`this`, a helper's inputs) counts while its register has
+ * not been written yet in code order, and then only when the register is never written anywhere or no jump back
+ * has landed yet ([CodeFlow.entryValueHolds]). Anything unsure (values crossing a branch, code that can jump back
+ * to the start, helpers that end with different pending labels) gives no pair.
  */
 internal class ToStringWalker(
     private val ownerDescriptor: String,
-    /** Static methods taking or returning a StringBuilder, by `DexIndex.invokeKey`. */
+    /** The shared helpers (see [DexIndex]): static methods the walker may follow, by `DexIndex.invokeKey`. */
     private val helpers: Map<String, Method>,
 ) {
     private sealed interface Value
@@ -182,10 +229,12 @@ internal class ToStringWalker(
         val exits = mutableListOf<Pending?>()
         val returned = mutableListOf<Value?>()
 
-        fun valueOf(reg: Int, stretch: Int): Value? {
+        /** The value [reg] certainly holds at instruction [at], or null. */
+        fun valueOf(reg: Int, at: Int): Value? {
             val slot = regs[reg] ?: return null
-            if (slot.stretch == ENTRY) return if (reg in flow.written) null else slot.value
-            return if (slot.stretch == stretch) slot.value else null
+            // an entry slot is still in [regs] only while no earlier instruction (in code order) wrote the register
+            if (slot.stretch == ENTRY) return if (flow.entryValueHolds(reg, at)) slot.value else null
+            return if (slot.stretch == flow.stretch[at]) slot.value else null
         }
 
         fun pendingAt(stretch: Int): Pending? = if (pendingStretch == stretch) pending else null
@@ -199,12 +248,14 @@ internal class ToStringWalker(
 
             when {
                 ref is StringReference && CodeFlow.isConstString(op) && insn is OneRegisterInstruction -> {
-                    val label = LABEL.find(ref.string)?.groupValues?.get(1)
+                    // Labels count only as written in this class's own toString(): a text inside a helper is
+                    // another class's (a value class's `toString-impl` prints "PointerId(value=" for a field here).
+                    val label = if (depth == 0) LABEL.find(ref.string)?.groupValues?.get(1) else null
                     if (label != null) regs[insn.registerA] = Slot(Label(label), st) else regs.remove(insn.registerA)
                     continue
                 }
                 ref is FieldReference && op in CodeFlow.IGETS && insn is TwoRegisterInstruction -> {
-                    val own = depth == 0 && ref.definingClass == ownerDescriptor && valueOf(insn.registerB, st) == This
+                    val own = depth == 0 && ref.definingClass == ownerDescriptor && valueOf(insn.registerB, i) == This
                     if (own) regs[insn.registerA] = Slot(Field(ref.name), st) else regs.remove(insn.registerA)
                     if (op.setsWideRegister()) regs.remove(insn.registerA + 1)
                     continue
@@ -214,7 +265,7 @@ internal class ToStringWalker(
                     continue
                 }
                 op in CodeFlow.MOVES && insn is TwoRegisterInstruction -> {
-                    val v = valueOf(insn.registerB, st)
+                    val v = valueOf(insn.registerB, i)
                     if (v != null) regs[insn.registerA] = Slot(v, st) else regs.remove(insn.registerA)
                     if (op.setsWideRegister()) regs.remove(insn.registerA + 1)
                     continue
@@ -225,7 +276,7 @@ internal class ToStringWalker(
                     continue
                 }
                 ref is MethodReference -> {
-                    val (newPending, ret) = handleInvoke(insn, ref, st, depth, stack, ::valueOf, pendingAt(st))
+                    val (newPending, ret) = handleInvoke(insn, ref, i, depth, stack, ::valueOf, pendingAt(st))
                     pending = newPending
                     pendingStretch = st
                     lastResult = ret
@@ -237,7 +288,7 @@ internal class ToStringWalker(
                 }
                 op == Opcode.RETURN_OBJECT && insn is OneRegisterInstruction -> {
                     exits += pendingAt(st)
-                    returned += valueOf(insn.registerA, st) as? Builder
+                    returned += valueOf(insn.registerA, i) as? Builder
                 }
             }
             if (op.setsRegister() && insn is OneRegisterInstruction) {
@@ -254,7 +305,7 @@ internal class ToStringWalker(
     private fun handleInvoke(
         insn: Instruction,
         ref: MethodReference,
-        st: Int,
+        at: Int,
         depth: Int,
         stack: Set<String>,
         valueOf: (Int, Int) -> Value?,
@@ -263,13 +314,13 @@ internal class ToStringWalker(
         val args = CodeFlow.argRegisters(insn)
         val params = ref.parameterTypes.map { it.toString() }
         if (ref.definingClass == STRING_BUILDER && ref.name == "<init>") {
-            val builder = (args.firstOrNull()?.let { valueOf(it, st) } as? Builder) ?: return null to null
-            val v = if (params.size == 1 && args.size >= 2) valueOf(args[1], st) else null
+            val builder = (args.firstOrNull()?.let { valueOf(it, at) } as? Builder) ?: return null to null
+            val v = if (params.size == 1 && args.size >= 2) valueOf(args[1], at) else null
             return (if (v is Label) Pending(v.text, builder.id) else null) to null
         }
         if (ref.definingClass == STRING_BUILDER && ref.name == "append" && params.size == 1 && args.size >= 2) {
-            val builder = (valueOf(args[0], st) as? Builder) ?: return null to null
-            return when (val v = valueOf(args[1], st)) {
+            val builder = (valueOf(args[0], at) as? Builder) ?: return null to null
+            return when (val v = valueOf(args[1], at)) {
                 is Label -> Pending(v.text, builder.id) to builder
                 is Field -> {
                     if (pending != null && pending.builder == builder.id) pairs += pending.label to v.name
@@ -279,10 +330,15 @@ internal class ToStringWalker(
             }
         }
         if (ref.definingClass == INTRINSICS && ref.name == "stringPlus" && args.size == 2) {
-            val a = valueOf(args[0], st)
-            val b = valueOf(args[1], st)
+            val a = valueOf(args[0], at)
+            val b = valueOf(args[1], at)
             if (a is Label && b is Field) pairs += a.text to b.name
             return null to null
+        }
+        if (isTextOfOneValue(insn, ref, params) && args.isNotEmpty()) {
+            // The text of a field stands for the field. Such a call can't reach any builder, so the label stays.
+            val v = valueOf(args[0], at)
+            if (v is Field) return pending to v
         }
         // Only a followed helper keeps the pending label; every other call drops it.
         val key = DexIndex.invokeKey(ref)
@@ -293,15 +349,33 @@ internal class ToStringWalker(
         val entry = HashMap<Int, Value>()
         var word = 0
         params.forEachIndexed { p, t ->
-            if (word < args.size) valueOf(args[word], st)?.let { entry[calleeRegs[p]] = it }
+            if (word < args.size) valueOf(args[word], at)?.let { entry[calleeRegs[p]] = it }
             word += if (CodeFlow.isWide(t)) 2 else 1
         }
         return walk(impl, entry, pending, depth + 1, stack + key)
     }
 
+    /**
+     * Calls that only turn one value into text: a Kotlin value class's static `toString-impl` (Compose `Color`,
+     * `Dp`, ...), `String.valueOf`, `Arrays.toString` / `deepToString`, and `toString()` on the value itself.
+     */
+    private fun isTextOfOneValue(insn: Instruction, ref: MethodReference, params: List<String>): Boolean {
+        if (ref.returnType != STRING) return false
+        val static = insn.opcode == Opcode.INVOKE_STATIC || insn.opcode == Opcode.INVOKE_STATIC_RANGE
+        return when {
+            static && params.size == 1 && ref.name == "toString-impl" -> true
+            static && params.size == 1 && ref.definingClass == STRING && ref.name == "valueOf" -> true
+            static && params.size == 1 && ref.definingClass == ARRAYS && (ref.name == "toString" || ref.name == "deepToString") -> true
+            !static && params.isEmpty() && ref.name == "toString" -> true
+            else -> false
+        }
+    }
+
     private companion object {
         const val ENTRY = -1
         const val MAX_DEPTH = 3
+        const val STRING = "Ljava/lang/String;"
+        const val ARRAYS = "Ljava/util/Arrays;"
         const val STRING_BUILDER = "Ljava/lang/StringBuilder;"
         const val INTRINSICS = "Lkotlin/jvm/internal/Intrinsics;"
         val LABEL = Regex("([A-Za-z_$][A-Za-z0-9_$]*=)$")

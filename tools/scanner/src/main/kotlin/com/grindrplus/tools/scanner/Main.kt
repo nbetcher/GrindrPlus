@@ -154,6 +154,8 @@ object Cli {
                 .append(": ").append(m.returns).append('\n')
             for (a in m.annotations) append("    @").append(a.type).append(a.value?.let { "(\"$it\")" } ?: "").append('\n')
             for ((index, field) in m.paramStores) append("    stores param ").append(index).append(" in ").append(field).append('\n')
+            for ((index, name) in m.paramNames) append("    param ").append(index).append(" named \"").append(name).append("\"\n")
+            m.returnsOwnField?.let { append("    returns field ").append(it).append('\n') }
             for (s in m.strings.sorted()) append("    string \"").append(s).append("\"\n")
         }
         for ((label, field) in c.toStringLabels()) {

@@ -1,6 +1,7 @@
 package com.grindrplus.tools.scanner.dex
 
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.Annotation
@@ -12,6 +13,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.value.ArrayEncodedValue
 import com.android.tools.smali.dexlib2.iface.value.EncodedValue
 import com.android.tools.smali.dexlib2.iface.value.EnumEncodedValue
@@ -19,6 +21,7 @@ import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import com.android.tools.smali.dexlib2.iface.value.TypeEncodedValue
 import com.grindrplus.tools.common.BundleFile
 import java.util.TreeMap
+import java.util.TreeSet
 import java.util.zip.ZipFile
 
 /** Every class of an app's DEX files, read into [ClassInfo]. */
@@ -105,6 +108,7 @@ class DexIndex(dexFiles: List<ByteArray>) {
         private fun readMethod(m: Method, ownerDescriptor: String, helpers: Map<String, Method>): MethodInfo {
             val strings = LinkedHashSet<String>()
             val invokes = LinkedHashSet<String>()
+            val fieldReads = LinkedHashSet<String>()
             val impl = m.implementation
             val flow = impl?.let(::CodeFlow)
             for (insn in flow?.instructions ?: emptyList()) {
@@ -112,6 +116,8 @@ class DexIndex(dexFiles: List<ByteArray>) {
                 when {
                     ref is StringReference && CodeFlow.isConstString(insn.opcode) -> strings += ref.string
                     ref is MethodReference -> invokes += invokeKey(ref)
+                    ref is FieldReference && (insn.opcode in CodeFlow.IGETS || insn.opcode in CodeFlow.SGETS) ->
+                        fieldReads += fieldKey(javaName(ref.definingClass), ref.name)
                 }
             }
             val isToString = m.name == "toString" && m.parameterTypes.isEmpty() && m.returnType == "Ljava/lang/String;" &&
@@ -134,8 +140,79 @@ class DexIndex(dexFiles: List<ByteArray>) {
                     emptyMap()
                 },
                 toStringPairs = toStringPairs,
+                fieldReads = fieldReads,
+                returnsOwnField = if (flow != null && impl != null) ownFieldReturned(m, impl.registerCount, flow, ownerDescriptor) else null,
+                paramNames = if (flow != null && impl != null) paramNames(m, impl.registerCount, flow) else emptyMap(),
             )
         }
+
+        /**
+         * The field of this class a getter returns: the body is exactly `iget vA, this, <field of this class>` and
+         * `return vA`. Null for anything else.
+         */
+        private fun ownFieldReturned(m: Method, registerCount: Int, flow: CodeFlow, owner: String): String? {
+            if (isStatic(m) || flow.instructions.size != 2) return null
+            val (get, ret) = flow.instructions
+            if (get.opcode !in CodeFlow.IGETS || get !is TwoRegisterInstruction || get !is ReferenceInstruction) return null
+            val field = get.reference as? FieldReference ?: return null
+            if (field.definingClass != owner) return null
+            val self = CodeFlow.entryRegisters(registerCount, m.parameterTypes.map { it.toString() }, isStatic = false)
+                ?.firstOrNull() ?: return null
+            if (get.registerB != self) return null
+            if (ret.opcode !in RETURNS_VALUE || ret !is OneRegisterInstruction || ret.registerA != get.registerA) return null
+            return field.name
+        }
+
+        private val RETURNS_VALUE = setOf(Opcode.RETURN, Opcode.RETURN_WIDE, Opcode.RETURN_OBJECT)
+
+        private val NULL_CHECKS = setOf("checkNotNullParameter", "checkParameterIsNotNull")
+
+        /**
+         * Inputs named by `Intrinsics.checkNotNullParameter(input, "name")`. The input must still be in its own
+         * register from method entry ([CodeFlow.entryValueHolds], not yet written in code order) and the name a
+         * text loaded in the same stretch. An input given two different names is left out.
+         */
+        private fun paramNames(m: Method, registerCount: Int, flow: CodeFlow): Map<Int, String> {
+            val types = m.parameterTypes.map { it.toString() }
+            if (types.isEmpty() || flow.entryIsTarget) return emptyMap()
+            val static = isStatic(m)
+            val entry = CodeFlow.entryRegisters(registerCount, types, static) ?: return emptyMap()
+            val first = if (static) 0 else 1
+            // register → input index, while the register still holds that input
+            val input = HashMap<Int, Int>()
+            for (i in types.indices) input[entry[i + first]] = i
+            // register → (text, stretch it was loaded in)
+            val texts = HashMap<Int, Pair<String, Int>>()
+            val found = TreeMap<Int, MutableSet<String>>()
+            for ((i, insn) in flow.instructions.withIndex()) {
+                val op = insn.opcode
+                val ref = (insn as? ReferenceInstruction)?.reference
+                if (ref is MethodReference && ref.definingClass == INTRINSICS && ref.name in NULL_CHECKS && ref.parameterTypes.size == 2) {
+                    val args = CodeFlow.argRegisters(insn)
+                    if (args.size == 2) {
+                        val index = input[args[0]]?.takeIf { flow.entryValueHolds(args[0], i) }
+                        val name = texts[args[1]]?.takeIf { it.second == flow.stretch[i] }?.first
+                        if (index != null && name != null) found.getOrPut(index) { TreeSet() } += name
+                    }
+                    continue
+                }
+                if (op.setsRegister() && insn is OneRegisterInstruction) {
+                    val a = insn.registerA
+                    input.remove(a)
+                    texts.remove(a)
+                    if (op.setsWideRegister()) {
+                        input.remove(a + 1)
+                        texts.remove(a + 1)
+                    }
+                    if (ref is StringReference && CodeFlow.isConstString(op)) texts[a] = ref.string to flow.stretch[i]
+                }
+            }
+            val out = TreeMap<Int, String>()
+            for ((index, names) in found) if (names.size == 1) out[index] = names.single()
+            return out
+        }
+
+        private const val INTRINSICS = "Lkotlin/jvm/internal/Intrinsics;"
 
         private fun isStatic(m: Method) = (m.accessFlags and AccessFlags.STATIC.value) != 0
 
@@ -143,10 +220,20 @@ class DexIndex(dexFiles: List<ByteArray>) {
         internal fun invokeKey(ref: MethodReference): String =
             callKey(javaName(ref.definingClass), ref.name, ref.parameterTypes.map { javaName(it.toString()) }, javaName(ref.returnType))
 
-        /** Static methods taking or returning a StringBuilder: the shared-append helpers R8 makes for toString(). */
-        private fun isAppendHelper(m: Method) =
-            isStatic(m) && m.implementation != null &&
-                (m.returnType == "Ljava/lang/StringBuilder;" || m.parameterTypes.any { it.toString() == "Ljava/lang/StringBuilder;" })
+        /**
+         * The shared-append helpers R8 makes for toString(): static methods that take or return a StringBuilder, or
+         * that return a String and make a StringBuilder of their own (`"AlbumsList(albums=" + list + ")"` as one call).
+         */
+        private fun isAppendHelper(m: Method): Boolean {
+            if (!isStatic(m)) return false
+            val impl = m.implementation ?: return false
+            if (m.returnType == STRING_BUILDER || m.parameterTypes.any { it.toString() == STRING_BUILDER }) return true
+            return m.returnType == "Ljava/lang/String;" && impl.instructions.any { insn ->
+                insn.opcode == Opcode.NEW_INSTANCE && ((insn as? ReferenceInstruction)?.reference as? TypeReference)?.type == STRING_BUILDER
+            }
+        }
+
+        private const val STRING_BUILDER = "Ljava/lang/StringBuilder;"
 
         /**
          * Follows plain register moves from the parameter registers and records `iput param, this, <field of this

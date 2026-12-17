@@ -198,6 +198,31 @@ class FingerprintTest {
     }
 
     @Test
+    fun fieldWithOnlyItsNameLeftIsNotChanged() {
+        // a short-named field with no toString label and no constructor store: apart from its type, only its
+        // scrambled name shape (`*`) is left, which proves nothing
+        fun holder(className: String, type: String) = ".class public L$className;\n.super Ljava/lang/Object;\n\n.field public f:$type\n"
+        val catalog = EngineFixtures.catalog("k.thing" to "class", "k.thing.value" to "field")
+        val v1 = EngineFixtures.run(
+            EngineFixtures.index(holder("q/h", "I")),
+            catalog,
+            emptyList(),
+            listOf(EngineFixtures.pin("k.thing", "q.h"), EngineFixtures.pin("k.thing.value", "f")),
+        )
+        assertTrue(v1.fingerprints.byKey.containsKey("k.thing.value"))
+        val v2 = EngineFixtures.run(
+            EngineFixtures.index(holder("r/h", "J")),
+            catalog,
+            emptyList(),
+            listOf(EngineFixtures.pin("k.thing", "r.h")),
+            v1.fingerprints,
+        )
+        val entry = v2.entries.getValue("k.thing.value")
+        assertEquals("unresolved", entry.status)
+        assertTrue(entry.note, entry.note.contains("no close look-alike was found"))
+    }
+
+    @Test
     fun methodWithOneTextAndAddedInputIsChanged() {
         val catalog = EngineFixtures.catalog("k.thing" to "class", "k.thing.run" to "method")
         val v1 = EngineFixtures.run(

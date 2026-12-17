@@ -1,0 +1,211 @@
+package com.grindrplus.tools.scanner
+
+import com.grindrplus.tools.scanner.io.ResolvedEntry
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The recipe conditions added for real Grindr code: storedFromParam, storedByConstructor, returnsField, ... */
+class ConditionsTest {
+
+    /**
+     * Class `c.t`: fields `a`, `b` (both stored by constructors) and `n` (never stored). Constructor
+     * `(String, String)` stores input 0 in `a` and input 1 in `b`; constructor `(String)` stores input 0 in `b`.
+     * `getA`/`getB` are plain getters; `describe` reads `a` but does more; `send(url, token)` null-checks its
+     * inputs the Kotlin way.
+     */
+    private val holder = """
+        .class public Lc/t;
+        .super Ljava/lang/Object;
+
+        .field public final a:Ljava/lang/String;
+        .field public final b:Ljava/lang/String;
+        .field public n:Ljava/lang/String;
+
+        .method public constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
+            .registers 3
+            invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+            iput-object p1, p0, Lc/t;->a:Ljava/lang/String;
+            iput-object p2, p0, Lc/t;->b:Ljava/lang/String;
+            return-void
+        .end method
+
+        .method public constructor <init>(Ljava/lang/String;)V
+            .registers 2
+            invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+            iput-object p1, p0, Lc/t;->b:Ljava/lang/String;
+            return-void
+        .end method
+
+        .method public getA()Ljava/lang/String;
+            .registers 2
+            iget-object v0, p0, Lc/t;->a:Ljava/lang/String;
+            return-object v0
+        .end method
+
+        .method public getB()Ljava/lang/String;
+            .registers 2
+            iget-object v0, p0, Lc/t;->b:Ljava/lang/String;
+            return-object v0
+        .end method
+
+        .method public describe()Ljava/lang/String;
+            .registers 2
+            iget-object v0, p0, Lc/t;->a:Ljava/lang/String;
+            invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
+            move-result-object v0
+            return-object v0
+        .end method
+
+        .method public send(Ljava/lang/String;Ljava/lang/String;)V
+            .registers 4
+            const-string v0, "url"
+            invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+            const-string v0, "token"
+            invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+            return-void
+        .end method
+    """.trimIndent()
+
+    /** Two Retrofit-style interfaces whose methods carry `@GET` paths. */
+    private val apis = listOf(
+        """
+            .class public interface abstract Lc/api;
+            .super Ljava/lang/Object;
+
+            .method public abstract prefs()Ljava/lang/Object;
+                .annotation runtime Lretrofit2/http/GET;
+                    value = "v3/me/prefs"
+                .end annotation
+            .end method
+        """.trimIndent(),
+        """
+            .class public interface abstract Lc/other;
+            .super Ljava/lang/Object;
+
+            .method public abstract albums()Ljava/lang/Object;
+                .annotation runtime Lretrofit2/http/GET;
+                    value = "v2/albums"
+                .end annotation
+            .end method
+        """.trimIndent(),
+    )
+
+    private val index = EngineFixtures.index(holder, *apis.toTypedArray())
+
+    private val holderRecipe = """{"key": "k.t", "kind": "class", "where": [{"name": "c.t"}]}"""
+
+    /** Runs [recipes] (plus the `k.t` class recipe) for catalog [keys] and returns the entries by key. */
+    private fun resolve(keys: List<Pair<String, String>>, vararg recipes: String): Map<String, ResolvedEntry> {
+        val catalog = EngineFixtures.catalog("k.t" to "class", *keys.toTypedArray())
+        return EngineFixtures.run(index, catalog, EngineFixtures.recipes(holderRecipe, *recipes)).entries
+    }
+
+    private fun found(kind: String, value: String) = ResolvedEntry(kind, value, "resolved", "recipe")
+
+    @Test
+    fun modelReadsGettersFieldReadsAndParamNames() {
+        val t = index.byName("c.t")!!
+        assertEquals("a", t.methods.single { it.name == "getA" }.returnsOwnField)
+        assertNull(t.methods.single { it.name == "describe" }.returnsOwnField)
+        assertTrue(t.methods.single { it.name == "describe" }.fieldReads.contains("c.t#a"))
+        assertEquals(mapOf(0 to "url", 1 to "token"), t.methods.single { it.name == "send" }.paramNames)
+    }
+
+    @Test
+    fun storedFromParamWithAndWithoutInputs() {
+        val two = """["java.lang.String", "java.lang.String"]"""
+        val result = resolve(
+            listOf("k.t.first" to "field", "k.t.second" to "field", "k.t.single" to "field", "k.t.agreed" to "field", "k.t.disputed" to "field"),
+            """{"key": "k.t.first", "kind": "field", "owner": "k.t", "where": [{"storedFromParam": {"index": 0, "params": $two}}]}""",
+            """{"key": "k.t.second", "kind": "field", "owner": "k.t", "where": [{"storedFromParam": {"index": 1, "params": $two}}]}""",
+            """{"key": "k.t.single", "kind": "field", "owner": "k.t", "where": [{"storedFromParam": {"index": 0, "params": ["java.lang.String"]}}]}""",
+            // without inputs every constructor must agree: a is always input 0 ...
+            """{"key": "k.t.agreed", "kind": "field", "owner": "k.t", "where": [{"storedFromParam": {"index": 0}}]}""",
+            // ... but b is input 1 in one constructor and input 0 in the other, so nothing is input 1 everywhere
+            """{"key": "k.t.disputed", "kind": "field", "owner": "k.t", "where": [{"storedFromParam": {"index": 1}}]}""",
+        )
+        assertEquals(found("field", "a"), result["k.t.first"])
+        assertEquals(found("field", "b"), result["k.t.second"])
+        assertEquals(found("field", "b"), result["k.t.single"])
+        assertEquals(found("field", "a"), result["k.t.agreed"])
+        assertEquals(ResolvedEntry("field", "", "unresolved", "recipe", "Recipe matched 0 fields"), result["k.t.disputed"])
+    }
+
+    @Test
+    fun storedByConstructor() {
+        val result = resolve(
+            listOf("k.t.stored" to "field", "k.t.notStored" to "field"),
+            """{"key": "k.t.stored", "kind": "field", "owner": "k.t", "where": [{"storedByConstructor": true}]}""",
+            """{"key": "k.t.notStored", "kind": "field", "owner": "k.t", "where": [{"not": {"storedByConstructor": true}}]}""",
+        )
+        assertEquals(ResolvedEntry("field", "", "unresolved", "recipe", "Recipe matched 2 fields"), result["k.t.stored"])
+        assertEquals(found("field", "n"), result["k.t.notStored"])
+    }
+
+    @Test
+    fun returnsFieldAndReadsField() {
+        val result = resolve(
+            listOf("k.t.a" to "field", "k.t.getter" to "method", "k.t.readers" to "method", "k.t.notGetter" to "method"),
+            """{"key": "k.t.a", "kind": "field", "owner": "k.t", "where": [{"name": "a"}]}""",
+            """{"key": "k.t.getter", "kind": "method", "owner": "k.t", "where": [{"returnsField": "k.t.a"}]}""",
+            // getA and describe both read a
+            """{"key": "k.t.readers", "kind": "method", "owner": "k.t", "where": [{"readsField": "k.t.a"}]}""",
+            """{"key": "k.t.notGetter", "kind": "method", "owner": "k.t", "where": [{"readsField": "k.t.a"}, {"not": {"returnsField": "k.t.a"}}]}""",
+        )
+        assertEquals(found("method", "getA"), result["k.t.getter"])
+        assertEquals(ResolvedEntry("method", "", "unresolved", "recipe", "Recipe matched 2 methods"), result["k.t.readers"])
+        assertEquals(found("method", "describe"), result["k.t.notGetter"])
+    }
+
+    @Test
+    fun positionAndParamName() {
+        val result = resolve(
+            listOf("k.t.send" to "method", "k.t.send.second" to "arg", "k.t.send.url" to "arg", "k.t.send.token" to "arg"),
+            """{"key": "k.t.send", "kind": "method", "owner": "k.t", "where": [{"name": "send"}]}""",
+            """{"key": "k.t.send.second", "kind": "arg", "method": "k.t.send", "where": [{"position": 1}, {"type": "java.lang.String"}]}""",
+            """{"key": "k.t.send.url", "kind": "arg", "method": "k.t.send", "where": [{"paramName": "url"}]}""",
+            """{"key": "k.t.send.token", "kind": "arg", "method": "k.t.send", "where": [{"paramName": "token"}]}""",
+        )
+        assertEquals(found("arg", "1"), result["k.t.send.second"])
+        assertEquals(found("arg", "0"), result["k.t.send.url"])
+        assertEquals(found("arg", "1"), result["k.t.send.token"])
+    }
+
+    @Test
+    fun hasMethodAnnotation() {
+        val result = resolve(
+            listOf("k.prefs" to "class", "k.anyGet" to "class"),
+            """{"key": "k.prefs", "kind": "class", "where": [{"hasMethodAnnotation": {"type": "retrofit2.http.GET", "value": "v3/me/prefs"}}]}""",
+            // without a value both interfaces match
+            """{"key": "k.anyGet", "kind": "class", "where": [{"hasMethodAnnotation": {"type": "retrofit2.http.GET"}}]}""",
+        )
+        assertEquals(found("class", "c.api"), result["k.prefs"])
+        assertEquals(ResolvedEntry("class", "", "unresolved", "recipe", "Recipe matched 2 classes"), result["k.anyGet"])
+    }
+
+    @Test
+    fun badShapesAreErrorsNamingFileAndKey() {
+        fun error(condition: String, kind: String = "field"): String {
+            val owner = if (kind == "class") "" else """"owner": "k.t", """
+            val method = if (kind == "arg") """"method": "<init>", """ else ""
+            val e = assertThrows(IllegalArgumentException::class.java) {
+                EngineFixtures.recipes("""{"key": "k.t.x", "kind": "$kind", $owner$method"where": [$condition]}""")
+            }
+            assertTrue(e.message, e.message!!.contains("test.json"))
+            assertTrue(e.message, e.message!!.contains("k.t.x"))
+            return e.message!!
+        }
+        assertTrue(error("""{"storedByConstructor": false}""").contains("must be true"))
+        assertTrue(error("""{"storedFromParam": {"index": 0, "type": "int"}}""").contains("unknown field \"type\""))
+        assertTrue(error("""{"storedFromParam": {"params": ["int"]}}""").contains("needs an \"index\""))
+        assertTrue(error("""{"storedFromParam": {"index": 1, "params": ["int"]}}""").contains("input 1 is not in a list of 1 inputs"))
+        assertTrue(error("""{"position": 0}""").contains("a field recipe can't use \"position\""))
+        assertTrue(error("""{"returnsField": "k.t.a"}""", kind = "arg").contains("recipe can't use \"returnsField\""))
+        assertTrue(error("""{"hasMethodAnnotation": {"type": "retrofit2.http.GET"}}""").contains("recipe can't use \"hasMethodAnnotation\""))
+        assertTrue(error("""{"hasMethodAnnotation": {"value": "v3/me/prefs"}}""", kind = "class").contains("needs a \"type\""))
+        assertTrue(error("""{"paramName": ""}""", kind = "arg").contains("needs text"))
+    }
+}
