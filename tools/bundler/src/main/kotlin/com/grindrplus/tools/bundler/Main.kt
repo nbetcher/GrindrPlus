@@ -1,16 +1,16 @@
 package com.grindrplus.tools.bundler
 
-import com.grindrplus.tools.bundler.remote.Remote
-import com.grindrplus.tools.bundler.remote.SftpRemote
 import com.grindrplus.tools.bundler.sources.AdbSource
 import com.grindrplus.tools.bundler.sources.ApkeepSource
 import com.grindrplus.tools.bundler.sources.BundleSource
 import com.grindrplus.tools.bundler.sources.FileSource
 import com.grindrplus.tools.common.BundleRejected
 import com.grindrplus.tools.common.CanonicalJson
+import org.json.JSONObject
 import java.io.File
 import java.io.PrintStream
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlin.system.exitProcess
 
 /**
@@ -58,22 +58,24 @@ val COMMANDS: Map<String, Command> = mapOf(
     "phone" to Command(setOf("out", "abi"), ::phoneCommand),
     "file" to Command(setOf("in", "out", "abi"), ::fileCommand),
     "latest" to Command(setOf("abi"), ::latestCommand),
-    "stage" to Command(setOf("zip", "version-code"), ::stageCommand),
-    "publish" to Command(setOf("version-code", "table"), ::publishCommand),
+    "prepare" to Command(setOf("version", "table", "out"), ::prepareCommand),
+    "index-add" to Command(setOf("index", "entry", "out"), ::indexAddCommand),
+    "index-sign" to Command(setOf("index", "key-env", "out"), ::indexSignCommand),
+    "index-verify" to Command(setOf("index", "sig", "pub"), ::indexVerifyCommand),
 )
 
-/**
- * Opens the server for `stage` and `publish`. Settings come from GRINDR_SFTP_* environment variables; tests swap this.
- */
-var openRemote: () -> Remote = { SftpRemote.fromEnv() }
+/** Reads an environment variable. Only `index-sign` uses it (for the private key); tests swap it. */
+var readEnv: (String) -> String? = { System.getenv(it) }
 
 private const val USAGE = """Usage:
   bundler fetch --version <name> --out <zip> [--abi <abi>]
   bundler phone --out <zip> [--abi <abi>]
   bundler file --in <path> --out <zip> [--abi <abi>]
   bundler latest
-  bundler stage --zip <zip> --version-code <n>
-  bundler publish --version-code <n> --table <json>"""
+  bundler prepare --version <name> --table <table.json> --out <dir>
+  bundler index-add --index <index.json|none> --entry <entry.json> --out <index.json>
+  bundler index-sign --index <index.json> --key-env <VARIABLE> --out <index.sig.json>
+  bundler index-verify --index <index.json> --sig <index.sig.json> --pub <public.pem>"""
 
 fun main(args: Array<String>) {
     exitProcess(runCli(args.toList(), System.out, System.err))
@@ -122,29 +124,71 @@ fun latestCommand(options: Options, out: PrintStream) {
     out.print(CanonicalJson.write(mapOf("versionName" to ApkeepSource.latestVersionName())))
 }
 
-fun stageCommand(options: Options, out: PrintStream) {
-    val zip = File(options.require("zip"))
-    val versionCode = versionCodeOption(options)
-    if (!zip.isFile) throw UsageError("No such file: ${zip.path}")
-    openRemote().use { remote -> Publish.stage(remote, zip, versionCode) }
-    out.print(CanonicalJson.write(mapOf("versionCode" to versionCode)))
+/** Prints the new download's index entry: {file, sha256, size, tableRevision, versionCode, versionName}. */
+fun prepareCommand(options: Options, out: PrintStream) {
+    val version = options.require("version")
+    if (!VERSION_NAME.matches(version)) throw UsageError("--version must look like 26.0.1")
+    val table = inputFile(options, "table")
+    val entry = Prepare.prepare(ApkeepSource(version), version, table, File(options.require("out")))
+    out.print(entry.toJson())
 }
 
-fun publishCommand(options: Options, out: PrintStream) {
-    val versionCode = versionCodeOption(options)
-    val table = File(options.require("table"))
-    if (!table.isFile) throw UsageError("No such file: ${table.path}")
-    val workDir = Files.createTempDirectory("grindr-publish").toFile()
-    try {
-        openRemote().use { remote -> Publish.publish(remote, versionCode, table, workDir) }
-    } finally {
-        workDir.deleteRecursively()
+/** `--index none` starts a new index (the very first publish). */
+fun indexAddCommand(options: Options, out: PrintStream) {
+    val indexArg = options.require("index")
+    val current = if (indexArg == "none") null else inputFile(options, "index").readText(Charsets.UTF_8)
+    val entry = Index.readEntry(inputFile(options, "entry").readText(Charsets.UTF_8))
+    val updated = Index.add(current, entry)
+    writeAtomically(File(options.require("out")), updated.toByteArray(Charsets.UTF_8))
+    out.print(CanonicalJson.write(mapOf("versionCode" to entry.versionCode, "versions" to Index.read(updated).size)))
+}
+
+/** The private key comes only from the environment variable named by `--key-env`; it is never printed. */
+fun indexSignCommand(options: Options, out: PrintStream) {
+    val variable = options.require("key-env")
+    if (!ENV_NAME.matches(variable)) throw UsageError("--key-env must be the name of an environment variable")
+    val index = inputFile(options, "index").readBytes()
+    Index.read(String(index, Charsets.UTF_8)) // never sign something that isn't a readable index
+    val pem = readEnv(variable)?.takeIf { it.isNotBlank() } ?: throw IllegalStateException("$variable is not set")
+    val sig = IndexSigning.sign(index, pem, variable)
+    writeAtomically(File(options.require("out")), sig.toByteArray(Charsets.UTF_8))
+    out.print(CanonicalJson.write(mapOf("keyId" to JSONObject(sig).getString("keyId"))))
+}
+
+/** Exit 2 when the signature doesn't match (or the signed index isn't a readable index). */
+fun indexVerifyCommand(options: Options, out: PrintStream) {
+    val pem = inputFile(options, "pub").readText(Charsets.UTF_8)
+    val rawPublic = IndexSigning.rawPublicFromPem(pem)
+    val index = inputFile(options, "index").readBytes()
+    IndexSigning.verify(index, inputFile(options, "sig").readText(Charsets.UTF_8), pem)
+    val versions = try {
+        Index.read(String(index, Charsets.UTF_8))
+    } catch (e: IllegalStateException) {
+        throw BundleRejected(e.message ?: "The index can't be read")
     }
-    out.print(CanonicalJson.write(mapOf("versionCode" to versionCode)))
+    out.print(CanonicalJson.write(mapOf("keyId" to IndexSigning.keyId(rawPublic), "versions" to versions.size)))
 }
 
-private fun versionCodeOption(options: Options): Long =
-    options.require("version-code").toLongOrNull()?.takeIf { it > 0 } ?: throw UsageError("--version-code must be a number")
+private val VERSION_NAME = Regex("""\d+(\.\d+)+""")
+private val ENV_NAME = Regex("[A-Z_][A-Z0-9_]*")
+
+private fun inputFile(options: Options, name: String): File {
+    val file = File(options.require(name))
+    if (!file.isFile) throw UsageError("No such file: ${file.path}")
+    return file
+}
+
+/** Written to `<file>.part` first and moved into place, so [file] is never left half-written. */
+private fun writeAtomically(file: File, bytes: ByteArray) {
+    file.absoluteFile.parentFile?.mkdirs()
+    val partial = File(file.absoluteFile.parentFile, file.name + ".part")
+    try {
+        partial.writeBytes(bytes)
+        Files.move(partial.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        partial.delete()
+    }
+}
 
 /** Get a bundle, check it, repack it to `--out`, then print its version as JSON. */
 private fun bundleFrom(source: BundleSource, expectVersionName: String?, options: Options, out: PrintStream) {

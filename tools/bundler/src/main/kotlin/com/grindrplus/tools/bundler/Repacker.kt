@@ -6,6 +6,7 @@ import com.grindrplus.tools.common.CanonicalJson
 import java.io.File
 import java.io.InputStream
 import java.nio.file.Files
+import java.security.MessageDigest
 import java.nio.file.StandardCopyOption
 import java.time.LocalDateTime
 import java.util.zip.CRC32
@@ -13,11 +14,12 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * Writes a checked bundle as the flat zip the manager installs from: `base.apk`, `split_<split>.apk`
- * and `bundle-note.json`. Same input gives the same bytes on every machine and in every time zone.
+ * Writes a checked bundle as the flat zip the manager installs from: `base.apk`, `split_<split>.apk`,
+ * `bundle-note.json` and, for a published download, `name-table.json`. Same input gives the same bytes on every machine and in every time zone.
  */
 object Repacker {
     const val NOTE_NAME = "bundle-note.json"
+    const val TABLE_NAME = "name-table.json"
 
     /**
      * 1980-01-01 12:00 local. Not midnight: the JDK treats exactly 1980-01-01 00:00:00 as its "before 1980" marker
@@ -25,30 +27,47 @@ object Repacker {
      */
     val FIXED_TIME: LocalDateTime = LocalDateTime.of(1980, 1, 1, 12, 0)
 
-    fun repack(bundle: BundleFile, facts: BundleFacts, out: File) {
-        val named = bundle.apks.map { apk -> entryName(apk) to apk }.sortedBy { it.first }
-        val names = named.map { it.first }
+    /**
+     * Repacks [bundle]. With a [table], it goes in as `name-table.json`, is listed in the note with its checksum, and
+     * the note's `tableRevision` is the table's revision; without one, `tableRevision` is 0.
+     */
+    fun repack(bundle: BundleFile, facts: BundleFacts, out: File, table: Table? = null) {
+        val named = bundle.apks.map { apk -> entryName(apk) to apk }
+        val apkEntries = named.map { (name, apk) -> Entry(name) { apk.inputStream() } }
+        val contents = (apkEntries + listOfNotNull(table?.let { t -> Entry(TABLE_NAME) { t.bytes.inputStream() } }))
+            .sortedBy { it.name }
+        val names = contents.map { it.name }
         require(names.toSet().size == names.size) { "Two files would get the same name in the bundle" }
 
         val note = mapOf(
-            "files" to named.map { (name, apk) -> mapOf("name" to name, "sha256" to ApkFacts.sha256Hex(apk)) },
+            "files" to contents.map { entry -> mapOf("name" to entry.name, "sha256" to entry.open().use { sha256Hex(it) }) },
             "schema" to 1,
-            "tableRevision" to 0,
+            "tableRevision" to (table?.revision ?: 0),
             "versionCode" to facts.versionCode,
             "versionName" to facts.versionName,
         )
         val noteBytes = CanonicalJson.write(note).toByteArray(Charsets.UTF_8)
 
-        writeZip(
-            named.map { (name, apk) -> Entry(name) { apk.inputStream() } } + Entry(NOTE_NAME) { noteBytes.inputStream() },
-            out,
-        )
+        writeZip(contents + Entry(NOTE_NAME) { noteBytes.inputStream() }, out)
+    }
+
+    /** A name table to put into a bundle: its exact bytes and its revision. */
+    class Table(val bytes: ByteArray, val revision: Int)
+
+    private fun sha256Hex(input: InputStream): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(1 shl 16)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            digest.update(buffer, 0, n)
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /**
      * Writes [entries] to [out] in the bundle layout: sorted by name, stored, fixed time, no extra field.
      * Written to `<out>.part` first and moved into place, so [out] is never left half-written.
-     * Publishing uses this too, so a republished zip keeps exactly the same layout.
      */
     fun writeZip(entries: List<Entry>, out: File) {
         val sorted = entries.sortedBy { it.name }
