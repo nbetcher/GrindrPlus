@@ -71,11 +71,16 @@ class EnableUnlimited : Hook(
 			param.setResult("[]")
 		}
 
+        val noInterstitialCreatedName =
+            if (GrindrNames.has(K.ADS_INTERSTITIAL_EVENT_NO_INTERSTITIAL_CREATED)) GrindrNames.name(K.ADS_INTERSTITIAL_EVENT_NO_INTERSTITIAL_CREATED) else null
+        if (noInterstitialCreatedName == null) {
+            logi("Skipping 'no interstitial created' ad event check: not in this Grindr version")
+        }
         subscribeToInterstitialsList.forEach {
             findClass(it)
                 .hook("emit", HookStage.BEFORE) { param ->
                     val modelName = param.arg<Any>(0)::class.java.name
-                    if (!modelName.contains(GrindrNames.name(K.ADS_INTERSTITIAL_EVENT_NO_INTERSTITIAL_CREATED))
+                    if ((noInterstitialCreatedName == null || !modelName.contains(noInterstitialCreatedName))
                         && !modelName.contains(GrindrNames.name(K.ADS_INTERSTITIAL_EVENT_ON_INTERSTITIAL_DISMISSED))
                     ) {
                         param.setResult(null)
@@ -123,9 +128,12 @@ class EnableUnlimited : Hook(
             }
         }
 
-        setOf(
+        if (!GrindrNames.has(K.PROFILE_PROFILE_COMPONENT60)) {
+            logi("Skipping Profile isBlockable twin getter: not in this Grindr version")
+        }
+        setOfNotNull(
             GrindrNames.name(K.PROFILE_PROFILE_IS_BLOCKABLE),
-            GrindrNames.name(K.PROFILE_PROFILE_COMPONENT60)
+            if (GrindrNames.has(K.PROFILE_PROFILE_COMPONENT60)) GrindrNames.name(K.PROFILE_PROFILE_COMPONENT60) else null
         ).forEach {
             findClass(profileModel).hook(it, HookStage.BEFORE) { param ->
                 param.setResult(true)

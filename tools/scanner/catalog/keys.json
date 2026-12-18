@@ -12,6 +12,7 @@
       "hint": "pin-only: matched by substring of the ad event's class name in code",
       "key": "ads.interstitialEventNoInterstitialCreated",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -782,7 +783,7 @@
       ]
     },
     {
-      "hint": "search for 'Intrinsics.checkNotNullParameter(individualUnblockActivityViewModel, \"individualUnblockActivityViewModel\");'",
+      "hint": "pin-only: same shape as another view holder class; only the class it sits in tells them apart",
       "key": "block.blockedProfileViewHolder",
       "kind": "class",
       "owners": [
@@ -790,7 +791,7 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "pin-only: the TextView field of block.blockedProfileViewHolder, which a person sets",
       "key": "block.blockedProfileViewHolder.nameText",
       "kind": "field",
       "owners": [
@@ -2258,6 +2259,7 @@
       "hint": "Kotlin componentN getter that returns field isBlockable; the number moves between versions (component62 in 26.0.1)",
       "key": "profile.profile.component60",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]

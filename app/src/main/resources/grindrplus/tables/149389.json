@@ -2241,7 +2241,6 @@
     ],
     "Enable unlimited": [
       "ads.chatInterstitialsCollector",
-      "ads.interstitialEventNoInterstitialCreated",
       "ads.interstitialEventOnInterstitialDismissed",
       "ads.persistentBannerContainer",
       "ads.persistentBannerContainer.bind",
@@ -2259,7 +2258,6 @@
       "paywall.utils.startStoreActivity.storeParams",
       "paywall.utils.startStoreActivity.upsellType",
       "profile.profile",
-      "profile.profile.component60",
       "profile.profile.isBlockable",
       "profile.profileViewState",
       "profile.profileViewState.isChatPaywalled",

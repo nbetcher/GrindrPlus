@@ -384,16 +384,6 @@
       ]
     },
     {
-      "key": "block.blockedProfileViewHolder.nameText",
-      "kind": "field",
-      "owner": "block.blockedProfileViewHolder",
-      "where": [
-        {
-          "type": "android.widget.TextView"
-        }
-      ]
-    },
-    {
       "key": "block.blockedProfilesObserver",
       "kind": "class",
       "where": [
@@ -685,16 +675,6 @@
       "where": [
         {
           "type": "com.grindrapp.android.featureflags.model.Assignment$Flag"
-        }
-      ]
-    },
-    {
-      "key": "network.webSocketClientImpl.authToken",
-      "kind": "field",
-      "owner": "network.webSocketClientImpl",
-      "where": [
-        {
-          "type": "java.lang.String"
         }
       ]
     },
