@@ -244,12 +244,18 @@ class AssignmentsInterceptor : Hook(
         throw unwrap(t)
     }
 
-    /** The answer for a grid request when "Sort grid by distance" handles it, else null (then nothing was sent). */
+    /**
+     * The answer for a grid request when "Sort grid by distance" handles it, else null (then nothing was sent).
+     * The mod's own background reads are left alone here (known by object identity): they go on as usual.
+     */
     private fun gridAnswer(chainObj: Any, request: Any): Any? {
+        if (DistanceSortedGrid.isReadAhead(request)) return null
         if (!DistanceSortedGrid.handlesTextGrid) return null
         val (path, address) = try {
             val url = callMethod(request, GrindrNames.name(K.LIB_OKHTTP_REQUEST_URL)) ?: return null
             val path = callMethod(url, GrindrNames.name(K.LIB_OKHTTP_HTTP_URL_ENCODED_PATH)) as? String ?: return null
+            // Only grid requests go on (nothing else pays for the grid's extra reflection).
+            if (!DistanceSortedGrid.isGridPath(path)) return null
             path to url.toString()
         } catch (t: Throwable) {
             return null
@@ -263,8 +269,9 @@ class AssignmentsInterceptor : Hook(
         }
     }
 
-    private fun sendGrid(chainObj: Any, request: Any, path: String, address: String): Any? =
-        DistanceSortedGrid.interceptGridText(
+    private fun sendGrid(chainObj: Any, request: Any, path: String, address: String): Any? {
+        val grindrCall = gridCall(chainObj)
+        return DistanceSortedGrid.interceptGridText(
             path,
             address,
             sendOwn = {
@@ -290,20 +297,79 @@ class AssignmentsInterceptor : Hook(
                     DistanceSortedGrid.OwnText.Page(answer)
                 }
             },
-            sendPage = { pageAddress -> readAhead(chainObj, request, pageAddress, path) },
+            readPage = gridClient(grindrCall, request)?.let { client ->
+                { pageAddress: String -> readAhead(client, request, pageAddress, path) }
+            },
+            grindrCancelled = { gridCallCancelled(grindrCall) },
         )
+    }
+
+    /** Grindr's call this grid request belongs to, or null when this version's names don't allow it. Never throws. */
+    private fun gridCall(chainObj: Any): Any? = try {
+        if (GrindrNames.has(K.LIB_OKHTTP_CHAIN_CALL)) callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_CALL)) else null
+    } catch (t: Throwable) {
+        null
+    }
+
+    /** True once Grindr stopped [call] (false when that can't be told). Never throws. */
+    private fun gridCallCancelled(call: Any?): Boolean = try {
+        call != null && GrindrNames.has(K.LIB_OKHTTP_CALL_IS_CANCELED) &&
+            callMethod(call, GrindrNames.name(K.LIB_OKHTTP_CALL_IS_CANCELED)) == true
+    } catch (t: Throwable) {
+        false
+    }
+
+    /**
+     * The OkHttp client that sends Grindr's [call]: the call's one field of the client type (found by its type, not
+     * its name). Null when it can't be found or this version's names don't allow background reads. Never throws.
+     */
+    private fun gridClient(call: Any?, request: Any): Any? {
+        if (call == null || !DistanceSortedGrid.TEXT_READ_AHEAD_KEYS.all { GrindrNames.has(it) }) return null
+        return try {
+            val callClass = call.javaClass
+            val cached = gridClientField
+            val field = if (cached != null && cached.first == callClass) cached.second else run {
+                val clientClass = request.javaClass.classLoader!!.loadClass(GrindrNames.name(K.LIB_OKHTTP_CLIENT))
+                val fields = generateSequence<Class<*>>(callClass) { it.superclass }
+                    .takeWhile { it != Any::class.java }
+                    .flatMap { it.declaredFields.asSequence() }
+                    .filter { it.type == clientClass && !java.lang.reflect.Modifier.isStatic(it.modifiers) }
+                    .toList()
+                val found = fields.singleOrNull()?.apply { isAccessible = true }
+                gridClientField = callClass to found
+                found
+            }
+            field?.get(call)
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /** The call class last seen and its client field (null: none), so the fields are walked only once. */
+    @Volatile
+    private var gridClientField: Pair<Class<*>, java.lang.reflect.Field?>? = null
 
     /**
      * Sends Grindr's grid [request] again with [pageAddress] (the same request, only the page number changed)
-     * down the rest of the chain. Null when it failed; never throws.
+     * as a new call of Grindr's own [client], so it goes through all of Grindr's interceptors (headers, login) and
+     * this interceptor's usual changes. Runs on the mod's read-ahead thread, never on Grindr's. The new request is
+     * known to this interceptor by object identity while it is on its way, so it is not sorted or read ahead again.
+     * Null when it failed; never throws.
      */
-    private fun readAhead(chainObj: Any, request: Any, pageAddress: String, path: String): DistanceSortedGrid.TextAnswer? {
+    private fun readAhead(client: Any, request: Any, pageAddress: String, path: String): DistanceSortedGrid.TextAnswer? {
         var response: Any? = null
         return try {
             val builder = callMethod(request, GrindrNames.name(K.LIB_OKHTTP_REQUEST_NEW_BUILDER))
             callMethod(builder, GrindrNames.name(K.LIB_OKHTTP_REQUEST_BUILDER_URL), pageAddress)
             val pageRequest = callMethod(builder, GrindrNames.name(K.LIB_OKHTTP_REQUEST_BUILDER_BUILD))
-            response = callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_PROCEED), pageRequest)
+            DistanceSortedGrid.markReadAhead(pageRequest)
+            try {
+                val call = callMethod(client, GrindrNames.name(K.LIB_OKHTTP_CLIENT_NEW_CALL), pageRequest)
+                response = callMethod(call, GrindrNames.name(K.LIB_OKHTTP_CALL_EXECUTE))
+            } finally {
+                DistanceSortedGrid.unmarkReadAhead(pageRequest)
+            }
+            // The text already had this interceptor's grid changes; making them again changes nothing.
             val answer = response?.let { readGridAnswer(it, path) }
             if (answer == null) (response as? java.io.Closeable)?.close()
             answer

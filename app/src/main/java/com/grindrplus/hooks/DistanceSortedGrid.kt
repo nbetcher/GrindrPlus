@@ -24,39 +24,46 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
-import java.util.concurrent.CancellationException
+import java.util.Collections
+import java.util.IdentityHashMap
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
 /**
- * Keeps the main grid in distance order without making any page shorter. When a page Grindr fetches would have to
- * show far profiles (the "odd block" the server puts in early), the mod reads the next pages ahead with exactly
- * Grindr's own request (only the page number changes), fills the page with the nearby profiles it found, and keeps
- * the far ones for later pages. When Grindr then asks for a page that was read ahead, it gets it from the mod at
- * once, without a second request. See [GridDistanceOrder] for the rule and when read-ahead stops.
+ * Keeps the main grid in distance order without making any page shorter or making Grindr wait.
  *
- * Read-ahead requests go one at a time, each after a short human-like wait ([HumanDelay], place
- * [READ_AHEAD_PLACE]), never in parallel, only while Grindr waits for a page from the network, and within
- * [READ_AHEAD_BUDGET_MS] of Grindr's request.
+ * Each page Grindr asks for is shown right away. While the user looks at it, the mod fetches up to 3 pages ahead in
+ * the background, one at a time, each after a short human-like wait ([HumanDelay], place [READ_AHEAD_PLACE]), with
+ * exactly Grindr's own request (only the page number changes) through Grindr's own network stack. Every page shown
+ * gets the closest profiles of everything in hand, so far profiles the server puts in early move down. When Grindr
+ * then asks for a page fetched ahead, it gets it at once without a request; if that page is still on its way,
+ * Grindr's request waits for it (no second request). See [GridDistanceOrder] for the rule.
  *
  * Where the pages are read depends on the Grindr version:
  * - When Grindr's grid model carries each profile's distance (26.28.0), the grid service call is taken over: the
- *   mod sends the service call itself (Grindr's request, its own continuation), reads ahead the same way, and
- *   resumes Grindr's call with the page to show; a page read ahead is returned at once.
+ *   mod sends Grindr's call itself and resumes Grindr's call with the page to show; a page fetched ahead is
+ *   returned at once. Background reads go through Retrofit's own handler with a mod-owned continuation that is not
+ *   tied to any of Grindr's calls.
  * - When it doesn't (26.0.1 drops the distance while reading the page), it happens inside the Assignments
- *   interceptor's network step ([interceptGridText]): the page text is read there, read-ahead requests go down the
- *   same chain, and a page read ahead is answered from the mod.
+ *   interceptor ([interceptGridText]): the page text is read there, and background reads send Grindr's request
+ *   (page number changed) through the same OkHttp client on the mod's read-ahead thread. The interceptor knows
+ *   them by object identity and leaves them alone.
  * Only one of the two is ever switched on. Any problem leaves the page as the server sent it, with one log line.
- * Log lines never hold the request's address or settings (they hold the location), only page numbers.
+ * Log lines never hold the request's address or settings (they hold the location), only page numbers and the
+ * kind of problem.
  */
 class DistanceSortedGrid : Hook(
     NAME,
@@ -90,7 +97,8 @@ class DistanceSortedGrid : Hook(
     override fun cleanup() {
         parsedActive = false
         textActive = false
-        // Pages already read ahead are still answered (in distance order), so no profile shows twice or gets lost.
+        // Pages already fetched are still answered (in distance order), so no profile shows twice or gets lost;
+        // no new page is fetched ahead.
         order.drain()
     }
 
@@ -131,21 +139,37 @@ class DistanceSortedGrid : Hook(
         private const val GRID_PATH = "v4/cascade"
         private const val PAGE_SETTING = GridAddress.PAGE_SETTING
 
-        /** HumanDelay place of the wait before each read-ahead request. */
+        /** HumanDelay place of the wait before each background read. */
         const val READ_AHEAD_PLACE = "grid.readAhead"
 
         /**
-         * Base wait before each read-ahead request, in ms: about the time a fast flick takes to bring the next
-         * page's "load more" point into view. With this install's steady pace and the small per-call change it ends
-         * up between about 0.8 and 1.7 seconds.
+         * Base wait before each background read, in ms: about the time a fast flick takes to bring the next page's
+         * "load more" point into view. With this install's steady pace and the small per-call change it ends up
+         * between about 0.8 and 1.7 seconds.
          */
         const val READ_AHEAD_PACE_MS = 1_200L
 
-        /** No read-ahead request starts later than this after Grindr's own request (Grindr's call has a timeout). */
-        const val READ_AHEAD_BUDGET_MS = 15_000L
+        /**
+         * 26.28.0: longest a background read may take before the mod gives up on it (it then counts as failed). Not
+         * a pace: only a guard so a read that never answers can't hold the read-ahead thread. On 26.0.1 the read
+         * blocks the read-ahead thread inside OkHttp, so this can't end it there; OkHttp's own timeouts on Grindr's
+         * client do.
+         */
+        private const val READ_LIMIT_MS = 45_000L
 
-        /** The wait before a read-ahead is taken in steps this long, so a newer page 1 or a stop ends it early. */
-        private const val WAIT_STEP_MS = 100L
+        /**
+         * Both versions: longest Grindr's request waits for a page that is on its way before the background read is
+         * called off and Grindr's request fetches the page itself. Only a guard; the read normally lands within a
+         * second. Kept well under Grindr's own call timeout (about 35 s on 26.0.1), so Grindr's own request still
+         * has most of its time left.
+         */
+        private const val JOIN_LIMIT_MS = 12_000L
+
+        /** 26.0.1: how often a waiting request checks whether Grindr stopped its call meanwhile. */
+        private const val JOIN_CHECK_MS = 100L
+
+        /** At most this many grids keep what is needed to fetch their pages ahead (the order keeps at most 4). */
+        private const val MAX_READERS = 8
 
         /** Names the service path needs; the distance is the one 26.0.1's grid model doesn't have. */
         private val PARSED_KEYS = listOf(
@@ -159,7 +183,7 @@ class DistanceSortedGrid : Hook(
             K.CASCADE_PROFILE_DATA_DISTANCE_METERS,
         )
 
-        /** Names the Assignments interceptor needs to read the request address and send read-ahead requests. */
+        /** Names the Assignments interceptor needs to read the request address and the page text. */
         private val TEXT_KEYS = listOf(
             K.LIB_OKHTTP_CHAIN_PROCEED,
             K.LIB_OKHTTP_REQUEST_URL,
@@ -169,13 +193,54 @@ class DistanceSortedGrid : Hook(
             K.LIB_OKHTTP_REQUEST_BUILDER_BUILD,
         )
 
+        /**
+         * Extra names the text path needs to fetch pages ahead in the background (all optional: without them the
+         * grid is still sorted, but only among the profiles of the page Grindr fetched).
+         */
+        val TEXT_READ_AHEAD_KEYS = listOf(
+            K.LIB_OKHTTP_CHAIN_CALL,
+            K.LIB_OKHTTP_CALL,
+            K.LIB_OKHTTP_CALL_EXECUTE,
+            K.LIB_OKHTTP_CLIENT,
+            K.LIB_OKHTTP_CLIENT_NEW_CALL,
+        )
+
         /** Request settings only the map view sends: its pages are not grid pages. */
         private val MAP_SETTINGS = listOf("minLat", "maxLat", "minLon", "maxLon", "minDistanceMeters")
 
         private val order = GridDistanceOrder<Any?, Any>()
 
-        /** Runs the 26.28.0 read-ahead while Grindr's grid call waits. */
+        /** Finishes Grindr's own grid calls on 26.28.0 (light work: read the page, resume Grindr's call). */
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        /** The mod's own read-ahead thread: background reads run here, one at a time, never on Grindr's threads. */
+        @Volatile
+        private var aheadThread: Thread? = null
+
+        private val aheadScope: CoroutineScope by lazy {
+            val executor = Executors.newSingleThreadScheduledExecutor { r ->
+                Thread(r, "GrindrPlus grid read-ahead").apply {
+                    isDaemon = true
+                    aheadThread = this
+                }
+            }
+            CoroutineScope(SupervisorJob() + executor.asCoroutineDispatcher())
+        }
+
+        /** True while the read-ahead loop runs. */
+        private val pumping = AtomicBoolean(false)
+
+        /** Fetches one page ahead for a grid: the page and its answer, or null when it failed. */
+        private interface PageReader {
+            suspend fun read(page: Int): Pair<GridPage<Any?>, Any>?
+        }
+
+        /** How to fetch pages ahead, per grid identity (Grindr's latest request of that grid). */
+        private val readers = ConcurrentHashMap<String, PageReader>()
+
+        /** 26.0.1: the read-ahead requests on their way, known by object identity (nothing is added to them). */
+        private val readAheadRequests: MutableSet<Any> =
+            Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap<Any, Boolean>()))
 
         @Volatile
         private var parsedActive = false
@@ -193,11 +258,34 @@ class DistanceSortedGrid : Hook(
         @Volatile
         private var cantWaitNoted = false
 
+        @Volatile
+        private var noDetachedNoted = false
+
         /**
          * True when the Assignments interceptor should hand grid requests to [interceptGridText]: the text path is
-         * on, or a grid still has pages read ahead (after the switch went off).
+         * on, or a grid still has pages fetched ahead (after the switch went off).
          */
         val handlesTextGrid: Boolean get() = textActive || order.hasPending
+
+        /**
+         * 26.0.1: true for the mod's own background read (by object identity, or because it runs on the mod's
+         * read-ahead thread). The Assignments interceptor then handles it like any other request: no sorting, no
+         * reading ahead again.
+         */
+        fun isReadAhead(request: Any?): Boolean =
+            request != null && (Thread.currentThread() === aheadThread || readAheadRequests.contains(request))
+
+        /** 26.0.1: marks [request] as the mod's own background read while it is sent. */
+        fun markReadAhead(request: Any) {
+            readAheadRequests.add(request)
+        }
+
+        fun unmarkReadAhead(request: Any) {
+            readAheadRequests.remove(request)
+        }
+
+        /** True when [path] (the request's encoded path) is the grid's path. */
+        fun isGridPath(path: String): Boolean = path.endsWith("/$GRID_PATH")
 
         private fun note(line: String) = Logger.i(line, LogSource.HOOK, NAME)
 
@@ -219,21 +307,182 @@ class DistanceSortedGrid : Hook(
             return Request(number)
         }
 
-        /** Waits before a read-ahead; false when the round went stale meanwhile (then nothing is sent). */
-        private suspend fun waitBeforeReadAhead(round: GridDistanceOrder<Any?, Any>.Round): Boolean {
-            var left = HumanDelay.jitter(READ_AHEAD_PLACE, READ_AHEAD_PACE_MS)
-            while (left > 0) {
-                if (round.isStale) return false
-                val step = minOf(left, WAIT_STEP_MS)
-                delay(step)
-                left -= step
+        // ---------------------------------------------------------------------------------------------------------
+        // Background reads (both versions)
+        // ---------------------------------------------------------------------------------------------------------
+
+        private fun keepReader(identity: String, reader: PageReader) {
+            readers[identity] = reader
+            if (readers.size > MAX_READERS) {
+                val kept = order.identities()
+                readers.keys.removeAll { it !in kept }
             }
-            return !round.isStale
+        }
+
+        /** Starts the read-ahead loop if it isn't running. Never throws. */
+        private fun kickReadAhead() {
+            try {
+                if (!order.wantsAhead()) return
+                if (pumping.compareAndSet(false, true)) {
+                    aheadScope.launch { pump() }
+                }
+            } catch (t: Throwable) {
+                pumping.set(false)
+                note("Couldn't start fetching grid pages ahead (${what(t)})")
+            }
+        }
+
+        /** One read at a time, for whichever grid needs one, until none does. */
+        private suspend fun pump() {
+            try {
+                while (true) {
+                    val ahead = order.planAhead()
+                    if (ahead == null) {
+                        pumping.set(false)
+                        // A page shown just now may want a read: go on if nobody else started the loop.
+                        if (!order.wantsAhead() || !pumping.compareAndSet(false, true)) return
+                        continue
+                    }
+                    runAhead(ahead)
+                }
+            } catch (t: Throwable) {
+                pumping.set(false)
+                note("Fetching grid pages ahead stopped (${what(t)})")
+            }
+        }
+
+        private suspend fun runAhead(ahead: GridDistanceOrder<Any?, Any>.Ahead) {
+            val reader = readers[ahead.identity]
+            if (reader == null) {
+                // This grid can't be read ahead in this Grindr version: stop for this round, quietly, no wait.
+                if (order.send(ahead)) order.landed(ahead, null, null)
+                return
+            }
+            HumanDelay.pause(READ_AHEAD_PLACE, READ_AHEAD_PACE_MS)
+            // Called off meanwhile (Grindr asked for this page, a newer page 1, switch off): nothing is sent.
+            if (!order.send(ahead)) return
+            var result: Pair<GridPage<Any?>, Any>? = null
+            try {
+                try {
+                    // The latest request of this grid (it may have changed during the wait; same grid, same settings).
+                    val current = readers[ahead.identity] ?: reader
+                    result = withTimeoutOrNull(READ_LIMIT_MS) { current.read(ahead.pageNumber) }
+                } catch (t: Throwable) {
+                    note("Grid page ${ahead.pageNumber} couldn't be fetched ahead (${what(t)})")
+                }
+                if (result == null && !ahead.isCancelled) {
+                    note("Grid page ${ahead.pageNumber} couldn't be fetched ahead; this grid fetches no more pages ahead until it starts over")
+                }
+            } finally {
+                // Always, once sent: a read left "on its way" would block that grid's reads and any request that
+                // waits for it.
+                order.landed(ahead, result?.first, result?.second)
+            }
         }
 
         // ---------------------------------------------------------------------------------------------------------
         // Service path (26.28.0)
         // ---------------------------------------------------------------------------------------------------------
+
+        /** A continuation of Grindr's continuation type that hands its one answer to [onAnswer]. */
+        private fun continuationProxy(
+            continuationType: Class<*>,
+            context: Any?,
+            onAnswer: (Any?) -> Unit,
+        ): Pair<Any, AtomicBoolean> {
+            val once = AtomicBoolean(false)
+            val proxy = Proxy.newProxyInstance(continuationType.classLoader, arrayOf(continuationType)) { self, m, a ->
+                when {
+                    m.declaringClass == Any::class.java -> when (m.name) {
+                        "equals" -> self === a?.getOrNull(0)
+                        "hashCode" -> System.identityHashCode(self)
+                        else -> "GrindrPlus grid call"
+                    }
+                    a.isNullOrEmpty() -> context
+                    else -> {
+                        if (once.compareAndSet(false, true)) onAnswer(a[0])
+                        null
+                    }
+                }
+            }
+            return proxy to once
+        }
+
+        /**
+         * An empty context of Grindr's own context type, for background reads: it holds nothing (no job, no
+         * dispatcher), so a read is tied to none of Grindr's calls and its answer comes back on the network thread.
+         * Its four methods are told apart by their inputs and result: two inputs (fold: nothing to fold), one input
+         * of the context type (plus: the other context), one input and the context type as result (minusKey:
+         * nothing to remove), any other one input (get: no element). Null when the type doesn't have that shape.
+         */
+        private fun detachedContext(contextType: Class<*>): Any? {
+            if (!contextType.isInterface) return null
+            val methods = contextType.declaredMethods.filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) }
+            val fold = methods.count { it.parameterTypes.size == 2 }
+            val plus = methods.count { it.parameterTypes.size == 1 && it.parameterTypes[0] == contextType }
+            val minus = methods.count { it.parameterTypes.size == 1 && it.parameterTypes[0] != contextType && it.returnType == contextType }
+            val get = methods.count { it.parameterTypes.size == 1 && it.parameterTypes[0] != contextType && it.returnType != contextType }
+            if (methods.size != 4 || fold != 1 || plus != 1 || minus != 1 || get != 1) return null
+            return Proxy.newProxyInstance(contextType.classLoader, arrayOf(contextType)) { self, m, a ->
+                when {
+                    m.declaringClass == Any::class.java -> when (m.name) {
+                        "equals" -> self === a?.getOrNull(0)
+                        "hashCode" -> System.identityHashCode(self)
+                        else -> "GrindrPlus grid read-ahead context"
+                    }
+                    a == null || a.isEmpty() -> null
+                    a.size == 2 -> a[0]
+                    m.parameterTypes[0] == contextType -> a[0]
+                    m.returnType == contextType -> self
+                    else -> null
+                }
+            }
+        }
+
+        /** The detached context made last, by context type (the type never changes within one Grindr run). */
+        @Volatile
+        private var detachedCache: Pair<Class<*>, Any?>? = null
+
+        private fun detachedFor(contextType: Class<*>): Any? {
+            detachedCache?.let { if (it.first == contextType) return it.second }
+            val made = detachedContext(contextType)
+            detachedCache = contextType to made
+            return made
+        }
+
+        /**
+         * What the mod needs to send Grindr's grid service call again for another page, without any of Grindr's
+         * calls: the handler, the call's inputs (Grindr's continuation left out) and the continuation type.
+         */
+        private class ServiceTemplate(
+            val handler: InvocationHandler,
+            val proxy: Any,
+            val method: Method,
+            val args: Array<Any?>,
+            val queryIndex: Int,
+            val query: Map<*, *>,
+            val continuationType: Class<*>,
+            val detached: Any,
+        ) : PageReader {
+            override suspend fun read(page: Int): Pair<GridPage<Any?>, Any>? {
+                val value = suspendCancellableCoroutine<Any?> { waiting ->
+                    val onAnswer: (Any?) -> Unit = { answer -> if (waiting.isActive) waiting.resume(answer) }
+                    val newArgs = args.copyOf()
+                    newArgs[queryIndex] = withPage(query, page)
+                    val (continuation, once) = continuationProxy(continuationType, detached, onAnswer)
+                    newArgs[newArgs.size - 1] = continuation
+                    val first = handler.invoke(proxy, method, newArgs)
+                    if (isSuspended(first)) {
+                        suspendMarker = first
+                    } else if (once.compareAndSet(false, true)) {
+                        onAnswer(first)
+                    }
+                }
+                val read = readServicePage(value, page) ?: return null
+                if (value == null || read.items == null) return null
+                return read to value
+            }
+        }
 
         /**
          * One grid service call from Grindr, and what the mod needs to send the same call itself and to resume
@@ -252,59 +501,46 @@ class DistanceSortedGrid : Hook(
             val identity: String,
             val pageNumber: Int?,
             private val grindrContinuation: Any,
-            private val continuationType: Class<*>,
+            val continuationType: Class<*>,
             private val resumeMethod: Method,
             private val context: Any?,
+            val contextType: Class<*>,
             private val intercepted: Method?,
         ) {
-            /** True when Grindr's call can be resumed later, so it can wait for read-ahead. */
+            /** True when Grindr's call can be resumed later, so it can wait. */
             val canWait: Boolean get() = intercepted != null
 
-            /** The call's inputs for [page] (null: exactly Grindr's own settings) with a mod continuation. */
-            fun prepare(page: Int?, onAnswer: (Any?) -> Unit): Pair<Array<Any?>, AtomicBoolean> {
-                val newArgs = args.copyOf()
-                if (page != null) newArgs[queryIndex] = withPage(query, page)
-                val once = AtomicBoolean(false)
-                newArgs[newArgs.size - 1] = Proxy.newProxyInstance(
-                    continuationType.classLoader,
-                    arrayOf(continuationType)
-                ) { self, m, a ->
-                    when {
-                        m.declaringClass == Any::class.java -> when (m.name) {
-                            "equals" -> self === a?.getOrNull(0)
-                            "hashCode" -> System.identityHashCode(self)
-                            else -> "GrindrPlus grid call"
-                        }
-                        a.isNullOrEmpty() -> context
-                        else -> {
-                            if (once.compareAndSet(false, true)) onAnswer(a[0])
-                            null
-                        }
-                    }
-                }
-                return newArgs to once
+            /** A template for background reads of this grid, or null when this version can't send them detached. */
+            fun template(): ServiceTemplate? {
+                val detached = detachedFor(contextType) ?: return null
+                val copy = args.copyOf()
+                copy[copy.size - 1] = null
+                return ServiceTemplate(handler, proxy, method, copy, queryIndex, query, continuationType, detached)
             }
 
-            /** Sends a call prepared by [prepare]; [onAnswer] gets its answer exactly once. Returns what it returned. */
-            fun send(prepared: Pair<Array<Any?>, AtomicBoolean>, onAnswer: (Any?) -> Unit): Any? {
-                val first = handler.invoke(proxy, method, prepared.first)
+            /** Grindr's own call, ready to send: its own settings and context, with a mod continuation. */
+            class Prepared(val args: Array<Any?>, val once: AtomicBoolean, val onAnswer: (Any?) -> Unit)
+
+            /**
+             * Makes Grindr's own call ready to send (nothing is sent yet). A failure here means the mod can't take
+             * the call over; Grindr's call can then still go out as usual.
+             */
+            fun prepareOwn(onAnswer: (Any?) -> Unit): Prepared {
+                val newArgs = args.copyOf()
+                val (continuation, once) = continuationProxy(continuationType, context, onAnswer)
+                newArgs[newArgs.size - 1] = continuation
+                return Prepared(newArgs, once, onAnswer)
+            }
+
+            /** Sends a call made ready by [prepareOwn]; its answer goes to its onAnswer once. */
+            fun send(prepared: Prepared): Any? {
+                val first = handler.invoke(proxy, method, prepared.args)
                 if (isSuspended(first)) {
                     suspendMarker = first
-                } else if (prepared.second.compareAndSet(false, true)) {
-                    onAnswer(first)
+                } else if (prepared.once.compareAndSet(false, true)) {
+                    prepared.onAnswer(first)
                 }
                 return first
-            }
-
-            /** Sends the grid call for [page] and waits for its answer; null when it couldn't be sent. */
-            suspend fun fetch(page: Int): Any? = suspendCancellableCoroutine { waiting ->
-                val onAnswer: (Any?) -> Unit = { answer -> if (waiting.isActive) waiting.resume(answer) }
-                try {
-                    send(prepare(page, onAnswer), onAnswer)
-                } catch (t: Throwable) {
-                    note("A grid read-ahead request couldn't be sent (${what(t)})")
-                    if (waiting.isActive) waiting.resume(null)
-                }
             }
 
             /** Resumes Grindr's waiting call with [answer], on Grindr's own thread if at all possible. */
@@ -342,7 +578,7 @@ class DistanceSortedGrid : Hook(
                         handler, proxy, method, args, queryIndex, query,
                         GridAddress.identityOfSettings(query), request.pageNumber,
                         grindrContinuation, continuationType, resumeMethod,
-                        contextMethod.invoke(grindrContinuation),
+                        contextMethod.invoke(grindrContinuation), contextMethod.returnType,
                         findIntercepted(grindrContinuation.javaClass, continuationType),
                     )
                 }
@@ -372,8 +608,8 @@ class DistanceSortedGrid : Hook(
 
         private fun onServiceCall(link: ServiceLink): Any? {
             if (!link.canWait) {
-                // Without a way to resume Grindr's call later the mod can't read ahead, and sorting without it
-                // would make pages shorter: leave the grid as the server sends it.
+                // Without a way to resume Grindr's call later the mod can't sort Grindr's own page before Grindr
+                // sees it: leave the grid as the server sends it.
                 if (!cantWaitNoted) {
                     cantWaitNoted = true
                     note("Grid sorting can't wait for pages in this Grindr version; the grid is left as the server sends it")
@@ -381,148 +617,197 @@ class DistanceSortedGrid : Hook(
                 return passOn(link)
             }
             val start = try {
-                order.start(link.identity, link.pageNumber, sorting = parsedActive)
+                order.start(link.identity, link.pageNumber, sorting = parsedActive, canWait = suspendMarker != null)
             } catch (t: Throwable) {
                 note("Couldn't sort a grid page; left as it is (${what(t)})")
                 null
-            }
+            } ?: return passOn(link)
+            if (start !is GridDistanceOrder.Start.PassThrough) rememberTemplate(link)
             return when (start) {
-                null -> passOn(link)
                 is GridDistanceOrder.Start.PassThrough -> {
                     start.note?.let { note(it) }
                     passOn(link)
                 }
-                is GridDistanceOrder.Start.Serve -> try {
-                    applyServed(start.served)
-                } catch (t: Throwable) {
-                    note(order.servedFailed(link.identity, start.served) + " (${what(t)})")
-                    start.served.source
-                }
-                is GridDistanceOrder.Start.Round -> serviceRound(link, start.round)
+                is GridDistanceOrder.Start.Serve -> serveNow(link.identity, start.served)
+                is GridDistanceOrder.Start.Own -> serviceOwn(link, start.round)
+                is GridDistanceOrder.Start.Join -> serviceJoin(link, start.ahead)
             }
         }
 
-        private fun serviceRound(link: ServiceLink, round: GridDistanceOrder<Any?, Any>.Round): Any? {
-            val startedAt = System.currentTimeMillis()
-            val own = CompletableDeferred<Any?>()
-            val onAnswer: (Any?) -> Unit = { own.complete(it) }
-            val prepared = try {
-                link.prepare(null, onAnswer)
+        private fun rememberTemplate(link: ServiceLink) {
+            try {
+                val template = link.template()
+                if (template == null) {
+                    if (!noDetachedNoted) {
+                        noDetachedNoted = true
+                        note("Grid pages can't be fetched ahead in this Grindr version; each page is sorted among the profiles in hand")
+                    }
+                    return
+                }
+                keepReader(link.identity, template)
             } catch (t: Throwable) {
-                // Nothing was sent yet: Grindr's call goes out as usual.
-                note("Couldn't take over a grid request; left as it is (${what(t)})")
+                note("Couldn't prepare fetching grid pages ahead (${what(t)})")
+            }
+        }
+
+        /** A page fetched ahead, given to Grindr at once. Never throws. */
+        private fun serveNow(identity: String, served: GridServed<Any?, Any>): Any = try {
+            applyServed(served)
+        } catch (t: Throwable) {
+            note(order.servedFailed(identity, served) + " (${what(t)})")
+            served.source
+        } finally {
+            kickReadAhead()
+        }
+
+        /** Sends Grindr's own call for its page, shows it sorted as soon as it comes, then reads ahead. */
+        private fun serviceOwn(link: ServiceLink, round: GridDistanceOrder<Any?, Any>.Round): Any? {
+            val own = CompletableDeferred<Any?>()
+            val prepared = try {
+                link.prepareOwn { own.complete(it) }
+            } catch (t: Throwable) {
+                // Nothing was sent: Grindr's call goes out as usual, its page as the server sends it.
                 round.dropped()
+                note("Couldn't sort grid page ${round.pageNumber}; left as it is (${what(t)})")
                 return passOn(link)
             }
             val first = try {
-                link.send(prepared, onAnswer)
+                link.send(prepared)
             } catch (t: Throwable) {
                 round.dropped()
                 throw t
             }
-            if (isSuspended(first)) {
-                scope.launch { finishLater(link, round, own, startedAt) }
-                return first
+            if (!isSuspended(first)) return finishOwn(round, first)
+            scope.launch {
+                var answer: Any? = null
+                try {
+                    answer = own.await()
+                    answer = finishOwn(round, answer)
+                } catch (t: Throwable) {
+                    note(round.abandon("Couldn't sort grid page ${round.pageNumber} (${what(t)})"))
+                } finally {
+                    giveGrindr(link, answer, round.pageNumber)
+                }
             }
-            // The answer came at once. Wait for read-ahead only if Grindr's "suspended" marker is known.
-            val marker = suspendMarker ?: return ownPageNow(round, first)
-            scope.launch { finishLater(link, round, own, startedAt) }
-            return marker
+            return first
         }
 
-        /** The own answer came back at once and Grindr can't wait: show it sorted with what is in hand. */
-        private fun ownPageNow(round: GridDistanceOrder<Any?, Any>.Round, answer: Any?): Any? = try {
-            val page = readServicePage(answer, round.pageNumber)
-            if (page == null || answer == null) {
-                round.dropped()
-                answer
-            } else {
-                round.received(page, answer)
-                round.finish()?.let { applyServed(it) } ?: answer
-            }
-        } catch (t: Throwable) {
-            note(round.abandon("Couldn't sort grid page ${round.pageNumber} (${what(t)})"))
-            answer
-        }
-
-        /**
-         * Runs while Grindr's call waits: takes Grindr's own page, reads ahead as the stop rule says, then resumes
-         * Grindr's call exactly once with the page to show.
-         */
-        private suspend fun finishLater(
-            link: ServiceLink,
-            round: GridDistanceOrder<Any?, Any>.Round,
-            own: CompletableDeferred<Any?>,
-            startedAt: Long,
-        ) {
-            var answer: Any? = null
+        /** The page to give Grindr for its own call's answer [value]. Never throws. */
+        private fun finishOwn(round: GridDistanceOrder<Any?, Any>.Round, value: Any?): Any? {
             try {
-                val value = own.await()
-                answer = value
                 val page = readServicePage(value, round.pageNumber)
                 if (page == null || value == null) {
                     // A failed call or not a page: Grindr gets it exactly as Retrofit gave it, and may ask again.
                     round.dropped()
-                    return
+                    return value
                 }
-                round.received(page, value)
-                while (true) {
-                    val next = round.nextAhead() ?: break
-                    if (System.currentTimeMillis() - startedAt > READ_AHEAD_BUDGET_MS) break
-                    if (!waitBeforeReadAhead(round)) break
-                    val ahead = link.fetch(next)
-                    val cancelled = cancellationIn(ahead)
-                    if (cancelled != null) {
-                        // Grindr's call was cancelled: it gets the same cancellation, as it would without the mod.
-                        round.dropped()
-                        answer = cancelled
-                        return
-                    }
-                    val aheadPage = readServicePage(ahead, next)
-                    if (aheadPage == null) note("Grid page $next couldn't be read ahead; it is left for Grindr to ask for")
-                    round.aheadReceived(next, aheadPage, if (aheadPage != null) ahead else null)
-                }
-                val served = round.finish()
-                if (served != null) {
-                    answer = try {
-                        applyServed(served)
-                    } catch (t: Throwable) {
-                        note(round.abandon("Couldn't show grid page ${round.pageNumber} in distance order (${what(t)})"))
-                        value
-                    }
+                val served = round.received(page, value) ?: return value
+                return try {
+                    applyServed(served)
+                } catch (t: Throwable) {
+                    note(round.abandon("Couldn't show grid page ${round.pageNumber} in distance order (${what(t)})"))
+                    value
                 }
             } catch (t: Throwable) {
                 note(round.abandon("Couldn't sort grid page ${round.pageNumber} (${what(t)})"))
+                return value
             } finally {
-                try {
-                    link.resumeGrindr(answer)
-                } catch (t: Throwable) {
-                    Logger.e("Couldn't give Grindr grid page ${round.pageNumber} (${what(t)})", LogSource.HOOK)
-                }
+                kickReadAhead()
             }
         }
 
         /**
-         * The answer itself when it is a failed call result holding a cancellation (Kotlin's failure result keeps
-         * the exception in its only field), else null.
+         * The page Grindr asks for is on its way in the background: Grindr's call waits for it (it is suspended and
+         * resumed exactly once, when the page lands or after [JOIN_LIMIT_MS], whichever comes first). Cancelling
+         * Grindr's call doesn't stop the background read. The mod can't see that Grindr's call was cancelled while
+         * it waits; after the limit the read is called off and Grindr's own call is sent with Grindr's own context,
+         * so a cancelled call then gets its cancellation at once and nothing goes out.
          */
-        private fun cancellationIn(value: Any?): Any? {
-            if (value == null || value.isSuccess()) return null
-            var c: Class<*>? = value.javaClass
-            while (c != null && c != Any::class.java) {
-                for (f in c.declaredFields) {
-                    if (!Throwable::class.java.isAssignableFrom(f.type)) continue
-                    val held = try {
-                        f.isAccessible = true
-                        f.get(value)
-                    } catch (_: Throwable) {
-                        null
+        private fun serviceJoin(link: ServiceLink, ahead: GridDistanceOrder<Any?, Any>.Ahead): Any? {
+            val marker = suspendMarker ?: return afterJoinNow(link, ahead)
+            val once = AtomicBoolean(false)
+            val timer = try {
+                scope.launch {
+                    delay(JOIN_LIMIT_MS)
+                    if (once.compareAndSet(false, true)) {
+                        note("Grid page ${ahead.pageNumber} took too long to arrive in the background; it is fetched as usual")
+                        finishJoin(link, ahead)
                     }
-                    if (held is CancellationException) return value
                 }
-                c = c.superclass
+            } catch (t: Throwable) {
+                note("Couldn't wait for grid page ${ahead.pageNumber} (${what(t)}); it is fetched now")
+                return afterJoinNow(link, ahead)
             }
-            return null
+            // The listener may run while the order holds its lock: it only hands the work on.
+            ahead.landing.onDone {
+                if (once.compareAndSet(false, true)) {
+                    timer.cancel()
+                    scope.launch { finishJoin(link, ahead) }
+                }
+            }
+            return marker
+        }
+
+        /** Only when the "suspended" marker is unknown (can't happen after page 1): don't wait, fetch it now. */
+        private fun afterJoinNow(link: ServiceLink, ahead: GridDistanceOrder<Any?, Any>.Ahead): Any? =
+            when (val next = order.joined(ahead)) {
+                is GridDistanceOrder.Start.Serve -> serveNow(link.identity, next.served)
+                is GridDistanceOrder.Start.Own -> serviceOwn(link, next.round)
+                else -> passOn(link)
+            }
+
+        private suspend fun finishJoin(link: ServiceLink, ahead: GridDistanceOrder<Any?, Any>.Ahead) {
+            var answer: Any? = null
+            var resume = true
+            try {
+                answer = when (val next = order.joined(ahead)) {
+                    is GridDistanceOrder.Start.Serve -> serveNow(link.identity, next.served)
+                    is GridDistanceOrder.Start.Own -> {
+                        val value = try {
+                            sendAndWait(link)
+                        } catch (t: Throwable) {
+                            next.round.dropped()
+                            throw t
+                        }
+                        finishOwn(next.round, value)
+                    }
+                    is GridDistanceOrder.Start.PassThrough -> {
+                        next.note?.let { note(it) }
+                        sendAndWait(link)
+                    }
+                    is GridDistanceOrder.Start.Join -> sendAndWait(link)
+                }
+            } catch (t: Throwable) {
+                note("Couldn't give Grindr grid page ${ahead.pageNumber} from the page fetched ahead (${what(t)}); it is fetched as usual")
+                try {
+                    // Grindr's own call with Grindr's own continuation: Retrofit then resumes Grindr itself.
+                    val first = passOn(link)
+                    if (isSuspended(first)) resume = false else answer = first
+                } catch (t2: Throwable) {
+                    Logger.e("Couldn't fetch grid page ${ahead.pageNumber} for Grindr (${what(t2)})", LogSource.HOOK)
+                    answer = null
+                }
+            } finally {
+                if (resume) giveGrindr(link, answer, ahead.pageNumber)
+            }
+        }
+
+        /**
+         * Sends Grindr's own call (its own settings and context, so cancelling Grindr's call cancels it) and waits
+         * for its answer.
+         */
+        private suspend fun sendAndWait(link: ServiceLink): Any? {
+            val own = CompletableDeferred<Any?>()
+            link.send(link.prepareOwn { own.complete(it) })
+            return own.await()
+        }
+
+        private fun giveGrindr(link: ServiceLink, answer: Any?, page: Int) {
+            try {
+                link.resumeGrindr(answer)
+            } catch (t: Throwable) {
+                Logger.e("Couldn't give Grindr grid page $page (${what(t)})", LogSource.HOOK)
+            }
         }
 
         /** The page in a service answer, or null when the answer isn't a successful one. */
@@ -570,19 +855,22 @@ class DistanceSortedGrid : Hook(
         private class TextSource(val answer: TextAnswer, val root: JSONObject?, val page: GridPage<Any?>)
 
         /**
-         * Called by the Assignments interceptor before Grindr's grid request goes out. Returns the answer to give
-         * Grindr, or null when this request isn't handled here (then the interceptor works as usual).
-         * [sendOwn] sends Grindr's own request on (it throws what the chain throws); [sendPage] sends the same
-         * request to another address (the page number changed) and gives null when it failed. Waits between
-         * read-ahead requests on the calling (network) thread.
+         * Called by the Assignments interceptor before Grindr's grid request goes out (never for the mod's own
+         * background reads, see [isReadAhead]). Returns the answer to give Grindr, or null when this request isn't
+         * handled here (then the interceptor works as usual).
+         * [sendOwn] sends Grindr's own request on (it throws what the chain throws). [readPage] sends the same
+         * request to another address (the page number changed) through Grindr's client on the calling thread and
+         * gives null when it failed; null when this version can't. [grindrCancelled] tells whether Grindr stopped
+         * this call. Only a page on its way in the background makes this wait (on Grindr's network thread).
          */
         fun interceptGridText(
             path: String,
             address: String?,
             sendOwn: () -> OwnText,
-            sendPage: (String) -> TextAnswer?,
+            readPage: ((String) -> TextAnswer?)?,
+            grindrCancelled: () -> Boolean,
         ): Any? {
-            if (!handlesTextGrid || !path.endsWith("/$GRID_PATH") || address.isNullOrEmpty()) return null
+            if (!handlesTextGrid || !isGridPath(path) || address.isNullOrEmpty()) return null
             val identity: String
             val start = try {
                 val settings = GridAddress.settings(address)
@@ -597,29 +885,67 @@ class DistanceSortedGrid : Hook(
                 note("Couldn't read a grid request; left as it is (${what(t)})")
                 return null
             }
-            return when (start) {
-                is GridDistanceOrder.Start.PassThrough -> {
-                    start.note?.let { note(it) }
-                    null
-                }
-                is GridDistanceOrder.Start.Serve -> try {
-                    renderText(start.served)
-                } catch (t: Throwable) {
-                    note(order.servedFailed(identity, start.served) + " (${what(t)})")
-                    val answer = (start.served.source as TextSource).answer
-                    answer.withText(answer.text)
-                }
-                is GridDistanceOrder.Start.Round -> textRound(start.round, address, sendOwn, sendPage)
+            if (start !is GridDistanceOrder.Start.PassThrough && readPage != null) {
+                keepReader(identity, textReader(address, readPage))
+            }
+            return textStart(identity, start, sendOwn, grindrCancelled, joined = false)
+        }
+
+        private fun textReader(address: String, readPage: (String) -> TextAnswer?): PageReader = object : PageReader {
+            override suspend fun read(page: Int): Pair<GridPage<Any?>, Any>? {
+                val answer = readPage(GridAddress.withPage(address, page)) ?: return null
+                val source = textSource(answer, page)
+                return if (source.page.items == null) null else source.page to source
             }
         }
 
-        private fun textRound(
-            round: GridDistanceOrder<Any?, Any>.Round,
-            address: String,
+        private fun textStart(
+            identity: String,
+            start: GridDistanceOrder.Start<Any?, Any>,
             sendOwn: () -> OwnText,
-            sendPage: (String) -> TextAnswer?,
-        ): Any {
-            val startedAt = System.currentTimeMillis()
+            grindrCancelled: () -> Boolean,
+            joined: Boolean,
+        ): Any? = when (start) {
+            is GridDistanceOrder.Start.PassThrough -> {
+                start.note?.let { note(it) }
+                null
+            }
+            is GridDistanceOrder.Start.Serve -> try {
+                renderText(start.served)
+            } catch (t: Throwable) {
+                note(order.servedFailed(identity, start.served) + " (${what(t)})")
+                val answer = (start.served.source as TextSource).answer
+                answer.withText(answer.text)
+            } finally {
+                kickReadAhead()
+            }
+            is GridDistanceOrder.Start.Own -> try {
+                textOwn(start.round, sendOwn)
+            } finally {
+                kickReadAhead()
+            }
+            is GridDistanceOrder.Start.Join -> if (joined) null else {
+                waitForLanding(start.ahead, grindrCancelled)
+                textStart(identity, order.joined(start.ahead), sendOwn, grindrCancelled, joined = true)
+            }
+        }
+
+        /**
+         * Waits on Grindr's network thread for the page on its way. If Grindr stops its call meanwhile, it gets the
+         * same failure OkHttp gives a stopped call; the background read goes on.
+         */
+        private fun waitForLanding(ahead: GridDistanceOrder<Any?, Any>.Ahead, grindrCancelled: () -> Boolean) {
+            val until = System.nanoTime() + JOIN_LIMIT_MS * 1_000_000L
+            while (!ahead.landing.await(JOIN_CHECK_MS)) {
+                if (grindrCancelled()) throw IOException("Canceled")
+                if (System.nanoTime() - until > 0) {
+                    note("Grid page ${ahead.pageNumber} took too long to arrive in the background; it is fetched as usual")
+                    return
+                }
+            }
+        }
+
+        private fun textOwn(round: GridDistanceOrder<Any?, Any>.Round, sendOwn: () -> OwnText): Any {
             val own = try {
                 sendOwn()
             } catch (t: Throwable) {
@@ -635,16 +961,7 @@ class DistanceSortedGrid : Hook(
             }
             try {
                 val source = textSource(ownAnswer, round.pageNumber)
-                round.received(source.page, source)
-                while (true) {
-                    val next = round.nextAhead() ?: break
-                    if (System.currentTimeMillis() - startedAt > READ_AHEAD_BUDGET_MS) break
-                    if (!runBlocking { waitBeforeReadAhead(round) }) break
-                    val ahead = sendPage(GridAddress.withPage(address, next))?.let { textSource(it, next) }
-                    if (ahead == null) note("Grid page $next couldn't be read ahead; it is left for Grindr to ask for")
-                    round.aheadReceived(next, ahead?.page, ahead)
-                }
-                val served = round.finish()
+                val served = round.received(source.page, source)
                 if (served != null) {
                     return try {
                         renderText(served)
