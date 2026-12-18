@@ -84,7 +84,7 @@ class SettingsViewModel(
         TextSetting(
             id = "grindr_server_address",
             title = "Address",
-            description = "Where to download Grindr from. Starts with https://",
+            description = "Where to download Grindr from. Leave empty for the usual one.",
             value = serverSettings.baseUrl,
             onValueChange = {
                 try {
@@ -98,28 +98,16 @@ class SettingsViewModel(
                 if (trimmed.isEmpty() || ServerSettings.isHttpsAddress(trimmed)) null else ServerSettings.ADDRESS_RULE
             }
         ),
-        TextSetting(
-            id = "grindr_server_user",
-            title = "User name",
-            value = serverSettings.user,
-            onValueChange = { serverSettings.user = it }
-        ),
-        TextSetting(
-            id = "grindr_server_password",
-            title = "Password",
-            value = serverSettings.password,
-            onValueChange = { serverSettings.password = it },
-            keyboardType = KeyboardType.Password
-        ),
         ButtonSetting(
             id = SERVER_TEST_ID,
             title = "Test connection",
             onClick = {
                 viewModelScope.launch {
                     Toast.makeText(context, "Testing connection…", Toast.LENGTH_SHORT).show()
+                    // listVersions only returns once the list's signature checked out.
                     val message = try {
                         val count = ServerClient(serverSettings, HttpClient.instance).listVersions().size
-                        "Connected: $count versions available"
+                        "Connected. The version list is genuine: $count versions"
                     } catch (e: ServerException) {
                         e.message ?: "Could not reach the server"
                     } catch (e: Exception) {

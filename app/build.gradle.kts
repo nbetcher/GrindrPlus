@@ -145,6 +145,18 @@ fun checkKeystorePasswords(file: File, alias: String, storePassword: CharArray, 
     }
 }
 
+// ---- Download-list signing key ----------------------------------------------------------
+// The manager checks the server's index.json against this Ed25519 public key. Only the
+// base64 body of the committed PEM is passed on; the app checks it is a real Ed25519 key.
+// A missing file or a placeholder gives a build that refuses every version list.
+fun indexSigningKeyBody(): String {
+    val pem = rootProject.file("tools/release/index-signing.pub.pem")
+    if (!pem.isFile) return ""
+    val body = Regex("-----BEGIN PUBLIC KEY-----(.*?)-----END PUBLIC KEY-----", RegexOption.DOT_MATCHES_ALL)
+        .find(pem.readText(Charsets.UTF_8))?.groupValues?.get(1) ?: return ""
+    return body.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '+' || it == '/' || it == '=' }
+}
+
 android {
     namespace = "com.grindrplus"
     compileSdk = 35
@@ -163,6 +175,8 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        buildConfigField("String", "INDEX_SIGNING_KEY", "\"${indexSigningKeyBody()}\"")
     }
 
     buildFeatures {

@@ -108,6 +108,21 @@ class BundleVerifierTest {
     }
 
     @Test
+    fun rejectsSizeMismatch() {
+        val (zip, entry) = bundle()
+        // Right checksum, wrong size: still refused.
+        assertEquals("The download is damaged; try again", rejection(zip, entry.copy(size = entry.size + 1)))
+        assertEquals("The download is damaged; try again", rejection(zip, entry.copy(size = entry.size - 1)))
+    }
+
+    @Test
+    fun rejectsZipGrownAfterListing() {
+        val (zip, entry) = bundle()
+        zip.appendBytes(byteArrayOf(0))
+        assertEquals("The download is damaged; try again", rejection(zip, entry))
+    }
+
+    @Test
     fun rejectsFileNotMatchingNote() {
         val (zip, entry) = bundle(tamperAfterNote = true)
         assertEquals("A file in the download is damaged: $split", rejection(zip, entry))

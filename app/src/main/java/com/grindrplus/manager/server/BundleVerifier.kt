@@ -23,8 +23,8 @@ data class VerifiedBundle(
 
 /**
  * Checks a bundle zip downloaded from the server before anything is patched: the zip matches
- * the index, every file matches the note, every APK is Grindr's and signed only by Grindr,
- * and the name table is for the same Grindr version. Any failure throws [BundleRejected].
+ * the signed index entry (size and SHA-256), every file matches the note, every APK is
+ * Grindr's and signed only by Grindr, and the name table is for the same Grindr version. Any failure throws [BundleRejected].
  */
 object BundleVerifier {
     const val NOTE = "bundle-note.json"
@@ -57,7 +57,10 @@ object BundleVerifier {
         }
 
     private fun verifyInto(zip: File, entry: IndexEntry, folder: File, officialSha1: String): VerifiedBundle {
-        if (!zip.isFile || !ApkFacts.sha256Hex(zip).equals(entry.sha256, ignoreCase = true)) {
+        // Size first (cheap), then SHA-256: both come from the signed version list.
+        if (!zip.isFile || zip.length() != entry.size ||
+            !ApkFacts.sha256Hex(zip).equals(entry.sha256, ignoreCase = true)
+        ) {
             throw BundleRejected(DAMAGED)
         }
 

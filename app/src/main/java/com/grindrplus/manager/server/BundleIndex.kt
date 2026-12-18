@@ -12,18 +12,21 @@ data class IndexEntry(
     val tableRevision: Int,
 )
 
-/** Reads the server's `published/index.json`. */
+/**
+ * Reads the server's `grindr/index.json` (schema 2; schema 1 had the same entries and is
+ * still read). Only call this on bytes whose signature has been checked ([IndexSignature]).
+ */
 object BundleIndex {
-    private const val SCHEMA = 1
+    private val SCHEMAS = setOf(1, 2)
 
     /**
      * The listed versions, newest first.
-     * Throws [IllegalArgumentException] when the schema is not 1 or an entry is unusable.
+     * Throws [IllegalArgumentException] for any other schema or an unusable entry.
      */
     fun parse(json: String): List<IndexEntry> {
         val root = JSONObject(json)
         val schema = root.optInt("schema", -1)
-        require(schema == SCHEMA) {
+        require(schema in SCHEMAS) {
             "The server's version list is in a format this GrindrPlus does not understand"
         }
         val versions = root.getJSONArray("versions")
@@ -32,12 +35,15 @@ object BundleIndex {
             val v = versions.getJSONObject(i)
             val file = v.getString("file")
             require(isPlainFileName(file)) { "The server's version list has a bad file name" }
+            val sha256 = v.getString("sha256").lowercase()
+            val size = v.getLong("size")
+            require(SHA256.matches(sha256) && size > 0) { "The server's version list could not be read" }
             out += IndexEntry(
                 versionName = v.getString("versionName"),
                 versionCode = v.getLong("versionCode"),
                 file = file,
-                size = v.getLong("size"),
-                sha256 = v.getString("sha256").lowercase(),
+                size = size,
+                sha256 = sha256,
                 tableRevision = v.getInt("tableRevision"),
             )
         }
@@ -45,10 +51,11 @@ object BundleIndex {
     }
 
     private val PLAIN_NAME = Regex("^[A-Za-z0-9._-]+$")
+    private val SHA256 = Regex("^[0-9a-f]{64}$")
 
     /**
      * A bare file name made only of letters, digits, `.`, `_` and `-`, with no `..`:
-     * nothing (not even `%`-escapes) that could point outside `published/`.
+     * nothing (not even `%`-escapes) that could point outside `grindr/`.
      */
     private fun isPlainFileName(name: String): Boolean =
         PLAIN_NAME.matches(name) && !name.contains("..") && name != "."
