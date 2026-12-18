@@ -524,7 +524,9 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                             albumBriefs?.forEach { albumBrief ->
                                 try {
                                     val albumEntity = albumBrief.asAlbumBriefToAlbumEntity()
-                                    dao.upsertAlbum(albumEntity)
+                                    // A brief has no album name or dates: add the album only when it isn't saved
+                                    // yet, so a full album saved earlier keeps its name and dates.
+                                    dao.insertAlbumFromAlbumBrief(albumEntity)
 
                                     val grindrAlbumContent = getObjectField(albumBrief, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_CONTENT))
                                     if (grindrAlbumContent != null) {
@@ -610,7 +612,9 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
                             albumBriefs?.forEach { albumBrief ->
                                 try {
                                     val albumEntity = albumBrief.asAlbumBriefToAlbumEntity()
-                                    dao.upsertAlbum(albumEntity)
+                                    // A brief has no album name or dates: add the album only when it isn't saved
+                                    // yet, so a full album saved earlier keeps its name and dates.
+                                    dao.insertAlbumFromAlbumBrief(albumEntity)
 
                                     val grindrAlbumContent = getObjectField(albumBrief, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_CONTENT))
                                     if (grindrAlbumContent != null) {

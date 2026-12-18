@@ -126,7 +126,7 @@ Nick sees; never ask Nick to verify Grindr internals (independent reviewers do t
 - R8 obfuscation for release builds (undecided).
 - Known small gap: a background grid read already sent isn't stopped when its round ends.
 - 26.0.1 table revision 6: 14 names taken from the original code were removed because they don't exist in 26.0.1.
-  Eight are gone from Grindr (SafeDK, "teleporting", one ad event). Six still exist under other names (the album
-  checks and fields, the cached profile's "partial" flag); finding their current names would bring those small
-  parts of Unlimited albums and Unlimited profiles back on 26.0.1.
+  None was doing anything there: SafeDK, "teleporting", one ad event and the album "is valid" check are gone from
+  Grindr; the album-message "viewable" and cached-profile "partial" getters are older duplicates of names the mod
+  already hooks; Grindr's shared-album summaries no longer carry the album's name and dates (the full album does).
 - Install work files are kept in the manager's private no-backup folder (`StorageUtils.installFolder`).
