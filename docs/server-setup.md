@@ -113,6 +113,33 @@ On GitHub: Actions → **Publish approved Grindr tables** → Run workflow (on `
 Publishing a version that is already up to date changes nothing. If one version can't be made (for example
 APKPure no longer has it), the run fails, names that version, and publishes nothing; publish the others one by one.
 
+## Publishing from your PC
+
+The publish workflow downloads Grindr from APKPure, which doesn't offer every version (on 2026-12-18 its newest was
+26.16.1, so 26.28.0 can't come from there). Such a version is skipped by the workflow with a note, and you publish it
+from your PC with `tools/publish-local.ps1` and a bundle file you have (for example from APKMirror). It does what
+the workflow does, with the same checks, and Grindr's files never pass through GitHub:
+
+1. makes the download from your bundle: every APK must be signed only with Grindr's own certificate and be the
+   version its approved table is for; the APKs are copied byte for byte and the table goes in next to them;
+2. reads the live version list and checks its signature with the public key in the repo;
+3. adds the new version, signs the list with your private key, and checks the new signature and the zip;
+4. uploads the zip and the signed list in one go over SSH, with the deploy key, to the pinned server key only.
+
+First a dry run (no keys needed; it stops before signing):
+
+```powershell
+.\tools\publish-local.ps1 -Bundle "D:\Nearby Sharing\Grindr_26.28.0.aspk" -VersionCode 201109 -DryRun
+```
+
+Then for real, naming your two private key files (the same keys as the two secrets):
+
+```powershell
+.\tools\publish-local.ps1 -Bundle "D:\Nearby Sharing\Grindr_26.28.0.aspk" -VersionCode 201109 -SigningKey "<index-signing key .pem>" -DeployKey "<deploy SSH key>"
+```
+
+The deploy key file must be readable only by you (Windows' own SSH refuses a key others can read).
+
 ## What happens from now on
 
 - Every day GitHub checks for a new Grindr version. When one has no table yet, it downloads it, checks it is

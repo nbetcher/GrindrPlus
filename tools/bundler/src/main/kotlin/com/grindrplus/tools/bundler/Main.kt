@@ -58,7 +58,7 @@ val COMMANDS: Map<String, Command> = mapOf(
     "phone" to Command(setOf("out", "abi"), ::phoneCommand),
     "file" to Command(setOf("in", "out", "abi"), ::fileCommand),
     "latest" to Command(setOf("abi"), ::latestCommand),
-    "prepare" to Command(setOf("version", "table", "out"), ::prepareCommand),
+    "prepare" to Command(setOf("version", "table", "out", "in"), ::prepareCommand),
     "index-add" to Command(setOf("index", "entry", "out"), ::indexAddCommand),
     "index-sign" to Command(setOf("index", "key-env", "out"), ::indexSignCommand),
     "index-verify" to Command(setOf("index", "sig", "pub", "files"), ::indexVerifyCommand),
@@ -72,7 +72,7 @@ private const val USAGE = """Usage:
   bundler phone --out <zip> [--abi <abi>]
   bundler file --in <path> --out <zip> [--abi <abi>]
   bundler latest
-  bundler prepare --version <name> --table <table.json> --out <dir>
+  bundler prepare --table <table.json> --out <dir> [--version <name>] [--in <bundle file>]
   bundler index-add --index <index.json|none> --entry <entry.json> --out <index.json>
   bundler index-sign --index <index.json> --key-env <VARIABLE> --out <index.sig.json>
   bundler index-verify --index <index.json> --sig <index.sig.json> --pub <public.pem> [--files <dir>]"""
@@ -130,12 +130,17 @@ fun latestCommand(options: Options, out: PrintStream) {
     out.print(CanonicalJson.write(mapOf("versionName" to ApkeepSource.latestVersionName())))
 }
 
-/** Prints the new download's index entry: {file, sha256, size, tableRevision, versionCode, versionName}. */
+/**
+ * Prints the new download's index entry: {file, sha256, size, tableRevision, versionCode, versionName}.
+ * Grindr comes from APKPure, or with `--in` from a bundle file already on this computer (same checks either way).
+ * `--version` defaults to the version the table is for.
+ */
 fun prepareCommand(options: Options, out: PrintStream) {
-    val version = options.require("version")
-    if (!VERSION_NAME.matches(version)) throw UsageError("--version must look like 26.0.1")
     val table = inputFile(options, "table")
-    val entry = Prepare.prepare(ApkeepSource(version), version, table, File(options.require("out")))
+    val version = options.get("version") ?: NameTableCheck.check(table.readBytes(), table.name).versionName
+    if (!VERSION_NAME.matches(version)) throw UsageError("--version must look like 26.0.1")
+    val source = options.get("in")?.let { FileSource(inputFile(options, "in")) } ?: ApkeepSource(version)
+    val entry = Prepare.prepare(source, version, table, File(options.require("out")))
     out.print(entry.toJson())
 }
 

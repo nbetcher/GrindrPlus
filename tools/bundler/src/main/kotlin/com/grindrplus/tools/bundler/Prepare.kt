@@ -1,6 +1,7 @@
 package com.grindrplus.tools.bundler
 
 import com.grindrplus.tools.bundler.sources.BundleSource
+import com.grindrplus.tools.bundler.sources.FileSource
 import com.grindrplus.tools.common.ApkFacts
 import com.grindrplus.tools.common.BundleRejected
 import com.grindrplus.tools.common.Grindr
@@ -34,6 +35,8 @@ object Prepare {
             val bundle = try {
                 source.fetch(workDir)
             } catch (e: IllegalStateException) {
+                // A bundle from a file on disk keeps its own message; a download's names the version and APKPure.
+                if (source is FileSource) throw e
                 // Most often APKPure no longer offers this version; say so, naming the version.
                 val why = e.message.orEmpty().removePrefix("Grindr $versionName could not be downloaded").removePrefix(": ")
                 throw IllegalStateException(

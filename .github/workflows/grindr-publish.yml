@@ -174,6 +174,12 @@ jobs:
             entry="$("$BUNDLER" prepare --version "$name" --table "$TABLES/$code.json" --out "$zips" 2> "$errors")" || rc=$?
             line=""
             if [[ -s "$errors" ]]; then read -r line < "$errors" || true; fi
+            if [[ $rc -ne 0 && "$line" == *"APKPure doesn't list it"* ]]; then
+              # Not a fault in the table or the bundle: APKPure doesn't offer this version. It is skipped so the other
+              # versions still publish; publish it from a PC with tools/publish-local.ps1 (see docs/server-setup.md).
+              echo "::notice::Grindr $name ($code) is skipped: ${line}. Publish it with tools/publish-local.ps1."
+              continue
+            fi
             if [[ $rc -ne 0 ]]; then
               echo "::error::Grindr $name ($code) was not published: ${line:-the bundler stopped with exit code $rc}"
               failed+=("$code")

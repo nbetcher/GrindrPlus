@@ -26,6 +26,26 @@ class MainTest {
     }
 
     @Test
+    fun prepareFromAFileChecksItLikeADownload() {
+        // No --version: it comes from the table. The file gets the same checks as an APKPure download.
+        val table = File("../../app/src/main/resources/grindrplus/tables/149389.json")
+        val apk = TestApks.build(tmp.newFolder("in"), "base.apk")
+        val out = tmp.newFolder("out")
+        val result = cli("prepare", "--table", table.path, "--in", apk.path, "--out", out.path)
+        assertEquals(EXIT_REFUSED, result.code)
+        assertEquals("Not signed by Grindr: base.apk", result.err.trim())
+        assertTrue(out.list()!!.isEmpty())
+    }
+
+    @Test
+    fun prepareFromAMissingFileIsAUsageError() {
+        val table = File("../../app/src/main/resources/grindrplus/tables/149389.json")
+        val result = cli("prepare", "--table", table.path, "--in", File(tmp.root, "nope.apkm").path, "--out", tmp.root.path)
+        assertEquals(EXIT_ERROR, result.code)
+        assertTrue(result.err, result.err.startsWith("No such file"))
+    }
+
+    @Test
     fun refusalExitsWith2AndSaysWhy() {
         // Signed with a test key, not Grindr's real one, so the real check refuses it.
         val apk = TestApks.build(tmp.newFolder("in"), "base.apk")
