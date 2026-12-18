@@ -1,0 +1,35 @@
+{
+  "pins": [
+    {
+      "by": "lead (to be checked by Nick)",
+      "key": "device.deviceInfo",
+      "reason": "Holds the static AdvertisingIdClient.Info(\"00000000-0000-0000-0000-000000000000\") and the same Context/Info/Lazy fields as 26.0.1 ek.y; Grindr's header code reads its Lazy for L-Device-Info",
+      "value": "q7a"
+    },
+    {
+      "by": "lead (to be checked by Nick)",
+      "key": "http.userAgent",
+      "reason": "Only class building \"grindr3/26.28.0.201109;201109;\" + \";Android \" in its constructor; same three fields (session, prefix, device part) as 26.0.1 as.r; Grindr's header code calls szx.a() for User-Agent",
+      "value": "szx"
+    },
+    {
+      "by": "lead (to be checked by Nick)",
+      "key": "http.userAgent.userAgentString",
+      "reason": "Only no-input String method of szx; same body as 26.0.1 as.r.a (role flow value -> role title -> joined with the two stored parts); used for the User-Agent header",
+      "value": "a"
+    },
+    {
+      "by": "lead (to be checked by Nick)",
+      "key": "usersession.userSession",
+      "reason": "Only class implementing f0y (the session interface szx and the header code hold); has the jwt_fallback_preferences/session_roles_fallback/jwt_exps code and the \"[]\" roles text field of 26.0.1 usersession.b",
+      "value": "h1y"
+    },
+    {
+      "by": "lead (to be checked by Nick)",
+      "key": "usersession.userSession.isLoggedIn",
+      "reason": "Same body as 26.0.1 q(): session-state jwt length > 0 and profile-id text (m) length > 0, after a wait-for-load step; called from HomeActivity, IntentEntryActivity, TimeChangedReceiver, CropImageActivity as q() was",
+      "value": "u"
+    }
+  ],
+  "schema": 1
+}
