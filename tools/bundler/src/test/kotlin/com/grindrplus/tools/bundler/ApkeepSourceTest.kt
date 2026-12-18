@@ -34,7 +34,7 @@ class ApkeepSourceTest {
         val bundle = ApkeepSource("26.0.1", exec).fetch(tmp.newFolder("work"))
         assertEquals(listOf("com.grindrapp.android@26.0.1.apk"), bundle.apks.map { it.name })
         assertEquals(
-            listOf("apkeep", "-a", "com.grindrapp.android@26.0.1", "-d", "apk-pure"),
+            listOf("apkeep", "-a", "com.grindrapp.android@26.0.1", "-d", "apk-pure", "-o", "acknowledge_dangers=true"),
             exec.calls.single().dropLast(1),
         )
     }

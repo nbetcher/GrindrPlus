@@ -11,7 +11,10 @@ class ApkeepSource(val versionName: String, val exec: Exec = Exec()) : BundleSou
     override fun fetch(workDir: File): BundleFile {
         val downloadDir = File(workDir, "download").apply { mkdirs() }
         val before = downloadDir.listFiles().orEmpty().map { it.name }.toSet()
-        exec.run("apkeep", "-a", "${Grindr.PACKAGE}@$versionName", "-d", SOURCE, downloadDir.path)
+        // apkeep downloads from APKPure only with this acknowledgement (APKPure has been caught altering apps).
+        // That is the risk BundleCheck exists for: every downloaded APK must be signed only with Grindr's own
+        // certificate, or nothing is made from it.
+        exec.run("apkeep", "-a", "${Grindr.PACKAGE}@$versionName", "-d", SOURCE, "-o", ACKNOWLEDGE, downloadDir.path)
         val downloaded = downloadDir.listFiles().orEmpty().filter { it.isFile && it.name !in before }
         val file = when (downloaded.size) {
             1 -> downloaded.single()
@@ -23,6 +26,7 @@ class ApkeepSource(val versionName: String, val exec: Exec = Exec()) : BundleSou
 
     companion object {
         private const val SOURCE = "apk-pure"
+        private const val ACKNOWLEDGE = "acknowledge_dangers=true"
         private val VERSION = Regex("""\d+(\.\d+)+""")
 
         /** The newest Grindr version APKPure offers, by numeric dotted compare. */
