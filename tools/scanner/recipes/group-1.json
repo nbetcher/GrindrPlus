@@ -1720,10 +1720,10 @@
       "owner": "profile.profile",
       "where": [
         {
-          "name": "component60"
+          "name": "component62"
         },
         {
-          "paramCount": 0
+          "returnsField": "anchor.g1.profile.isBlockable"
         }
       ]
     },

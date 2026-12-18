@@ -597,7 +597,7 @@
     "block.blockedProfilesObserver": {
       "kind": "class",
       "status": "resolved",
-      "value": "ze0.n",
+      "value": "vb0.s",
       "via": "manual"
     },
     "block.blockedProfilesObserver.target": {
@@ -909,7 +909,7 @@
     "chat.addSavedPhraseResponse": {
       "kind": "readable",
       "status": "resolved",
-      "value": "com.grindrapp.android.chat.api.model.AddSavedPhraseResponse",
+      "value": "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseResponse",
       "via": "manual"
     },
     "chat.chatActivityV2Companion": {
@@ -1221,7 +1221,7 @@
     "ctor.distanceUiState.hidePreciseDistance": {
       "kind": "arg",
       "status": "resolved",
-      "value": "4",
+      "value": "1",
       "via": "manual"
     },
     "ctor.homeScreenBottomNavigationUiModel.routes": {
@@ -1407,7 +1407,7 @@
     "network.webSocketFactory": {
       "kind": "class",
       "status": "resolved",
-      "value": "Ab.p",
+      "value": "j10.p",
       "via": "manual"
     },
     "network.webSocketFactory.create": {
@@ -1677,7 +1677,7 @@
     "profile.profile.component60": {
       "kind": "method",
       "status": "resolved",
-      "value": "component60",
+      "value": "component62",
       "via": "manual"
     },
     "profile.profile.getProfileId": {
@@ -2318,7 +2318,6 @@
     ],
     "Keep Alive WebSocket": [
       "network.webSocketClientImpl",
-      "network.webSocketClientImpl.authToken",
       "network.webSocketClientImpl.close",
       "network.webSocketClientImpl.close.code",
       "network.webSocketClientImpl.close.reason",
@@ -2326,13 +2325,7 @@
       "network.webSocketClientImpl.disconnect",
       "network.webSocketFactory",
       "network.webSocketFactory.create",
-      "network.webSocketFactory.create.url",
-      "thirdParty.safeDkBackgroundListener.onForeground",
-      "thirdParty.safeDkLifecycleManager",
-      "thirdParty.safeDkLifecycleManager.identifyBackground",
-      "thirdParty.safeDkLifecycleManager.isBackgroundFlag",
-      "thirdParty.safeDkLifecycleManager.setBackground",
-      "thirdParty.safeDkLifecycleManager.setBackground.isBackground"
+      "network.webSocketFactory.create.url"
     ],
     "Local saved phrases": [
       "chat.addSavedPhraseRequest.phrase",
@@ -2409,7 +2402,6 @@
       "profile.barProfile.isJwtBoosting",
       "profile.barProfile.isNew",
       "profile.barProfile.isRoaming",
-      "profile.barProfile.isTeleporting",
       "profile.barProfile.isTopPick",
       "profile.barProfile.isVisiting",
       "profile.barProfile.lastSeenText",
@@ -2451,23 +2443,18 @@
       "albums.album.content",
       "albums.album.createdAt",
       "albums.album.getAlbumViewable",
-      "albums.album.isValid",
       "albums.album.profileId",
       "albums.album.updatedAt",
       "albums.album.viewableUntil",
       "albums.albumBody",
-      "albums.albumBody.getIsViewable",
       "albums.albumBody.isViewable",
       "albums.albumBody.isViewableField",
       "albums.albumBodyUiData",
       "albums.albumBodyUiData.isViewable",
       "albums.albumBrief",
       "albums.albumBrief.albumId",
-      "albums.albumBrief.albumName",
       "albums.albumBrief.content",
-      "albums.albumBrief.createdAt",
       "albums.albumBrief.profileId",
-      "albums.albumBrief.updatedAt",
       "albums.albumClickEvent",
       "albums.albumClickEvent.isViewable",
       "albums.albumContentItem",
@@ -2529,7 +2516,6 @@
       "cascade.cacheState",
       "cascade.cacheState.getItems",
       "cascade.cachedProfile",
-      "cascade.cachedProfile.getIsPartialProfile",
       "cascade.cachedProfile.getUpsellType",
       "cascade.cachedProfile.isPartialProfile",
       "cascade.cachedProfile.profileIdLong",
@@ -2576,7 +2562,7 @@
     "versionCode": 149389,
     "versionName": "26.0.1"
   },
-  "revision": 1,
+  "revision": 2,
   "scanner": "baseline",
   "schema": 1
 }

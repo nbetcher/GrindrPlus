@@ -67,9 +67,10 @@ class CatalogConsistencyTest {
             assertEquals("Kind of $key", entry.getString("kind"), entries.getJSONObject(key).getString("kind"))
         }
 
-        // features = each owner's keys, copied from the catalog
+        // features = each owner's keys, copied from the catalog; optional keys never gate a feature
         val expected = HashMap<String, MutableSet<String>>()
         for ((key, entry) in catalog) {
+            if (entry.optBoolean("optional", false)) continue
             for (owner in strings(entry.getJSONArray("owners"))) {
                 expected.getOrPut(owner) { HashSet() }.add(key)
             }

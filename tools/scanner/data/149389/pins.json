@@ -595,10 +595,10 @@
       "value": "b"
     },
     {
-      "by": "baseline",
+      "by": "Nick (decision 2026-12-17)",
       "key": "block.blockedProfilesObserver",
-      "reason": "26.0.1 baseline from code",
-      "value": "ze0.n"
+      "reason": "corrected: 26.0.1 has vb0.s, see recipes review",
+      "value": "vb0.s"
     },
     {
       "by": "baseline",
@@ -907,10 +907,10 @@
       "value": "phrase"
     },
     {
-      "by": "baseline",
+      "by": "Nick (decision 2026-12-17)",
       "key": "chat.addSavedPhraseResponse",
-      "reason": "26.0.1 baseline from code",
-      "value": "com.grindrapp.android.chat.api.model.AddSavedPhraseResponse"
+      "reason": "corrected: 26.0.1 has com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseResponse, see recipes review",
+      "value": "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseResponse"
     },
     {
       "by": "baseline",
@@ -1219,10 +1219,10 @@
       "value": "0"
     },
     {
-      "by": "baseline",
+      "by": "Nick (decision 2026-12-17)",
       "key": "ctor.distanceUiState.hidePreciseDistance",
-      "reason": "26.0.1 baseline from code",
-      "value": "4"
+      "reason": "corrected: 26.0.1 has 1, see recipes review",
+      "value": "1"
     },
     {
       "by": "baseline",
@@ -1405,10 +1405,10 @@
       "value": "disconnect"
     },
     {
-      "by": "baseline",
+      "by": "Nick (decision 2026-12-17)",
       "key": "network.webSocketFactory",
-      "reason": "26.0.1 baseline from code",
-      "value": "Ab.p"
+      "reason": "corrected: 26.0.1 has j10.p, see recipes review",
+      "value": "j10.p"
     },
     {
       "by": "baseline",
@@ -1675,10 +1675,10 @@
       "value": "com.grindrapp.android.persistence.model.Profile"
     },
     {
-      "by": "baseline",
+      "by": "Nick (decision 2026-12-17)",
       "key": "profile.profile.component60",
-      "reason": "26.0.1 baseline from code",
-      "value": "component60"
+      "reason": "corrected: 26.0.1 has component62, see recipes review",
+      "value": "component62"
     },
     {
       "by": "baseline",

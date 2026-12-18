@@ -43,7 +43,8 @@ object TableWriter {
         }
 
         val features = TreeMap<String, MutableList<String>>()
-        for (k in catalog) for (owner in k.owners) features.getOrPut(owner) { mutableListOf() } += k.key
+        // optional keys still get an entry, but never gate a feature
+        for (k in catalog) if (!k.optional) for (owner in k.owners) features.getOrPut(owner) { mutableListOf() } += k.key
         val outFeatures = features.mapValues { (_, keys) -> keys.distinct().sorted() }
 
         val cert = if (Grindr.CERT_SHA1 in facts.certSha1s) Grindr.CERT_SHA1 else facts.certSha1s.sorted().firstOrNull() ?: ""

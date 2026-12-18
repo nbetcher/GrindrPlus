@@ -58,6 +58,32 @@ class TableWriterTest {
     }
 
     @Test
+    fun optionalKeyIsLeftOutOfFeatures() {
+        val facts = ApkFacts(Grindr.PACKAGE, "26.0.1", 149389L, null, setOf(Grindr.CERT_SHA1))
+        val entries = mapOf(
+            "albums.service" to ResolvedEntry("class", "tk.a", "resolved", "recipe"),
+            "albums.album.isValid" to ResolvedEntry("method", "isValid", "resolved", "manual"),
+            "thirdParty.lifecycle" to ResolvedEntry("class", "", "unresolved", "recipe", "No recipe"),
+        )
+        val catalog = listOf(
+            CatalogKey("albums.service", "class", listOf("Unlimited albums"), ""),
+            CatalogKey("albums.album.isValid", "method", listOf("Unlimited albums"), "", optional = true),
+            CatalogKey("thirdParty.lifecycle", "class", listOf("Keep alive"), "", optional = true),
+        )
+
+        val json = JSONObject(TableWriter.write(facts, 1, "0.1.0", entries, catalog))
+
+        // the optional keys still get their entries ...
+        val written = json.getJSONObject("entries")
+        assertEquals("isValid", written.getJSONObject("albums.album.isValid").getString("value"))
+        assertTrue(written.has("thirdParty.lifecycle"))
+        // ... but never gate a feature; an owner with only optional keys has no list at all
+        val features = json.getJSONObject("features")
+        assertEquals(listOf("albums.service"), features.getJSONArray("Unlimited albums").toList())
+        assertFalse(features.has("Keep alive"))
+    }
+
+    @Test
     fun entryThatBreaksTheFormatIsRefused() {
         val facts = ApkFacts(Grindr.PACKAGE, "26.0.1", 149389L, null, setOf(Grindr.CERT_SHA1))
         val noNote = mapOf("a.b" to ResolvedEntry("class", "", "unresolved", "recipe"))

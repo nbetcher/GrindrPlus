@@ -3,6 +3,7 @@ package com.grindrplus.tools.scanner
 import com.grindrplus.tools.scanner.io.Catalog
 import com.grindrplus.tools.scanner.io.Pins
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -40,6 +41,22 @@ class CatalogTest {
             """.trimIndent(),
         )
         assertEquals(listOf("a.key", "b.key"), Catalog.load(file).map { it.key })
+    }
+
+    @Test
+    fun optionalIsReadAndDefaultsToFalse() {
+        val file = tmp.newFile("keys.json").toPath()
+        file.toFile().writeText(
+            """
+            { "schema": 1, "keys": [
+              { "key": "a.key", "kind": "method", "optional": true, "owners": ["Test feature"], "hint": "" },
+              { "key": "b.key", "kind": "method", "owners": ["Test feature"], "hint": "" }
+            ] }
+            """.trimIndent(),
+        )
+        val keys = Catalog.load(file).associateBy { it.key }
+        assertTrue(keys.getValue("a.key").optional)
+        assertFalse(keys.getValue("b.key").optional)
     }
 
     @Test

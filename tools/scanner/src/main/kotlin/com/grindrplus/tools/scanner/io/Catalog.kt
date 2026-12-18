@@ -5,7 +5,17 @@ import org.json.JSONObject
 import java.nio.file.Files
 import java.nio.file.Path
 
-data class CatalogKey(val key: String, val kind: String, val owners: List<String>, val hint: String)
+/**
+ * One catalog key. [optional] marks a name that may be missing from a version (for example one that no longer exists):
+ * it still gets a table entry, but it is left out of the table's `features`, so it never switches a feature off.
+ */
+data class CatalogKey(
+    val key: String,
+    val kind: String,
+    val owners: List<String>,
+    val hint: String,
+    val optional: Boolean = false,
+)
 
 /** Reads `catalog/keys.json`. Bad content throws [IllegalArgumentException] with a plain message. */
 object Catalog {
@@ -25,7 +35,12 @@ object Catalog {
             val kind = o.optString("kind", "")
             if (kind !in KINDS) throw IllegalArgumentException("${path.fileName}: key $key has an unknown kind \"$kind\"")
             if (!seen.add(key)) throw IllegalArgumentException("${path.fileName}: key $key is listed twice")
-            out += CatalogKey(key, kind, stringList(o.optJSONArray("owners"), key, path), o.optString("hint", ""))
+            val optional = when (val v = o.opt("optional")) {
+                null -> false
+                is Boolean -> v
+                else -> throw IllegalArgumentException("${path.fileName}: key $key has an \"optional\" value that is not true or false")
+            }
+            out += CatalogKey(key, kind, stringList(o.optJSONArray("owners"), key, path), o.optString("hint", ""), optional)
         }
         return out.sortedBy { it.key }
     }

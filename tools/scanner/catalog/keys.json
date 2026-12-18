@@ -116,6 +116,7 @@
       "hint": "",
       "key": "albums.album.isValid",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -156,6 +157,7 @@
       "hint": "",
       "key": "albums.albumBody.getIsViewable",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -212,6 +214,7 @@
       "hint": "",
       "key": "albums.albumBrief.albumName",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -228,6 +231,7 @@
       "hint": "",
       "key": "albums.albumBrief.createdAt",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -244,6 +248,7 @@
       "hint": "",
       "key": "albums.albumBrief.updatedAt",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -793,7 +798,7 @@
       ]
     },
     {
-      "hint": "search for 'Intrinsics.checkNotNullParameter(dataList, \"dataList\");' - typically the last match",
+      "hint": "an Observer whose field a is the blocked-profiles adapter (built with individualUnblockActivityViewModel)",
       "key": "block.blockedProfilesObserver",
       "kind": "class",
       "owners": [
@@ -993,7 +998,7 @@
       ]
     },
     {
-      "hint": "search for 'com.grindrapp.android.ui.browse.ServerDrivenCascadeViewModel$onProfileClicked$1'",
+      "hint": "pin-only: same shape as another lambda class; only its debug label 'ServerDrivenCascadeViewModel$onProfileClicked$1' tells them apart",
       "key": "browse.onProfileClickedLambda",
       "kind": "class",
       "owners": [
@@ -1151,6 +1156,7 @@
       "hint": "",
       "key": "cascade.cachedProfile.getIsPartialProfile",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -1841,6 +1847,7 @@
       "hint": "",
       "key": "network.webSocketClientImpl.authToken",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Keep Alive WebSocket"
       ]
@@ -2153,6 +2160,7 @@
       "hint": "",
       "key": "profile.barProfile.isTeleporting",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Profile details"
       ]
@@ -2247,7 +2255,7 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "Kotlin componentN getter that returns field isBlockable; the number moves between versions (component62 in 26.0.1)",
       "key": "profile.profile.component60",
       "kind": "method",
       "owners": [
@@ -2295,7 +2303,7 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "pin-only: one of nine TextView fields; only its place in the constructor tells it apart",
       "key": "profile.profileBarBinding.displayName",
       "kind": "field",
       "owners": [
@@ -2684,6 +2692,7 @@
       "hint": "",
       "key": "thirdParty.safeDkBackgroundListener.onForeground",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Keep Alive WebSocket"
       ]
@@ -2692,6 +2701,7 @@
       "hint": "",
       "key": "thirdParty.safeDkLifecycleManager",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Keep Alive WebSocket"
       ]
@@ -2700,6 +2710,7 @@
       "hint": "",
       "key": "thirdParty.safeDkLifecycleManager.identifyBackground",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Keep Alive WebSocket"
       ]
@@ -2708,6 +2719,7 @@
       "hint": "",
       "key": "thirdParty.safeDkLifecycleManager.isBackgroundFlag",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Keep Alive WebSocket"
       ]
@@ -2716,6 +2728,7 @@
       "hint": "",
       "key": "thirdParty.safeDkLifecycleManager.setBackground",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Keep Alive WebSocket"
       ]
@@ -2724,6 +2737,7 @@
       "hint": "",
       "key": "thirdParty.safeDkLifecycleManager.setBackground.isBackground",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Keep Alive WebSocket"
       ]
@@ -2818,7 +2832,7 @@
       ]
     },
     {
-      "hint": "search for a one line method that returns a StateFlow<String> in userSession",
+      "hint": "pin-only: same shape as another StateFlow<String> getter; only the field it returns tells them apart",
       "key": "usersession.userSession.authTokenFlow",
       "kind": "method",
       "owners": [

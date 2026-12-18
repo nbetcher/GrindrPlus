@@ -11,7 +11,8 @@ import java.io.File
 
 /**
  * Every recipe, run against the 26.0.1 reference bundle with no pins, must find exactly
- * the name the mod used on 26.0.1. Skipped when the reference bundle isn't on this machine
+ * the name the mod uses on 26.0.1 (its baseline pin). Pin-only keys, and optional keys that
+ * have no recipe, are skipped. Skipped when the reference bundle isn't on this machine
  * (it is never committed, so CI skips this).
  */
 class BaselineRecipesTest {
@@ -32,10 +33,16 @@ class BaselineRecipesTest {
             val pin = pins.getJSONObject(it)
             pin.getString("key") to pin.getString("value")
         }
+        val recipeKeys = File("recipes").listFiles { f -> f.name.endsWith(".json") }.orEmpty().flatMap { file ->
+            val recipes = JSONObject(file.readText()).getJSONArray("recipes")
+            (0 until recipes.length()).map { recipes.getJSONObject(it).getString("key") }
+        }.toSet()
         val keys = JSONObject(catalog.readText()).getJSONArray("keys")
+        // pin-only keys are set by a person; optional keys without a recipe are names 26.0.1 no longer has
         val checked = (0 until keys.length())
             .map { keys.getJSONObject(it) }
             .filterNot { it.getString("hint").startsWith("pin-only: ") }
+            .filterNot { it.optBoolean("optional", false) && it.getString("key") !in recipeKeys }
             .map { it.getString("key") }
 
         val out = tmp.newFolder("out")
