@@ -1,0 +1,2828 @@
+{
+  "entries": {
+    "ads.chatInterstitialsCollector": {
+      "kind": "class",
+      "note": "Recipe needs anchor.g1.chatInterstitialEmitterInit, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "ads.interstitialEventNoInterstitialCreated": {
+      "kind": "readable",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "ads.interstitialEventOnInterstitialDismissed": {
+      "kind": "readable",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "ads.persistentBannerContainer": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "ads.persistentBannerContainer.bind": {
+      "kind": "method",
+      "note": "Recipe needs ads.persistentBannerContainer, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "ads.persistentBannerContainer.bind.rootView": {
+      "kind": "arg",
+      "note": "Recipe needs ads.persistentBannerContainer.bind, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "ageVerification.ageVerificationActivity": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ageverification.presentation.ui.AgeVerificationActivity",
+      "via": "recipe"
+    },
+    "albums.album": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.model.Album",
+      "via": "recipe"
+    },
+    "albums.album.albumId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "albums.album.albumName": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "n",
+      "via": "recipe"
+    },
+    "albums.album.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "k",
+      "via": "recipe"
+    },
+    "albums.album.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "recipe"
+    },
+    "albums.album.createdAt": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "r",
+      "via": "recipe"
+    },
+    "albums.album.getAlbumViewable": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.album.isValid": {
+      "kind": "method",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.album.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "albums.album.updatedAt": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "s",
+      "via": "recipe"
+    },
+    "albums.album.viewableUntil": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "m",
+      "via": "recipe"
+    },
+    "albums.albumBody": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.albumBody.getIsViewable": {
+      "kind": "method",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.albumBody.isViewable": {
+      "kind": "method",
+      "note": "Recipe needs albums.albumBody, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.albumBody.isViewableField": {
+      "kind": "field",
+      "note": "Recipe needs albums.albumBody, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.albumBodyUiData": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.albumBodyUiData.isViewable": {
+      "kind": "method",
+      "note": "Recipe needs albums.albumBodyUiData, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.albumBrief": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.albums.AlbumBrief",
+      "via": "recipe"
+    },
+    "albums.albumBrief.albumId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "albums.albumBrief.albumName": {
+      "kind": "field",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.albumBrief.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "recipe"
+    },
+    "albums.albumBrief.createdAt": {
+      "kind": "field",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.albumBrief.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "albums.albumBrief.updatedAt": {
+      "kind": "field",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.albumClickEvent": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.albumClickEvent.isViewable": {
+      "kind": "method",
+      "note": "Recipe needs albums.albumClickEvent, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.albumContentItem": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.model.AlbumContent",
+      "via": "recipe"
+    },
+    "albums.albumContentItem.contentId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "albums.albumContentItem.contentType": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "albums.albumContentItem.coverUrl": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "f",
+      "via": "recipe"
+    },
+    "albums.albumContentItem.remainingViews": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "g",
+      "via": "recipe"
+    },
+    "albums.albumContentItem.thumbUrl": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "albums.albumContentItem.url": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "recipe"
+    },
+    "albums.albumsList": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.AlbumsList",
+      "via": "recipe"
+    },
+    "albums.albumsList.albums": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "albums.dataAlbum": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.data.model.Album",
+      "via": "recipe"
+    },
+    "albums.dataAlbum.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "recipe"
+    },
+    "albums.filteredSpankBankAlbumContent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.FilteredSpankBankAlbumContent",
+      "via": "recipe"
+    },
+    "albums.filteredSpankBankAlbumContent.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "albums.freshContent": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.freshContent.albumViewable": {
+      "kind": "field",
+      "note": "Recipe needs albums.freshContent, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.freshData": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.freshData.paywallStatus": {
+      "kind": "field",
+      "note": "Recipe needs albums.freshData, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.freshFeedContent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.data.model.fresh.FreshFeedContent",
+      "via": "recipe"
+    },
+    "albums.freshFeedContent.paywallStatus": {
+      "kind": "field",
+      "note": "Recipe needs albums.freshPaywallStatusData, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.freshPaywallStatusData": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.freshPaywallStatusData.allow": {
+      "kind": "field",
+      "note": "Recipe needs albums.freshPaywallStatusData, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.freshPaywallStatusDomain": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.freshPaywallStatusDomain.unlocked": {
+      "kind": "field",
+      "note": "Recipe needs albums.freshPaywallStatusDomain, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.fullScreenUiState": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.fullScreenUiState.getContentToPaywall": {
+      "kind": "method",
+      "note": "Recipe needs albums.fullScreenUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.onFreshItemClicked": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.onFreshItemClicked.isLocked": {
+      "kind": "field",
+      "note": "Recipe needs albums.onFreshItemClicked, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.paywalledAlbum.getAlbumId": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.paywalledAlbum.getPaywallUrls": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.service": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.service.getAlbum.albumId": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g3.albumsService.getAlbum, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.service.getAlbumsShares.profileId": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g3.albumsService.getAlbumsShares, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.service.removeAlbumShares.albumId": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g3.albumsService.removeAlbumShares, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.service.viewAlbum.albumId": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g3.albumsService.viewAlbum, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.sharedAlbumsBrief": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.albums.SharedAlbumsBrief",
+      "via": "recipe"
+    },
+    "albums.sharedAlbumsBrief.albums": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "albums.spankBankAlbum": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.spankBankAlbum.albumViewable": {
+      "kind": "field",
+      "note": "Recipe needs albums.spankBankAlbum, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.spankBankAlbum.expiresAt": {
+      "kind": "field",
+      "note": "Recipe needs albums.spankBankAlbum, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.spankBankAlbumContent": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContent",
+      "via": "recipe"
+    },
+    "albums.spankBankAlbumContent.albumViewable": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "albums.spankBankAlbumContentType": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "albums.spankBankAlbumContentType.albumImage": {
+      "kind": "field",
+      "note": "Recipe needs albums.spankBankAlbumContentType, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.spankBankAlbumContentType.albumMp4Video": {
+      "kind": "field",
+      "note": "Recipe needs albums.spankBankAlbumContentType, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "albums.spankBankAlbumForProfileResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumForProfileResponse",
+      "via": "recipe"
+    },
+    "albums.spankBankAlbumForProfileResponse.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "albums.spankBankAlbumForProfileResponse.paywalledAlbums": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "recipe"
+    },
+    "androidx.alertDialogBuilder.params": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g2.alertDialogBuilder, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "auth.loginEmailRequest": {
+      "kind": "readable",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "auth.loginFailValue.errorBody": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "auth.service": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "auth.service.loginEmail.request": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g1.authLoginEmail, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "ban.bannedArgs": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "w73",
+      "via": "recipe"
+    },
+    "ban.bannedFragment": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.account.banned.BannedFragment",
+      "via": "recipe"
+    },
+    "binding.cascadeFragment": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "binding.drawerProfileFragment": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "binding.homeActivity": {
+      "kind": "class",
+      "note": "Recipe needs ads.persistentBannerContainer.bind, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "binding.profileTagCascadeFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "dyo",
+      "via": "recipe"
+    },
+    "binding.radarFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "uqp",
+      "via": "recipe"
+    },
+    "block.blockViewModel": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "block.blockViewModel.block": {
+      "kind": "method",
+      "note": "Recipe needs block.blockViewModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "block.blockedProfile.displayName": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "displayName",
+      "via": "recipe"
+    },
+    "block.blockedProfile.getDisplayName": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "n",
+      "via": "recipe"
+    },
+    "block.blockedProfile.getProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getProfileId",
+      "via": "recipe"
+    },
+    "block.blockedProfileViewHolder": {
+      "kind": "class",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "block.blockedProfileViewHolder.nameText": {
+      "kind": "field",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "block.blockedProfilesObserver": {
+      "kind": "class",
+      "note": "Recipe needs anchor.g2.blockedProfilesAdapter, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "block.blockedProfilesObserver.target": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g2.blockedProfilesAdapter, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "block.blockedProfilesTarget.profileList": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g2.blockedProfilesAdapter, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "block.individualUnblockViewModel": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "block.individualUnblockViewModel.unblock": {
+      "kind": "method",
+      "note": "Recipe needs block.individualUnblockViewModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.boostButtonState": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.isRightNowAvailable": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.roamButtonState": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.showBoostMeButton": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.showDayPassItem": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.showMegaBoost": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.showRNBoostCard": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem": {
+      "kind": "field",
+      "note": "Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.fabUiModel": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "boost.fabUiModel.isVisible": {
+      "kind": "field",
+      "note": "Recipe needs boost.fabUiModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.microsDrawerItemStateUnavailable": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "boost.radarUiModel": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.radarUiModel.boostButton": {
+      "kind": "field",
+      "note": "Recipe needs boost.radarUiModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.radarUiModel.roamButton": {
+      "kind": "field",
+      "note": "Recipe needs boost.radarUiModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.rightNowMicrosFabUiModel": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "boost.rightNowMicrosFabUiModel.isBoostFabVisible": {
+      "kind": "field",
+      "note": "Recipe needs boost.rightNowMicrosFabUiModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.rightNowMicrosFabUiModel.isClickEnabled": {
+      "kind": "field",
+      "note": "Recipe needs boost.rightNowMicrosFabUiModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "boost.rightNowMicrosFabUiModel.isFabVisible": {
+      "kind": "field",
+      "note": "Recipe needs boost.rightNowMicrosFabUiModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.browseExploreMapActivity": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "browse.onProfileClickedLambda": {
+      "kind": "class",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "browse.profileTagCascadeFragment": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment",
+      "via": "recipe"
+    },
+    "browse.profileTagCascadeFragment.isProfileClickAllowed": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.isDisabledByFavorites": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.isDisabledByRightNow": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.isShuffleTopBarVisible": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.isShuffled": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.isShuffling": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.showShuffleTooltip": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.showShuffleUpsell": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.shuffleUiState.shuffleEnabled": {
+      "kind": "field",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.viewState": {
+      "kind": "class",
+      "note": "Recipe needs browse.shuffleUiState, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.viewState.isRightNowUpsellBannerVisible": {
+      "kind": "field",
+      "note": "Recipe needs browse.viewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "browse.viewState.shouldShowFloatingRatingBanner": {
+      "kind": "field",
+      "note": "Recipe needs browse.viewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "cascade.cacheState": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "cascade.cacheState.getItems": {
+      "kind": "method",
+      "note": "Recipe needs cascade.cacheState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "cascade.cachedProfile": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "cascade.cachedProfile.getIsPartialProfile": {
+      "kind": "method",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "cascade.cachedProfile.getProfileId": {
+      "kind": "method",
+      "note": "Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "cascade.cachedProfile.getUpsellType": {
+      "kind": "method",
+      "note": "Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "cascade.cachedProfile.isBoosting": {
+      "kind": "field",
+      "note": "Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "cascade.cachedProfile.isPartialProfile": {
+      "kind": "method",
+      "note": "Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "cascade.cachedProfile.profileIdLong": {
+      "kind": "field",
+      "note": "Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "cascade.cachedProfileSimpleName": {
+      "kind": "readable",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.addSavedPhraseRequest.phrase": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "chat.addSavedPhraseResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseResponse",
+      "via": "recipe"
+    },
+    "chat.chatActivityV2Companion": {
+      "kind": "class",
+      "note": "Recipe needs chat.chatArgs, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.chatArgs": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "chat.chatBottomToolbar": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.presentation.ui.view.ChatBottomToolbar",
+      "via": "recipe"
+    },
+    "chat.chatMessage.content": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g1.chatMessage, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.conversationDeleteNotification": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.model.ConversationDeleteNotification",
+      "via": "recipe"
+    },
+    "chat.deleteConversationPlugin": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.deleteConversationPlugin.deleteConversations": {
+      "kind": "method",
+      "note": "Recipe needs chat.deleteConversationPlugin, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.directConversationMetaData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.model.DirectConversationMetaData",
+      "via": "recipe"
+    },
+    "chat.expiringImageBody": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.data.model.messagebody.ExpiringImageBody",
+      "via": "recipe"
+    },
+    "chat.expiringImageBody.getDuration": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringImageBody.getUrl": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringImageBody.getViewsRemaining": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringImageBody.mediaId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "recipe"
+    },
+    "chat.expiringImageBody.url": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "chat.expiringImageBodyUiData": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "chat.expiringImageBodyUiData.hasViewsRemaining": {
+      "kind": "method",
+      "note": "Recipe needs chat.expiringImageBodyUiData, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringPhotoStatusResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoStatusResponse",
+      "via": "recipe"
+    },
+    "chat.expiringPhotoStatusResponse.getAvailable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "chat.expiringPhotoStatusResponse.getTotal": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "chat.expiringVideoBody": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "chat.expiringVideoBody.getMaxViews": {
+      "kind": "method",
+      "note": "Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringVideoBody.getUrl": {
+      "kind": "method",
+      "note": "Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringVideoBody.getViewsRemaining": {
+      "kind": "method",
+      "note": "Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringVideoBody.mediaId": {
+      "kind": "field",
+      "note": "Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.expiringVideoBody.url": {
+      "kind": "field",
+      "note": "Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.inboxDeleteConversations": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.inboxDeleteConversations.deleteConversations": {
+      "kind": "method",
+      "note": "Recipe needs chat.inboxDeleteConversations, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.inboxDeleteConversations.deleteConversations.conversationIds": {
+      "kind": "arg",
+      "note": "Recipe needs chat.inboxDeleteConversations.deleteConversations, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.individualChatNavViewModel": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.individualChatNavViewModel.isTalkBefore": {
+      "kind": "method",
+      "note": "Recipe needs chat.individualChatNavViewModel, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.messageContent.body": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g1.chatMessageContent, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.messageContent.recipient": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g1.chatMessageContent, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.messageContent.sender": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g1.chatMessageContent, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.messageHandler": {
+      "kind": "class",
+      "note": "Recipe needs anchor.g1.chatMessageMetaData, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.messageHandler.sendMessage": {
+      "kind": "method",
+      "note": "Recipe needs anchor.g1.chatMessageMetaData, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.messageHandler.sendMessage.metaData": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g1.chatMessageMetaData, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.messageMetaData.chatMessage": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g1.chatMessage, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.restService": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.restService.addSavedPhrase.request": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g2.chatRestService.addSavedPhrase, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.restService.deleteSavedPhrase.id": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g2.chatRestService.deleteSavedPhrase, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "chat.restService.incrementPhraseFrequency.id": {
+      "kind": "arg",
+      "note": "Recipe needs anchor.g2.chatRestService.incrementPhraseFrequency, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "config.appConfiguration": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "config.appConfiguration.appVersion": {
+      "kind": "field",
+      "note": "Recipe needs config.appConfiguration, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "ctor.bannedArgs.code": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
+    "ctor.bannedArgs.dialCode": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "4",
+      "via": "recipe"
+    },
+    "ctor.bannedArgs.isBanAutomated": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "5",
+      "via": "recipe"
+    },
+    "ctor.bannedArgs.mail": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "2",
+      "via": "recipe"
+    },
+    "ctor.bannedArgs.message": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "recipe"
+    },
+    "ctor.bannedArgs.phoneNumber": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "3",
+      "via": "recipe"
+    },
+    "ctor.bannedArgs.subReason": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "6",
+      "via": "recipe"
+    },
+    "ctor.conversationDeleteNotification.conversationIds": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
+    "ctor.distanceUiState.hidePreciseDistance": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "recipe"
+    },
+    "ctor.homeScreenBottomNavigationUiModel.routes": {
+      "kind": "arg",
+      "note": "Recipe needs home.bottomNavigationUiModel, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "device.deviceInfo": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "q7a",
+      "via": "manual"
+    },
+    "device.deviceInfo.deviceInfoLazy": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "device.utility": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "device.utility.androidId": {
+      "kind": "method",
+      "note": "Recipe needs device.utility, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "featureFlags.flag.getKey": {
+      "kind": "method",
+      "note": "Recipe needs anchor.g2.assignment, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "featureFlags.isEnabled": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "featureFlags.isEnabled.check": {
+      "kind": "method",
+      "note": "Recipe needs featureFlags.isEnabled, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "featureFlags.isEnabled.check.flag": {
+      "kind": "arg",
+      "note": "Recipe needs featureFlags.isEnabled.check, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "home.bottomNavigationRouteStore": {
+      "kind": "readable",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "home.bottomNavigationUiModel": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "home.homeActivity": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.home.HomeActivity",
+      "via": "recipe"
+    },
+    "home.tooltipLambda": {
+      "kind": "class",
+      "note": "Recipe needs anchor.g1.homeRestartLambdaInnerInit, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "http.userAgent": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "szx",
+      "via": "manual"
+    },
+    "http.userAgent.userAgentString": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "location.grindrLocationProvider": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "g9f",
+      "via": "recipe"
+    },
+    "location.grindrLocationProvider.lastLocation": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "network.serverNotification": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification",
+      "via": "recipe"
+    },
+    "network.serverNotification.getNotificationId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "c",
+      "via": "recipe"
+    },
+    "network.serverNotification.getPayload": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "d",
+      "via": "recipe"
+    },
+    "network.serverNotification.getRefValue": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.serverNotification.getStatus": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "network.serverNotification.getTypeValue": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketClientImpl": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "network.webSocketClientImpl.authToken": {
+      "kind": "field",
+      "note": "No recipe; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketClientImpl.close": {
+      "kind": "method",
+      "note": "Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketClientImpl.close.code": {
+      "kind": "arg",
+      "note": "Recipe needs network.webSocketClientImpl.close, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketClientImpl.close.reason": {
+      "kind": "arg",
+      "note": "Recipe needs network.webSocketClientImpl.close, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketClientImpl.connect": {
+      "kind": "method",
+      "note": "Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketClientImpl.disconnect": {
+      "kind": "method",
+      "note": "Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketFactory": {
+      "kind": "class",
+      "note": "Recipe needs network.webSocketClientImpl, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketFactory.create": {
+      "kind": "method",
+      "note": "Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "network.webSocketFactory.create.url": {
+      "kind": "arg",
+      "note": "Recipe needs network.webSocketFactory.create, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "notifications.reminderManager": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "notifications.reminderManager.showWarning": {
+      "kind": "method",
+      "note": "Recipe needs notifications.reminderManager, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "paywall.utils": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "paywall.utils.startGlobalChatStore": {
+      "kind": "method",
+      "note": "Recipe needs paywall.utils, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "paywall.utils.startGlobalChatStore.startType": {
+      "kind": "arg",
+      "note": "Recipe needs paywall.utils.startGlobalChatStore, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "paywall.utils.startGlobalChatStore.upsellType": {
+      "kind": "arg",
+      "note": "Recipe needs paywall.utils.startGlobalChatStore, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "paywall.utils.startStoreActivity": {
+      "kind": "method",
+      "note": "Recipe needs paywall.utils, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "paywall.utils.startStoreActivity.storeParams": {
+      "kind": "arg",
+      "note": "Recipe needs paywall.utils.startStoreActivity, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "paywall.utils.startStoreActivity.upsellType": {
+      "kind": "arg",
+      "note": "Recipe needs paywall.utils.startStoreActivity, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "phrases.phrase": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.model.Phrase",
+      "via": "recipe"
+    },
+    "phrases.phrasesResponse": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.PhrasesResponse",
+      "via": "recipe"
+    },
+    "phrases.restService": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "presence.onlineIndicatorUtils": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "presence.onlineIndicatorUtils.shouldShowOnlineIndicator": {
+      "kind": "method",
+      "note": "Recipe needs presence.onlineIndicatorUtils, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen": {
+      "kind": "arg",
+      "note": "Recipe needs presence.onlineIndicatorUtils.shouldShowOnlineIndicator, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "presence.profileUtilsV2": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "presence.profileUtilsV2.onlineText": {
+      "kind": "method",
+      "note": "Recipe needs presence.profileUtilsV2, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "presence.profileUtilsV2.onlineText.onlineUntilThreshold": {
+      "kind": "arg",
+      "note": "Recipe needs presence.profileUtilsV2.onlineText, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.approximateDistance": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.displayName": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.distance": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.foundViaRoam": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.getDisplayName": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.getDistance": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.getLastSeenText": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.isFavorite": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.isFromViewedMe": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.isJwtBoosting": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.isNew": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.isRoaming": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.isTeleporting": {
+      "kind": "field",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.barProfile.isTopPick": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.isVisiting": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.lastSeenText": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.onlineNow": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.barProfile.profileId": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.distanceUtils": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.distanceUtils.formatDistance": {
+      "kind": "method",
+      "note": "Recipe needs profile.distanceUtils, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.distanceUtils.formatDistance.distance": {
+      "kind": "arg",
+      "note": "Recipe needs profile.distanceUtils.formatDistance, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.distanceUtils.formatDistance.isAbbreviated": {
+      "kind": "arg",
+      "note": "Recipe needs profile.distanceUtils.formatDistance, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.distanceUtils.formatDistance.isFeet": {
+      "kind": "arg",
+      "note": "Recipe needs profile.distanceUtils.formatDistance, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profile": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.persistence.model.Profile",
+      "via": "recipe"
+    },
+    "profile.profile.component60": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profile.getProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getProfileId",
+      "via": "recipe"
+    },
+    "profile.profile.isBlockable": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "M0",
+      "via": "recipe"
+    },
+    "profile.profile.setLocalUpdatedTime": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profile.setProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "setProfileId",
+      "via": "recipe"
+    },
+    "profile.profile.setRemoteUpdatedTime": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileBarBinding.displayName": {
+      "kind": "field",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "profile.profileBarView": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.profileBarView.binding": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g2.profileBarBinding, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileBarView.setProfile": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileBarView, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileBarView.setProfile.profile": {
+      "kind": "arg",
+      "note": "Recipe needs profile.profileBarView.setProfile, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileRepo": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.profileRepo.getProfilesWithPhotosFlow": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileRepo, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileRepo.getProfilesWithPhotosFlow.profileIds": {
+      "kind": "arg",
+      "note": "Recipe needs profile.profileRepo.getProfilesWithPhotosFlow, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileType": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.profileType.favorites": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileType, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewBinding.toolbar": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g2.profileViewBinding, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewHolder.binding": {
+      "kind": "field",
+      "note": "Recipe needs anchor.g2.profileViewBinding, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewHolderBinder": {
+      "kind": "class",
+      "note": "Recipe needs anchor.g2.profileViewBinding, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewHolderBinder.bind": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewHolderBinder, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewHolderBinder.bind.holder": {
+      "kind": "arg",
+      "note": "Recipe needs profile.profileViewHolderBinder, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewHolderBinder.bind.profileId": {
+      "kind": "arg",
+      "note": "Recipe needs profile.profileViewHolderBinder.bind, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewState": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.profileViewState.getHeight": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewState.getShouldLockQuickbar": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewState.getWeight": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileViewState.isChatPaywalled": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profileWithPhoto": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.profileWithPhoto.getProfile": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileWithPhoto, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.profilesActivityCompanion": {
+      "kind": "class",
+      "note": "Recipe needs profile.referrerType, which was not found; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.referrerType": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.referrerType.notification": {
+      "kind": "field",
+      "note": "Recipe needs profile.referrerType, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.referrerType.unifiedCascade": {
+      "kind": "field",
+      "note": "Recipe needs profile.referrerType, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "profile.restService": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "retrofit.result.fail": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "fvb",
+      "via": "recipe"
+    },
+    "retrofit.result.fail.value": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "retrofit.result.success": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "gvb",
+      "via": "recipe"
+    },
+    "retrofit.result.success.value": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "session.refreshSessionParamJoinPreviousOrRun": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "c8q",
+      "via": "recipe"
+    },
+    "session.refreshSessionUseCases": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "session.refreshSessionUseCases.execute": {
+      "kind": "method",
+      "note": "Recipe needs session.refreshSessionUseCases, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "settings.distanceUiState": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "r9t",
+      "via": "recipe"
+    },
+    "store.upsellBottomBarView": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.storeV2.UpsellBottomBarView",
+      "via": "recipe"
+    },
+    "store.upsellBottomBarView.show": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "store.upsellBottomBarView.show.view": {
+      "kind": "arg",
+      "note": "Recipe needs store.upsellBottomBarView.show, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "taps.tap": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "taps.tap.isViewable": {
+      "kind": "method",
+      "note": "Recipe needs taps.tap, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "taps.tapsInboxEntity": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "taps.tapsInboxEntity.isViewable": {
+      "kind": "method",
+      "note": "Recipe needs taps.tapsInboxEntity, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "thirdParty.fyberNetwork": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; the closest look-alike is only 70% alike (needs 80%)",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "thirdParty.fyberNetwork.send": {
+      "kind": "method",
+      "note": "Recipe needs thirdParty.fyberNetwork, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "thirdParty.playCoreAppUpdateService": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "thirdParty.playCoreAppUpdateService.requestUpdateInfo": {
+      "kind": "method",
+      "note": "Recipe needs thirdParty.playCoreAppUpdateService, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "thirdParty.safeDkBackgroundListener.onForeground": {
+      "kind": "method",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "thirdParty.safeDkLifecycleManager": {
+      "kind": "class",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "thirdParty.safeDkLifecycleManager.identifyBackground": {
+      "kind": "method",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "thirdParty.safeDkLifecycleManager.isBackgroundFlag": {
+      "kind": "field",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "thirdParty.safeDkLifecycleManager.setBackground": {
+      "kind": "method",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "thirdParty.safeDkLifecycleManager.setBackground.isBackground": {
+      "kind": "arg",
+      "note": "No recipe; nothing from the earlier version to compare with",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "update.appUpgradeManager": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "update.appUpgradeManager.showDeprecatedVersionDialog": {
+      "kind": "method",
+      "note": "Recipe needs update.appUpgradeManager, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "upsell.inserts": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.Inserts",
+      "via": "recipe"
+    },
+    "upsell.inserts.getMpuFree": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "upsell.inserts.getMpuXtra": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "upsell.upsellsV8": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.UpsellsV8",
+      "via": "recipe"
+    },
+    "upsell.upsellsV8.getMpuFree": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "upsell.upsellsV8.getMpuXtra": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "usersession.feature": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "usersession.feature.isGranted": {
+      "kind": "method",
+      "note": "Recipe needs usersession.feature, which was not found; no class to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "usersession.userSession": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "h1y",
+      "via": "manual"
+    },
+    "usersession.userSession.authTokenFlow": {
+      "kind": "method",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "usersession.userSession.isLoggedIn": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "u",
+      "via": "manual"
+    },
+    "usersession.userSession.rolesString": {
+      "kind": "method",
+      "note": "Recipe matched 4 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "usersession.userSession.rolesUpdated": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods; no close look-alike was found",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    },
+    "usersession.userSession.rolesUpdated.roles": {
+      "kind": "arg",
+      "note": "Recipe needs usersession.userSession.rolesUpdated, which was not found; no method to look in for a look-alike",
+      "status": "unresolved",
+      "value": "",
+      "via": "fingerprint"
+    }
+  },
+  "features": {
+    "Age verification notice": [
+      "ageVerification.ageVerificationActivity"
+    ],
+    "Always Online": [
+      "location.grindrLocationProvider",
+      "location.grindrLocationProvider.lastLocation"
+    ],
+    "Anti Block": [
+      "block.individualUnblockViewModel",
+      "block.individualUnblockViewModel.unblock",
+      "chat.conversationDeleteNotification",
+      "chat.deleteConversationPlugin",
+      "chat.deleteConversationPlugin.deleteConversations",
+      "chat.inboxDeleteConversations",
+      "chat.inboxDeleteConversations.deleteConversations",
+      "chat.inboxDeleteConversations.deleteConversations.conversationIds",
+      "ctor.conversationDeleteNotification.conversationIds",
+      "network.serverNotification",
+      "network.serverNotification.getNotificationId",
+      "network.serverNotification.getPayload",
+      "network.serverNotification.getRefValue",
+      "network.serverNotification.getStatus",
+      "network.serverNotification.getTypeValue"
+    ],
+    "Assignments interceptor": [
+      "network.webSocketClientImpl"
+    ],
+    "Ban management": [
+      "auth.loginEmailRequest",
+      "auth.loginFailValue.errorBody",
+      "auth.service",
+      "auth.service.loginEmail.request",
+      "ban.bannedArgs",
+      "ban.bannedFragment",
+      "ctor.bannedArgs.code",
+      "ctor.bannedArgs.dialCode",
+      "ctor.bannedArgs.isBanAutomated",
+      "ctor.bannedArgs.mail",
+      "ctor.bannedArgs.message",
+      "ctor.bannedArgs.phoneNumber",
+      "ctor.bannedArgs.subReason",
+      "device.utility",
+      "device.utility.androidId",
+      "retrofit.result.fail",
+      "retrofit.result.fail.value"
+    ],
+    "Chat indicators": [
+      "chat.restService",
+      "retrofit.result.success"
+    ],
+    "Chat terminal": [
+      "chat.chatMessage.content",
+      "chat.messageContent.body",
+      "chat.messageContent.recipient",
+      "chat.messageContent.sender",
+      "chat.messageHandler",
+      "chat.messageHandler.sendMessage",
+      "chat.messageHandler.sendMessage.metaData",
+      "chat.messageMetaData.chatMessage"
+    ],
+    "Disable analytics": [
+      "thirdParty.fyberNetwork",
+      "thirdParty.fyberNetwork.send"
+    ],
+    "Disable boosting": [
+      "boost.drawerProfileUiState",
+      "boost.drawerProfileUiState.boostButtonState",
+      "boost.drawerProfileUiState.isRightNowAvailable",
+      "boost.drawerProfileUiState.roamButtonState",
+      "boost.drawerProfileUiState.showBoostMeButton",
+      "boost.drawerProfileUiState.showDayPassItem",
+      "boost.drawerProfileUiState.showMegaBoost",
+      "boost.drawerProfileUiState.showRNBoostCard",
+      "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
+      "boost.fabUiModel",
+      "boost.fabUiModel.isVisible",
+      "boost.microsDrawerItemStateUnavailable",
+      "boost.radarUiModel",
+      "boost.radarUiModel.boostButton",
+      "boost.radarUiModel.roamButton",
+      "boost.rightNowMicrosFabUiModel",
+      "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
+      "boost.rightNowMicrosFabUiModel.isClickEnabled",
+      "boost.rightNowMicrosFabUiModel.isFabVisible",
+      "ctor.homeScreenBottomNavigationUiModel.routes",
+      "home.bottomNavigationRouteStore",
+      "home.bottomNavigationUiModel",
+      "home.tooltipLambda"
+    ],
+    "Disable shuffle": [
+      "browse.shuffleUiState",
+      "browse.shuffleUiState.isDisabledByFavorites",
+      "browse.shuffleUiState.isDisabledByRightNow",
+      "browse.shuffleUiState.isShuffleTopBarVisible",
+      "browse.shuffleUiState.isShuffled",
+      "browse.shuffleUiState.isShuffling",
+      "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
+      "browse.shuffleUiState.showShuffleTooltip",
+      "browse.shuffleUiState.showShuffleUpsell",
+      "browse.shuffleUiState.shuffleEnabled",
+      "browse.viewState",
+      "browse.viewState.isRightNowUpsellBannerVisible",
+      "browse.viewState.shouldShowFloatingRatingBanner"
+    ],
+    "Disable updates": [
+      "config.appConfiguration",
+      "config.appConfiguration.appVersion",
+      "http.userAgent",
+      "thirdParty.playCoreAppUpdateService",
+      "thirdParty.playCoreAppUpdateService.requestUpdateInfo",
+      "update.appUpgradeManager",
+      "update.appUpgradeManager.showDeprecatedVersionDialog"
+    ],
+    "Enable unlimited": [
+      "ads.chatInterstitialsCollector",
+      "ads.interstitialEventOnInterstitialDismissed",
+      "ads.persistentBannerContainer",
+      "ads.persistentBannerContainer.bind",
+      "ads.persistentBannerContainer.bind.rootView",
+      "binding.cascadeFragment",
+      "binding.drawerProfileFragment",
+      "binding.homeActivity",
+      "binding.profileTagCascadeFragment",
+      "binding.radarFragment",
+      "paywall.utils",
+      "paywall.utils.startGlobalChatStore",
+      "paywall.utils.startGlobalChatStore.startType",
+      "paywall.utils.startGlobalChatStore.upsellType",
+      "paywall.utils.startStoreActivity",
+      "paywall.utils.startStoreActivity.storeParams",
+      "paywall.utils.startStoreActivity.upsellType",
+      "profile.profile",
+      "profile.profile.isBlockable",
+      "profile.profileViewState",
+      "profile.profileViewState.isChatPaywalled",
+      "usersession.userSession",
+      "usersession.userSession.rolesString",
+      "usersession.userSession.rolesUpdated",
+      "usersession.userSession.rolesUpdated.roles"
+    ],
+    "Expiring media": [
+      "chat.expiringImageBody",
+      "chat.expiringImageBody.getDuration",
+      "chat.expiringImageBody.getUrl",
+      "chat.expiringImageBody.getViewsRemaining",
+      "chat.expiringImageBody.mediaId",
+      "chat.expiringImageBody.url",
+      "chat.expiringImageBodyUiData",
+      "chat.expiringImageBodyUiData.hasViewsRemaining",
+      "chat.expiringPhotoStatusResponse",
+      "chat.expiringPhotoStatusResponse.getAvailable",
+      "chat.expiringPhotoStatusResponse.getTotal",
+      "chat.expiringVideoBody",
+      "chat.expiringVideoBody.getMaxViews",
+      "chat.expiringVideoBody.getUrl",
+      "chat.expiringVideoBody.getViewsRemaining",
+      "chat.expiringVideoBody.mediaId",
+      "chat.expiringVideoBody.url"
+    ],
+    "Favorites and blocks import": [
+      "home.homeActivity"
+    ],
+    "Feature granting": [
+      "androidx.alertDialogBuilder.params",
+      "ctor.distanceUiState.hidePreciseDistance",
+      "featureFlags.flag.getKey",
+      "featureFlags.isEnabled",
+      "featureFlags.isEnabled.check",
+      "featureFlags.isEnabled.check.flag",
+      "settings.distanceUiState",
+      "taps.tap",
+      "taps.tap.isViewable",
+      "taps.tapsInboxEntity",
+      "taps.tapsInboxEntity.isViewable",
+      "upsell.inserts",
+      "upsell.inserts.getMpuFree",
+      "upsell.inserts.getMpuXtra",
+      "upsell.upsellsV8",
+      "upsell.upsellsV8.getMpuFree",
+      "upsell.upsellsV8.getMpuXtra",
+      "usersession.feature",
+      "usersession.feature.isGranted"
+    ],
+    "Flush session": [
+      "session.refreshSessionParamJoinPreviousOrRun",
+      "session.refreshSessionUseCases",
+      "session.refreshSessionUseCases.execute"
+    ],
+    "Keep Alive WebSocket": [
+      "network.webSocketClientImpl",
+      "network.webSocketClientImpl.close",
+      "network.webSocketClientImpl.close.code",
+      "network.webSocketClientImpl.close.reason",
+      "network.webSocketClientImpl.connect",
+      "network.webSocketClientImpl.disconnect",
+      "network.webSocketFactory",
+      "network.webSocketFactory.create",
+      "network.webSocketFactory.create.url"
+    ],
+    "Local saved phrases": [
+      "chat.addSavedPhraseRequest.phrase",
+      "chat.addSavedPhraseResponse",
+      "chat.restService",
+      "chat.restService.addSavedPhrase.request",
+      "chat.restService.deleteSavedPhrase.id",
+      "chat.restService.incrementPhraseFrequency.id",
+      "phrases.phrase",
+      "phrases.phrasesResponse",
+      "phrases.restService",
+      "retrofit.result.success"
+    ],
+    "Location command": [
+      "location.grindrLocationProvider",
+      "location.grindrLocationProvider.lastLocation"
+    ],
+    "Location spoofer": [
+      "chat.chatBottomToolbar"
+    ],
+    "Maps key prompt": [
+      "browse.browseExploreMapActivity"
+    ],
+    "Notification Alerts": [
+      "notifications.reminderManager",
+      "notifications.reminderManager.showWarning"
+    ],
+    "Online indicator": [
+      "featureFlags.flag.getKey",
+      "featureFlags.isEnabled",
+      "featureFlags.isEnabled.check",
+      "featureFlags.isEnabled.check.flag",
+      "presence.onlineIndicatorUtils",
+      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
+      "presence.profileUtilsV2",
+      "presence.profileUtilsV2.onlineText",
+      "presence.profileUtilsV2.onlineText.onlineUntilThreshold"
+    ],
+    "Profile command": [
+      "chat.chatActivityV2Companion",
+      "chat.chatArgs",
+      "chat.directConversationMetaData",
+      "profile.profileType",
+      "profile.profileType.favorites",
+      "profile.profilesActivityCompanion",
+      "profile.referrerType",
+      "profile.referrerType.notification",
+      "profile.referrerType.unifiedCascade"
+    ],
+    "Profile details": [
+      "block.blockedProfile.displayName",
+      "block.blockedProfile.getDisplayName",
+      "block.blockedProfile.getProfileId",
+      "block.blockedProfileViewHolder",
+      "block.blockedProfileViewHolder.nameText",
+      "block.blockedProfilesObserver",
+      "block.blockedProfilesObserver.target",
+      "block.blockedProfilesTarget.profileList",
+      "cascade.cacheState",
+      "cascade.cacheState.getItems",
+      "cascade.cachedProfile",
+      "cascade.cachedProfile.getProfileId",
+      "cascade.cachedProfile.isBoosting",
+      "profile.barProfile.approximateDistance",
+      "profile.barProfile.displayName",
+      "profile.barProfile.distance",
+      "profile.barProfile.foundViaRoam",
+      "profile.barProfile.getDisplayName",
+      "profile.barProfile.getDistance",
+      "profile.barProfile.getLastSeenText",
+      "profile.barProfile.isFavorite",
+      "profile.barProfile.isFromViewedMe",
+      "profile.barProfile.isJwtBoosting",
+      "profile.barProfile.isNew",
+      "profile.barProfile.isRoaming",
+      "profile.barProfile.isTopPick",
+      "profile.barProfile.isVisiting",
+      "profile.barProfile.lastSeenText",
+      "profile.barProfile.onlineNow",
+      "profile.barProfile.profileId",
+      "profile.distanceUtils",
+      "profile.distanceUtils.formatDistance",
+      "profile.distanceUtils.formatDistance.distance",
+      "profile.distanceUtils.formatDistance.isAbbreviated",
+      "profile.distanceUtils.formatDistance.isFeet",
+      "profile.profileBarBinding.displayName",
+      "profile.profileBarView",
+      "profile.profileBarView.binding",
+      "profile.profileBarView.setProfile",
+      "profile.profileBarView.setProfile.profile",
+      "profile.profileViewState",
+      "profile.profileViewState.getHeight",
+      "profile.profileViewState.getWeight"
+    ],
+    "Profile views": [
+      "profile.restService",
+      "retrofit.result.success"
+    ],
+    "Quick block": [
+      "block.blockViewModel",
+      "block.blockViewModel.block",
+      "profile.profileViewBinding.toolbar",
+      "profile.profileViewHolder.binding",
+      "profile.profileViewHolderBinder",
+      "profile.profileViewHolderBinder.bind",
+      "profile.profileViewHolderBinder.bind.holder",
+      "profile.profileViewHolderBinder.bind.profileId"
+    ],
+    "Unlimited albums": [
+      "albums.album",
+      "albums.album.albumId",
+      "albums.album.albumName",
+      "albums.album.albumViewable",
+      "albums.album.content",
+      "albums.album.createdAt",
+      "albums.album.getAlbumViewable",
+      "albums.album.profileId",
+      "albums.album.updatedAt",
+      "albums.album.viewableUntil",
+      "albums.albumBody",
+      "albums.albumBody.isViewable",
+      "albums.albumBody.isViewableField",
+      "albums.albumBodyUiData",
+      "albums.albumBodyUiData.isViewable",
+      "albums.albumBrief",
+      "albums.albumBrief.albumId",
+      "albums.albumBrief.content",
+      "albums.albumBrief.profileId",
+      "albums.albumClickEvent",
+      "albums.albumClickEvent.isViewable",
+      "albums.albumContentItem",
+      "albums.albumContentItem.contentId",
+      "albums.albumContentItem.contentType",
+      "albums.albumContentItem.coverUrl",
+      "albums.albumContentItem.remainingViews",
+      "albums.albumContentItem.thumbUrl",
+      "albums.albumContentItem.url",
+      "albums.albumsList",
+      "albums.albumsList.albums",
+      "albums.dataAlbum",
+      "albums.dataAlbum.albumViewable",
+      "albums.filteredSpankBankAlbumContent",
+      "albums.filteredSpankBankAlbumContent.albumViewable",
+      "albums.freshContent",
+      "albums.freshContent.albumViewable",
+      "albums.freshData",
+      "albums.freshData.paywallStatus",
+      "albums.freshFeedContent",
+      "albums.freshFeedContent.paywallStatus",
+      "albums.freshPaywallStatusData",
+      "albums.freshPaywallStatusData.allow",
+      "albums.freshPaywallStatusDomain",
+      "albums.freshPaywallStatusDomain.unlocked",
+      "albums.fullScreenUiState",
+      "albums.fullScreenUiState.getContentToPaywall",
+      "albums.onFreshItemClicked",
+      "albums.onFreshItemClicked.isLocked",
+      "albums.paywalledAlbum.getAlbumId",
+      "albums.paywalledAlbum.getPaywallUrls",
+      "albums.service",
+      "albums.service.getAlbum.albumId",
+      "albums.service.getAlbumsShares.profileId",
+      "albums.service.removeAlbumShares.albumId",
+      "albums.service.viewAlbum.albumId",
+      "albums.sharedAlbumsBrief",
+      "albums.sharedAlbumsBrief.albums",
+      "albums.spankBankAlbum",
+      "albums.spankBankAlbum.albumViewable",
+      "albums.spankBankAlbum.expiresAt",
+      "albums.spankBankAlbumContent",
+      "albums.spankBankAlbumContent.albumViewable",
+      "albums.spankBankAlbumContentType",
+      "albums.spankBankAlbumContentType.albumImage",
+      "albums.spankBankAlbumContentType.albumMp4Video",
+      "albums.spankBankAlbumForProfileResponse",
+      "albums.spankBankAlbumForProfileResponse.content",
+      "albums.spankBankAlbumForProfileResponse.paywalledAlbums",
+      "retrofit.result.fail",
+      "retrofit.result.fail.value",
+      "retrofit.result.success",
+      "retrofit.result.success.value"
+    ],
+    "Unlimited profiles": [
+      "browse.onProfileClickedLambda",
+      "browse.profileTagCascadeFragment",
+      "browse.profileTagCascadeFragment.isProfileClickAllowed",
+      "cascade.cacheState",
+      "cascade.cacheState.getItems",
+      "cascade.cachedProfile",
+      "cascade.cachedProfile.getUpsellType",
+      "cascade.cachedProfile.isPartialProfile",
+      "cascade.cachedProfile.profileIdLong",
+      "cascade.cachedProfileSimpleName",
+      "profile.profile",
+      "profile.profile.getProfileId",
+      "profile.profile.setLocalUpdatedTime",
+      "profile.profile.setProfileId",
+      "profile.profile.setRemoteUpdatedTime",
+      "profile.profileRepo",
+      "profile.profileRepo.getProfilesWithPhotosFlow",
+      "profile.profileRepo.getProfilesWithPhotosFlow.profileIds",
+      "profile.profileWithPhoto",
+      "profile.profileWithPhoto.getProfile",
+      "profile.profilesActivityCompanion",
+      "profile.referrerType",
+      "profile.referrerType.notification",
+      "store.upsellBottomBarView",
+      "store.upsellBottomBarView.show",
+      "store.upsellBottomBarView.show.view"
+    ],
+    "Unlock Explorer": [
+      "profile.profileViewState",
+      "profile.profileViewState.getShouldLockQuickbar"
+    ],
+    "Video calls": [
+      "chat.individualChatNavViewModel",
+      "chat.individualChatNavViewModel.isTalkBefore"
+    ],
+    "core": [
+      "device.deviceInfo",
+      "device.deviceInfo.deviceInfoLazy",
+      "http.userAgent",
+      "http.userAgent.userAgentString",
+      "location.grindrLocationProvider",
+      "usersession.userSession",
+      "usersession.userSession.authTokenFlow",
+      "usersession.userSession.isLoggedIn",
+      "usersession.userSession.rolesString"
+    ]
+  },
+  "grindr": {
+    "certSha1": "823f5a17c33b16b4775480b31607e7df35d67af8",
+    "versionCode": 201109,
+    "versionName": "26.28.0"
+  },
+  "revision": 1,
+  "scanner": "0.1.0",
+  "schema": 1
+}
