@@ -4,6 +4,7 @@ import com.grindrplus.core.Logger
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
+import com.grindrplus.hooks.EnableUnlimitedState
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -84,10 +85,13 @@ class Interceptor(
     /**
      * The roles text, the same way: getter first, then the field where the getter is gone. On 26.0.1 the
      * Enable-unlimited hook on the getter already makes this return the empty list, so 26.0.1 is unchanged.
+     * Where the getter is gone (26.28.0) and Enable unlimited is on, the field holds the faked roles, so this
+     * sends the empty list instead (the same thing the 26.0.1 getter hook gives).
      */
     private fun rolesString(): String = when {
         GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING) ->
             invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING))
+        EnableUnlimitedState.active -> "[]"
         GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING_FIELD) ->
             getFieldSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING_FIELD))
         else -> null

@@ -17,22 +17,84 @@ import com.grindrplus.utils.hook
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
+import java.lang.reflect.Field
+import java.lang.reflect.Modifier
+import java.util.Optional
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Decides how the faked roles are kept out of Grindr's own roles header, without touching the shared roles field.
- * Pure (no Xposed), so it is unit-tested (RolesHeaderTest). The hook reads the request's current header and only
- * rewrites it when it is already there, so requests Grindr sends without the header are left alone.
+ * Keeps the faked roles out of Grindr's own roles header on versions where the roles getter is gone (26.28.0),
+ * without touching the shared roles field and without any renamed okhttp name.
+ *
+ * The request's headers are found by SHAPE: the request holds exactly one field whose type holds exactly one
+ * String[] instance field (okhttp keeps headers as one flat name/value array). If the roles header is in that array,
+ * its value becomes "[]"; it is never added. Anything that doesn't fit that shape is left alone.
+ *
+ * Plain Java reflection, no Xposed types, so it is unit-tested (RolesHeaderTest).
  */
 internal object RolesHeader {
     const val NAME = "L-Grindr-Roles"
     const val EMPTY = "[]"
 
-    /** The value to set on the header, or null to leave the request as it is (header absent). */
-    fun rewrittenValue(current: String?): String? = if (current != null) EMPTY else null
+    enum class Result { REWRITTEN, ABSENT, AMBIGUOUS }
 
-    /** The same choice over a header map, for tests: a present header becomes "[]", everything else is untouched. */
-    fun apply(headers: Map<String, String>): Map<String, String> =
-        rewrittenValue(headers[NAME])?.let { headers + (NAME to it) } ?: headers
+    /** Where the name/value array lives: the request's headers field, then that object's String[] field. */
+    class Shape(val headersField: Field, val arrayField: Field)
+
+    private val shapes = ConcurrentHashMap<Class<*>, Optional<Shape>>()
+
+    /** The headers shape of a request class, or null if there isn't exactly one candidate field and array. */
+    fun shapeOf(requestClass: Class<*>): Shape? =
+        shapes.getOrPut(requestClass) { Optional.ofNullable(findShape(requestClass)) }.orElse(null)
+
+    private fun findShape(requestClass: Class<*>): Shape? {
+        val candidates = instanceFields(requestClass)
+            .filter { !it.type.isPrimitive && !it.type.isArray && stringArrayFields(it.type).size == 1 }
+        if (candidates.size != 1) return null
+        val headersField = candidates.single()
+        val arrayField = stringArrayFields(headersField.type).single()
+        headersField.isAccessible = true
+        arrayField.isAccessible = true
+        return Shape(headersField, arrayField)
+    }
+
+    private fun instanceFields(type: Class<*>): List<Field> =
+        type.declaredFields.filter { !Modifier.isStatic(it.modifiers) && !it.isSynthetic }
+
+    private fun stringArrayFields(type: Class<*>): List<Field> =
+        instanceFields(type).filter { it.type == Array<String>::class.java }
+
+    /**
+     * Rewrites the roles value in [request]'s own header array, in place. Only call this on a request object that
+     * was just built for this one call. Never throws.
+     */
+    fun rewrite(request: Any?): Result = try {
+        val shape = request?.let { shapeOf(it.javaClass) }
+        val headers = shape?.headersField?.get(request)
+        when {
+            request == null -> Result.ABSENT
+            shape == null -> Result.AMBIGUOUS
+            headers == null -> Result.ABSENT
+            else -> rewritePairs(shape.arrayField.get(headers) as? Array<*>)
+        }
+    } catch (t: Throwable) {
+        Result.AMBIGUOUS
+    }
+
+    /** The array step: every pair whose name is the roles header (any case) gets the value "[]". */
+    fun rewritePairs(namesAndValues: Array<*>?): Result {
+        if (namesAndValues == null || namesAndValues.size % 2 != 0) return Result.AMBIGUOUS
+        if (namesAndValues.any { it !is String }) return Result.AMBIGUOUS
+        var found = false
+        for (i in namesAndValues.indices step 2) {
+            if ((namesAndValues[i] as String).equals(NAME, ignoreCase = true)) {
+                java.lang.reflect.Array.set(namesAndValues, i + 1, EMPTY)
+                found = true
+            }
+        }
+        return if (found) Result.REWRITTEN else Result.ABSENT
+    }
 }
 
 /**
@@ -52,9 +114,6 @@ class EnableUnlimited : Hook(
     private val profileViewState get() = GrindrNames.name(K.PROFILE_PROFILE_VIEW_STATE)
     private val profileModel get() = GrindrNames.name(K.PROFILE_PROFILE)
     private val tabLayoutClass = "com.google.android.material.tabs.TabLayout"
-
-    // Grindr's okhttp Request.header(name) getter, read by the roles-header substitution (P7's network.json).
-    private val okHttpRequestHeaderKey = "lib.okhttp.request.header"
 
     private val paywallUtils get() = GrindrNames.name(K.PAYWALL_UTILS) // search for 'app_restart_required'
     private val persistentAdBannerContainer get() = GrindrNames.name(K.ADS_PERSISTENT_BANNER_CONTAINER) // search for '(ComposeView) ViewBindings.findChildViewById(view,'
@@ -81,9 +140,27 @@ class EnableUnlimited : Hook(
 
         val userSessionClass = findClass(GrindrPlus.userSession)
 
+        // Keep the faked roles out of Grindr's outgoing roles header. Done first: the roles are only faked when this
+        // is in place, so the faked roles can never reach Grindr's servers through its own requests.
+        val rolesHeaderCovered = if (GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING)) {
+            // Older Grindr reads the roles text through a getter; returning "[]" there covers every sender (as today).
+            userSessionClass.hook(
+                GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING), HookStage.BEFORE
+            ) { param ->
+                param.setResult("[]")
+            }
+            true
+        } else {
+            // Newer Grindr reads the roles field directly, so there is no getter to hook. Rewrite the header on the
+            // request Grindr's auth-header step returns, per request, without touching the shared field (spec 2.9).
+            plugRolesLeakAtAuthHeader()
+        }
+
         // Fake the account roles for the app's own feature gates. Bind the exact (java.util.List) overload so no
         // look-alike method is hooked (review fix M3).
-        if (GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_UPDATED)) {
+        if (!rolesHeaderCovered) {
+            logi("Skipping roles faking: the roles header could not be covered on this Grindr version")
+        } else if (GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_UPDATED)) {
             val rolesUpdated = XposedHelpers.findMethodExactIfExists(
                 userSessionClass, GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_UPDATED), List::class.java
             )
@@ -108,20 +185,6 @@ class EnableUnlimited : Hook(
             } else {
                 logi("Skipping roles faking: no roles-update method with a List input on this Grindr version")
             }
-        }
-
-        // Keep the faked roles out of Grindr's outgoing roles header.
-        if (GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING)) {
-            // Older Grindr reads the roles text through a getter; returning "[]" there covers every sender (as today).
-            userSessionClass.hook(
-                GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING), HookStage.BEFORE
-            ) { param ->
-                param.setResult("[]")
-            }
-        } else {
-            // Newer Grindr reads the roles field directly, so there is no getter to hook. Rewrite the header where
-            // Grindr builds it, per request, on the calling thread, without touching the shared field (spec 2.9).
-            plugRolesLeakAtAuthHeader()
         }
 
         val noInterstitialCreatedName =
@@ -195,41 +258,59 @@ class EnableUnlimited : Hook(
     }
 
     /**
-     * Rewrites the L-Grindr-Roles header to "[]" on the request Grindr's own auth-header interceptor returns, per
-     * request, on the calling thread. Only runs when the renamed okhttp pieces it needs are resolved; otherwise the
-     * roles leak isn't plugged and Enable unlimited stays off on this version (a table-level choice, spec 2.9).
+     * Sets the roles header to "[]" on the request Grindr's own auth-header step returns. On 26.28.0 that step
+     * (umf.a) builds a brand-new request with a brand-new header array on every call, so changing that array in place
+     * can't reach any other request and never touches the shared roles field. No okhttp method names are used: the
+     * header array is found by shape (RolesHeader). Returns true only when the hook is in place.
      */
-    private fun plugRolesLeakAtAuthHeader() {
-        val needed = listOf(
-            K.HTTP_AUTH_HEADER_INTERCEPTOR,
-            K.HTTP_AUTH_HEADER_INTERCEPTOR_ADD_HEADERS,
-            okHttpRequestHeaderKey,
-            K.LIB_OKHTTP_REQUEST_NEW_BUILDER,
-            K.LIB_OKHTTP_REQUEST_BUILDER_HEADER,
-            K.LIB_OKHTTP_REQUEST_BUILDER_BUILD
-        )
-        val missing = needed.filterNot { GrindrNames.has(it) }
-        if (missing.isNotEmpty()) {
-            logi("Roles header substitution unavailable on this Grindr version (missing: $missing); Enable unlimited stays off")
-            return
+    private fun plugRolesLeakAtAuthHeader(): Boolean {
+        if (!GrindrNames.has(K.HTTP_AUTH_HEADER_INTERCEPTOR) || !GrindrNames.has(K.HTTP_AUTH_HEADER_INTERCEPTOR_ADD_HEADERS)) {
+            logi("Roles header fix unavailable: Grindr's auth-header step was not found on this version")
+            return false
         }
+        return try {
+            val interceptor = findClass(GrindrNames.name(K.HTTP_AUTH_HEADER_INTERCEPTOR))
+            val addHeaders = GrindrNames.name(K.HTTP_AUTH_HEADER_INTERCEPTOR_ADD_HEADERS)
 
-        val interceptor = findClass(GrindrNames.name(K.HTTP_AUTH_HEADER_INTERCEPTOR))
-        val addHeaders = GrindrNames.name(K.HTTP_AUTH_HEADER_INTERCEPTOR_ADD_HEADERS)
-        val readHeader = GrindrNames.name(okHttpRequestHeaderKey)
-        val newBuilder = GrindrNames.name(K.LIB_OKHTTP_REQUEST_NEW_BUILDER)
-        val builderHeader = GrindrNames.name(K.LIB_OKHTTP_REQUEST_BUILDER_HEADER)
-        val builderBuild = GrindrNames.name(K.LIB_OKHTTP_REQUEST_BUILDER_BUILD)
+            // The exact method: that name, one input, and it returns the same type it takes (a request in, a request out).
+            val matches = interceptor.declaredMethods.filter {
+                it.name == addHeaders && it.parameterTypes.size == 1 && it.returnType == it.parameterTypes[0]
+            }
+            if (matches.size != 1) {
+                logi("Roles header fix unavailable: expected one request-in, request-out method '$addHeaders', found ${matches.size}")
+                return false
+            }
+            val requestClass = matches.single().parameterTypes[0]
+            if (GrindrNames.has(K.LIB_OKHTTP_REQUEST) && GrindrNames.name(K.LIB_OKHTTP_REQUEST) != requestClass.name) {
+                logi("Roles header fix unavailable: the auth-header step does not take Grindr's request type")
+                return false
+            }
+            if (RolesHeader.shapeOf(requestClass) == null) {
+                logi("Roles header fix unavailable: the request's header list doesn't have the expected shape")
+                return false
+            }
+            val method = XposedHelpers.findMethodExact(interceptor, addHeaders, requestClass)
 
-        interceptor.hook(addHeaders, HookStage.AFTER) { param ->
-            val request = param.getResult() ?: return@hook
-            val current = runCatching { callMethod(request, readHeader, RolesHeader.NAME) as? String }.getOrNull()
-            val replacement = RolesHeader.rewrittenValue(current) ?: return@hook
-            runCatching {
-                val builder = callMethod(request, newBuilder)
-                callMethod(builder, builderHeader, RolesHeader.NAME, replacement)
-                param.setResult(callMethod(builder, builderBuild))
-            }.onFailure { loge("Failed to rewrite roles header: ${it.message}") }
+            val warned = AtomicBoolean(false)
+            method.hook(HookStage.AFTER) { param ->
+                try {
+                    val request = param.getResult() ?: return@hook
+                    // Only ever change a request object built by this call, never the one passed in.
+                    if (request === param.args().getOrNull(0)) {
+                        if (warned.compareAndSet(false, true)) logi("Roles header left alone: the auth-header step returned its input")
+                        return@hook
+                    }
+                    if (RolesHeader.rewrite(request) == RolesHeader.Result.AMBIGUOUS && warned.compareAndSet(false, true)) {
+                        logi("Roles header left alone: a request's header list didn't have the expected shape")
+                    }
+                } catch (t: Throwable) {
+                    if (warned.compareAndSet(false, true)) loge("Roles header fix failed: ${t.message}")
+                }
+            }
+            true
+        } catch (t: Throwable) {
+            loge("Roles header fix could not be set up: ${t.message}")
+            false
         }
     }
 
