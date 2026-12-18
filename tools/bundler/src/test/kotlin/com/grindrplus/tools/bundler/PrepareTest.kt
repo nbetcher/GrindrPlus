@@ -76,7 +76,7 @@ class PrepareTest {
         return File(tmp.newFolder(), "$versionCode.json").apply { writeText(CanonicalJson.write(json)) }
     }
 
-    private fun prepare(source: BundleSource, table: File, out: File = tmp.newFolder("out")) =
+    private fun prepare(source: BundleSource, table: File, out: File = tmp.newFolder()) =
         Prepare.prepare(source, "26.0.1", table, out, officialSha1 = official)
 
     @Test
