@@ -2,8 +2,10 @@ package com.grindrplus.tools.bundler
 
 import com.grindrplus.tools.common.BundleRejected
 import com.grindrplus.tools.common.CanonicalJson
+import com.grindrplus.tools.common.ApkFacts
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.File
 
 /** One published version in `grindr/index.json`. The manager has its own copy of these fields. */
 data class IndexEntry(
@@ -72,6 +74,26 @@ object Index {
         val codes = versions.map { it.versionCode }
         check(codes.toSet().size == codes.size) { "The index lists a version twice" }
         return versions
+    }
+
+    /**
+     * Checks that every file in [folder] is a download listed in [versions] with the same size and SHA-256.
+     * Anything else in the folder (another name, a sub-folder, a changed file) is refused. Returns how many were checked.
+     */
+    fun checkFiles(versions: List<IndexEntry>, folder: File): Int {
+        val byName = versions.associateBy { it.file }
+        val files = folder.listFiles().orEmpty().sortedBy { it.name }
+        for (f in files) {
+            val listed = byName[f.name] ?: throw BundleRejected("${f.name} is not listed in the signed index")
+            if (!f.isFile) throw BundleRejected("${f.name} is not a plain file")
+            if (f.length() != listed.size) {
+                throw BundleRejected("${f.name} is ${f.length()} bytes, but the signed index says ${listed.size}")
+            }
+            if (ApkFacts.sha256Hex(f) != listed.sha256) {
+                throw BundleRejected("${f.name} doesn't match the SHA-256 in the signed index")
+            }
+        }
+        return files.size
     }
 
     /** One entry as `bundler prepare` prints it. */

@@ -1,8 +1,14 @@
-# Runs when an approved name table lands on master: puts the table into that version's download on the Grindr
-# server and lists it in published/index.json. This is the only way a Grindr version becomes visible to the phone.
+# Runs when an approved name table lands on master (or by hand): makes that version's download, lists it in the
+# signed version list (grindr/index.json + grindr/index.sig.json) and uploads all of it to the Grindr server in one
+# go. This is the only way a Grindr version becomes visible to the phone.
 #
-# Rules: never `set -x`, never print secrets, never upload or cache Grindr files. Grindr downloads stay in
-# $RUNNER_TEMP (outside the repo folder) and are never committed.
+# Three jobs, so no job holds more than it needs:
+#   prepare  - no secrets. Runs apkeep and `bundler prepare`; keeps the zips in an Actions cache for this run.
+#   sign     - environment `index-signing`, secret INDEX_SIGNING_KEY only. Signs the new version list.
+#   upload   - environment `production`, secret DEPLOY_SSH_KEY only. Checks everything again, then uploads.
+#
+# Rules: never `set -x`, never print secrets, never upload Grindr files anywhere but the Grindr server (no workflow
+# artifacts, nothing committed). Grindr downloads stay in $RUNNER_TEMP (outside the repo folder).
 name: Publish approved Grindr tables
 
 on:
@@ -17,32 +23,41 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: read
+permissions: {}
 
-# Two publish runs at once could drop a version from index.json, so they never overlap.
+# Two publish runs at once could drop a version from index.json, so they never overlap (and never cancel).
 concurrency:
   group: grindr-publish
   cancel-in-progress: false
 
+env:
+  CI: 'true'
+  BUNDLER: tools/bundler/build/install/bundler/bin/bundler
+  TABLES: app/src/main/resources/grindrplus/tables
+  PUBLIC_KEY: tools/release/index-signing.pub.pem
+  SERVER: https://grindrplus.v6.rocks/grindr
+
 jobs:
-  publish:
+  prepare:
     # Only master holds approved tables.
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
     env:
-      CI: 'true'
       APKEEP_VERSION: '1.1.0'
       APKEEP_SHA256: 'badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140'
-      BUNDLER: tools/bundler/build/install/bundler/bin/bundler
-      TABLES: app/src/main/resources/grindrplus/tables
-
+    outputs:
+      any: ${{ steps.pick.outputs.any }}
+      entries: ${{ steps.prepare.outputs.entries }}
+      cache-key: ${{ steps.prepare.outputs.cache-key }}
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Pick the tables to publish
         id: pick
@@ -91,178 +106,317 @@ jobs:
 
       - name: Set up Java 17
         if: steps.pick.outputs.any == 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: gradle
+
+      # Built before apkeep is on the machine. No Gradle cache: nothing this job touches is handed to a later job
+      # except the zips, which the later jobs check against the signed list.
+      - name: Build the tools
+        if: steps.pick.outputs.any == 'true'
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon -q :tools:bundler:installDist
 
       - name: Install apkeep
         if: steps.pick.outputs.any == 'true'
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin"
-          curl -fsSL -o "$RUNNER_TEMP/bin/apkeep" \
+          curl -fsSL --proto '=https' -o "$RUNNER_TEMP/bin/apkeep" \
             "https://github.com/EFForg/apkeep/releases/download/${APKEEP_VERSION}/apkeep-x86_64-unknown-linux-gnu"
           echo "${APKEEP_SHA256}  $RUNNER_TEMP/bin/apkeep" | sha256sum --check --strict
           chmod +x "$RUNNER_TEMP/bin/apkeep"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
-      - name: Build the tools
+      - name: Make the downloads
+        id: prepare
         if: steps.pick.outputs.any == 'true'
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          zips="$RUNNER_TEMP/grindr-zips"
+          rm -rf "$zips"
+          mkdir -p "$zips"
+          entries="$RUNNER_TEMP/entries.jsonl"
+          errors="$RUNNER_TEMP/prepare-errors.txt"
+          : > "$entries"
+          failed=()
+          mapfile -t codes < "$RUNNER_TEMP/codes.txt"
+          for code in "${codes[@]}"; do
+            name="$(jq -r '.grindr.versionName // empty' "$TABLES/$code.json" 2> /dev/null || true)"
+            if [[ ! "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+              echo "::error::The table for $code has no readable Grindr version name"
+              failed+=("$code")
+              continue
+            fi
+            echo "Making the download for Grindr $name ($code)"
+            rc=0
+            entry="$("$BUNDLER" prepare --version "$name" --table "$TABLES/$code.json" --out "$zips" 2> "$errors")" || rc=$?
+            line=""
+            if [[ -s "$errors" ]]; then read -r line < "$errors" || true; fi
+            if [[ $rc -ne 0 ]]; then
+              echo "::error::Grindr $name ($code) was not published: ${line:-the bundler stopped with exit code $rc}"
+              failed+=("$code")
+              continue
+            fi
+            if [[ "$(jq -r '.versionCode' <<<"$entry")" != "$code" ]]; then
+              echo "::error::The download made for $code is for another version"
+              failed+=("$code")
+              continue
+            fi
+            jq -c . <<<"$entry" >> "$entries"
+            echo "Made $(jq -r '.file' <<<"$entry")"
+          done
+          # Every version or none: one upload publishes them all together.
+          if [[ ${#failed[@]} -gt 0 ]]; then
+            echo "::error::Nothing was published. Not ready: ${failed[*]}"
+            exit 1
+          fi
+          echo "entries=$(jq -s -c . "$entries")" >> "$GITHUB_OUTPUT"
+          # Keyed by this run and the version codes (a long list, as with "all", is shortened to its SHA-256).
+          versions="$(tr '\n' '-' < "$RUNNER_TEMP/codes.txt" | sed 's/-$//')"
+          if [[ ${#versions} -gt 200 ]]; then
+            versions="$(sha256sum < "$RUNNER_TEMP/codes.txt" | cut -c1-32)"
+          fi
+          echo "cache-key=grindr-zips-$RUN_ID-$RUN_ATTEMPT-$versions" >> "$GITHUB_OUTPUT"
+
+      # An Actions cache, not a workflow artifact: artifacts of a public repository can be downloaded by others.
+      - name: Keep the downloads for the upload job
+        if: steps.pick.outputs.any == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/grindr-zips
+          key: ${{ steps.prepare.outputs.cache-key }}
+
+      - name: Remove the downloads from this machine
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/grindr-zips"
+
+  sign:
+    needs: prepare
+    if: needs.prepare.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: index-signing
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build the tools
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon :tools:bundler:installDist
+          ./gradlew --no-daemon -q :tools:bundler:installDist
 
-      # The publishing is split into steps so that the server settings (secrets) are only in the steps that run
-      # `bundler stage` / `bundler publish`. Downloading (`bundler fetch`, which runs apkeep) happens in a step
-      # without them. Steps with the secrets start nothing but the bundler, shell built-ins and `rm`.
-
-      - name: Publish
-        id: first
-        if: steps.pick.outputs.any == 'true'
-        env:
-          GRINDR_SFTP_HOST: ${{ secrets.GRINDR_SFTP_HOST }}
-          GRINDR_SFTP_PORT: ${{ secrets.GRINDR_SFTP_PORT }}
-          GRINDR_SFTP_USER: ${{ secrets.GRINDR_SFTP_USER }}
-          GRINDR_SFTP_KEY: ${{ secrets.GRINDR_SFTP_KEY }}
-          GRINDR_SFTP_KNOWN_HOSTS: ${{ secrets.GRINDR_SFTP_KNOWN_HOSTS }}
-          GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
+      - name: Get the current version list from the server
+        id: current
         run: |
           set -euo pipefail
-          # Keep the settings in plain shell variables (child programs don't get those) and hand them to the
-          # bundler only. They are never put on a command line.
-          for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
-            n="GRINDR_SFTP_$v"
-            printf -v "SFTP_$v" '%s' "${!n}"
-            unset "$n"
-          done
-          with_sftp() (
-            for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
-              s="SFTP_$v"
-              export "GRINDR_SFTP_$v=${!s}"
-            done
-            exec "$@"
-          )
-
-          errors="$RUNNER_TEMP/publish-errors.txt"
-          : > "$RUNNER_TEMP/to-fetch.txt"
-          : > "$RUNNER_TEMP/failed.txt"
-          mapfile -t codes < "$RUNNER_TEMP/codes.txt"
-          for code in "${codes[@]}"; do
-            echo "Publishing Grindr $code"
-            rc=0
-            with_sftp "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
-            first_line=""
-            if [[ -s "$errors" ]]; then read -r first_line < "$errors" || true; fi
-            if [[ $rc -eq 0 ]]; then
-              echo "Grindr $code is published"
-            elif [[ $rc -eq 2 && "$first_line" == "Nothing staged"* ]]; then
-              echo "Grindr $code is not on the server yet; it will be downloaded first"
-              echo "$code" >> "$RUNNER_TEMP/to-fetch.txt"
-            else
-              echo "::error::Grindr $code was not published: $first_line"
-              echo "$code" >> "$RUNNER_TEMP/failed.txt"
-            fi
-          done
-          if [[ -s "$RUNNER_TEMP/to-fetch.txt" ]]; then
-            echo "fetch=true" >> "$GITHUB_OUTPUT"
+          dir="$RUNNER_TEMP/current"
+          rm -rf "$dir"
+          mkdir -p "$dir"
+          get() {
+            curl -sS --proto '=https' --tlsv1.2 --max-time 60 --max-filesize 10485760 \
+              -H 'Cache-Control: no-cache' -o "$dir/$1" -w '%{http_code}' "$SERVER/$1"
+          }
+          index_status="$(get index.json)"
+          sig_status="$(get index.sig.json)"
+          if [[ "$index_status" == 404 && "$sig_status" == 404 ]]; then
+            echo "There is no version list on the server yet: this is the first publish."
+            rm -f "$dir/index.json" "$dir/index.sig.json"
+            echo "first=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$index_status" == 200 && "$sig_status" == 200 ]]; then
+            "$BUNDLER" index-verify --index "$dir/index.json" --sig "$dir/index.sig.json" --pub "$PUBLIC_KEY" > /dev/null
+            echo "The version list on the server is signed correctly."
+            echo "first=false" >> "$GITHUB_OUTPUT"
           else
-            echo "fetch=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Download the versions that are not on the server yet
-        id: download
-        if: steps.pick.outputs.any == 'true' && steps.first.outputs.fetch == 'true'
-        # No server settings in this step: apkeep runs here.
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/fetched"
-          : > "$RUNNER_TEMP/fetched.txt"
-          mapfile -t codes < "$RUNNER_TEMP/to-fetch.txt"
-          for code in "${codes[@]}"; do
-            zip="$RUNNER_TEMP/fetched/grindr-$code.zip"
-            name="$(jq -r '.grindr.versionName' "$TABLES/$code.json" || true)"
-            if [[ ! "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-              echo "::error::The table for $code has no readable Grindr version name"
-              echo "$code" >> "$RUNNER_TEMP/failed.txt"
-              continue
-            fi
-            echo "Downloading Grindr $name"
-            facts=""
-            if ! facts="$("$BUNDLER" fetch --version "$name" --out "$zip")"; then
-              echo "::error::Grindr $name ($code) could not be downloaded or checked"
-              rm -f "$zip"
-              echo "$code" >> "$RUNNER_TEMP/failed.txt"
-              continue
-            fi
-            got="$(jq -r '.versionCode' <<<"$facts" || true)"
-            if [[ "$got" != "$code" ]]; then
-              echo "::error::Grindr $name is version code $got, not $code"
-              rm -f "$zip"
-              echo "$code" >> "$RUNNER_TEMP/failed.txt"
-              continue
-            fi
-            echo "$code" >> "$RUNNER_TEMP/fetched.txt"
-          done
-          if [[ -s "$RUNNER_TEMP/fetched.txt" ]]; then
-            echo "any=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "any=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Park and publish the downloaded versions
-        if: steps.pick.outputs.any == 'true' && steps.download.outputs.any == 'true'
-        env:
-          GRINDR_SFTP_HOST: ${{ secrets.GRINDR_SFTP_HOST }}
-          GRINDR_SFTP_PORT: ${{ secrets.GRINDR_SFTP_PORT }}
-          GRINDR_SFTP_USER: ${{ secrets.GRINDR_SFTP_USER }}
-          GRINDR_SFTP_KEY: ${{ secrets.GRINDR_SFTP_KEY }}
-          GRINDR_SFTP_KNOWN_HOSTS: ${{ secrets.GRINDR_SFTP_KNOWN_HOSTS }}
-          GRINDR_SFTP_ROOT: ${{ secrets.GRINDR_SFTP_ROOT }}
-        run: |
-          set -euo pipefail
-          for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
-            n="GRINDR_SFTP_$v"
-            printf -v "SFTP_$v" '%s' "${!n}"
-            unset "$n"
-          done
-          with_sftp() (
-            for v in HOST PORT USER KEY KNOWN_HOSTS ROOT; do
-              s="SFTP_$v"
-              export "GRINDR_SFTP_$v=${!s}"
-            done
-            exec "$@"
-          )
-
-          errors="$RUNNER_TEMP/publish-errors.txt"
-          mapfile -t codes < "$RUNNER_TEMP/fetched.txt"
-          for code in "${codes[@]}"; do
-            zip="$RUNNER_TEMP/fetched/grindr-$code.zip"
-            rc=0
-            with_sftp "$BUNDLER" stage --zip "$zip" --version-code "$code" > /dev/null 2> "$errors" || rc=$?
-            rm -f "$zip"
-            if [[ $rc -eq 0 ]]; then
-              with_sftp "$BUNDLER" publish --version-code "$code" --table "$TABLES/$code.json" > /dev/null 2> "$errors" || rc=$?
-            fi
-            first_line=""
-            if [[ -s "$errors" ]]; then read -r first_line < "$errors" || true; fi
-            if [[ $rc -eq 0 ]]; then
-              echo "Grindr $code is published"
-            else
-              echo "::error::Grindr $code was not published: $first_line"
-              echo "$code" >> "$RUNNER_TEMP/failed.txt"
-            fi
-          done
-
-      - name: Check that everything was published
-        if: steps.pick.outputs.any == 'true'
-        run: |
-          set -euo pipefail
-          mapfile -t failed < "$RUNNER_TEMP/failed.txt"
-          if [[ ${#failed[@]} -gt 0 ]]; then
-            echo "::error::Not published: ${failed[*]}"
+            echo "::error::The server's version list could not be read (index.json: $index_status, index.sig.json: $sig_status). Nothing was published."
             exit 1
           fi
-          echo "Everything is published."
+
+      - name: Add the new versions
+        env:
+          ENTRIES: ${{ needs.prepare.outputs.entries }}
+          FIRST: ${{ steps.current.outputs.first }}
+        run: |
+          set -euo pipefail
+          new="$RUNNER_TEMP/new"
+          rm -rf "$new"
+          mkdir -p "$new"
+          if [[ "$FIRST" == true ]]; then
+            current=none
+          else
+            cp "$RUNNER_TEMP/current/index.json" "$new/index.json"
+            current="$new/index.json"
+          fi
+          count="$(jq 'length' <<<"$ENTRIES")"
+          if [[ ! "$count" =~ ^[0-9]+$ || "$count" -lt 1 ]]; then
+            echo "::error::No new versions were handed over. Nothing was published."
+            exit 1
+          fi
+          for ((i = 0; i < count; i++)); do
+            jq -c ".[$i]" <<<"$ENTRIES" > "$RUNNER_TEMP/entry.json"
+            "$BUNDLER" index-add --index "$current" --entry "$RUNNER_TEMP/entry.json" --out "$new/index.json" > /dev/null
+            current="$new/index.json"
+            echo "Listed $(jq -r '.file' "$RUNNER_TEMP/entry.json")"
+          done
+
+      # The only step with the signing key. It starts nothing but the bundler.
+      - name: Sign the version list
+        env:
+          INDEX_SIGNING_KEY: ${{ secrets.INDEX_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          "$BUNDLER" index-sign --index "$RUNNER_TEMP/new/index.json" --key-env INDEX_SIGNING_KEY \
+            --out "$RUNNER_TEMP/new/index.sig.json" > /dev/null
+
+      - name: Check the signature with the public key in the code
+        run: |
+          set -euo pipefail
+          "$BUNDLER" index-verify --index "$RUNNER_TEMP/new/index.json" --sig "$RUNNER_TEMP/new/index.sig.json" \
+            --pub "$PUBLIC_KEY" > /dev/null
+          echo "The new version list is signed."
+
+      # Two small text files (no Grindr files), kept for one day.
+      - name: Hand the version list to the upload job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: grindr-index-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/new/index.json
+            ${{ runner.temp }}/new/index.sig.json
+          retention-days: 1
+          if-no-files-found: error
+
+  upload:
+    needs: [prepare, sign]
+    if: needs.prepare.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build the tools
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon -q :tools:bundler:installDist
+
+      - name: Get the downloads
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/grindr-zips
+          key: ${{ needs.prepare.outputs.cache-key }}
+          fail-on-cache-miss: true
+
+      - name: Get the signed version list
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: grindr-index-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/index
+
+      - name: Check everything and put it in place
+        env:
+          ENTRIES: ${{ needs.prepare.outputs.entries }}
+        run: |
+          set -euo pipefail
+          zips="$RUNNER_TEMP/grindr-zips"
+          index="$RUNNER_TEMP/index"
+          # Signed by the key in the code, and every zip listed in it with the same size and SHA-256.
+          "$BUNDLER" index-verify --index "$index/index.json" --sig "$index/index.sig.json" --pub "$PUBLIC_KEY" \
+            --files "$zips" > /dev/null
+          # Exactly the zips this run made: no more, no fewer.
+          want="$(jq -r '.[].file' <<<"$ENTRIES" | sort)"
+          have="$(find "$zips" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)"
+          if [[ -z "$want" || "$want" != "$have" ]]; then
+            echo "::error::The downloads don't match what this run made. Nothing was published."
+            exit 1
+          fi
+          while read -r f; do
+            if [[ ! "$f" =~ ^grindr-[0-9]+-r[0-9]+\.zip$ ]]; then
+              echo "::error::Unexpected file name: $f. Nothing was published."
+              exit 1
+            fi
+          done <<<"$have"
+
+          out="$RUNNER_TEMP/out"
+          rm -rf "$out"
+          mkdir -p "$out/grindr"
+          while read -r f; do
+            cp -- "$zips/$f" "$out/grindr/$f"
+          done <<<"$have"
+          cp -- "$index/index.json" "$out/grindr/index.json"
+          cp -- "$index/index.sig.json" "$out/grindr/index.sig.json"
+          echo "To upload:"
+          (cd "$out" && find . -type f | sort)
+
+      # The only step with the deploy key. Everything goes in one upload, so it goes live all at once.
+      - name: Upload to the Grindr server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key)
+          unset DEPLOY_SSH_KEY
+          printf '%s\n' 'grindrplus.v6.rocks ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHmnVbAoxf7CHF7EcNG6i32cZNVNmQ3ZJ1iyX6rYzPJQ' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          cd "$RUNNER_TEMP"
+          tar -C out -czf - grindr | ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 deploy@grindrplus.v6.rocks
+          echo "Published."
+
+      - name: Remove the deploy key and the downloads
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -f ~/.ssh/deploy_key
+          rm -rf "$RUNNER_TEMP/grindr-zips" "$RUNNER_TEMP/out"
+
+  tidy:
+    # The kept downloads are only for this run's upload; once it is done they are deleted from the Actions cache.
+    needs: [prepare, upload]
+    if: needs.upload.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the kept downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ needs.prepare.outputs.cache-key }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! gh cache delete "$KEY" --repo "$REPO"; then
+            echo "::warning::The kept downloads could not be deleted; GitHub removes them after 7 days unused."
+          fi

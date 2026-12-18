@@ -189,5 +189,54 @@ class IndexSigningTest {
         assertFalse(sig.exists())
     }
 
+    @Test
+    fun filesAreCheckedAgainstTheSignedIndex() {
+        val key = newKey()
+        val pub = write("pub.pem", publicPem(key))
+        val zips = tmp.newFolder("zips")
+        val zip = File(zips, "grindr-149389-r1.zip").apply { writeBytes(ByteArray(1234) { it.toByte() }) }
+        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(zip.readBytes()).joinToString("") { "%02x".format(it) }
+        val index = File(tmp.root, "index.json").apply {
+            writeText(Index.add(null, IndexEntry("26.0.1", 149389, zip.name, 1234, sha, 1)))
+        }
+        val sig = signWith(key, index)
+
+        val ok = cli("index-verify", "--index", index.path, "--sig", sig.path, "--pub", pub.path, "--files", zips.path)
+        assertEquals(ok.err, EXIT_OK, ok.code)
+        assertEquals(1, JSONObject(ok.out).getInt("files"))
+
+        // A changed byte, same size.
+        zip.writeBytes(ByteArray(1234) { if (it == 0) 9 else it.toByte() })
+        val changed = cli("index-verify", "--index", index.path, "--sig", sig.path, "--pub", pub.path, "--files", zips.path)
+        assertEquals(EXIT_REFUSED, changed.code)
+        assertEquals("grindr-149389-r1.zip doesn't match the SHA-256 in the signed index", changed.err.trim())
+
+        // Another size.
+        zip.writeBytes(ByteArray(10))
+        val short = cli("index-verify", "--index", index.path, "--sig", sig.path, "--pub", pub.path, "--files", zips.path)
+        assertEquals(EXIT_REFUSED, short.code)
+        assertEquals("grindr-149389-r1.zip is 10 bytes, but the signed index says 1234", short.err.trim())
+
+        // A file the index doesn't list.
+        zip.delete()
+        File(zips, "grindr-1-r1.zip").writeBytes(ByteArray(3))
+        val extra = cli("index-verify", "--index", index.path, "--sig", sig.path, "--pub", pub.path, "--files", zips.path)
+        assertEquals(EXIT_REFUSED, extra.code)
+        assertEquals("grindr-1-r1.zip is not listed in the signed index", extra.err.trim())
+    }
+
+    @Test
+    fun keyIdIsTheFirst16HexOfTheRawKeysSha256() {
+        val key = newKey()
+        val raw = IndexSigning.rawPublicFromPem(publicPem(key))
+        assertEquals(32, raw.size)
+        val expected = java.security.MessageDigest.getInstance("SHA-256").digest(raw)
+            .joinToString("") { "%02x".format(it) }.substring(0, 16)
+        assertEquals(expected, IndexSigning.keyId(raw))
+        val sig = JSONObject(IndexSigning.sign("x".toByteArray(), privatePem(key), "K"))
+        assertEquals(expected, sig.getString("keyId"))
+        assertEquals(setOf("keyId", "schema", "signature"), sig.keySet())
+    }
+
     private fun hex(s: String): ByteArray = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
 }

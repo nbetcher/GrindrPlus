@@ -34,7 +34,12 @@ object Prepare {
             val bundle = try {
                 source.fetch(workDir)
             } catch (e: IllegalStateException) {
-                throw IllegalStateException("Grindr $versionName could not be downloaded: ${e.message}")
+                // Most often APKPure no longer offers this version; say so, naming the version.
+                val why = e.message.orEmpty().removePrefix("Grindr $versionName could not be downloaded").removePrefix(": ")
+                throw IllegalStateException(
+                    "Grindr $versionName could not be downloaded from APKPure (it may no longer have this version)" +
+                        if (why.isBlank()) "" else ": $why",
+                )
             }
             val facts = BundleCheck.verify(bundle, versionName, requiredAbi = abi, officialSha1 = officialSha1)
             if (facts.versionCode != tableFacts.versionCode) {

@@ -52,4 +52,27 @@ class MainTest {
         assertEquals(EXIT_ERROR, result.code)
         assertTrue(result.err, result.err.startsWith("Unknown option: --version"))
     }
+
+    @Test
+    fun everyFailureIsOneLine() {
+        val none = cli()
+        assertEquals(EXIT_ERROR, none.code)
+        assertEquals(1, none.err.trim().lines().size)
+
+        val unknown = cli("publish", "--version-code", "1")
+        assertEquals(EXIT_ERROR, unknown.code)
+        assertEquals(1, unknown.err.trim().lines().size)
+        assertTrue(unknown.err, unknown.err.startsWith("Unknown command: publish"))
+
+        val missing = cli("index-add", "--index", "none")
+        assertEquals(EXIT_ERROR, missing.code)
+        assertEquals(1, missing.err.trim().lines().size)
+    }
+
+    @Test
+    fun helpShowsUsage() {
+        val help = cli("help")
+        assertEquals(EXIT_OK, help.code)
+        assertTrue(help.out, help.out.contains("bundler index-verify"))
+    }
 }

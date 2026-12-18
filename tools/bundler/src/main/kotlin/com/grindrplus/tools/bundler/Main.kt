@@ -61,7 +61,7 @@ val COMMANDS: Map<String, Command> = mapOf(
     "prepare" to Command(setOf("version", "table", "out"), ::prepareCommand),
     "index-add" to Command(setOf("index", "entry", "out"), ::indexAddCommand),
     "index-sign" to Command(setOf("index", "key-env", "out"), ::indexSignCommand),
-    "index-verify" to Command(setOf("index", "sig", "pub"), ::indexVerifyCommand),
+    "index-verify" to Command(setOf("index", "sig", "pub", "files"), ::indexVerifyCommand),
 )
 
 /** Reads an environment variable. Only `index-sign` uses it (for the private key); tests swap it. */
@@ -75,16 +75,22 @@ private const val USAGE = """Usage:
   bundler prepare --version <name> --table <table.json> --out <dir>
   bundler index-add --index <index.json|none> --entry <entry.json> --out <index.json>
   bundler index-sign --index <index.json> --key-env <VARIABLE> --out <index.sig.json>
-  bundler index-verify --index <index.json> --sig <index.sig.json> --pub <public.pem>"""
+  bundler index-verify --index <index.json> --sig <index.sig.json> --pub <public.pem> [--files <dir>]"""
 
 fun main(args: Array<String>) {
     exitProcess(runCli(args.toList(), System.out, System.err))
 }
 
 fun runCli(args: List<String>, out: PrintStream, err: PrintStream): Int {
-    val command = args.firstOrNull()?.let { COMMANDS[it] }
+    val name = args.firstOrNull()
+    if (name == "help" || name == "--help") {
+        out.println(USAGE)
+        return EXIT_OK
+    }
+    val command = name?.let { COMMANDS[it] }
     if (command == null) {
-        err.println(USAGE)
+        val known = COMMANDS.keys.joinToString(", ")
+        err.println(if (name == null) "No command given; use one of: $known" else "Unknown command: $name; use one of: $known")
         return EXIT_ERROR
     }
     return try {
@@ -92,17 +98,17 @@ fun runCli(args: List<String>, out: PrintStream, err: PrintStream): Int {
         out.flush()
         EXIT_OK
     } catch (e: BundleRejected) {
-        err.println(e.message)
+        err.println(oneLine(e.message ?: "Refused"))
         EXIT_REFUSED
     } catch (e: UsageError) {
-        err.println(e.message)
-        err.println(USAGE)
+        // One line, like every other failure; `bundler help` shows the full usage.
+        err.println("${e.message} (see: bundler help)")
         EXIT_ERROR
     } catch (e: IllegalStateException) {
-        err.println(e.message ?: "Something went wrong")
+        err.println(oneLine(e.message ?: "Something went wrong"))
         EXIT_ERROR
     } catch (e: Exception) {
-        err.println("Something went wrong: ${e.message ?: e.javaClass.simpleName}")
+        err.println(oneLine("Something went wrong: ${e.message ?: e.javaClass.simpleName}"))
         EXIT_ERROR
     }
 }
@@ -155,7 +161,11 @@ fun indexSignCommand(options: Options, out: PrintStream) {
     out.print(CanonicalJson.write(mapOf("keyId" to JSONObject(sig).getString("keyId"))))
 }
 
-/** Exit 2 when the signature doesn't match (or the signed index isn't a readable index). */
+/**
+ * Exit 2 when the signature doesn't match (or the signed index isn't a readable index).
+ * With `--files <dir>`, every file in that folder must also be a download listed in the signed index with the
+ * same size and SHA-256 (anything else in the folder is refused): the upload job's last check before uploading.
+ */
 fun indexVerifyCommand(options: Options, out: PrintStream) {
     val pem = inputFile(options, "pub").readText(Charsets.UTF_8)
     val rawPublic = IndexSigning.rawPublicFromPem(pem)
@@ -166,8 +176,17 @@ fun indexVerifyCommand(options: Options, out: PrintStream) {
     } catch (e: IllegalStateException) {
         throw BundleRejected(e.message ?: "The index can't be read")
     }
-    out.print(CanonicalJson.write(mapOf("keyId" to IndexSigning.keyId(rawPublic), "versions" to versions.size)))
+    val result = mutableMapOf<String, Any>("keyId" to IndexSigning.keyId(rawPublic), "versions" to versions.size)
+    options.get("files")?.let { dir ->
+        val folder = File(dir)
+        if (!folder.isDirectory) throw UsageError("No such folder: ${folder.path}")
+        result["files"] = Index.checkFiles(versions, folder)
+    }
+    out.print(CanonicalJson.write(result))
 }
+
+/** Messages are one line: a multi-line message (from a tool's output, say) is cut at its first line break. */
+private fun oneLine(message: String): String = message.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: message.trim()
 
 private val VERSION_NAME = Regex("""\d+(\.\d+)+""")
 private val ENV_NAME = Regex("[A-Z_][A-Z0-9_]*")

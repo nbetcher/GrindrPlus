@@ -190,6 +190,16 @@ class PrepareTest {
             override fun fetch(workDir: File): BundleFile = throw IllegalStateException("apkeep stopped with exit code 1")
         }
         val e = assertThrows(IllegalStateException::class.java) { prepare(failing, table()) }
-        assertEquals("Grindr 26.0.1 could not be downloaded: apkeep stopped with exit code 1", e.message)
+        assertEquals(
+            "Grindr 26.0.1 could not be downloaded from APKPure (it may no longer have this version): apkeep stopped with exit code 1",
+            e.message,
+        )
+
+        // APKPure gave nothing at all: the version is named once, not twice.
+        val nothing = object : BundleSource {
+            override fun fetch(workDir: File): BundleFile = throw IllegalStateException("Grindr 26.0.1 could not be downloaded")
+        }
+        val e2 = assertThrows(IllegalStateException::class.java) { prepare(nothing, table()) }
+        assertEquals("Grindr 26.0.1 could not be downloaded from APKPure (it may no longer have this version)", e2.message)
     }
 }
