@@ -1,0 +1,115 @@
+# GrindrPlus architecture (as of 2026-12-18)
+
+This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local, not pushed). One APK is both the
+**manager app** and the **mod** (an Xposed/LSPatch module injected into Grindr). Detailed designs and plans live in
+`docs/superpowers/specs/` and `docs/superpowers/plans/`; this page is the map.
+
+## 1. Big picture
+
+```
+ GitHub (public repo)                    Nick's download server               Phone
+ ┌───────────────────────────┐           grindrplus.v6.rocks/grindr/          ┌──────────────────────────────┐
+ │ daily scan workflow       │  PR with  (public, static, read-only)          │ Manager app                  │
+ │  apkeep → bundler checks  │  table +  ┌──────────────────────────┐         │  reads signed index.json     │
+ │  → scanner → PR (draft if │  report   │ index.json (signed list) │ ◄─HTTPS─│  downloads grindr-<code>-r<n>│
+ │    startup names missing) │ ────────► │ index.sig.json           │         │  checks hash, size, Grindr's │
+ │ Nick merges = approval    │           │ grindr-<code>-r<n>.zip   │         │  signature on every APK      │
+ │ publish workflow:         │  one tar  └──────────────────────────┘         │  bakes table into base.apk,  │
+ │  prepare → sign → upload  │ ────────► (atomic upload over SSH)             │  patches with LSPatch,       │
+ └───────────────────────────┘                                                │  installs (or clones)        │
+                                                                              │ Mod inside Grindr            │
+                                                                              │  loads the name table at     │
+                                                                              │  launch, hooks by key        │
+                                                                              └──────────────────────────────┘
+```
+
+## 2. The mod: one build, many Grindr versions
+- **Name tables.** Every Grindr-specific name (class, method, field, argument position, readable class, text)
+  is a **key** (constants in `core/grindr/K.kt`). A per-version table maps keys to names:
+  built-in tables in `app/src/main/resources/grindrplus/tables/<versionCode>.json` — 149389 (Grindr 26.0.1) and
+  201109 (Grindr 26.28.0) — plus a table baked into the patched Grindr at install (`assets/grindrplus/name-table.json`).
+  At launch (`NameTableLoader`) the higher revision of baked vs built-in wins; no table → the mod stays off with a
+  plain message.
+- **Gating.** Each table lists, per feature ("owner"), the keys it needs (`features`). `HookGate` switches off only
+  the features whose keys are missing; `core` keys missing → whole mod off. Keys marked `optional` never switch a
+  feature off (their code guards with `GrindrNames.has`). **Either groups** let a feature be satisfied by the 26.0.1
+  name *or* its 26.28.0 replacement (e.g. a removed getter vs the field Grindr now reads directly).
+- **Schema 2.** Tables that need this round's new code (either-groups picking a non-first member, or text entries)
+  are stamped `schema: 2`; older builds refuse them, so an old build can never run a 26.28.0 table.
+- **Version-specific code paths.** Code picks the old or new path by which names the table resolves, so 26.0.1 runs
+  exactly as before. Examples: the bundled-SQLite database path (26.28.0 swapped Grindr's database engine; the mod
+  talks to Grindr's own natives, only on the pinned files, one connection at a time — never a second SQLite copy),
+  the roles header (see §6), startup guards (`Guard.step`) so a missing name before startup can't stop the mod.
+- **Status.** On 26.28.0, 19 features + core run. Still off there (planned next round): Chat terminal, Expiring
+  media, Disable boosting, Disable shuffle, Notification alerts, the old-version upgrade dialog, video calls,
+  Online indicator, the Assignments interceptor (Grindr stripped its OkHttp methods).
+
+## 3. The scanner (`tools/scanner`) — making tables
+- Reads a Grindr bundle's DEX directly (dexlib2) and resolves each catalog key (`tools/scanner/catalog/keys.json`)
+  with **recipes** (`tools/scanner/recipes/<area>.json`): conditions on strings, Retrofit annotation values,
+  `toString` labels, types, constructor stores, getters, positions, parameter names (reference at the top of
+  `recipe/Conditions.kt`). A recipe resolves only on exactly one match; unsure means unresolved.
+- **Pins** (`tools/scanner/data/<code>/pins.json`) are names set by hand, always cross-checked; `pin-only` keys
+  are always hand-set. **Fingerprints** allow a strict similarity fallback, but shipped tables never use it.
+- Output per version: `table.json`, `fingerprints.json` (texts hashed, no Grindr strings), `report.md`.
+- Proof: `BaselineRecipesTest` requires every recipe to give exactly the 26.0.1 name on the reference bundle.
+
+## 4. The bundle tool (`tools/bundler`) and publishing
+- Commands: `fetch` (apkeep/APKPure), `phone` (adb), `file`, `latest`, `prepare`, `index-add`, `index-sign`,
+  `index-verify`, `help`. Exit codes 0 done / 1 couldn't / 2 refused; one plain line on failure.
+- **Checks:** every APK must be signed by Grindr's official certificate (SHA-1 `823f5a17…`), right package,
+  right version, processor part present.
+- **Bundle zip** `grindr-<versionCode>-r<tableRevision>.zip`: Grindr's APK files **copied byte for byte — never
+  opened, changed or re-signed** — plus `name-table.json` and `bundle-note.json` (file checksums). A corrected
+  table = new revision = new file name (the server caches non-JSON files for days).
+- **Server layout** (`/grindr/`): `index.json` (schema 2: versions with name, code, tableRevision, file, size,
+  SHA-256), `index.sig.json` (Ed25519 signature over the exact index bytes, with keyId), the zips.
+- **Workflows:** `grindr-scan.yml` (daily: new version → fetch, check, scan → PR; draft with a plain title if
+  startup names are missing; uploads nothing). `grindr-publish.yml` (on merge of a table change, or by hand):
+  1. *prepare* — no secrets; runs apkeep + `bundler prepare`; refuses tables missing startup names; zips kept in
+     the Actions cache (never artifacts);
+  2. *sign* — environment `index-signing`, secret `INDEX_SIGNING_KEY` only; verifies the current server index,
+     adds entries, signs;
+  3. *upload* — environment `production`, secret `DEPLOY_SSH_KEY` only; re-verifies signature + sizes + hashes;
+     one atomic `tar … grindr | ssh deploy@grindrplus.v6.rocks` with the pinned host key.
+  No job holds both keys; the apkeep job holds neither. Actions pinned to commit SHAs.
+- Server facts and one-time setup: `docs/server-setup.md`.
+
+## 5. The manager app
+- **Install / Clone / Custom:** download from the server (address prefilled `https://grindrplus.v6.rocks/grindr/`,
+  public, no password), verify the **signed index** with the public key built into the app
+  (`tools/release/index-signing.pub.pem` → `BuildConfig.INDEX_SIGNING_KEY`; placeholder = refuses everything),
+  check size + SHA-256, check Grindr's signature on every APK, pick only the splits the phone needs, **bake the
+  table** into `base.apk`, embed the manager's own APK as the mod (LSPatch), sign, install. Grindr's main APK is
+  changed and re-signed only here, on the phone, for non-root installs; LSPosed (root) leaves Grindr untouched.
+- Server settings live only in manager-private storage, never in the settings file Grindr can read.
+- Release signing of the manager itself: Nick's keystore on his PC (password window in Gradle).
+
+## 6. Connection layer and behaviour features
+- Manager link (AIDL bridge), outbox, paced server-call line (`ServerCallLine`), caller lock, analytics removed,
+  block alerts.
+- **HumanDelay** (`core/connections/HumanDelay.kt`): every wait has a steady per-install, per-place pace with
+  ±15% variation per call, so no single timing pattern marks GrindrPlus users. Today seeded from the Android ID
+  Grindr sees. *Open (fork session):* switch to one random seed generated by the manager, baked into every patched
+  app and reused on re-patch, so Grindr can't predict it from the public formula.
+- **Enable unlimited on 26.28.0:** Grindr removed the roles getter; the mod rewrites the `L-Grindr-Roles` value
+  inside each request Grindr's auth-header interceptor builds (found by shape, replace-only, never adds), and the
+  mod's own client reads Enable unlimited's real on/off setting (one switch).
+- **Sort grid by distance:** the server mixes a "my type" block into the grid. The mod reorders pages by distance.
+  *In progress:* read-ahead rework — keep pages full, fetch up to 3 pages ahead with Grindr's own request, spaced by
+  `HumanDelay.pause("grid.readAhead", …)`, serve already-fetched pages without asking twice, never lose or repeat
+  a profile.
+
+## 7. Rules that hold everywhere
+26.0.1 behaviour never changes; unsure means unresolved; no similarity names in shipped tables; Grindr names only
+via the name table; no Grindr code or text in the repo beyond class/member names; tests written during work and
+run once at the end; nothing pushed without Nick's OK; no AI attribution in commits; plain wording for anything
+Nick sees; never ask Nick to verify Grindr internals (independent reviewers do that).
+
+## 8. Open work (2026-12-18)
+- Grid read-ahead rework (builder running).
+- Redesigned 26.28.0 features: research + plan workflow running
+  (`docs/superpowers/specs|plans/2026-12-18-grindr-26-28-redesigned-features*` when done).
+- Fork session: one random delay seed baked by the manager; R8 obfuscation for release builds (undecided).
+- Nick's one-time setup before the first publish (`docs/server-setup.md`), then push with his OK.
+- Phone checks: startup and database on 26.28.0, Enable unlimited, Store tab, grid order.
