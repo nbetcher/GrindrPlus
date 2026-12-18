@@ -14,14 +14,32 @@ class ApkeepSource(val versionName: String, val exec: Exec = Exec()) : BundleSou
         // apkeep downloads from APKPure only with this acknowledgement (APKPure has been caught altering apps).
         // That is the risk BundleCheck exists for: every downloaded APK must be signed only with Grindr's own
         // certificate, or nothing is made from it.
-        exec.run("apkeep", "-a", "${Grindr.PACKAGE}@$versionName", "-d", SOURCE, "-o", ACKNOWLEDGE, downloadDir.path)
+        val said = exec.run("apkeep", "-a", "${Grindr.PACKAGE}@$versionName", "-d", SOURCE, "-o", ACKNOWLEDGE, downloadDir.path)
         val downloaded = downloadDir.listFiles().orEmpty().filter { it.isFile && it.name !in before }
         val file = when (downloaded.size) {
             1 -> downloaded.single()
-            0 -> throw IllegalStateException("Grindr $versionName could not be downloaded")
+            0 -> throw IllegalStateException("Grindr $versionName could not be downloaded: " + whyNothing(said))
             else -> throw IllegalStateException("The download gave more than one file")
         }
         return openBundle(file, File(workDir, "unpacked"))
+    }
+
+    /**
+     * One line saying why apkeep saved nothing: which versions APKPure lists when this one isn't among them,
+     * otherwise the last thing apkeep printed.
+     */
+    private fun whyNothing(said: String): String {
+        val listed = try {
+            parseVersions(exec.run("apkeep", "-l", "-a", Grindr.PACKAGE, "-d", SOURCE))
+        } catch (e: Exception) {
+            emptyList()
+        }
+        if (listed.isNotEmpty() && versionName !in listed) {
+            val newest = listed.distinct().sortedWith { a, b -> compareVersions(b, a) }.take(5)
+            return "APKPure doesn't list it (its newest: ${newest.joinToString(", ")})"
+        }
+        val last = said.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList().takeLast(2)
+        return if (last.isEmpty()) "apkeep saved no file and printed nothing" else "apkeep said: ${last.joinToString(" / ")}"
     }
 
     companion object {

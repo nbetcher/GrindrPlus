@@ -38,4 +38,28 @@ class ApkeepSourceTest {
             exec.calls.single().dropLast(1),
         )
     }
+
+    @Test
+    fun missingVersionNamesWhatApkPureHas() {
+        val exec = FakeExec { cmd -> if ("-l" in cmd) "26.29.0\n26.28.1\n26.0.1" else "" }
+        val e = org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            ApkeepSource("26.28.0", exec).fetch(tmp.newFolder("work"))
+        }
+        assertEquals(
+            "Grindr 26.28.0 could not be downloaded: APKPure doesn't list it (its newest: 26.29.0, 26.28.1, 26.0.1)",
+            e.message,
+        )
+    }
+
+    @Test
+    fun listedButNotSavedGivesApkeepsLastWords() {
+        val exec = FakeExec { cmd -> if ("-l" in cmd) "26.28.0" else "Downloading com.grindrapp.android...\nFailed: no XAPK for arm64-v8a\n" }
+        val e = org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            ApkeepSource("26.28.0", exec).fetch(tmp.newFolder("work"))
+        }
+        assertEquals(
+            "Grindr 26.28.0 could not be downloaded: apkeep said: Downloading com.grindrapp.android... / Failed: no XAPK for arm64-v8a",
+            e.message,
+        )
+    }
 }
