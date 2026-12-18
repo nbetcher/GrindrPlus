@@ -50,7 +50,15 @@ the server is **public** (no password); **CI signs** the download index.
 - Reads `index.json` + `index.sig.json`; verifies the Ed25519 signature with the built-in public key before showing
   any version (plain refusal message otherwise); then downloads `<file>` and checks size + SHA-256 against the
   signed entry, then every existing check (Grindr signature on every APK, table/note/base version codes, table
-  schema). A taken-over server can then neither add, change nor roll back an entry.
+  schema). A taken-over server can then neither add nor change an entry (every forgery fails the signature or a
+  content check).
+- **Known gap, not yet fixed (2026-12-18, Nick deferred):** the signed index carries no monotonic generation and
+  the manager keeps no "highest seen" state, so a taken-over server or a stolen deploy key can **replay an older,
+  still-validly-signed index** to downgrade or freeze the phone on an older genuine Grindr / lower table revision.
+  This is a downgrade/freeze, not malware injection (the replayed bundle is still genuine Grindr-signed). To close
+  it: sign a monotonic generation into the index, have the manager refuse an older one, and have CI carry the
+  generation forward independently of the server-served base. Until then, do not rely on the server for rollback
+  protection.
 
 ## Not changing
 Grindr-signature checks, the table baking, the schema-2 rule, the scan PR flow, 26.0.1 behaviour of the mod.
