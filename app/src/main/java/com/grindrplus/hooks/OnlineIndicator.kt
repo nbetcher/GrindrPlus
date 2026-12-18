@@ -91,6 +91,8 @@ class OnlineIndicator : Hook(
         findClass(GrindrNames.name(K.PRESENCE_ONLINE_UNTIL_CHECK))
             .hook(GrindrNames.name(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE), HookStage.BEFORE) { param ->
                 try {
+                    // Only the yes/no check itself is answered (another method may share its short name).
+                    if (!param.returns(Boolean::class.javaPrimitiveType!!)) return@hook
                     // No time, or a number that isn't a clock time: leave Grindr's answer.
                     val onlineUntil = param.args().getOrNull(untilArg) as? Long ?: return@hook
                     if (!OnlineWindow.isBelievable(onlineUntil)) return@hook

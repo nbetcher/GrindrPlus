@@ -21,6 +21,14 @@ class HookAdapter<Clazz>(
         return methodHookParam.method
     }
 
+    /**
+     * True when the hooked method returns exactly [type]. A hook set by name attaches to every method with that
+     * name, so a hook that answers for the method checks this first: an answer of the wrong type would crash
+     * the caller.
+     */
+    fun returns(type: Class<*>): Boolean =
+        (methodHookParam.method as? java.lang.reflect.Method)?.returnType == type
+
     fun <T : Any> arg(index: Int): T {
         return methodHookParam.args[index] as T
     }

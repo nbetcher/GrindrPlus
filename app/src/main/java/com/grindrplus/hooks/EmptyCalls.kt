@@ -35,6 +35,8 @@ class EmptyCalls : Hook(
         var failed = false
         findClass(check).hook(GrindrNames.name(K.CHAT_VIDEO_CALL_CHAT_CHECK_HAS_CHATTED), HookStage.BEFORE) { param ->
             try {
+                // Only the check itself is answered (another method may share its short name).
+                if (!param.returns(Any::class.java)) return@hook
                 // The same check also decides when Grindr shows its own in-chat call prompt; only the call
                 // button's answer is changed, so that prompt stays as Grindr has it.
                 if (CallerCheck.nearestGrindrCaller(skip = check) == launcher) param.setResult(java.lang.Boolean.TRUE)

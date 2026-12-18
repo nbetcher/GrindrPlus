@@ -62,6 +62,8 @@ class ChatTerminal : Hook(
         findClass(GrindrNames.name(K.CHAT_OUTGOING_MESSAGE_SENDER))
             .hook(GrindrNames.name(K.CHAT_OUTGOING_MESSAGE_SENDER_SEND), HookStage.BEFORE) { param ->
                 try {
+                    // Only the send step itself is answered (another method may share its short name).
+                    if (!param.returns(Any::class.java)) return@hook
                     // Null when Grindr resumes its own paused call: not a new message.
                     val message = param.args().getOrNull(messageIndex) ?: return@hook
                     val content = getObjectField(message, GrindrNames.name(K.CHAT_OUTGOING_MESSAGE_CONTENT)) ?: return@hook

@@ -50,8 +50,9 @@ class BakeDelaySeedStep(
         fun randomSeed(): Long = SecureRandom().nextLong()
 
         /**
-         * Picks the seed to bake: the installed app's baked seed if there is one, else the stored
-         * seed, else a fresh random one (which is stored for next time).
+         * Picks the seed to bake: the installed app's baked seed if there is one (stored too when
+         * the manager has none yet), else the stored seed, else a fresh random one (which is stored
+         * for next time).
          */
         fun resolveSeed(
             installedSeed: Long?,
@@ -59,7 +60,12 @@ class BakeDelaySeedStep(
             storeSeed: (Long) -> Unit,
             newRandomSeed: () -> Long,
         ): Long {
-            installedSeed?.let { return it }
+            installedSeed?.let {
+                // A manager with no seed of its own (its data was lost) takes over the installed one, so the
+                // clones it makes next share it. A seed it already has is never changed.
+                if (storedSeed() == null) storeSeed(it)
+                return it
+            }
             storedSeed()?.let { return it }
             return newRandomSeed().also { storeSeed(it) }
         }

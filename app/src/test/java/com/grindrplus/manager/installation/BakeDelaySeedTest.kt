@@ -63,6 +63,20 @@ class BakeDelaySeedTest {
     }
 
     @Test
+    fun resolveSeed_installedSeedIsStoredWhenManagerHasNone() {
+        var stored: Long? = null
+        val seed = BakeDelaySeedStep.resolveSeed(
+            installedSeed = 0x7L,
+            storedSeed = { stored },
+            storeSeed = { stored = it },
+            newRandomSeed = { 0x5L },
+        )
+        assertEquals(0x7L, seed)
+        // The manager lost its own seed: it takes over the installed one, so later clones share it.
+        assertEquals(0x7L, stored)
+    }
+
+    @Test
     fun resolveSeed_usesStoredWhenNotInstalled() {
         var stored: Long? = 0x42L
         val seed = BakeDelaySeedStep.resolveSeed(

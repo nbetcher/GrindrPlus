@@ -76,15 +76,23 @@ class DisableBoosting : Hook(
             setObjectField(param.thisObject(), GrindrNames.name(K.BOOST_FAB_UI_MODEL_IS_VISIBLE), false) // isVisible
         }
 
+        var rightNowFailed = false
         findClass(rightNowMicrosFabUiModel).hookConstructor(HookStage.AFTER) { param ->
-            if (GrindrNames.has(K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_BOOST_FAB_VISIBLE))
-                setObjectField(param.thisObject(), GrindrNames.name(K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_BOOST_FAB_VISIBLE), false) // isBoostFabVisible
-            // older Grindr: isClickEnabled; newer Grindr split it and only the boost half is turned off
-            GrindrNames.firstResolved(
-                K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_CLICK_ENABLED,
-                K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_BOOST_FAB_CLICK_ENABLED
-            )?.let { setObjectField(param.thisObject(), GrindrNames.name(it), false) } // isClickEnabled / isBoostFabClickEnabled
-            setObjectField(param.thisObject(), GrindrNames.name(K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_FAB_VISIBLE), false) // isFabVisible
+            try {
+                if (GrindrNames.has(K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_BOOST_FAB_VISIBLE))
+                    setObjectField(param.thisObject(), GrindrNames.name(K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_BOOST_FAB_VISIBLE), false) // isBoostFabVisible
+                // older Grindr: isClickEnabled; newer Grindr split it and only the boost half is turned off
+                GrindrNames.firstResolved(
+                    K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_CLICK_ENABLED,
+                    K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_BOOST_FAB_CLICK_ENABLED
+                )?.let { setObjectField(param.thisObject(), GrindrNames.name(it), false) } // isClickEnabled / isBoostFabClickEnabled
+                setObjectField(param.thisObject(), GrindrNames.name(K.BOOST_RIGHT_NOW_MICROS_FAB_UI_MODEL_IS_FAB_VISIBLE), false) // isFabVisible
+            } catch (e: Throwable) {
+                if (!rightNowFailed) {
+                    rightNowFailed = true
+                    logw("Right Now button: could not hide it: ${e.message}")
+                }
+            }
         }
 
         // Newer Grindr turned the Store tab into "Store & Profile" (it holds your own profile now),

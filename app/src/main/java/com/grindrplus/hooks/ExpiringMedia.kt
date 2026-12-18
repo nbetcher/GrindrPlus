@@ -262,6 +262,8 @@ class ExpiringMedia : Hook(
         findClass(GrindrNames.name(K.CHAT_EXPIRING_MESSAGE_REFRESHER))
             .hook(GrindrNames.name(K.CHAT_EXPIRING_MESSAGE_REFRESHER_REFRESH), HookStage.BEFORE) { param ->
                 try {
+                    // Only the refresh step itself is answered (another method may share its short name).
+                    if (!param.returns(Any::class.java)) return@hook
                     if ((param.method() as? Method)?.parameterTypes?.getOrNull(idIndex) != String::class.java) return@hook
                     // Null when Grindr resumes its own paused call: not a new open.
                     val messageId = param.args().getOrNull(idIndex) as? String ?: return@hook
