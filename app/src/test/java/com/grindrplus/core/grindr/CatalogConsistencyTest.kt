@@ -16,6 +16,7 @@ import java.lang.reflect.Modifier
 class CatalogConsistencyTest {
     private val catalogFile = File("../tools/scanner/catalog/keys.json")
     private val pinsFile = File("../tools/scanner/data/149389/pins.json")
+    private val pins201109File = File("../tools/scanner/data/201109/pins.json")
     private val tablesDir = File("src/main/resources/" + NameTableLoader.BUILT_IN_DIR)
     private val tableResource = NameTableLoader.BUILT_IN_DIR + "149389.json"
 
@@ -32,6 +33,46 @@ class CatalogConsistencyTest {
             assertTrue("Key listed twice in the catalog: $key", result.put(key, entry) == null)
         }
         return result
+    }
+
+    /** The catalog's "either" groups, each a list of keys in preference order (none when the list is absent). */
+    private fun eitherGroups(): List<Pair<List<String>, List<String>>> {
+        val root = JSONObject(catalogFile.readText(Charsets.UTF_8))
+        val groups = root.optJSONArray("either") ?: return emptyList()
+        return (0 until groups.length()).map { i ->
+            val g = groups.getJSONObject(i)
+            strings(g.getJSONArray("keys")) to strings(g.getJSONArray("owners"))
+        }
+    }
+
+    /** Keys pinned for 26.0.1, with their values. */
+    private fun baselinePins(): Map<String, String> = readPins(pinsFile)
+
+    private fun readPins(file: File): Map<String, String> {
+        assertTrue("Pins not found at ${file.absolutePath}", file.isFile)
+        val root = JSONObject(file.readText(Charsets.UTF_8))
+        assertEquals(1, root.getInt("schema"))
+        val pins = root.getJSONArray("pins")
+        val out = LinkedHashMap<String, String>()
+        for (i in 0 until pins.length()) {
+            val pin = pins.getJSONObject(i)
+            val key = pin.getString("key")
+            assertTrue("Key pinned twice in ${file.name}: $key", out.put(key, pin.getString("value")) == null)
+        }
+        return out
+    }
+
+    /**
+     * Names that don't exist on 26.0.1: optional catalog keys with no 26.0.1 pin. The 26.0.1 table lists them as
+     * unresolved; everything else in it is resolved and pinned.
+     */
+    private fun notIn2601(catalog: Map<String, JSONObject>, pinned: Set<String>): Set<String> =
+        catalog.filter { (key, entry) -> entry.optBoolean("optional", false) && key !in pinned }.keys
+
+    /** The mod's rule: marked `resolved` and carrying a name. */
+    private fun resolved(entries: JSONObject, key: String): Boolean {
+        val e = entries.optJSONObject(key) ?: return false
+        return e.optString("status") == NameTable.STATUS_RESOLVED && e.optString("value").isNotEmpty()
     }
 
     private fun tableJson(): JSONObject {
@@ -67,13 +108,14 @@ class CatalogConsistencyTest {
     @Test
     fun everyTableCoversEveryCatalogKey() {
         val catalog = catalog()
+        val either = eitherGroups()
 
         // features = each owner's keys, copied from the catalog; optional keys never gate a feature
-        val expected = HashMap<String, MutableSet<String>>()
+        val base = HashMap<String, MutableSet<String>>()
         for ((key, entry) in catalog) {
             if (entry.optBoolean("optional", false)) continue
             for (owner in strings(entry.getJSONArray("owners"))) {
-                expected.getOrPut(owner) { HashSet() }.add(key)
+                base.getOrPut(owner) { HashSet() }.add(key)
             }
         }
 
@@ -86,6 +128,18 @@ class CatalogConsistencyTest {
                 assertEquals("Kind of $key in $name", entry.getString("kind"), entries.getJSONObject(key).getString("kind"))
             }
 
+            // The either rule, from this table's own entries: each group's owners list only the first member that is
+            // resolved; when none is, all members (the scanner's Features.of does the same).
+            val expected = base.mapValuesTo(HashMap()) { HashSet(it.value) }
+            for ((keys, owners) in either) {
+                val found = keys.firstOrNull { resolved(entries, it) }
+                for (owner in owners) {
+                    val listed = expected.getOrPut(owner) { HashSet() }
+                    listed.removeAll(keys.toSet())
+                    if (found != null) listed.add(found) else listed.addAll(keys)
+                }
+            }
+
             val features = table.getJSONObject("features")
             val actual = features.keys().asSequence().associateWith { strings(features.getJSONArray(it)).toSet() }
             assertEquals("Features of $name", expected, actual)
@@ -93,7 +147,21 @@ class CatalogConsistencyTest {
             // The mod looks a table up by its version code, so the file name must match it.
             val code = table.getJSONObject("grindr").getLong("versionCode")
             assertEquals("File name of the table for $code", "$code.json", name)
-            assertEquals("Schema of $name", 1, table.getInt("schema"))
+
+            // Format 2 exactly when the table needs this round's new code (so older builds refuse it).
+            val parsed = NameTable.parse(table.toString())
+            val needed = NameTable.neededSchema(parsed.entries, either.map { it.first })
+            assertEquals("Schema of $name", needed, table.getInt("schema"))
+        }
+    }
+
+    @Test
+    fun everyBuiltInTableIsCoreReady() {
+        for ((name, table) in builtInTables()) {
+            val parsed = NameTable.parse(table.toString())
+            assertTrue("$name lists no core names", parsed.features[HookGate.CORE].orEmpty().isNotEmpty())
+            assertEquals("Core names missing from $name", emptyList<String>(), parsed.missingFor(HookGate.CORE))
+            assertTrue(HookGate.coreReady(parsed))
         }
     }
 
@@ -109,12 +177,19 @@ class CatalogConsistencyTest {
 
     @Test
     fun everyBaselineEntryResolved() {
+        val absent = notIn2601(catalog(), baselinePins().keys)
         val entries = tableJson().getJSONObject("entries")
         for (key in entries.keys()) {
             val entry = entries.getJSONObject(key)
-            assertEquals("Status of $key", "resolved", entry.getString("status"))
             assertEquals("Source of $key", "manual", entry.getString("via"))
             val value = entry.getString("value")
+            if (key in absent) {
+                // a name that doesn't exist on 26.0.1
+                assertEquals("Status of $key (not in 26.0.1)", "unresolved", entry.getString("status"))
+                assertEquals("Value of $key (not in 26.0.1)", "", value)
+                continue
+            }
+            assertEquals("Status of $key", "resolved", entry.getString("status"))
             assertTrue("Empty value for $key", value.isNotEmpty())
             if (entry.getString("kind") == "arg") {
                 assertNotNull("Parameter position of $key is not a number: $value", value.toIntOrNull())
@@ -124,20 +199,22 @@ class CatalogConsistencyTest {
 
     @Test
     fun pinsMatchTable() {
-        assertTrue("Pins not found at ${pinsFile.absolutePath}", pinsFile.isFile)
-        val root = JSONObject(pinsFile.readText(Charsets.UTF_8))
-        assertEquals(1, root.getInt("schema"))
-        val pins = root.getJSONArray("pins")
+        // 26.0.1: every entry is either pinned (and equal to its pin) or a name that doesn't exist on 26.0.1.
+        val pins = baselinePins()
+        val absent = notIn2601(catalog(), pins.keys)
         val entries = tableJson().getJSONObject("entries")
-
-        val pinned = HashSet<String>()
-        for (i in 0 until pins.length()) {
-            val pin = pins.getJSONObject(i)
-            val key = pin.getString("key")
-            assertTrue("Key pinned twice: $key", pinned.add(key))
+        for ((key, value) in pins) {
             assertTrue("Pinned key not in the table: $key", entries.has(key))
-            assertEquals("Value of $key", entries.getJSONObject(key).getString("value"), pin.getString("value"))
+            assertEquals("Value of $key", entries.getJSONObject(key).getString("value"), value)
         }
-        assertEquals(entries.keys().asSequence().toSet(), pinned)
+        assertEquals(entries.keys().asSequence().toSet(), pins.keys + absent)
+
+        // 26.28.0, when its table is built in: every pin's value is the table's value. Not every entry is pinned.
+        val table201109 = builtInTables()["201109.json"] ?: return
+        val entries201109 = table201109.getJSONObject("entries")
+        for ((key, value) in readPins(pins201109File)) {
+            assertTrue("Pinned key not in 201109.json: $key", entries201109.has(key))
+            assertEquals("Value of $key in 201109.json", value, entries201109.getJSONObject(key).getString("value"))
+        }
     }
 }

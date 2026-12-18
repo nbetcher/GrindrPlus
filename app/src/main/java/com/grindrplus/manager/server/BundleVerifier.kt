@@ -1,5 +1,6 @@
 package com.grindrplus.manager.server
 
+import com.grindrplus.core.grindr.NameTable
 import com.grindrplus.tools.common.ApkFacts
 import com.grindrplus.tools.common.BundleRejected
 import com.grindrplus.tools.common.Grindr
@@ -33,6 +34,7 @@ object BundleVerifier {
     private const val DAMAGED = "The download is damaged; try again"
     private const val NO_TABLE = "This download has no name table"
     private const val WRONG_VERSION = "The name table is for a different Grindr version"
+    private const val NEEDS_NEWER_APP = "This download's name table needs a newer GrindrPlus; update GrindrPlus first"
 
     /** The only split names the bundle format allows: `split_<name>.apk`. */
     private val SPLIT_NAME = Regex("^split_[A-Za-z0-9._-]+\\.apk$")
@@ -100,6 +102,12 @@ object BundleVerifier {
         val table = try {
             JSONObject(tableJson)
         } catch (e: JSONException) {
+            throw BundleRejected("The name table in this download could not be read")
+        }
+        // Table formats 1 and 2 are known; anything else is refused before it can be installed.
+        val schema = table.optInt("schema", -1)
+        if (schema !in NameTable.SUPPORTED_SCHEMAS) {
+            if (NameTable.isNewerThanSupported(tableJson)) throw BundleRejected(NEEDS_NEWER_APP)
             throw BundleRejected("The name table in this download could not be read")
         }
         val tableCode = table.optJSONObject("grindr")?.optLong("versionCode", -1L) ?: -1L

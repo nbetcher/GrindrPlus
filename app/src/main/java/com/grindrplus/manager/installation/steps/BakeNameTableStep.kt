@@ -33,6 +33,7 @@ class BakeNameTableStep(
     companion object {
         const val ASSET_PATH = "assets/" + NameTableLoader.BAKED_ASSET
         const val WRONG_VERSION = "The name table is for a different Grindr version."
+        const val NEEDS_NEWER_APP = "This name table needs a newer GrindrPlus. Update GrindrPlus, then try again."
 
         fun noTable(versionName: String, versionCode: Long) =
             "This Grindr version ($versionName, $versionCode) has no approved name table yet."
@@ -60,9 +61,11 @@ class BakeNameTableStep(
             val facts = ApkFacts.of(baseApk)
 
             val json = tableJson() ?: throw BundleRejected(noTable(facts.versionName, facts.versionCode))
+            // Reads table formats 1 and 2 (NameTable.SUPPORTED_SCHEMAS); a newer format is refused.
             val table = try {
                 NameTable.parse(json)
             } catch (e: Exception) {
+                if (NameTable.isNewerThanSupported(json)) throw BundleRejected(NEEDS_NEWER_APP)
                 throw BundleRejected("The name table could not be read.")
             }
             if (table.versionCode != facts.versionCode) throw BundleRejected(WRONG_VERSION)

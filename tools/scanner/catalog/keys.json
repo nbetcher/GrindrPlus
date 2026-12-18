@@ -1,4 +1,78 @@
 {
+  "either": [
+    {
+      "keys": [
+        "albums.paywalledAlbum.getAlbumId",
+        "albums.paywalledAlbum.albumId"
+      ],
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "keys": [
+        "albums.paywalledAlbum.getPaywallUrls",
+        "albums.paywalledAlbum.paywallUrls"
+      ],
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "keys": [
+        "network.serverNotification.getRefValue",
+        "network.serverNotification.refValue"
+      ],
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "keys": [
+        "network.serverNotification.getTypeValue",
+        "network.serverNotification.typeValue"
+      ],
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "keys": [
+        "profile.profile.setLocalUpdatedTime",
+        "profile.profile.localUpdatedTime"
+      ],
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "keys": [
+        "profile.profile.setRemoteUpdatedTime",
+        "profile.profile.remoteUpdatedTime"
+      ],
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "keys": [
+        "usersession.userSession.authTokenFlow",
+        "usersession.userSession.authTokenFlowField"
+      ],
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "keys": [
+        "usersession.userSession.rolesString",
+        "usersession.userSession.rolesStringField"
+      ],
+      "owners": [
+        "core"
+      ]
+    }
+  ],
   "keys": [
     {
       "hint": "search for 'com.grindrapp.android.chat.presentation.ui.ChatActivityV2$subscribeToInterstitialAds$1$1$1'",
@@ -196,6 +270,14 @@
       ]
     },
     {
+      "hint": "the viewable flag field of albumBodyUiData (label isViewable=); the isViewable getter is gone on 26.28.0",
+      "key": "albums.albumBodyUiData.isViewableField",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
       "hint": "",
       "key": "albums.albumBrief",
       "kind": "readable",
@@ -266,6 +348,14 @@
       "hint": "",
       "key": "albums.albumClickEvent.isViewable",
       "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "the viewable flag field of albumClickEvent (label isViewable=); the isViewable getter is gone on 26.28.0",
+      "key": "albums.albumClickEvent.isViewableField",
+      "kind": "field",
       "owners": [
         "Unlimited albums"
       ]
@@ -463,6 +553,15 @@
       ]
     },
     {
+      "hint": "the content-to-paywall field of fullScreenUiState (label contentToPaywall=); its getter is gone on 26.28.0",
+      "key": "albums.fullScreenUiState.contentToPaywall",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
       "hint": "",
       "key": "albums.fullScreenUiState.getContentToPaywall",
       "kind": "method",
@@ -487,6 +586,14 @@
       ]
     },
     {
+      "hint": "the album id field of the paywalled album (label albumId=); older versions read it through getAlbumId",
+      "key": "albums.paywalledAlbum.albumId",
+      "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
       "hint": "",
       "key": "albums.paywalledAlbum.getAlbumId",
       "kind": "method",
@@ -498,6 +605,14 @@
       "hint": "",
       "key": "albums.paywalledAlbum.getPaywallUrls",
       "kind": "method",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "the paywall picture list field of the paywalled album (label paywallUrls=); older versions read it through getPaywallUrls",
+      "key": "albums.paywalledAlbum.paywallUrls",
+      "kind": "field",
       "owners": [
         "Unlimited albums"
       ]
@@ -1299,6 +1414,14 @@
       ]
     },
     {
+      "hint": "the field expiringImageBody prints as duration=; its getter is gone on 26.28.0",
+      "key": "chat.expiringImageBody.duration",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
       "hint": "",
       "key": "chat.expiringImageBody.getDuration",
       "kind": "method",
@@ -1333,6 +1456,14 @@
     {
       "hint": "",
       "key": "chat.expiringImageBody.url",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "the field expiringImageBody prints as viewsRemaining=; its getter is gone on 26.28.0",
+      "key": "chat.expiringImageBody.viewsRemaining",
       "kind": "field",
       "owners": [
         "Expiring media"
@@ -1411,6 +1542,14 @@
       ]
     },
     {
+      "hint": "the field expiringVideoBody prints as maxViews=; its getter may be gone on 26.28.0",
+      "key": "chat.expiringVideoBody.maxViews",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
       "hint": "",
       "key": "chat.expiringVideoBody.mediaId",
       "kind": "field",
@@ -1421,6 +1560,14 @@
     {
       "hint": "",
       "key": "chat.expiringVideoBody.url",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "the field expiringVideoBody prints as viewsRemaining=; its getter may be gone on 26.28.0",
+      "key": "chat.expiringVideoBody.viewsRemaining",
       "kind": "field",
       "owners": [
         "Expiring media"
@@ -1652,6 +1799,95 @@
       ]
     },
     {
+      "hint": "native connection calls of Grindr's own SQLite build (androidx.sqlite.driver.bundled.BundledSQLiteConnectionKt); not in 26.0.1",
+      "key": "db.bundledSqlite.connectionNatives",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Anti Block",
+        "Favorites and blocks import",
+        "Profile command",
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "native open calls of Grindr's own SQLite build (androidx.sqlite.driver.bundled.BundledSQLiteDriverKt); not in 26.0.1",
+      "key": "db.bundledSqlite.driverNatives",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Anti Block",
+        "Favorites and blocks import",
+        "Profile command",
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "the class that loads Grindr's own SQLite library when first used (holds the text sqliteJni); not in 26.0.1",
+      "key": "db.bundledSqlite.libraryLoader",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Anti Block",
+        "Favorites and blocks import",
+        "Profile command",
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "native statement calls of Grindr's own SQLite build (androidx.sqlite.driver.bundled.BundledSQLiteStatementKt); not in 26.0.1",
+      "key": "db.bundledSqlite.statementNatives",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Anti Block",
+        "Favorites and blocks import",
+        "Profile command",
+        "Quick block"
+      ]
+    },
+    {
+      "hint": "pin-only: file name of Grindr's database that holds chat_conversations (bundled-SQLite versions)",
+      "key": "db.chatsFile",
+      "kind": "text",
+      "optional": true,
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "pin-only: file name of Grindr's database that holds the profile notes table (bundled-SQLite versions)",
+      "key": "db.notesFile",
+      "kind": "text",
+      "optional": true,
+      "owners": [
+        "Favorites and blocks import",
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "pin-only: name of Grindr's profile notes table (bundled-SQLite versions)",
+      "key": "db.notesTable",
+      "kind": "text",
+      "optional": true,
+      "owners": [
+        "Favorites and blocks import",
+        "Profile command"
+      ]
+    },
+    {
+      "hint": "pin-only: file name of Grindr's database that holds blocks (bundled-SQLite versions)",
+      "key": "db.userFile",
+      "kind": "text",
+      "optional": true,
+      "owners": [
+        "Anti Block",
+        "Favorites and blocks import",
+        "Profile command",
+        "Quick block"
+      ]
+    },
+    {
       "hint": "search for 'AdvertisingIdClient.Info(\"00000000-0000-0000-0000-000000000000\", true)'",
       "key": "device.deviceInfo",
       "kind": "class",
@@ -1752,6 +1988,22 @@
       ]
     },
     {
+      "hint": "Grindr's own request-header code: the class holding both header names L-Grindr-Roles and L-Device-Info",
+      "key": "http.authHeaderInterceptor",
+      "kind": "class",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
+      "hint": "the method of http.authHeaderInterceptor that holds L-Grindr-Roles and returns the request with the login headers added",
+      "key": "http.authHeaderInterceptor.addHeaders",
+      "kind": "method",
+      "owners": [
+        "Enable unlimited"
+      ]
+    },
+    {
       "hint": "search for 'grindr3/'",
       "key": "http.userAgent",
       "kind": "class",
@@ -1766,6 +2018,401 @@
       "kind": "method",
       "owners": [
         "core"
+      ]
+    },
+    {
+      "hint": "androidx's alert dialog builder (androidx.appcompat.app.AlertDialog$Builder on 26.0.1); not found by that name on 26.28.0",
+      "key": "lib.androidx.alertDialogBuilder",
+      "kind": "class",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the method of lib.androidx.alertDialogBuilder that builds and shows the dialog (show on 26.0.1)",
+      "key": "lib.androidx.alertDialogBuilder.show",
+      "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "Google Maps' camera move helper (com.google.android.gms.maps.CameraUpdateFactory on 26.0.1); not in 26.28.0's code",
+      "key": "lib.gms.cameraUpdateFactory",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Location spoofer"
+      ]
+    },
+    {
+      "hint": "Google Maps' map view (com.google.android.gms.maps.MapView on 26.0.1); not in 26.28.0's code, so the teleport map picker is skipped there",
+      "key": "lib.gms.mapView",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Location spoofer"
+      ]
+    },
+    {
+      "hint": "Google Maps' map-tap listener (com.google.android.gms.maps.GoogleMap$OnMapClickListener on 26.0.1); not in 26.28.0's code",
+      "key": "lib.gms.onMapClickListener",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Location spoofer"
+      ]
+    },
+    {
+      "hint": "Google Maps' map-ready listener (com.google.android.gms.maps.OnMapReadyCallback on 26.0.1); not in 26.28.0's code",
+      "key": "lib.gms.onMapReadyCallback",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Location spoofer"
+      ]
+    },
+    {
+      "hint": "kotlinx's flow helpers (kotlinx.coroutines.flow.FlowKt on 26.0.1); renamed on 26.28.0",
+      "key": "lib.kotlinx.flowKt",
+      "kind": "class",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "the mapLatest flow helper of lib.kotlinx.flowKt (mapLatest on 26.0.1)",
+      "key": "lib.kotlinx.flowKt.mapLatest",
+      "kind": "method",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp CertificatePinner (okhttp3.CertificatePinner on 26.0.1)",
+      "key": "lib.okhttp.certificatePinner",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp Interceptor$Chain interface (okhttp3.Interceptor$Chain on 26.0.1); the input of intercept",
+      "key": "lib.okhttp.chain",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "proceed on 26.0.1: takes lib.okhttp.request, returns lib.okhttp.response",
+      "key": "lib.okhttp.chain.proceed",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "request on 26.0.1: no inputs, returns lib.okhttp.request",
+      "key": "lib.okhttp.chain.request",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp client builder (okhttp3.OkHttpClient$Builder on 26.0.1); the copy outside the AppLovin and mbridge packages",
+      "key": "lib.okhttp.clientBuilder",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "addInterceptor on 26.0.1: takes lib.okhttp.interceptor, returns the builder",
+      "key": "lib.okhttp.clientBuilder.addInterceptor",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "certificatePinner on 26.0.1: takes lib.okhttp.certificatePinner",
+      "key": "lib.okhttp.clientBuilder.certificatePinner",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "interceptors on 26.0.1: no inputs, returns the List of interceptors",
+      "key": "lib.okhttp.clientBuilder.interceptors",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp HttpUrl (okhttp3.HttpUrl on 26.0.1); what lib.okhttp.request.url returns",
+      "key": "lib.okhttp.httpUrl",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "encodedPath on 26.0.1: no inputs, returns the path as a String",
+      "key": "lib.okhttp.httpUrl.encodedPath",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "host on 26.0.1: no inputs, returns the host as a String",
+      "key": "lib.okhttp.httpUrl.host",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp Interceptor interface (okhttp3.Interceptor on 26.0.1); one method, intercept, taking lib.okhttp.chain",
+      "key": "lib.okhttp.interceptor",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp MediaType (okhttp3.MediaType on 26.0.1)",
+      "key": "lib.okhttp.mediaType",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "the class with Grindr's okhttp MediaType lookup by text (okhttp3.MediaType$Companion on 26.0.1)",
+      "key": "lib.okhttp.mediaTypeCompanion",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "get on 26.0.1: takes a String, returns lib.okhttp.mediaType",
+      "key": "lib.okhttp.mediaTypeCompanion.get",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp Request (okhttp3.Request on 26.0.1); prints Request{method=",
+      "key": "lib.okhttp.request",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "newBuilder on 26.0.1: no inputs, returns lib.okhttp.requestBuilder",
+      "key": "lib.okhttp.request.newBuilder",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "url on 26.0.1: no inputs, returns lib.okhttp.httpUrl",
+      "key": "lib.okhttp.request.url",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp Request$Builder (okhttp3.Request$Builder on 26.0.1); what lib.okhttp.request.newBuilder returns",
+      "key": "lib.okhttp.requestBuilder",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "build on 26.0.1: no inputs, returns lib.okhttp.request",
+      "key": "lib.okhttp.requestBuilder.build",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "header on 26.0.1: takes two Strings, returns lib.okhttp.requestBuilder",
+      "key": "lib.okhttp.requestBuilder.header",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp Response (okhttp3.Response on 26.0.1); prints Response{protocol=",
+      "key": "lib.okhttp.response",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "body on 26.0.1: no inputs, returns lib.okhttp.responseBody",
+      "key": "lib.okhttp.response.body",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "code on 26.0.1: no inputs, returns the HTTP status as an int",
+      "key": "lib.okhttp.response.code",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "newBuilder on 26.0.1: no inputs, returns lib.okhttp.responseBuilder",
+      "key": "lib.okhttp.response.newBuilder",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp ResponseBody (okhttp3.ResponseBody on 26.0.1)",
+      "key": "lib.okhttp.responseBody",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp Response$Builder (okhttp3.Response$Builder on 26.0.1); what lib.okhttp.response.newBuilder returns",
+      "key": "lib.okhttp.responseBuilder",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Play Core's update info (com.google.android.play.core.appupdate.AppUpdateInfo on 26.0.1)",
+      "key": "lib.playCore.appUpdateInfo",
+      "kind": "class",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "the method of lib.playCore.appUpdateInfo that says whether an update type is allowed (isUpdateTypeAllowed on 26.0.1)",
+      "key": "lib.playCore.appUpdateInfo.isUpdateTypeAllowed",
+      "kind": "method",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "the method of lib.playCore.appUpdateInfo that says whether an update is available (updateAvailability on 26.0.1)",
+      "key": "lib.playCore.appUpdateInfo.updateAvailability",
+      "kind": "method",
+      "owners": [
+        "Disable updates"
+      ]
+    },
+    {
+      "hint": "Retrofit's DELETE annotation (retrofit2.http.DELETE on 26.0.1); the annotation type a DELETE-only web address such as v3/me/prefs/phrases/{id} carries",
+      "key": "lib.retrofit.delete",
+      "kind": "class",
+      "owners": [
+        "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "Retrofit's GET annotation (retrofit2.http.GET on 26.0.1); the annotation type a GET-only web address such as v1/albums carries",
+      "key": "lib.retrofit.get",
+      "kind": "class",
+      "owners": [
+        "Local saved phrases",
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "Retrofit's POST annotation (retrofit2.http.POST on 26.0.1); the annotation type a POST-only web address such as v3/me/prefs/phrases carries",
+      "key": "lib.retrofit.post",
+      "kind": "class",
+      "owners": [
+        "Chat indicators",
+        "Local saved phrases",
+        "Profile views"
+      ]
+    },
+    {
+      "hint": "Retrofit's PUT annotation (retrofit2.http.PUT on 26.0.1); the annotation type a PUT-only web address such as v1/albums/{albumId}/shares/remove carries",
+      "key": "lib.retrofit.put",
+      "kind": "class",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "Retrofit's response wrapper (retrofit2.Response on 26.0.1); album backup uses it only to tell a web response apart",
+      "key": "lib.retrofit.response",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "Grindr's copy of Retrofit's service maker (retrofit2.Retrofit on 26.0.1); renamed on 26.28.0",
+      "key": "lib.retrofit.retrofit",
+      "kind": "class",
+      "owners": [
+        "Ban management",
+        "Chat indicators",
+        "Local saved phrases",
+        "Profile views",
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "the method of lib.retrofit.retrofit that makes a web service from its interface: takes a Class, returns Object (create on 26.0.1)",
+      "key": "lib.retrofit.retrofit.create",
+      "kind": "method",
+      "owners": [
+        "Ban management",
+        "Chat indicators",
+        "Local saved phrases",
+        "Profile views",
+        "Unlimited albums"
       ]
     },
     {
@@ -1831,6 +2478,22 @@
       "hint": "",
       "key": "network.serverNotification.getTypeValue",
       "kind": "method",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "the String field serverNotification prints as refValue=; older versions read it through getRefValue",
+      "key": "network.serverNotification.refValue",
+      "kind": "field",
+      "owners": [
+        "Anti Block"
+      ]
+    },
+    {
+      "hint": "the String field serverNotification prints as typeValue=; older versions read it through getTypeValue",
+      "key": "network.serverNotification.typeValue",
+      "kind": "field",
       "owners": [
         "Anti Block"
       ]
@@ -2281,6 +2944,22 @@
       ]
     },
     {
+      "hint": "the long field Profile prints as localUpdatedTime=; older versions write it through setLocalUpdatedTime",
+      "key": "profile.profile.localUpdatedTime",
+      "kind": "field",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "the long field Profile prints as remoteUpdatedTime=; older versions write it through setRemoteUpdatedTime",
+      "key": "profile.profile.remoteUpdatedTime",
+      "kind": "field",
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
       "hint": "",
       "key": "profile.profile.setLocalUpdatedTime",
       "kind": "method",
@@ -2643,6 +3322,14 @@
       ]
     },
     {
+      "hint": "the viewable flag field of the tap (label isViewable=); the isViewable getter is gone on 26.28.0",
+      "key": "taps.tap.isViewableField",
+      "kind": "field",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
       "hint": "",
       "key": "taps.tapsInboxEntity",
       "kind": "readable",
@@ -2785,6 +3472,22 @@
       ]
     },
     {
+      "hint": "the field Inserts prints as mpuFree=; its getter is gone on 26.28.0",
+      "key": "upsell.inserts.mpuFree",
+      "kind": "field",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the field Inserts prints as mpuXtra=; its getter is gone on 26.28.0",
+      "key": "upsell.inserts.mpuXtra",
+      "kind": "field",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
       "hint": "",
       "key": "upsell.upsellsV8",
       "kind": "readable",
@@ -2804,6 +3507,22 @@
       "hint": "",
       "key": "upsell.upsellsV8.getMpuXtra",
       "kind": "method",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the field UpsellsV8 prints as mpuFree=; its getter is gone on 26.28.0",
+      "key": "upsell.upsellsV8.mpuFree",
+      "kind": "field",
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the field UpsellsV8 prints as mpuXtra=; its getter is gone on 26.28.0",
+      "key": "upsell.upsellsV8.mpuXtra",
+      "kind": "field",
       "owners": [
         "Feature granting"
       ]
@@ -2834,9 +3553,17 @@
       ]
     },
     {
-      "hint": "pin-only: same shape as another StateFlow<String> getter; only the field it returns tells them apart",
+      "hint": "the getter that returns authTokenFlowField; gone on 26.28.0 (the field is used there)",
       "key": "usersession.userSession.authTokenFlow",
       "kind": "method",
+      "owners": [
+        "core"
+      ]
+    },
+    {
+      "hint": "the field holding the login-token flow; Grindr's own header code reads it (older versions through the authTokenFlow getter)",
+      "key": "usersession.userSession.authTokenFlowField",
+      "kind": "field",
       "owners": [
         "core"
       ]
@@ -2850,9 +3577,18 @@
       ]
     },
     {
-      "hint": "search for one line method returning an string in userSession | search for path_segment_encode_set_uri in userSession",
+      "hint": "the getter that returns rolesStringField; gone on 26.28.0 (the field is used there)",
       "key": "usersession.userSession.rolesString",
       "kind": "method",
+      "owners": [
+        "Enable unlimited",
+        "core"
+      ]
+    },
+    {
+      "hint": "the roles text field; Grindr's own header code reads it (older versions through the rolesString getter)",
+      "key": "usersession.userSession.rolesStringField",
+      "kind": "field",
       "owners": [
         "Enable unlimited",
         "core"

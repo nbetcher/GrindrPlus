@@ -25,6 +25,12 @@ object GrindrNames {
 
     fun has(key: String): Boolean = table?.isResolved(key) == true
 
+    /**
+     * The first of [keys], in the order given, that is resolved; null when none is. Used for the catalog's
+     * "either" groups: list the older Grindr name first, the same order the scanner uses to pick the table's name.
+     */
+    fun firstResolved(vararg keys: String): String? = keys.firstOrNull { has(it) }
+
     /** Tests only: forget the installed table. */
     internal fun resetForTest() {
         table = null

@@ -37,6 +37,27 @@ class GrindrNamesTest {
     }
 
     @Test
+    fun firstResolvedFollowsOrder() {
+        GrindrNames.install(NameTable.parse(NameTableTest.EXAMPLE))
+        val first = "albums.service"
+        val second = "ctor.distanceUiState.hidePreciseDistance"
+        val unresolved = "albums.album.expiresAt"
+
+        // both resolved: the first one given wins, in either order
+        assertEquals(first, GrindrNames.firstResolved(first, second))
+        assertEquals(second, GrindrNames.firstResolved(second, first))
+        // first not resolved: the next one
+        assertEquals(first, GrindrNames.firstResolved(unresolved, first))
+        assertEquals(second, GrindrNames.firstResolved("not.in.table", unresolved, second))
+        // none resolved
+        assertNull(GrindrNames.firstResolved(unresolved, "not.in.table"))
+        assertNull(GrindrNames.firstResolved())
+
+        GrindrNames.resetForTest()
+        assertNull(GrindrNames.firstResolved(first, second))
+    }
+
+    @Test
     fun unresolvedKeyThrows() {
         GrindrNames.install(NameTable.parse(NameTableTest.EXAMPLE))
         assertFalse(GrindrNames.has("albums.album.expiresAt"))

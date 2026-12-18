@@ -3,13 +3,13 @@ package com.grindrplus.core
 import android.content.ContentValues
 import android.database.Cursor
 import com.grindrplus.GrindrPlus
+import com.grindrplus.core.db.DatabaseEngine
 import java.io.File
 import java.io.RandomAccessFile
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
-import android.database.sqlite.SQLiteDatabase as FrameworkDatabase
 
 /**
  * Reads and writes Grindr's own user database.
@@ -17,15 +17,21 @@ import android.database.sqlite.SQLiteDatabase as FrameworkDatabase
  * Grindr opens that file with its own bundled copy of SQLite (requery). Opening it with a
  * second copy of SQLite in the same process (the Android framework's) corrupts it: each copy
  * keeps its own lock bookkeeping, and closing one can delete the `-wal` file under the other.
- * So this opens the file through Grindr's own SQLite library when it has one, never creates
- * it, opens read-only for queries, and never touches the journal mode.
+ * So this opens the file only through Grindr's own SQLite library, never creates it, opens
+ * read-only for queries, and never touches the journal mode. When it can't tell which SQLite
+ * Grindr uses, or can't reach it, database access is off; it never uses the phone's own SQLite.
  *
  * Rows come back as column name to value: integers as [Long], reals as [Double], text as
  * [String], blobs as [ByteArray] and SQL NULL as `null`.
  */
 object DatabaseHelper {
     private const val REQUERY_DATABASE = "io.requery.android.database.sqlite.SQLiteDatabase"
-    private const val BUNDLED_DRIVER = "androidx.sqlite.driver.bundled.BundledSQLiteDriver"
+
+    /** Either of these loading means Grindr uses its own bundled SQLite build (names fixed by that library). */
+    private val BUNDLED_CLASSES = listOf(
+        "androidx.sqlite.driver.bundled.BundledSQLiteDriver",
+        "androidx.sqlite.driver.bundled.BundledSQLiteConnectionKt",
+    )
 
     /** One open database handle, whichever SQLite library it came from. */
     private interface Handle {
@@ -90,25 +96,26 @@ object DatabaseHelper {
     }
 
     private fun open(writable: Boolean): Handle {
-        val file = findDatabaseFile()
-        val wal = writable && isWalFile(file)
         val classLoader = GrindrPlus.classLoader
-
         val requery = loadClass(REQUERY_DATABASE, classLoader)
-        if (requery != null) {
+        // Only looked for when requery is missing, so the requery path is exactly as before.
+        val bundledPresent = requery == null && BUNDLED_CLASSES.any { loadClass(it, classLoader) != null }
+        // The bundled path isn't wired yet, so its names count as unknown and it stays off.
+        val choice = DatabaseEngine.choose(
+            requeryPresent = requery != null,
+            bundledNamesKnown = false,
+            bundledPresent = bundledPresent
+        )
+
+        if (choice == DatabaseEngine.Choice.REQUERY && requery != null) {
+            val file = findDatabaseFile()
+            val wal = writable && isWalFile(file)
             Logger.d("Using database: ${file.name} (Grindr's SQLite, ${if (writable) "read-write" else "read-only"})")
             return RequeryHandle.open(requery, classLoader, file, writable, wal)
         }
 
-        if (loadClass(BUNDLED_DRIVER, classLoader) != null) {
-            throw IllegalStateException(
-                "This Grindr version uses its own SQLite build that the mod can't open safely; " +
-                    "database access is turned off"
-            )
-        }
-
-        Logger.d("Using database: ${file.name} (system SQLite, ${if (writable) "read-write" else "read-only"})")
-        return FrameworkHandle.open(file, writable, wal)
+        // Refused before anything has touched Grindr's files.
+        throw IllegalStateException(DatabaseEngine.refusal(choice) ?: DatabaseEngine.UNKNOWN_BUNDLED_MESSAGE)
     }
 
     /** The most recently changed `grindr_user*.db` file. Never creates one. */
@@ -296,35 +303,6 @@ object DatabaseHelper {
                         }
                     }
                 }
-            }
-        }
-    }
-
-    /** The Android framework's SQLite: used only when Grindr has no SQLite of its own. */
-    private class FrameworkHandle(private val database: FrameworkDatabase) : Handle {
-        override fun query(sql: String, args: Array<String>?): Cursor = database.rawQuery(sql, args)
-
-        override fun insert(table: String, values: ContentValues): Long = database.insert(table, null, values)
-
-        override fun update(table: String, values: ContentValues, whereClause: String?, whereArgs: Array<String>?): Int =
-            database.update(table, values, whereClause, whereArgs)
-
-        override fun delete(table: String, whereClause: String?, whereArgs: Array<String>?): Int =
-            database.delete(table, whereClause, whereArgs)
-
-        override fun execSQL(sql: String) = database.execSQL(sql)
-
-        override fun close() = database.close()
-
-        companion object {
-            fun open(file: File, writable: Boolean, wal: Boolean): Handle {
-                var flags = (if (writable) FrameworkDatabase.OPEN_READWRITE else FrameworkDatabase.OPEN_READONLY) or
-                    FrameworkDatabase.NO_LOCALIZED_COLLATORS
-                if (writable && wal) flags = flags or FrameworkDatabase.ENABLE_WRITE_AHEAD_LOGGING
-                val database = FrameworkDatabase.openDatabase(file.path, null, flags) {
-                    Logger.e("Grindr's database reported damage; leaving the file alone")
-                }
-                return FrameworkHandle(database)
             }
         }
     }

@@ -120,10 +120,24 @@ object Publish {
      * Reads the table's `revision`, after checking it is for [versionCode] and that every `core` name is resolved.
      * The core check matches the mod's own (`HookGate.coreReady`): a name counts only when its entry is marked
      * `resolved` and has a value. Without them the mod stays off on that version, so it must never reach the phone.
+     *
+     * Also checks the table format: 1 or 2 only (the mod's `NameTable.SUPPORTED_SCHEMAS`), and a table with a
+     * hand-set text name must be format 2, so GrindrPlus builds made before format 2 refuse it instead of using it.
      */
     private fun tableRevision(bytes: ByteArray, versionCode: Long, name: String): Int {
         val (facts, revision) = try {
             val json = JSONObject(String(bytes, Charsets.UTF_8))
+            val schema = json.getInt("schema")
+            if (schema !in SCHEMAS) throw BundleRejected("$name has table format $schema; only formats 1 and 2 are known")
+            val tableEntries = json.getJSONObject("entries")
+            val textName = tableEntries.keySet().any { key ->
+                val entry = tableEntries.optJSONObject(key)
+                entry != null && entry.optString("kind") == TEXT && entry.optString("status") == RESOLVED &&
+                    entry.optString("value").isNotEmpty()
+            }
+            if (textName && schema < 2) {
+                throw BundleRejected("$name has a hand-set text name, so its \"schema\" must be 2 (older GrindrPlus builds can't use it safely)")
+            }
             val grindr = json.getJSONObject("grindr")
             val entries = json.getJSONObject("entries")
             val features = json.getJSONObject("features")
@@ -148,6 +162,10 @@ object Publish {
 
     private const val CORE = "core"
     private const val RESOLVED = "resolved"
+    private const val TEXT = "text"
+
+    /** Table formats this tool publishes; the same as the mod's `NameTable.SUPPORTED_SCHEMAS`. */
+    private val SCHEMAS = setOf(1, 2)
 
     private data class TableFacts(val versionCode: Long, val versionName: String, val coreReady: Boolean)
 

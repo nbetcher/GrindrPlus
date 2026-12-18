@@ -33,19 +33,61 @@ class NameTable(
         features[owner].orEmpty().filterNot { isResolved(it) }.distinct().sorted()
 
     companion object {
+        /** The table format every build reads. */
         const val SCHEMA = 1
+
+        /**
+         * The format of a table that needs this round's new code: a hand-set text name, or an "either" group
+         * answered by a later member (the newer Grindr name). Builds made before that code refuse it, because
+         * their [parse] accepts only [SCHEMA].
+         */
+        const val SCHEMA_2 = 2
+
+        /** Every table format this build reads. */
+        val SUPPORTED_SCHEMAS: Set<Int> = setOf(SCHEMA, SCHEMA_2)
+
         const val STATUS_RESOLVED = "resolved"
+        const val KIND_TEXT = "text"
 
         /** A short, safe description of [t] for logs: its class and the start of its message. */
         internal fun describe(t: Throwable): String =
             "${t.javaClass.simpleName}: ${t.message.orEmpty().take(120)}"
 
-        /** Reads a name table. Throws [IllegalArgumentException] for another schema or a missing field. */
-        fun parse(json: String): NameTable {
+        /**
+         * The format a table needs: [SCHEMA_2] when it has a resolved entry of kind `text`, or when an "either"
+         * group (each a list of keys, older Grindr name first) is answered by a member other than its first;
+         * otherwise [SCHEMA]. "Answered" uses the mod's own rule ([isResolved]): the first resolved member.
+         */
+        fun neededSchema(entries: Map<String, NameEntry>, eitherGroups: List<List<String>>): Int {
+            fun resolved(key: String) = entries[key]?.let { it.status == STATUS_RESOLVED && it.value.isNotEmpty() } == true
+            val textName = entries.values.any { it.kind == KIND_TEXT && it.status == STATUS_RESOLVED && it.value.isNotEmpty() }
+            val laterMember = eitherGroups.any { group ->
+                val found = group.firstOrNull { resolved(it) }
+                found != null && found != group.first()
+            }
+            return if (textName || laterMember) SCHEMA_2 else SCHEMA
+        }
+
+        /** True when [json] reads as a table whose format is newer than any this build knows. */
+        fun isNewerThanSupported(json: String): Boolean = try {
+            val schema = JSONObject(json).optInt("schema", -1)
+            schema > (SUPPORTED_SCHEMAS.maxOrNull() ?: SCHEMA)
+        } catch (e: JSONException) {
+            false
+        }
+
+        /** Reads a name table. Throws [IllegalArgumentException] for an unknown schema or a missing field. */
+        fun parse(json: String): NameTable = parse(json, SUPPORTED_SCHEMAS)
+
+        /**
+         * [parse] limited to the formats in [supported]. Tests use `setOf(SCHEMA)` to stand for a build made
+         * before schema 2 existed (that build's check was `schema == 1`).
+         */
+        internal fun parse(json: String, supported: Set<Int>): NameTable {
             try {
                 val root = JSONObject(json)
                 val schema = root.getInt("schema")
-                require(schema == SCHEMA) { "Unsupported name table schema $schema" }
+                require(schema in supported) { "Unsupported name table schema $schema" }
 
                 val grindr = root.getJSONObject("grindr")
                 val entriesJson = root.getJSONObject("entries")
