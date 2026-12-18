@@ -75,7 +75,7 @@ object BlockAlerts {
             scope.launch { collectLiveEvents() }
             registerResumeTrigger()
             scope.launch {
-                HumanDelay.pause(FIRST_CHECK_DELAY_MS)
+                HumanDelay.pause("blockAlerts.firstCheck", FIRST_CHECK_DELAY_MS)
                 val ran = runBackgroundCheck()
                 nextResumeCheckAt = SystemClock.elapsedRealtime() + if (ran) CHECK_INTERVAL_MS else 0L
             }

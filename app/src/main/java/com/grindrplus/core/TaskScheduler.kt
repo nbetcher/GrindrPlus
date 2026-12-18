@@ -22,7 +22,7 @@ class TaskScheduler(private val scope: CoroutineScope) {
         action: suspend () -> Unit
     ): Job {
         val job = scope.launch {
-            HumanDelay.pause(initialDelayMs)
+            HumanDelay.pause("task.$name.start", initialDelayMs)
             while (true) {
                 try {
                     action()
@@ -34,7 +34,7 @@ class TaskScheduler(private val scope: CoroutineScope) {
                     Logger.e("$name failed: ${e.message}", LogSource.MODULE)
                     Logger.writeRaw(e.stackTraceToString())
                 }
-                HumanDelay.pause(intervalMs)
+                HumanDelay.pause("task.$name.interval", intervalMs)
             }
         }
         runningJobs[name] = job
@@ -79,7 +79,7 @@ class TaskScheduler(private val scope: CoroutineScope) {
                             Logger.writeRaw(e.stackTraceToString())
                         } else {
                             Logger.w("$name retry ${attempt+1}/$retries", LogSource.MODULE)
-                            HumanDelay.pause(delayMs)
+                            HumanDelay.pause("task.$name.retry", delayMs)
                         }
                     }
                 }

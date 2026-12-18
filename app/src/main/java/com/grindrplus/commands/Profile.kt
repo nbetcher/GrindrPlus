@@ -59,10 +59,10 @@ class Profile(
                 GrindrPlus.showToast(Toast.LENGTH_LONG, "Couldn't reset the chat (block failed)")
                 return@executeAsync
             }
-            HumanDelay.pause(200)
+            HumanDelay.pause("cmd.clear.afterBlock", 200)
             var unblocked = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
             if (!unblocked) {
-                HumanDelay.pause(3_000)
+                HumanDelay.pause("cmd.clear.unblockRetry", 3_000)
                 unblocked = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
             }
             if (!unblocked) {
@@ -72,7 +72,7 @@ class Profile(
                 )
                 return@executeAsync
             }
-            HumanDelay.pause(200)
+            HumanDelay.pause("cmd.clear.afterUnblock", 200)
             GrindrPlus.runOnMainThread { openChat("$recipient:$profileId") }
         }
     }
@@ -124,7 +124,7 @@ class Profile(
                 val favorites = GrindrPlus.httpClient.getFavorites()
                 var removed = 0
                 favorites.forEach {
-                    HumanDelay.pause(1000)
+                    HumanDelay.pause("cmd.unfavoriteAll", 1000)
                     if (GrindrPlus.httpClient.unfavorite(it.first)) removed++
                 }
                 GrindrPlus.showToast(

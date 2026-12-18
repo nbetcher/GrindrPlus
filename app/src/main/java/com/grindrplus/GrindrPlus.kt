@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.widget.Toast
 import com.grindrplus.bridge.BridgeClient
 import com.grindrplus.core.Config
@@ -206,6 +207,14 @@ object GrindrPlus {
         }
 
         Config.initialize(packageName, ManagerSettingsBackend(managerLink))
+
+        // Per-install delay timing keys off the Android ID Grindr sees: the spoofed one if
+        // set (BanManagement returns it to Grindr), else the real one. Read lazily, never logged.
+        HumanDelay.setAndroidIdSource {
+            (Config.get("android_device_id", "") as String).ifEmpty {
+                Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+            }
+        }
 
         // Whatever the settings source: if the link is still down a few seconds in, say so once.
         Handler(Looper.getMainLooper()).postDelayed({
@@ -828,7 +837,7 @@ object GrindrPlus {
                         return@executeAsync
                     }
                     Logger.w("Could not fetch own user ID, trying again in about ${waitMs / 1000} s", LogSource.MODULE)
-                    HumanDelay.pause(waitMs)
+                    HumanDelay.pause("ownId.retry", waitMs)
                     waitMs = (waitMs * 2).coerceAtMost(OWN_ID_RETRY_MAX_MS)
                 }
             } finally {

@@ -511,7 +511,7 @@ object Utils {
                                         )
                                     }
                                     if (!ok) failed.add(line)
-                                    HumanDelay.pause(threshold.toLong())
+                                    HumanDelay.pause("import.favorites", threshold.toLong())
                                 }
                                 favoritesFile.writeText((failed + favorites.drop(index + 1)).joinToString("\n"))
                                 val progress = ((index + 1) * 100) / favorites.size
@@ -578,7 +578,7 @@ object Utils {
                                         reflectInDb = false
                                     )
                                     if (!ok) failed.add(line)
-                                    HumanDelay.pause(threshold.toLong())
+                                    HumanDelay.pause("import.blocks", threshold.toLong())
                                 }
                                 blocksFile.writeText((failed + blocks.drop(index + 1)).joinToString("\n"))
                                 val progress = ((index + 1) * 100) / blocks.size

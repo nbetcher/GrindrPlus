@@ -235,7 +235,7 @@ object AlbumBackup {
                 if (fetched) {
                     store.trim()
                     // Space downloads like a person scrolling through photos.
-                    HumanDelay.pause(DOWNLOAD_SPACING_MS)
+                    HumanDelay.pause("albumBackup.download", DOWNLOAD_SPACING_MS)
                 }
             } catch (e: CancellationException) {
                 throw e

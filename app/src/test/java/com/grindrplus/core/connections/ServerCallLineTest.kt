@@ -70,7 +70,7 @@ class ServerCallLineTest {
 
         assertEquals(3, starts.size)
         starts.zipWithNext { a, b -> b - a }.forEach { gap ->
-            assertTrue("gap $gap", gap in 2_000..3_250)
+            assertTrue("gap $gap", gap in 1_700..3_594)
         }
     }
 
@@ -138,7 +138,7 @@ class ServerCallLineTest {
         assertNull(background.await())
         assertEquals("C", user.await())
         assertTrue(!backgroundRan)
-        assertTrue("user started ${userStart - firstEnd} ms after 429", userStart - firstEnd >= 24_000)
+        assertTrue("user started ${userStart - firstEnd} ms after 429", userStart - firstEnd >= 20_400)
     }
 
     @Test
@@ -171,7 +171,7 @@ class ServerCallLineTest {
             CallOutcome(200, 2)
         }
 
-        assertTrue("second started ${secondStart - afterFirst} ms later", secondStart - afterFirst >= 24_000)
+        assertTrue("second started ${secondStart - afterFirst} ms later", secondStart - afterFirst >= 20_400)
     }
 
     @Test
@@ -214,7 +214,7 @@ class ServerCallLineTest {
         // After the pause (about 60 s) the waiting user call goes out as the probe.
         assertEquals("user", queuedUser.await())
         val waited = userStart - firstEnd
-        assertTrue("probe after $waited ms", waited in 48_000..78_000)
+        assertTrue("probe after $waited ms", waited in 40_800..86_250)
         assertFalse(line.isPausedForAuth)
         assertTrue(line.isAccepting)
     }
@@ -238,8 +238,8 @@ class ServerCallLineTest {
             CallOutcome(200, "ok")
         }
 
-        assertTrue("first pause ${secondStart - firstEnd}", secondStart - firstEnd in 48_000..78_000)
-        assertTrue("second pause ${thirdStart - secondEnd}", thirdStart - secondEnd in 96_000..156_000)
+        assertTrue("first pause ${secondStart - firstEnd}", secondStart - firstEnd in 40_800..86_250)
+        assertTrue("second pause ${thirdStart - secondEnd}", thirdStart - secondEnd in 81_600..172_500)
         assertTrue(line.isAccepting)
     }
 
@@ -277,6 +277,6 @@ class ServerCallLineTest {
             CallOutcome(200, "next")
         })
         // Normal spacing, no back-off.
-        assertTrue("gap ${nextStart - failedAt}", nextStart - failedAt in 2_000..3_250)
+        assertTrue("gap ${nextStart - failedAt}", nextStart - failedAt in 1_700..3_594)
     }
 }

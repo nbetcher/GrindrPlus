@@ -30,7 +30,8 @@ data class LineTimings(
  *
  * - One call at a time, on one worker coroutine in [scope].
  * - Held after start until [markAppSettled] (Grindr's first grid load) or [LineTimings.startupHoldMs].
- * - Calls are spaced by [HumanDelay.jitter] of [LineTimings.spacingMs].
+ * - Calls are spaced by [HumanDelay.jitter] of [LineTimings.spacingMs] (place "serverCall.space";
+ *   back-off and 401 pause use "serverCall.backoff" and "serverCall.authPause").
  * - USER calls go first and are never dropped. BACKGROUND calls expire after
  *   [LineTimings.backgroundShelfLifeMs], are dropped during a back-off or a 401 pause, and
  *   merge by dedupe key.
@@ -232,10 +233,10 @@ class ServerCallLine(
                     } else {
                         (currentAuthPauseMs * 2).coerceAtMost(timings.authPauseMaxMs)
                     }
-                    pauseMs = HumanDelay.jitter(currentAuthPauseMs, random)
+                    pauseMs = HumanDelay.jitter("serverCall.authPause", currentAuthPauseMs, random)
                     authPaused = true
                     authPausedUntil = now + pauseMs
-                    nextAllowedAt = now + HumanDelay.jitter(timings.spacingMs, random)
+                    nextAllowedAt = now + HumanDelay.jitter("serverCall.space", timings.spacingMs, random)
                     dropped.addAll(dropBackground())
                 }
                 status == 429 || status in 500..599 -> {
@@ -245,19 +246,19 @@ class ServerCallLine(
                     } else {
                         (currentBackoffMs * 2).coerceAtMost(timings.backoffMaxMs)
                     }
-                    nextAllowedAt = now + HumanDelay.jitter(currentBackoffMs, random)
+                    nextAllowedAt = now + HumanDelay.jitter("serverCall.backoff", currentBackoffMs, random)
                     backoffUntil = nextAllowedAt
                     dropped.addAll(dropBackground())
                 }
                 status < 0 -> {
                     // No HTTP answer (the request threw): a failed call, not a server
                     // signal. Normal spacing; back-off and pause state stay as they were.
-                    nextAllowedAt = now + HumanDelay.jitter(timings.spacingMs, random)
+                    nextAllowedAt = now + HumanDelay.jitter("serverCall.space", timings.spacingMs, random)
                 }
                 else -> {
                     clearAuthPause()
                     currentBackoffMs = 0L
-                    nextAllowedAt = now + HumanDelay.jitter(timings.spacingMs, random)
+                    nextAllowedAt = now + HumanDelay.jitter("serverCall.space", timings.spacingMs, random)
                 }
             }
         }
