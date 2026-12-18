@@ -98,19 +98,28 @@ internal object RolesHeader {
 }
 
 /**
- * Set while Enable unlimited is running. The mod's own HTTP client (core/http/Interceptor.kt, owned by P1) reads
- * this so it can send empty roles where Grindr's roles getter is gone (26.28.0). On 26.0.1 the getter hook already
- * blanks the roles, so the mod's client never needs to consult this and 26.0.1 is unchanged.
+ * Which tab the Store-tab removal takes out. 26.0.1 (the roles getter is present) keeps today's behaviour exactly:
+ * the tab at position 4, whatever its label. Only where that getter is gone (26.28.0) is the tab picked by its
+ * "Store" label instead. Plain Kotlin, so it is unit-tested (StoreTabTest).
  */
-internal object EnableUnlimitedState {
-    @Volatile
-    var active = false
+internal object StoreTab {
+    const val OLD_POSITION = 4
+    const val LABEL = "Store"
+
+    fun shouldRemove(hasRolesGetter: Boolean, position: Int, label: CharSequence?): Boolean =
+        if (hasRolesGetter) position == OLD_POSITION
+        else label?.toString()?.trim()?.equals(LABEL, ignoreCase = true) == true
 }
 
 class EnableUnlimited : Hook(
-    "Enable unlimited",
+    NAME,
     "Enable Grindr Unlimited features"
 ) {
+    companion object {
+        /** The hook's name; also its on/off key in the config (Config.isHookEnabled). */
+        const val NAME = "Enable unlimited"
+    }
+
     private val profileViewState get() = GrindrNames.name(K.PROFILE_PROFILE_VIEW_STATE)
     private val profileModel get() = GrindrNames.name(K.PROFILE_PROFILE)
     private val tabLayoutClass = "com.google.android.material.tabs.TabLayout"
@@ -135,9 +144,6 @@ class EnableUnlimited : Hook(
     }
 
     override fun init() {
-        // Tell the mod's own HTTP client that Enable unlimited is on (used only where Grindr's roles getter is gone).
-        EnableUnlimitedState.active = true
-
         val userSessionClass = findClass(GrindrPlus.userSession)
 
         // Keep the faked roles out of Grindr's outgoing roles header. Done first: the roles are only faked when this
@@ -315,20 +321,23 @@ class EnableUnlimited : Hook(
     }
 
     /**
-     * Removes the Store tab. Identifies it by the label it carries, never by a hard-coded position (review fix M4),
-     * so it can never remove the wrong tab on a version where the tab order differs.
+     * Removes the Store tab. On 26.0.1 (roles getter present) this is exactly the old behaviour: the tab at
+     * position 4, unconditionally. Where the roles getter is gone (26.28.0) the tab is picked by its "Store" label
+     * instead, so a different tab order can never remove the wrong tab (review fix M4). See StoreTab.
      */
     private fun removeStoreTab() {
+        val hasRolesGetter = GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING)
         findClass(tabLayoutClass).hook("addTab", HookStage.AFTER) { param ->
             val tab = param.arg<Any>(0)
-            val label = runCatching { callMethod(tab, "getText") as? CharSequence }.getOrNull()
-                ?.toString()?.trim()
-            if (label != null && label.equals("Store", ignoreCase = true)) {
-                val position = runCatching { getObjectField(tab, "position") as? Int }.getOrNull() ?: -1
+            val position = getObjectField(tab, "position") as? Int ?: -1
+            logd("Trying to add tab at position $position")
+            val label = if (hasRolesGetter) null
+                else runCatching { callMethod(tab, "getText") as? CharSequence }.getOrNull()
+            if (StoreTab.shouldRemove(hasRolesGetter, position, label)) {
                 val tabView = getObjectField(tab, "view") as? View
                 tabView?.let { view ->
                     (view.parent as? ViewGroup)?.removeView(view)
-                    logi("Removed Store tab (label '$label', position $position)")
+                    logi("Removed tab '${StoreTab.LABEL}' at position $position")
                 }
             }
         }
