@@ -1,7 +1,6 @@
 package com.grindrplus.core.connections
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -10,12 +9,15 @@ import kotlin.random.Random
 class HumanDelayTest {
     private val random = Random(42)
 
+    // A couple of fixed install seeds standing in for whatever DelaySeed resolves to.
+    private val seedA = 0x0123456789abcdefL
+    private val seedB = -0x0123456789abcdefL
+
     @Test
     fun factor_sameSeedAndPlace_sameFactor() {
-        val seed = HumanDelay.seedFor("0123456789abcdef")
-        val first = HumanDelay.placeFactor(seed, "serverCall.space")
+        val first = HumanDelay.placeFactor(seedA, "serverCall.space")
         repeat(10) {
-            assertEquals(first, HumanDelay.placeFactor(seed, "serverCall.space"), 0.0)
+            assertEquals(first, HumanDelay.placeFactor(seedA, "serverCall.space"), 0.0)
         }
     }
 
@@ -32,14 +34,23 @@ class HumanDelayTest {
 
     @Test
     fun factor_differentPlacesOnOneInstall_differ() {
-        val seed = HumanDelay.seedFor("0123456789abcdef")
         val places = listOf(
             "serverCall.space", "serverCall.backoff", "serverCall.authPause",
             "albumBackup.download", "import.blocks", "import.favorites", "ownId.retry"
         )
-        val factors = places.map { HumanDelay.placeFactor(seed, it) }
+        val factors = places.map { HumanDelay.placeFactor(seedA, it) }
         assertEquals(places.size, factors.toSet().size)
         assertTrue("factors too close: $factors", factors.max() - factors.min() > 0.02)
+    }
+
+    @Test
+    fun factor_sameBakedSeed_sameFactorsAcrossPlaces() {
+        // A seed baked into the app resolves to one Long; every place's pace is fixed by it.
+        val baked = DelaySeed.parseSeed(DelaySeed.formatSeed(seedB))!!
+        val places = listOf("serverCall.space", "task.sync.interval", "outbox.retry")
+        val once = places.map { HumanDelay.placeFactor(baked, it) }
+        val again = places.map { HumanDelay.placeFactor(baked, it) }
+        assertEquals(once, again)
     }
 
     @Test
@@ -69,33 +80,20 @@ class HumanDelayTest {
 
     @Test
     fun wait_clustersNearPlaceBase_andVariesPerCall() {
-        val seed = HumanDelay.seedFor("fedcba9876543210")
-        val placeBase = 10_000 * HumanDelay.placeFactor(seed, "outbox.retry")
-        val draws = List(10_000) { HumanDelay.jitter(seed, "outbox.retry", 10_000, random) }.sorted()
+        val placeBase = 10_000 * HumanDelay.placeFactor(seedB, "outbox.retry")
+        val draws = List(10_000) { HumanDelay.jitter(seedB, "outbox.retry", 10_000, random) }.sorted()
         val median = (draws[4_999] + draws[5_000]) / 2.0
         assertTrue("median $median not near $placeBase", abs(median - placeBase) < placeBase * 0.01)
         assertTrue("only ${draws.toSet().size} distinct values", draws.toSet().size >= 50)
     }
 
     @Test
-    fun seed_stableForSameId() {
-        assertEquals(HumanDelay.seedFor("0123456789abcdef"), HumanDelay.seedFor("0123456789abcdef"))
-    }
-
-    @Test
-    fun seed_differsForDifferentIds() {
-        val ids = List(1_000) { i -> "%016x".format(i.toLong() * 7_919 + 12_345) }
-        val seeds = ids.map { HumanDelay.seedFor(it) }
-        assertEquals(ids.size, seeds.toSet().size)
-        assertNotEquals(HumanDelay.seedFor("a"), HumanDelay.seedFor("b"))
-    }
-
-    @Test
-    fun seed_knownValue() {
-        // Pins the mapping: SHA-256("grindrplus-delay-v1:abc"), first 8 bytes big-endian.
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-            .digest("grindrplus-delay-v1:abc".toByteArray(Charsets.UTF_8))
-        val expected = digest.take(8).fold(0L) { acc, b -> (acc shl 8) or (b.toLong() and 0xFF) }
-        assertEquals(expected, HumanDelay.seedFor("abc"))
+    fun seedSource_resolvedOnceThenCached() {
+        var calls = 0
+        HumanDelay.setSeedSource { calls++; seedA }
+        HumanDelay.jitter("plumbing.place", 1_000, random)
+        HumanDelay.jitter("plumbing.place", 1_000, random)
+        // The source is read lazily and the resolved seed is then kept for the process.
+        assertEquals(1, calls)
     }
 }

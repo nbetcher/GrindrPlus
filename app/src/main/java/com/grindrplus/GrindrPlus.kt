@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.widget.Toast
 import com.grindrplus.bridge.BridgeClient
 import com.grindrplus.core.Config
@@ -23,6 +22,7 @@ import com.grindrplus.core.ManagerSettingsBackend
 import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.TaskScheduler
 import com.grindrplus.core.connections.DailyFile
+import com.grindrplus.core.connections.DelaySeed
 import com.grindrplus.core.connections.HumanDelay
 import com.grindrplus.core.connections.ManagerLink
 import com.grindrplus.core.connections.ManagerOutbox
@@ -54,7 +54,9 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileNotFoundException
 import java.lang.ref.WeakReference
+import java.security.SecureRandom
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureTimeMillis
 import androidx.core.net.toUri
@@ -208,12 +210,21 @@ object GrindrPlus {
 
         Config.initialize(packageName, ManagerSettingsBackend(managerLink))
 
-        // Per-install delay timing keys off the Android ID Grindr sees: the spoofed one if
-        // set (BanManagement returns it to Grindr), else the real one. Read lazily, never logged.
-        HumanDelay.setAndroidIdSource {
-            (Config.get("android_device_id", "") as String).ifEmpty {
-                Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
-            }
+        // Per-install delay timing keys off a random seed Grindr never sees (an Android-ID-derived
+        // one would be predictable to Grindr): the seed baked into the patched app, else a seed
+        // file kept in Grindr's own data. Read lazily, never logged.
+        HumanDelay.setSeedSource {
+            DelaySeed.resolve(
+                openAsset = { name ->
+                    try {
+                        application.assets.open(name)
+                    } catch (_: FileNotFoundException) {
+                        null
+                    }
+                },
+                filesDir = context.filesDir,
+                newRandomSeed = { SecureRandom().nextLong() },
+            )
         }
 
         // Whatever the settings source: if the link is still down a few seconds in, say so once.

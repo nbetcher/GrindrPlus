@@ -16,15 +16,15 @@ import kotlin.random.Random
  * Human-like waits for everything that shows up in account traffic.
  *
  * Timing is steady per install, not the same for every GrindrPlus user:
- * - Each install gets a seed from the Android ID Grindr sees ([seedFor]).
+ * - Each install gets a random seed that is never sent to Grindr ([setSeedSource]; see
+ *   [DelaySeed] for where it is read from and kept).
  * - Each call site names its place (for example "serverCall.space"). The place gets its own
  *   pace on this install: `baseMs × factor`, with factor in [0.80, 1.25] ([placeFactor]).
  * - Each wait varies a little around that pace: `× (1 + gaussian × 0.05)`, kept within ±15%
  *   ([waitMs]).
  *
- * Until the Android ID is known (very early start-up) a per-process random seed is used.
- * The ID and the seed are never logged. Internal waits (manager timeouts and reconnects) must
- * not use this.
+ * Until the seed is resolved (very early start-up) a per-process random seed is used.
+ * The seed is never logged. Internal waits (manager timeouts and reconnects) must not use this.
  *
  * The math functions take no Android types so they can be unit-tested on the JVM.
  */
@@ -34,35 +34,32 @@ object HumanDelay {
     const val CALL_SIGMA = 0.05
     const val CALL_LIMIT = 0.15
 
-    private const val SEED_PREFIX = "grindrplus-delay-v1:"
-
     private val processSeed: Long = Random.Default.nextLong()
 
     @Volatile
-    private var androidIdSource: (() -> String?)? = null
+    private var seedSource: (() -> Long?)? = null
 
     @Volatile
     private var installSeed: Long? = null
 
     /**
-     * Tells HumanDelay where to read the Android ID Grindr sees. Read lazily on the next wait;
-     * once a non-empty ID comes back, its seed is kept for the rest of the process.
+     * Tells HumanDelay where to read this install's seed (see [DelaySeed]). Read lazily on the
+     * next wait; once a value comes back, it is kept for the rest of the process. The seed must
+     * be a random value that Grindr never sees, so the timing stays unpredictable to it.
      */
-    fun setAndroidIdSource(source: () -> String?) {
-        androidIdSource = source
+    fun setSeedSource(source: () -> Long?) {
+        seedSource = source
     }
 
-    /** This install's seed, or the per-process fallback while the Android ID is unknown. */
+    /** This install's seed, or the per-process fallback while the seed is not yet resolved. */
     private fun currentSeed(): Long {
         installSeed?.let { return it }
-        val source = androidIdSource ?: return processSeed
-        val id = try {
+        val source = seedSource ?: return processSeed
+        val seed = try {
             source()
         } catch (_: Throwable) {
             null
-        }
-        if (id.isNullOrBlank()) return processSeed
-        val seed = seedFor(id)
+        } ?: return processSeed
         installSeed = seed
         return seed
     }
@@ -80,10 +77,6 @@ object HumanDelay {
         val ms = jitter(place, baseMs)
         if (ms > 0) delay(ms)
     }
-
-    /** Install seed: first 8 bytes of SHA-256("grindrplus-delay-v1:" + androidId). */
-    fun seedFor(androidId: String): Long =
-        sha256(SEED_PREFIX + androidId).toLong(0)
 
     /**
      * Pace of [place] on the install with [seed], in [MIN_FACTOR, MAX_FACTOR].
@@ -122,9 +115,6 @@ object HumanDelay {
         val u2 = random.nextDouble()
         return sqrt(-2.0 * ln(u1)) * cos(2.0 * PI * u2)
     }
-
-    private fun sha256(text: String): ByteArray =
-        MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
 
     private fun ByteArray.toLong(offset: Int): Long {
         var v = 0L

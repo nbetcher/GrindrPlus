@@ -4,7 +4,9 @@ import android.content.Context
 import android.widget.Toast
 import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.manager.installation.steps.ApplyMapsApiKeyStep
+import com.grindrplus.manager.installation.steps.BakeDelaySeedStep
 import com.grindrplus.manager.installation.steps.BakeNameTableStep
+import com.grindrplus.manager.installation.steps.DelaySeedStore
 import com.grindrplus.manager.installation.steps.CheckStorageSpaceStep
 import com.grindrplus.manager.installation.steps.CloneGrindrStep
 import com.grindrplus.manager.installation.steps.ExtractBundleStep
@@ -56,6 +58,7 @@ class Installation(
     private var verifiedBundle: VerifiedBundle? = null
 
     private val installStep = InstallApkStep(outputDir)
+    private val delaySeedStore = DelaySeedStore(context)
 
     /** Download from the server, check it, take this app as the mod, keep only this phone's parts. */
     private fun serverSteps(): List<Step> {
@@ -83,6 +86,7 @@ class Installation(
         steps = serverSteps() + listOf(
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             BakeNameTableStep(unzipFolder, ::serverTable),
+            BakeDelaySeedStep(unzipFolder, delaySeedStore),
             PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
             installStep
         ),
@@ -108,6 +112,7 @@ class Installation(
             // without LSPatch nothing signs again.
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             BakeNameTableStep(unzipFolder, ::serverTable),
+            BakeDelaySeedStep(unzipFolder, delaySeedStore),
             SignClonedGrindrApk(keyStoreUtils, unzipFolder),
             PatchApkStep(unzipFolder, outputDir, modFile,
                 keyStoreUtils.keyStore, embedLSpatch),
@@ -132,6 +137,7 @@ class Installation(
                 val code = ApkFacts.of(BakeNameTableStep.findBaseApk(unzipFolder)).versionCode
                 NameTableLoader.builtInJson(code, javaClass.classLoader, null)
             },
+            BakeDelaySeedStep(unzipFolder, delaySeedStore),
             PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
             InstallApkStep(outputDir)
         ),
