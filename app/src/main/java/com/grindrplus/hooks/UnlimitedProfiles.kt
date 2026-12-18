@@ -7,6 +7,7 @@ import com.grindrplus.core.Logger
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.loge
+import com.grindrplus.core.logi
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
@@ -48,10 +49,14 @@ class UnlimitedProfiles : Hook(
                 param.setResult(null)
             }
 
-        findClass(serverDrivenCascadeCachedProfile)
-            .hook(GrindrNames.name(K.CASCADE_CACHED_PROFILE_GET_IS_PARTIAL_PROFILE), HookStage.BEFORE) { param ->
-                param.setResult(false)
-            }
+        if (GrindrNames.has(K.CASCADE_CACHED_PROFILE_GET_IS_PARTIAL_PROFILE)) {
+            findClass(serverDrivenCascadeCachedProfile)
+                .hook(GrindrNames.name(K.CASCADE_CACHED_PROFILE_GET_IS_PARTIAL_PROFILE), HookStage.BEFORE) { param ->
+                    param.setResult(false)
+                }
+        } else {
+            logi("Skipping cached profile getIsPartialProfile: not in this Grindr version")
+        }
         findClass(serverDrivenCascadeCachedProfile)
             .hook(GrindrNames.name(K.CASCADE_CACHED_PROFILE_IS_PARTIAL_PROFILE), HookStage.BEFORE) { param ->
                 param.setResult(false)

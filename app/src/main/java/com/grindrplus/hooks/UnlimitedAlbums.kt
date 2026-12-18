@@ -117,8 +117,12 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             param.setResult(true)
         }
 
-        findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE), HookStage.BEFORE) { param ->
-            param.setResult(true)
+        if (GrindrNames.has(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE)) {
+            findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE), HookStage.BEFORE) { param ->
+                param.setResult(true)
+            }
+        } else {
+            logi("Skipping AlbumBody getIsViewable: not in this Grindr version")
         }
 
         findClass(spankBankAlbumModel).hookConstructor(HookStage.AFTER) { param ->
@@ -258,7 +262,11 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             }
         }
 
-        findClass(albumModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_IS_VALID), HookStage.BEFORE) { param -> param.setResult(true) }
+        if (GrindrNames.has(K.ALBUMS_ALBUM_IS_VALID)) {
+            findClass(albumModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_IS_VALID), HookStage.BEFORE) { param -> param.setResult(true) }
+        } else {
+            logi("Skipping Album isValid: not in this Grindr version")
+        }
     }
 
     @Suppress("UNCHECKED_CAST")

@@ -30,30 +30,46 @@ class WebSocketAlive : Hook(
     }
 
     private fun hookSafeDkBackgroundDetection() {
+        if (!GrindrNames.has(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER)) {
+            logi("Skipping SafeDK background spoofing: not in this Grindr version")
+            return
+        }
         try {
             findClass(safeDkLifecycleManager).hook("isInBackground", HookStage.BEFORE) { param ->
                 logd("Spoofing SafeDK background detection")
                 param.setResult(false)
             }
 
-            findClass(safeDkLifecycleManager).hook(GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND), HookStage.BEFORE) { param ->
-                if (param.args().isNotEmpty()) {
-                    val isBackground = param.arg<Boolean>(GrindrNames.arg(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND_IS_BACKGROUND))
-                    if (isBackground) {
-                        logd("Preventing SafeDK from setting background state")
+            if (GrindrNames.has(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND) &&
+                GrindrNames.has(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND_IS_BACKGROUND)) {
+                findClass(safeDkLifecycleManager).hook(GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND), HookStage.BEFORE) { param ->
+                    if (param.args().isNotEmpty()) {
+                        val isBackground = param.arg<Boolean>(GrindrNames.arg(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_SET_BACKGROUND_IS_BACKGROUND))
+                        if (isBackground) {
+                            logd("Preventing SafeDK from setting background state")
+                            param.setResult(null)
+                        }
+                    } else {
+                        logd("SafeDK method 'a' called with no parameters")
                         param.setResult(null)
                     }
-                } else {
-                    logd("SafeDK method 'a' called with no parameters")
+                }
+            } else {
+                logi("Skipping SafeDK setBackground: not in this Grindr version")
+            }
+
+            if (GrindrNames.has(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_IDENTIFY_BACKGROUND)) {
+                findClass(safeDkLifecycleManager).hook(GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_IDENTIFY_BACKGROUND), HookStage.BEFORE) { param ->
+                    logd("Preventing SafeDK background identification")
                     param.setResult(null)
                 }
+            } else {
+                logi("Skipping SafeDK identifyBackground: not in this Grindr version")
             }
 
-            findClass(safeDkLifecycleManager).hook(GrindrNames.name(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_IDENTIFY_BACKGROUND), HookStage.BEFORE) { param ->
-                logd("Preventing SafeDK background identification")
-                param.setResult(null)
+            if (!GrindrNames.has(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_IS_BACKGROUND_FLAG)) {
+                logi("SafeDK background flag not in this Grindr version: it will not be reset when an activity stops")
             }
-
             findClass(safeDkLifecycleManager).hook("onActivityStopped", HookStage.BEFORE) { param ->
                 logd("Intercepting SafeDK onActivityStopped")
                 if (param.args().isNotEmpty()) {
@@ -62,15 +78,19 @@ class WebSocketAlive : Hook(
                 param.setResult(null)
             }
 
-            findClass(safeDkLifecycleManager).hook("registerBackgroundForegroundListener", HookStage.AFTER) { param ->
-                if (param.args().isNotEmpty()) {
-                    val listener = param.arg<Any>(0)
-                    try {
-                        callMethod(listener, GrindrNames.name(K.THIRD_PARTY_SAFE_DK_BACKGROUND_LISTENER_ON_FOREGROUND))
-                    } catch (e: Exception) {
-                        // that's fine, we just want to ensure the listener is registered
+            if (GrindrNames.has(K.THIRD_PARTY_SAFE_DK_BACKGROUND_LISTENER_ON_FOREGROUND)) {
+                findClass(safeDkLifecycleManager).hook("registerBackgroundForegroundListener", HookStage.AFTER) { param ->
+                    if (param.args().isNotEmpty()) {
+                        val listener = param.arg<Any>(0)
+                        try {
+                            callMethod(listener, GrindrNames.name(K.THIRD_PARTY_SAFE_DK_BACKGROUND_LISTENER_ON_FOREGROUND))
+                        } catch (e: Exception) {
+                            // that's fine, we just want to ensure the listener is registered
+                        }
                     }
                 }
+            } else {
+                logi("Skipping SafeDK listener onForeground: not in this Grindr version")
             }
         } catch (e: Exception) {
             loge("Failed to hook SafeDK background detection: $e")
@@ -135,6 +155,8 @@ class WebSocketAlive : Hook(
     }
 
     private fun handleActivityStopped(param: HookAdapter<Any>) {
+        // Logged once at start-up when the flag name is missing.
+        if (!GrindrNames.has(K.THIRD_PARTY_SAFE_DK_LIFECYCLE_MANAGER_IS_BACKGROUND_FLAG)) return
         try {
             val thisObject = param.thisObject()
             val activity = param.arg<Activity>(0)
@@ -186,6 +208,10 @@ class WebSocketAlive : Hook(
     }
 
     private fun scheduleReconnection(webSocketClient: Any, delayMs: Long) {
+        if (!GrindrNames.has(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_AUTH_TOKEN)) {
+            logd("Cannot reconnect WebSocket - socket address field not in this Grindr version")
+            return
+        }
         Handler(Looper.getMainLooper()).postDelayed({
             try {
                 val urlField = webSocketClient.javaClass.getDeclaredField(GrindrNames.name(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_AUTH_TOKEN))

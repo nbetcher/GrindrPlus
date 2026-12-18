@@ -13,6 +13,7 @@ import com.grindrplus.core.Utils.h2n
 import com.grindrplus.core.Utils.w2n
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
+import com.grindrplus.core.logi
 import com.grindrplus.core.logw
 import com.grindrplus.ui.Utils.copyToClipboard
 import com.grindrplus.ui.Utils.formatEpochSeconds
@@ -47,6 +48,10 @@ class ProfileDetails : Hook(
 
     @SuppressLint("DefaultLocale")
     override fun init() {
+        if (!GrindrNames.has(K.PROFILE_BAR_PROFILE_IS_TELEPORTING)) {
+            logi("Profile details will leave out \"Teleporting\": not in this Grindr version")
+        }
+
         findClass(serverDrivenCascadeCachedState).hook(GrindrNames.name(K.CASCADE_CACHE_STATE_GET_ITEMS), HookStage.AFTER) { param ->
             val items = param.getResult() as? List<*> ?: return@hook
             boostedProfiles = items
@@ -125,7 +130,9 @@ class ProfileDetails : Hook(
                                 Utils.safeGetField(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_IS_JWT_BOOSTING)) as? Boolean,
                         "New" to Utils.safeGetField(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_IS_NEW)) as? Boolean,
                         "Teleporting" to
-                                Utils.safeGetField(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_IS_TELEPORTING)) as? Boolean,
+                                (if (GrindrNames.has(K.PROFILE_BAR_PROFILE_IS_TELEPORTING))
+                                    Utils.safeGetField(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_IS_TELEPORTING)) as? Boolean
+                                else null),
                         "Online now" to
                                 Utils.safeGetField(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_ONLINE_NOW)) as? Boolean,
                         "Is roaming" to
