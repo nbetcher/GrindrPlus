@@ -2256,7 +2256,7 @@
       ]
     },
     {
-      "hint": "Kotlin componentN getter that returns field isBlockable; the number moves between versions (component62 in 26.0.1)",
+      "hint": "Not literally component60: the Boolean twin of isBlockable, the Kotlin componentN getter that returns field isBlockable; the number moves between versions (component62 on 26.0.1)",
       "key": "profile.profile.component60",
       "kind": "method",
       "optional": true,

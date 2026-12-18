@@ -1,6 +1,8 @@
 # Daily: looks for a new Grindr version. When one has no name table yet, it downloads it, checks it is the real
 # Grindr, makes a name table for it, parks the download on the Grindr server (not visible to the phone yet) and
 # opens a pull request with the new table. Nothing is published until that pull request is merged.
+# When the table is missing names the mod needs to start (its `core` names), the pull request is opened as a draft
+# titled "needs names set by hand"; it stops being a draft once a later run finds every such name.
 #
 # Rules: never `set -x`, never print secrets, never upload or cache Grindr files. Grindr downloads stay in
 # $RUNNER_TEMP (outside the repo folder) and are never committed.
@@ -153,6 +155,8 @@ jobs:
         if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'false'
         env:
           CODE: ${{ steps.fetch.outputs.code }}
+          # Reading Grindr's code needs more memory than Java's default on smaller runners.
+          JAVA_OPTS: -Xmx4g
         run: |
           set -euo pipefail
           args=(scan
@@ -229,13 +233,27 @@ jobs:
         run: |
           set -euo pipefail
           branch="grindr/$CODE"
-          title="Support Grindr $NAME ($CODE)"
           base_sha="$(git rev-parse HEAD)"
 
           mkdir -p "$TABLES" "tools/scanner/data/$CODE"
           cp "$RUNNER_TEMP/scan/table.json" "$TABLES/$CODE.json"
           cp "$RUNNER_TEMP/scan/fingerprints.json" "$RUNNER_TEMP/scan/report.md" "tools/scanner/data/$CODE/"
           files=("$TABLES/$CODE.json" "tools/scanner/data/$CODE/fingerprints.json" "tools/scanner/data/$CODE/report.md")
+
+          # Names the mod needs to start (`core`) that the scan did not find. The same rule as the mod and the
+          # publishing tool: a name counts only when it is marked resolved and has a value. Without all of them the
+          # mod stays off on this version and publishing refuses the table, so the pull request says so and is a draft.
+          missing_core="$(jq -r '[(.features.core // [])[] as $k
+              | select((.entries[$k].status // "") != "resolved" or (.entries[$k].value // "") == "")
+              | "`" + $k + "`"] | join(", ")' "$TABLES/$CODE.json")"
+          if [[ -n "$missing_core" ]]; then
+            ready=false
+            title="Grindr $NAME ($CODE): needs names set by hand"
+            echo "::warning::Grindr $NAME is missing names the mod needs to start, so its pull request is a draft"
+          else
+            ready=true
+            title="Support Grindr $NAME ($CODE)"
+          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -249,9 +267,10 @@ jobs:
             exit 0
           fi
 
-          # If the branch is already on GitHub: never overwrite changes a person made there, and don't push
-          # when nothing changed.
+          # If the branch is already on GitHub: never overwrite changes a person made there (and then leave the pull
+          # request as it is too), and don't push when nothing changed.
           push=true
+          hand_changed=false
           if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
             git fetch --no-tags origin "refs/heads/$branch:refs/remotes/origin/$branch"
             remote_sha="$(git rev-parse "refs/remotes/origin/$branch")"
@@ -259,6 +278,7 @@ jobs:
             if [[ -n "$others" ]]; then
               echo "::notice::Someone changed $branch by hand, so it was left as it is."
               push=false
+              hand_changed=true
             elif [[ "$(git rev-parse "HEAD^{tree}")" == "$(git rev-parse "$remote_sha^{tree}")" ]]; then
               echo "The pull request branch is already up to date."
               push=false
@@ -276,7 +296,13 @@ jobs:
           body="$RUNNER_TEMP/pr-body.md"
           head -c 60000 "tools/scanner/data/$CODE/report.md" > "$RUNNER_TEMP/report-start.md"
           {
-            echo "A new Grindr version, **$NAME** ($CODE), was found, checked and parked on the Grindr server. The phone can't see it until you merge this. Merging publishes it."
+            if [[ "$ready" == true ]]; then
+              echo "A new Grindr version, **$NAME** ($CODE), was found, checked and parked on the Grindr server. The phone can't see it until you merge this. Merging publishes it."
+            else
+              echo "**Not ready yet.** A new Grindr version, **$NAME** ($CODE), was found, checked and parked on the Grindr server, but some names the mod needs to start are missing: $missing_core. Merging this won't publish it."
+              echo
+              echo "To fix it, set those names by hand (see \"Setting names by hand for a new version\" in \`docs/server-setup.md\`), then run \"Look for a new Grindr version\" again. This pull request stops being a draft once every such name is found."
+            fi
             echo
             echo "Full report: \`tools/scanner/data/$CODE/report.md\`"
             echo
@@ -287,10 +313,29 @@ jobs:
           } > "$body"
 
           if [[ -n "$number" ]]; then
-            if [[ "$push" == true ]]; then
-              gh pr edit "$number" --title "$title" --body-file "$body"
+            # A branch changed by hand holds a table this run didn't make, so its pull request is left as it is.
+            if [[ "$hand_changed" == false ]]; then
+              current_title="$(gh pr view "$number" --json title --jq '.title')"
+              is_draft="$(gh pr view "$number" --json isDraft --jq '.isDraft')"
+              if [[ "$push" == true || "$current_title" != "$title" ]]; then
+                gh pr edit "$number" --title "$title" --body-file "$body"
+              fi
+              if [[ "$ready" == true && "$is_draft" == true ]]; then
+                gh pr ready "$number"
+              elif [[ "$ready" == false && "$is_draft" != true ]]; then
+                if ! gh pr ready "$number" --undo; then
+                  echo "::warning::Could not turn pull request #$number back into a draft. Its title says it needs names set by hand: don't merge it yet."
+                fi
+              fi
             fi
             echo "Pull request #$number is open for Grindr $NAME"
           else
-            gh pr create --base master --head "$branch" --title "$title" --body-file "$body"
+            create=(gh pr create --base master --head "$branch" --title "$title" --body-file "$body")
+            if [[ "$ready" == true ]]; then
+              "${create[@]}"
+            elif ! "${create[@]}" --draft; then
+              # Drafts are not available on every GitHub plan; the title and the publishing check still hold it back.
+              echo "::warning::Could not open the pull request as a draft, so it was opened normally. Its title says it needs names set by hand: don't merge it yet."
+              "${create[@]}"
+            fi
           fi

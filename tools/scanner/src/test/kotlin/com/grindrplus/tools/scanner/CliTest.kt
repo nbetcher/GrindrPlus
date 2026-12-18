@@ -37,6 +37,32 @@ class CliTest {
         assertTrue(err.contains("--class"))
     }
 
+    private fun guarded(failure: Throwable): Pair<Int, String> {
+        val err = ByteArrayOutputStream()
+        val code = Cli.guarded(PrintStream(err, true, "UTF-8")) { throw failure }
+        return code to err.toString("UTF-8")
+    }
+
+    @Test
+    fun unexpectedFailureIsOnePlainLineAndExitsOne() {
+        for (failure in listOf(IllegalStateException("Broken\nstate"), StackOverflowError(), NullPointerException())) {
+            val (code, err) = guarded(failure)
+            assertEquals(1, code)
+            // One line; it may name the kind of failure (e.g. NullPointerException) when there is no message.
+            assertEquals(err, 1, err.trimEnd().lines().size)
+            assertTrue(err, err.startsWith("Something went wrong: "))
+            assertTrue(err, !err.contains("\tat "))
+        }
+    }
+
+    @Test
+    fun outOfMemoryKeepsItsHint() {
+        val (code, err) = guarded(OutOfMemoryError("Java heap space"))
+        assertEquals(1, code)
+        assertOnePlainLine(err)
+        assertTrue(err, err.contains("JAVA_OPTS=-Xmx4g"))
+    }
+
     @Test
     fun badRevisionExitsTwo() {
         val catalog = tmp.newFile("keys.json").absolutePath

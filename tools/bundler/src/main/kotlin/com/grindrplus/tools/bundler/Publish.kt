@@ -40,9 +40,9 @@ object Publish {
 
     /**
      * Adds the approved [table] to the bundle for [versionCode] and publishes it. Takes the published zip if there
-     * is one (a corrected table), else the staged one. Refuses a table for another version, and a table whose
-     * revision is lower than the published one, or equal to it with different content. Publishing the same table
-     * twice changes nothing.
+     * is one (a corrected table), else the staged one. Refuses a table for another version, a table missing names
+     * the mod needs to start (its `core` names), and a table whose revision is lower than the published one, or
+     * equal to it with different content. Publishing the same table twice changes nothing.
      */
     fun publish(remote: Remote, versionCode: Long, table: File, work: File) {
         val tableBytes = table.readBytes()
@@ -113,18 +113,43 @@ object Publish {
         }
     }
 
-    /** Reads the table's `revision`, after checking it is for [versionCode]. */
+    fun notReady(versionName: String, versionCode: Long) =
+        "This Grindr version ($versionName, $versionCode) isn't ready yet: some names the mod needs to start are missing."
+
+    /**
+     * Reads the table's `revision`, after checking it is for [versionCode] and that every `core` name is resolved.
+     * The core check matches the mod's own (`HookGate.coreReady`): a name counts only when its entry is marked
+     * `resolved` and has a value. Without them the mod stays off on that version, so it must never reach the phone.
+     */
     private fun tableRevision(bytes: ByteArray, versionCode: Long, name: String): Int {
-        val (tableCode, revision) = try {
+        val (facts, revision) = try {
             val json = JSONObject(String(bytes, Charsets.UTF_8))
-            json.getJSONObject("grindr").getLong("versionCode") to json.getInt("revision")
+            val grindr = json.getJSONObject("grindr")
+            val entries = json.getJSONObject("entries")
+            val features = json.getJSONObject("features")
+            val coreKeys = if (features.has(CORE)) {
+                features.getJSONArray(CORE).let { keys -> (0 until keys.length()).map { keys.getString(it) } }
+            } else {
+                emptyList()
+            }
+            val coreReady = coreKeys.all { key ->
+                val entry = entries.optJSONObject(key)
+                entry != null && entry.optString("status") == RESOLVED && entry.optString("value").isNotEmpty()
+            }
+            TableFacts(grindr.getLong("versionCode"), grindr.getString("versionName"), coreReady) to json.getInt("revision")
         } catch (e: JSONException) {
             throw BundleRejected("$name is not a name table")
         }
-        if (tableCode != versionCode) throw BundleRejected("This table is for Grindr $tableCode, not $versionCode")
+        if (facts.versionCode != versionCode) throw BundleRejected("This table is for Grindr ${facts.versionCode}, not $versionCode")
         if (revision < 1) throw BundleRejected("The table's revision must be 1 or more")
+        if (!facts.coreReady) throw BundleRejected(notReady(facts.versionName, facts.versionCode))
         return revision
     }
+
+    private const val CORE = "core"
+    private const val RESOLVED = "resolved"
+
+    private data class TableFacts(val versionCode: Long, val versionName: String, val coreReady: Boolean)
 
     /** A bundle zip taken apart: its APKs (by entry name), its table if any, and its note's facts. */
     private class Bundle(

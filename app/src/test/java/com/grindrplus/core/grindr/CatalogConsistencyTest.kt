@@ -10,13 +10,14 @@ import java.io.File
 import java.lang.reflect.Modifier
 
 /**
- * The key catalog, the [K] constants, the built-in 26.0.1 name table and its baseline pins must
+ * The key catalog, the [K] constants, every built-in name table and the 26.0.1 baseline pins must
  * all describe the same keys. Unit tests run with the `app` module folder as working directory.
  */
 class CatalogConsistencyTest {
     private val catalogFile = File("../tools/scanner/catalog/keys.json")
     private val pinsFile = File("../tools/scanner/data/149389/pins.json")
-    private val tableResource = "grindrplus/tables/149389.json"
+    private val tablesDir = File("src/main/resources/" + NameTableLoader.BUILT_IN_DIR)
+    private val tableResource = NameTableLoader.BUILT_IN_DIR + "149389.json"
 
     /** Catalog entries by key. */
     private fun catalog(): Map<String, JSONObject> {
@@ -55,17 +56,17 @@ class CatalogConsistencyTest {
         assertTrue("Catalog keys without a constant: $withoutConstant", withoutConstant.isEmpty())
     }
 
-    @Test
-    fun tableCoversEveryCatalogKey() {
-        val catalog = catalog()
-        val table = tableJson()
-        val entries = table.getJSONObject("entries")
-        val tableKeys = entries.keys().asSequence().toSet()
-        assertEquals(catalog.keys, tableKeys)
+    /** Every built-in table file, by file name. */
+    private fun builtInTables(): Map<String, JSONObject> {
+        assertTrue("Tables folder not found at ${tablesDir.absolutePath}", tablesDir.isDirectory)
+        val files = tablesDir.listFiles().orEmpty().filter { it.isFile && it.name.endsWith(".json") }.sortedBy { it.name }
+        assertTrue("No tables in ${tablesDir.absolutePath}", files.isNotEmpty())
+        return files.associate { it.name to JSONObject(it.readText(Charsets.UTF_8)) }
+    }
 
-        for ((key, entry) in catalog) {
-            assertEquals("Kind of $key", entry.getString("kind"), entries.getJSONObject(key).getString("kind"))
-        }
+    @Test
+    fun everyTableCoversEveryCatalogKey() {
+        val catalog = catalog()
 
         // features = each owner's keys, copied from the catalog; optional keys never gate a feature
         val expected = HashMap<String, MutableSet<String>>()
@@ -75,10 +76,30 @@ class CatalogConsistencyTest {
                 expected.getOrPut(owner) { HashSet() }.add(key)
             }
         }
-        val features = table.getJSONObject("features")
-        val actual = features.keys().asSequence().associateWith { strings(features.getJSONArray(it)).toSet() }
-        assertEquals(expected, actual)
 
+        for ((name, table) in builtInTables()) {
+            val entries = table.getJSONObject("entries")
+            val tableKeys = entries.keys().asSequence().toSet()
+            assertEquals("Keys of $name", catalog.keys, tableKeys)
+
+            for ((key, entry) in catalog) {
+                assertEquals("Kind of $key in $name", entry.getString("kind"), entries.getJSONObject(key).getString("kind"))
+            }
+
+            val features = table.getJSONObject("features")
+            val actual = features.keys().asSequence().associateWith { strings(features.getJSONArray(it)).toSet() }
+            assertEquals("Features of $name", expected, actual)
+
+            // The mod looks a table up by its version code, so the file name must match it.
+            val code = table.getJSONObject("grindr").getLong("versionCode")
+            assertEquals("File name of the table for $code", "$code.json", name)
+            assertEquals("Schema of $name", 1, table.getInt("schema"))
+        }
+    }
+
+    @Test
+    fun baselineTableIsFor2601() {
+        val table = tableJson()
         val grindr = table.getJSONObject("grindr")
         assertEquals(149389L, grindr.getLong("versionCode"))
         assertEquals("26.0.1", grindr.getString("versionName"))

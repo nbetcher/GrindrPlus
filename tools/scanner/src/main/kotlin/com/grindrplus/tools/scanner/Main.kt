@@ -22,32 +22,49 @@ fun main(args: Array<String>) {
     exitProcess(Cli.run(args, System.out, System.err))
 }
 
-/** The command line. Returns the exit code: 0 done, 2 bad input. */
+/**
+ * The command line. Returns the exit code: 0 done, 2 bad input, 1 anything else that went wrong. Every failure ends
+ * as one plain line on the error output, never a stack trace.
+ */
 object Cli {
     private class BadInput(message: String) : Exception(message)
 
-    fun run(args: Array<String>, out: PrintStream, err: PrintStream): Int {
-        return try {
-            if (args.isEmpty()) throw BadInput(USAGE)
-            val command = args[0]
-            val options = parseOptions(args.drop(1))
-            when (command) {
-                "scan" -> scan(options)
-                "show" -> show(options, out)
-                "find" -> find(options, out)
-                else -> throw BadInput("Unknown command \"$command\". $USAGE")
-            }
-            0
-        } catch (e: BadInput) {
-            err.println(e.message); 2
-        } catch (e: BundleRejected) {
-            err.println(e.message); 2
-        } catch (e: IllegalArgumentException) {
-            err.println(e.message ?: "Bad input"); 2
-        } catch (e: IOException) {
-            err.println("Could not read a file: ${e.message}"); 2
+    const val OUT_OF_MEMORY = "Not enough memory to finish the scan; run the scanner with JAVA_OPTS=-Xmx4g"
+
+    fun run(args: Array<String>, out: PrintStream, err: PrintStream): Int = guarded(err) {
+        if (args.isEmpty()) throw BadInput(USAGE)
+        val command = args[0]
+        val options = parseOptions(args.drop(1))
+        when (command) {
+            "scan" -> scan(options)
+            "show" -> show(options, out)
+            "find" -> find(options, out)
+            else -> throw BadInput("Unknown command \"$command\". $USAGE")
         }
     }
+
+    /** Runs [block] and returns the exit code; a failure is written to [err] as one plain line. */
+    internal fun guarded(err: PrintStream, block: () -> Unit): Int {
+        return try {
+            block()
+            0
+        } catch (e: BadInput) {
+            err.println(oneLine(e.message)); 2
+        } catch (e: BundleRejected) {
+            err.println(oneLine(e.message)); 2
+        } catch (e: IllegalArgumentException) {
+            err.println(oneLine(e.message ?: "Bad input")); 2
+        } catch (e: IOException) {
+            err.println(oneLine("Could not read a file: ${e.message}")); 2
+        } catch (e: OutOfMemoryError) {
+            err.println(OUT_OF_MEMORY); 1
+        } catch (e: Throwable) {
+            // IllegalStateException, StackOverflowError and the like: a fault in the scanner, not in the input.
+            err.println(oneLine("Something went wrong: ${e.message ?: e.javaClass.simpleName}")); 1
+        }
+    }
+
+    private fun oneLine(text: String?): String = text.orEmpty().replace('\r', ' ').replace('\n', ' ')
 
     private fun parseOptions(rest: List<String>): Map<String, String> {
         val map = LinkedHashMap<String, String>()

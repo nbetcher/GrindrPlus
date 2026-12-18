@@ -17,8 +17,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.PrintStream
 import java.util.zip.ZipFile
 
 class PublishTest {
@@ -41,13 +43,31 @@ class PublishTest {
         return out
     }
 
-    /** A name table; [marker] changes its content without changing anything else. */
-    private fun table(revision: Int, versionCode: Long = code, marker: String = "tk.a"): File {
+    /**
+     * A name table; [marker] changes its content without changing anything else. [coreStatus] is the status of its
+     * second core name (`resolved` gives a table the mod can start with).
+     */
+    private fun table(
+        revision: Int,
+        versionCode: Long = code,
+        marker: String = "tk.a",
+        coreStatus: String = "resolved",
+    ): File {
         val json = mapOf(
             "entries" to mapOf(
                 "albums.service" to mapOf("kind" to "class", "status" to "resolved", "value" to marker, "via" to "manual"),
+                "usersession.userSession" to mapOf(
+                    "kind" to "class",
+                    "status" to coreStatus,
+                    "value" to if (coreStatus == "resolved") "tk.u" else "",
+                    "via" to "recipe",
+                ),
+                "feature.only" to mapOf("kind" to "class", "status" to "unresolved", "value" to "", "via" to "recipe"),
             ),
-            "features" to mapOf("core" to listOf("albums.service")),
+            "features" to mapOf(
+                "core" to listOf("albums.service", "usersession.userSession"),
+                "Some feature" to listOf("feature.only"),
+            ),
             "grindr" to mapOf("certSha1" to Grindr.CERT_SHA1, "versionCode" to versionCode, "versionName" to "26.0.1"),
             "revision" to revision,
             "scanner" to "0.1.0",
@@ -222,6 +242,57 @@ class PublishTest {
         assertEquals("This table is for Grindr 149390, not 149389", e.message)
         assertEquals(before, remote.snapshot())
         assertEquals(emptyList<String>(), remote.changes)
+    }
+
+    @Test
+    fun tableWithCoreNamesMissingIsRefused() {
+        // A core name that was not found, and one that changed: either way the mod can't start on this version.
+        for (status in listOf("unresolved", "changed")) {
+            val remote = staged()
+            val before = remote.snapshot()
+            remote.changes.clear()
+
+            val e = assertThrows(BundleRejected::class.java) { publish(remote, table(1, coreStatus = status)) }
+            assertEquals(
+                "This Grindr version (26.0.1, 149389) isn't ready yet: some names the mod needs to start are missing.",
+                e.message,
+            )
+            assertEquals(before, remote.snapshot())
+            assertEquals(emptyList<String>(), remote.changes)
+        }
+
+        // Refused before the server is even asked whether anything is staged.
+        val empty = FakeRemote()
+        val e = assertThrows(BundleRejected::class.java) { publish(empty, table(1, coreStatus = "unresolved")) }
+        assertTrue(e.message, e.message!!.contains("isn't ready yet"))
+        assertTrue(empty.files.isEmpty())
+    }
+
+    @Test
+    fun coreNamesMissingExitsWith2() {
+        val remote = staged()
+        val before = remote.snapshot()
+        val table = table(1, coreStatus = "unresolved")
+        val out = ByteArrayOutputStream()
+        val err = ByteArrayOutputStream()
+        val saved = openRemote
+        val exit = try {
+            openRemote = { remote }
+            PrintStream(out, true, "UTF-8").use { o ->
+                PrintStream(err, true, "UTF-8").use { e ->
+                    runCli(listOf("publish", "--version-code", "149389", "--table", table.path), o, e)
+                }
+            }
+        } finally {
+            openRemote = saved
+        }
+        assertEquals(EXIT_REFUSED, exit)
+        assertEquals(
+            "This Grindr version (26.0.1, 149389) isn't ready yet: some names the mod needs to start are missing.",
+            err.toString("UTF-8").trim(),
+        )
+        assertEquals("", out.toString("UTF-8"))
+        assertEquals(before, remote.snapshot())
     }
 
     @Test

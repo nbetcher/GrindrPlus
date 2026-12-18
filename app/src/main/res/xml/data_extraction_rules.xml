@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Backups and phone-to-phone transfers on Android 12 and newer. Everything is copied as before,
+    except the Grindr server settings (address, user name and password), which stay on this phone only.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="grindr_server.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="grindr_server.xml" />
+    </device-transfer>
+</data-extraction-rules>

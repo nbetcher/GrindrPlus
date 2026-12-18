@@ -33,15 +33,21 @@ object ReportWriter {
         line("- Not found: ${entries.count { it.status == "unresolved" }}")
         line("- Changed: ${entries.count { it.status == "changed" }}")
 
+        // Optional names never switch a feature off (the table leaves them out of `features`), so they get their
+        // own list instead of the "Switched off" one.
+        val byKey = catalog.associateBy { it.key }
+        val missing = TreeMap<String, TreeSet<String>>()
+        val optionalMissing = TreeMap<String, TreeSet<String>>()
+        for ((key, entry) in result.entries) {
+            if (entry.status == "resolved") continue
+            val catalogKey = byKey[key] ?: continue
+            val into = if (catalogKey.optional) optionalMissing else missing
+            for (owner in catalogKey.owners) into.getOrPut(owner) { TreeSet() } += key
+        }
+
         line()
         line("## Switched off on this version")
         line()
-        val ownersOf = catalog.associate { it.key to it.owners }
-        val missing = TreeMap<String, TreeSet<String>>()
-        for ((key, entry) in result.entries) {
-            if (entry.status == "resolved") continue
-            for (owner in ownersOf[key].orEmpty()) missing.getOrPut(owner) { TreeSet() } += key
-        }
         if (missing.isEmpty()) {
             line("Nothing is switched off.")
         } else {
@@ -53,6 +59,13 @@ object ReportWriter {
                 val label = if (owner == CORE) "$CORE (the whole mod)" else owner
                 line("- $label: ${keys.joinToString(", ") { "`$it`" }}")
             }
+        }
+
+        if (optionalMissing.isNotEmpty()) {
+            line()
+            line("## Optional names not found (these never switch a feature off)")
+            line()
+            for ((owner, keys) in optionalMissing) line("- $owner: ${keys.joinToString(", ") { "`$it`" }}")
         }
 
         line()

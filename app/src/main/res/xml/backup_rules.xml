@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Backups on Android 11 and older. Everything is backed up as before, except the Grindr server
+    settings (address, user name and password), which stay on this phone only.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="grindr_server.xml" />
+</full-backup-content>

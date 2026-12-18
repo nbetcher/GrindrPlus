@@ -23,6 +23,8 @@ A new version only reaches the phone after you merge its pull request on GitHub.
 4. Only then merge this work into `master`. Merging starts the publishing on GitHub, and it expects 26.0.1 to be on
    the server already. If it isn't, GitHub tries to download 26.0.1 itself, which may no longer be offered, and the
    run fails.
+   The same push also starts the older "Android CI" check (`.github/workflows/android.yml`, not part of this work),
+   which still uses Java 11, so GitHub will email you that it failed; that is expected, not a new problem.
 
 You need:
 
@@ -332,6 +334,8 @@ Tap **Test connection**. It should say how many versions are available.
   real Grindr, makes a table, parks the download in `staging/`, and opens a pull request "Support Grindr ...".
 - You look it over and merge it. Merging publishes it: the table goes into the download, the download moves to
   `published/`, and `index.json` lists it. Then the phone can install it.
+- If some names the mod needs to start couldn't be found, the pull request is a **draft** called "Grindr ...: needs
+  names set by hand" instead. Don't merge it; see "Setting names by hand for a new version" below.
 - If something fails, GitHub emails you.
 - **If you merge several versions close together**, GitHub may skip one of the publishing runs (it only keeps one
   waiting at a time), and a version you merged may not show up on the phone. To fix it, publish everything by hand:
@@ -339,3 +343,40 @@ Tap **Test connection**. It should say how many versions are available.
   that are already up to date are left as they are.
 - To publish one version again by hand (for example after a failed run): same place, and type its version code
   instead of `all`.
+
+## Setting names by hand for a new version
+
+Some names can't be found automatically (in `tools/scanner/catalog/keys.json` their hint starts with `pin-only`).
+When a name the mod needs to start is missing, the daily check opens the pull request as a **draft** called
+"Grindr 26.x.y (code): needs names set by hand". Don't merge it: the phone would not get it, and the publishing run
+would refuse it and fail. (GitHub won't merge a draft anyway.)
+
+To fix it:
+
+1. See what is missing. The top of the pull request lists the names; the report's "Not found by a recipe" list says
+   why each one wasn't found, and the hint next to each name in `tools/scanner/catalog/keys.json` says how to
+   recognise it.
+2. On **master**, add or edit `tools/scanner/data/<code>/pins.json`, where `<code>` is the version code from the
+   pull request title. One entry per name, sorted by `key` (`tools/scanner/data/201109/pins.json` is a full example):
+
+   ```json
+   {
+     "pins": [
+       {
+         "by": "Nick",
+         "key": "usersession.userSession.authTokenFlow",
+         "reason": "why this is the right name",
+         "value": "the name in this Grindr version"
+       }
+     ],
+     "schema": 1
+   }
+   ```
+
+   It has to be on master. Putting it only on the pull request branch doesn't work: the daily check reads it from
+   master, and it leaves a pull request branch alone once someone has changed it by hand.
+3. On GitHub: Actions → "Look for a new Grindr version" → Run workflow (on `master`). It makes the table again with
+   your names and updates the same pull request.
+4. Merge only when the pull request is no longer a draft and its title is "Support Grindr ...". If it is still a
+   draft, it lists what is still missing. A name you set that fails the scanner's checks still counts as missing; the
+   report's "Not found by a recipe" list says why.

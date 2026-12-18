@@ -24,10 +24,14 @@ class BakeNameTableTest {
     private val code = 149389L
     private val name = "26.0.1"
 
-    private fun table(versionCode: Long): String = CanonicalJson.write(
+    private fun table(
+        versionCode: Long,
+        entries: Map<String, Any> = emptyMap(),
+        features: Map<String, Any> = emptyMap(),
+    ): String = CanonicalJson.write(
         mapOf(
-            "entries" to emptyMap<String, Any>(),
-            "features" to emptyMap<String, Any>(),
+            "entries" to entries,
+            "features" to features,
             "grindr" to mapOf(
                 "certSha1" to TestApks.sha1(TestKey.A),
                 "versionCode" to versionCode,
@@ -86,6 +90,51 @@ class BakeNameTableTest {
         assertEquals("This Grindr version (26.0.1, 149389) has no approved name table yet.", e.message)
         assertNull(assetBytes(base))
         assertArrayEquals(before, base.readBytes())
+    }
+
+    private fun entry(value: String, status: String) =
+        mapOf("kind" to "class", "status" to status, "value" to value, "via" to "recipe")
+
+    @Test
+    fun refusesTableWithCoreNamesMissing() {
+        val folder = tmp.newFolder("splitApks")
+        val base = TestApks.build(folder, "base.apk", versionName = name, versionCode = code)
+        val before = base.readBytes()
+
+        // A core name that was not found, and one that changed: either keeps the mod off.
+        for (status in listOf("unresolved", "changed")) {
+            val json = table(
+                code,
+                entries = mapOf("core.one" to entry("a.b", "resolved"), "core.two" to entry("", status)),
+                features = mapOf("core" to listOf("core.one", "core.two"), "Some feature" to listOf("core.one")),
+            )
+            val e = assertThrows(BundleRejected::class.java) {
+                BakeNameTableStep.bake(folder, { json })
+            }
+            assertEquals(
+                "This Grindr version (26.0.1, 149389) isn't ready yet: some names the mod needs to start are missing.",
+                e.message,
+            )
+            assertNull(assetBytes(base))
+            assertArrayEquals(before, base.readBytes())
+            assertEquals(listOf("base.apk"), folder.list()!!.sorted())
+        }
+    }
+
+    @Test
+    fun acceptsTableWithOnlyAFeatureNameMissing() {
+        // A missing name that only one feature needs switches that feature off, not the mod.
+        val folder = tmp.newFolder("splitApks")
+        val base = TestApks.build(folder, "base.apk", versionName = name, versionCode = code)
+        val json = table(
+            code,
+            entries = mapOf("core.one" to entry("a.b", "resolved"), "feature.one" to entry("", "unresolved")),
+            features = mapOf("core" to listOf("core.one"), "Some feature" to listOf("feature.one")),
+        )
+
+        BakeNameTableStep.bake(folder, { json })
+
+        assertArrayEquals(json.toByteArray(Charsets.UTF_8), assetBytes(base))
     }
 
     @Test

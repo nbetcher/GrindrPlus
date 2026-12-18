@@ -1,6 +1,7 @@
 package com.grindrplus.manager.installation.steps
 
 import android.content.Context
+import com.grindrplus.core.grindr.HookGate
 import com.grindrplus.core.grindr.NameTable
 import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.manager.installation.BaseStep
@@ -14,9 +15,10 @@ import java.io.IOException
 
 /**
  * Puts the approved name table into `base.apk` as `assets/grindrplus/name-table.json`, so the
- * mod finds it at launch without the manager. Refuses a Grindr version with no table, and a
- * table made for another version. Runs before any signing step (the clone signer or LSPatch
- * signs the changed file afterwards).
+ * mod finds it at launch without the manager. Refuses a Grindr version with no table, a table
+ * made for another version, and a table missing names the mod needs to start (its `core`
+ * names), since the mod would stay off on that version. Runs before any signing step (the
+ * clone signer or LSPatch signs the changed file afterwards).
  */
 class BakeNameTableStep(
     private val unzipFolder: File,
@@ -34,6 +36,10 @@ class BakeNameTableStep(
 
         fun noTable(versionName: String, versionCode: Long) =
             "This Grindr version ($versionName, $versionCode) has no approved name table yet."
+
+        fun notReady(versionName: String, versionCode: Long) =
+            "This Grindr version ($versionName, $versionCode) isn't ready yet: " +
+                "some names the mod needs to start are missing."
 
         /**
          * The main Grindr file in [unzipFolder]: `base.apk` when present, otherwise the only
@@ -60,6 +66,7 @@ class BakeNameTableStep(
                 throw BundleRejected("The name table could not be read.")
             }
             if (table.versionCode != facts.versionCode) throw BundleRejected(WRONG_VERSION)
+            if (!HookGate.coreReady(table)) throw BundleRejected(notReady(facts.versionName, facts.versionCode))
             print("Using name table revision ${table.revision} for Grindr ${facts.versionName} (${facts.versionCode})")
 
             // Written next to the original, then renamed over it once the module is closed,
