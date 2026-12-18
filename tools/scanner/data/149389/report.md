@@ -1,13 +1,13 @@
 # Scan report for Grindr 26.0.1
 
-Version code 149389, table revision 1, scanner 0.1.0.
+Version code 149389, table revision 4, scanner 0.1.0.
 
 ## Counts
 
 - Found by recipe: 0
 - Found by similarity: 0
-- Set by a person: 400 (3 of them only partly checked, see Events)
-- Not found: 22
+- Set by a person: 408 (3 of them only partly checked, see Events)
+- Not found: 23
 - Changed: 0
 
 ## Switched off on this version
@@ -24,6 +24,7 @@ Nothing is switched off.
 - Profile command: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
 - Profile details: `profile.barProfile.isTeleporting`
 - Quick block: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.userFile`
+- Sort grid by distance: `cascade.profileData.distanceMeters`
 - Unlimited albums: `albums.album.isValid`, `albums.albumBody.getIsViewable`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`
 - Unlimited profiles: `cascade.cachedProfile.getIsPartialProfile`
 
@@ -42,6 +43,7 @@ Nothing is switched off.
 - `browse.onProfileClickedLambda`: No recipe; set by a person
 - `cascade.cachedProfile.getIsPartialProfile`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile has no method named getIsPartialProfile
 - `cascade.cachedProfileSimpleName`: No recipe; set by a person
+- `cascade.profileData.distanceMeters`: Recipe matched 0 fields
 - `db.bundledSqlite.connectionNatives`: Recipe matched 0 classes
 - `db.bundledSqlite.driverNatives`: Recipe matched 0 classes
 - `db.bundledSqlite.libraryLoader`: Recipe matched 0 classes

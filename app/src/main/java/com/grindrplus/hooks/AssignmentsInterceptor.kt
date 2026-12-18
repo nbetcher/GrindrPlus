@@ -268,7 +268,9 @@ class AssignmentsInterceptor : Hook(
             } else {
                 try {
                     when {
-                        isCascadePath -> rewriteCascade(originalJson, path)
+                        // "Sort grid by distance" reorders grid pages here where Grindr's grid model drops the
+                        // distance (26.0.1); it gives the text back unchanged when that switch is off.
+                        isCascadePath -> DistanceSortedGrid.onCascadeText(rewriteCascade(originalJson, path), path, url?.toString())
                         dumpMode -> {
                             logi("=== RAW DUMP: $path ===")
                             Logger.writeRaw("--- RAW_DUMP_START $path ---")

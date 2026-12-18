@@ -195,6 +195,115 @@
       ]
     },
     {
+      "key": "cascade.profileData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.cascade.data.model.ProfileItemData"
+        }
+      ]
+    },
+    {
+      "key": "cascade.profileData.distanceMeters",
+      "kind": "field",
+      "owner": "cascade.profileData",
+      "where": [
+        {
+          "toStringLabel": "distanceMeters="
+        },
+        {
+          "type": "java.lang.Double"
+        }
+      ]
+    },
+    {
+      "key": "cascade.profileItem",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.cascade.data.model.CascadeItem$Profile"
+        }
+      ]
+    },
+    {
+      "key": "cascade.profileItem.data",
+      "kind": "field",
+      "owner": "cascade.profileItem",
+      "where": [
+        {
+          "toStringLabel": "data="
+        },
+        {
+          "type": {
+            "key": "cascade.profileData"
+          }
+        }
+      ]
+    },
+    {
+      "key": "cascade.response",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.cascade.data.model.CascadeResponse"
+        }
+      ]
+    },
+    {
+      "key": "cascade.response.items",
+      "kind": "field",
+      "owner": "cascade.response",
+      "where": [
+        {
+          "toStringLabel": "items="
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "cascade.response.nextPage",
+      "kind": "field",
+      "owner": "cascade.response",
+      "where": [
+        {
+          "toStringLabel": "nextPage="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "cascade.response.shuffled",
+      "kind": "field",
+      "owner": "cascade.response",
+      "where": [
+        {
+          "toStringLabel": "shuffled="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "cascade.service",
+      "kind": "class",
+      "note": "The Retrofit grid API: the only service with the GET v4/cascade web address",
+      "where": [
+        {
+          "hasMethodAnnotation": {
+            "type": {
+              "key": "lib.retrofit.get"
+            },
+            "value": "v4/cascade"
+          }
+        }
+      ]
+    },
+    {
       "key": "chat.chatActivityV2Companion",
       "kind": "class",
       "where": [

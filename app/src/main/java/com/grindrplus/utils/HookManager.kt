@@ -15,6 +15,7 @@ import com.grindrplus.hooks.DisableAnalytics
 import com.grindrplus.hooks.DisableBoosting
 import com.grindrplus.hooks.DisableShuffle
 import com.grindrplus.hooks.DisableUpdates
+import com.grindrplus.hooks.DistanceSortedGrid
 import com.grindrplus.hooks.EmptyCalls
 import com.grindrplus.hooks.EnableUnlimited
 import com.grindrplus.hooks.ExpiringMedia
@@ -53,6 +54,7 @@ class HookManager {
                 DisableBoosting(),
                 DisableShuffle(),
                 DisableUpdates(),
+                DistanceSortedGrid(),
                 EmptyCalls(),
                 EnableUnlimited(),
                 ExpiringMedia(),

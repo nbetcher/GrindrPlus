@@ -931,6 +931,54 @@
       "value": "ServerDrivenCascadeCachedProfile"
     },
     {
+      "by": "lead",
+      "key": "cascade.profileData",
+      "reason": "26.0.1 grid profile data class, readable name",
+      "value": "com.grindrapp.android.cascade.data.model.ProfileItemData"
+    },
+    {
+      "by": "lead",
+      "key": "cascade.profileItem",
+      "reason": "26.0.1 full profile tile class, readable name",
+      "value": "com.grindrapp.android.cascade.data.model.CascadeItem$Profile"
+    },
+    {
+      "by": "lead",
+      "key": "cascade.profileItem.data",
+      "reason": "26.0.1 profile tile field printed as data= (its profile data)",
+      "value": "data"
+    },
+    {
+      "by": "lead",
+      "key": "cascade.response",
+      "reason": "26.0.1 grid page class, readable name",
+      "value": "com.grindrapp.android.cascade.data.model.CascadeResponse"
+    },
+    {
+      "by": "lead",
+      "key": "cascade.response.items",
+      "reason": "26.0.1 grid page field printed as items= (the item list)",
+      "value": "items"
+    },
+    {
+      "by": "lead",
+      "key": "cascade.response.nextPage",
+      "reason": "26.0.1 grid page field printed as nextPage=",
+      "value": "nextPage"
+    },
+    {
+      "by": "lead",
+      "key": "cascade.response.shuffled",
+      "reason": "26.0.1 grid page field printed as shuffled=",
+      "value": "shuffled"
+    },
+    {
+      "by": "lead",
+      "key": "cascade.service",
+      "reason": "26.0.1 grid service: the only Retrofit service with GET v4/cascade (its one method returns the grid page)",
+      "value": "dn.a"
+    },
+    {
       "by": "baseline",
       "key": "chat.addSavedPhraseRequest.phrase",
       "reason": "26.0.1 baseline from code",

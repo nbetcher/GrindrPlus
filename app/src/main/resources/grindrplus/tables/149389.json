@@ -930,6 +930,61 @@
       "value": "ServerDrivenCascadeCachedProfile",
       "via": "manual"
     },
+    "cascade.profileData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.cascade.data.model.ProfileItemData",
+      "via": "manual"
+    },
+    "cascade.profileData.distanceMeters": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "cascade.profileItem": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.cascade.data.model.CascadeItem$Profile",
+      "via": "manual"
+    },
+    "cascade.profileItem.data": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "data",
+      "via": "manual"
+    },
+    "cascade.response": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.cascade.data.model.CascadeResponse",
+      "via": "manual"
+    },
+    "cascade.response.items": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "items",
+      "via": "manual"
+    },
+    "cascade.response.nextPage": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "nextPage",
+      "via": "manual"
+    },
+    "cascade.response.shuffled": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "shuffled",
+      "via": "manual"
+    },
+    "cascade.service": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "dn.a",
+      "via": "manual"
+    },
     "chat.addSavedPhraseRequest.phrase": {
       "kind": "field",
       "status": "resolved",
@@ -2835,6 +2890,21 @@
       "profile.profileViewHolderBinder.bind.holder",
       "profile.profileViewHolderBinder.bind.profileId"
     ],
+    "Sort grid by distance": [
+      "cascade.profileData",
+      "cascade.profileItem",
+      "cascade.profileItem.data",
+      "cascade.response",
+      "cascade.response.items",
+      "cascade.response.nextPage",
+      "cascade.response.shuffled",
+      "cascade.service",
+      "lib.retrofit.get",
+      "lib.retrofit.retrofit",
+      "lib.retrofit.retrofit.create",
+      "retrofit.result.success",
+      "retrofit.result.success.value"
+    ],
     "Unlimited albums": [
       "albums.album",
       "albums.album.albumId",
@@ -2936,7 +3006,7 @@
     "versionCode": 149389,
     "versionName": "26.0.1"
   },
-  "revision": 3,
+  "revision": 4,
   "scanner": "baseline",
   "schema": 1
 }

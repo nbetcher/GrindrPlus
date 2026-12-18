@@ -1415,6 +1415,79 @@
       ]
     },
     {
+      "hint": "a grid profile's data (ProfileItemData)",
+      "key": "cascade.profileData",
+      "kind": "readable",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "the grid profile's distance in meters (printed as distanceMeters=); not read by 26.0.1's grid model",
+      "key": "cascade.profileData.distanceMeters",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "a full profile tile in a grid page (CascadeItem$Profile)",
+      "key": "cascade.profileItem",
+      "kind": "readable",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "the profile tile's data (printed as data=)",
+      "key": "cascade.profileItem.data",
+      "kind": "field",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "one page of the grid as Grindr reads it (CascadeResponse)",
+      "key": "cascade.response",
+      "kind": "readable",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "the page's item list (CascadeResponse prints it as items=)",
+      "key": "cascade.response.items",
+      "kind": "field",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "the next page number, empty on the last page (printed as nextPage=)",
+      "key": "cascade.response.nextPage",
+      "kind": "field",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "true when the server shuffled the page (printed as shuffled=)",
+      "key": "cascade.response.shuffled",
+      "kind": "field",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "the Retrofit grid service: the only one with the GET v4/cascade web address (dn.a on 26.0.1)",
+      "key": "cascade.service",
+      "kind": "class",
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
       "hint": "",
       "key": "chat.addSavedPhraseRequest.phrase",
       "kind": "field",
@@ -2400,6 +2473,7 @@
       "kind": "class",
       "owners": [
         "Local saved phrases",
+        "Sort grid by distance",
         "Unlimited albums"
       ]
     },
@@ -2439,6 +2513,7 @@
         "Chat indicators",
         "Local saved phrases",
         "Profile views",
+        "Sort grid by distance",
         "Unlimited albums"
       ]
     },
@@ -2451,6 +2526,7 @@
         "Chat indicators",
         "Local saved phrases",
         "Profile views",
+        "Sort grid by distance",
         "Unlimited albums"
       ]
     },
@@ -3293,6 +3369,7 @@
         "Chat indicators",
         "Local saved phrases",
         "Profile views",
+        "Sort grid by distance",
         "Unlimited albums"
       ]
     },
@@ -3301,6 +3378,7 @@
       "key": "retrofit.result.success.value",
       "kind": "field",
       "owners": [
+        "Sort grid by distance",
         "Unlimited albums"
       ]
     },

@@ -2071,6 +2071,195 @@
       ],
       "superShape": ""
     },
+    "cascade.profileData": {
+      "calleeShapes": [
+        "*#*(java.lang.StringBuilder,java.lang.String,java.lang.String,java.lang.String,java.lang.String)void",
+        "com.grindrapp.android.cascade.data.model.ProfileItemData#<init>(long,java.lang.Long,java.lang.String,java.lang.String,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.String,java.lang.Integer,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.Double,java.lang.Boolean,java.lang.Double,java.lang.Double,com.grindrapp.android.cascade.data.model.RightNowPinData,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean)void",
+        "com.grindrapp.android.cascade.data.model.RightNowPinData#hashCode()int",
+        "java.lang.Long#hashCode(long)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#hashCode()int",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(long)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "com.grindrapp.android.cascade.data.model.RightNowPinData",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Double",
+        "java.lang.Double",
+        "java.lang.Double",
+        "java.lang.Integer",
+        "java.lang.Long",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "long"
+      ],
+      "shape": "com.grindrapp.android.cascade.data.model.ProfileItemData",
+      "strings": [
+        "0381558be4aeeab2",
+        "066c91406e18a317",
+        "098c68be8ab03b83",
+        "18dd5c2389bd7b9d",
+        "21dd61e8919fc122",
+        "2bce97d5de6fade6",
+        "44778027e98fc09c",
+        "4b3cf310d4791b39",
+        "55d72d5ac3747a02",
+        "6c0343b6f939335a",
+        "7405dfe6cb854ca3",
+        "7d1bdf3480ceab68",
+        "95c2062cc4abc8bb",
+        "993f2989df82eab4",
+        "b43ce0c042233f10",
+        "ba5ec51d07a4ac0e",
+        "c33845ac8455404a",
+        "cfc5287bea7f2696",
+        "daf44c28a68d27e8",
+        "dcdde61919983d74",
+        "f3cc6f80e323d5b5",
+        "f516060d064c4789"
+      ],
+      "superShape": "java.lang.Object + *"
+    },
+    "cascade.profileData.distanceMeters": {
+      "calleeShapes": [
+        "<init>@12"
+      ],
+      "fieldTypes": [
+        "java.lang.Double"
+      ],
+      "shape": "*",
+      "strings": [
+        "d1c6a100d7d95352"
+      ],
+      "superShape": ""
+    },
+    "cascade.profileItem": {
+      "calleeShapes": [
+        "com.grindrapp.android.cascade.data.model.CascadeItem#<init>(int)void",
+        "com.grindrapp.android.cascade.data.model.ProfileItemData#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "com.grindrapp.android.cascade.data.model.ProfileItemData"
+      ],
+      "shape": "com.grindrapp.android.cascade.data.model.CascadeItem$Profile",
+      "strings": [
+        "67055c52713bac41",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "com.grindrapp.android.cascade.data.model.CascadeItem"
+    },
+    "cascade.profileItem.data": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "com.grindrapp.android.cascade.data.model.ProfileItemData"
+      ],
+      "shape": "*",
+      "strings": [
+        "4a4febf99f404037"
+      ],
+      "superShape": ""
+    },
+    "cascade.response": {
+      "calleeShapes": [
+        "*#*(int,int,boolean)int",
+        "*#*(java.lang.StringBuilder,java.util.List,java.lang.String)java.lang.String",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#equals(java.lang.Object)boolean",
+        "java.lang.Object#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "java.lang.Integer",
+        "java.util.List",
+        "java.util.List",
+        "java.util.List"
+      ],
+      "shape": "com.grindrapp.android.cascade.data.model.CascadeResponse",
+      "strings": [
+        "0908688b654cf8fd",
+        "298246d0975077d2",
+        "489ff8d5313ff32e",
+        "5da778c65d2afc96",
+        "b6f9c08bc80cf69f",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "cascade.response.items": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "java.util.List"
+      ],
+      "shape": "*",
+      "strings": [
+        "c9e1f678ae1e73f1"
+      ],
+      "superShape": ""
+    },
+    "cascade.response.nextPage": {
+      "calleeShapes": [
+        "<init>@1"
+      ],
+      "fieldTypes": [
+        "java.lang.Integer"
+      ],
+      "shape": "*",
+      "strings": [
+        "3a7cbdb7b5ca27dc"
+      ],
+      "superShape": ""
+    },
+    "cascade.response.shuffled": {
+      "calleeShapes": [
+        "<init>@2"
+      ],
+      "fieldTypes": [
+        "boolean"
+      ],
+      "shape": "*",
+      "strings": [
+        "bd284f4848605e18"
+      ],
+      "superShape": ""
+    },
+    "cascade.service": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "*",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
     "chat.addSavedPhraseRequest.phrase": {
       "calleeShapes": [
         "<init>@0"

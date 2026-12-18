@@ -1,10 +1,10 @@
 # Scan report for Grindr 26.28.0
 
-Version code 201109, table revision 1, scanner 0.1.0.
+Version code 201109, table revision 2, scanner 0.1.0.
 
 ## Counts
 
-- Found by recipe: 174
+- Found by recipe: 183
 - Found by similarity: 0
 - Set by a person: 12
 - Not found: 236

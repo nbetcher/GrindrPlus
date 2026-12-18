@@ -1014,6 +1014,60 @@
       "value": "",
       "via": "manual"
     },
+    "cascade.profileData": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.cascade.data.model.ProfileItemData",
+      "via": "recipe"
+    },
+    "cascade.profileData.distanceMeters": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "m",
+      "via": "recipe"
+    },
+    "cascade.profileItem": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.cascade.data.model.CascadeItem$Profile",
+      "via": "recipe"
+    },
+    "cascade.profileItem.data": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "cascade.response": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.cascade.data.model.CascadeResponse",
+      "via": "recipe"
+    },
+    "cascade.response.items": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "cascade.response.nextPage": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "cascade.response.shuffled": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "recipe"
+    },
+    "cascade.service": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "q06",
+      "via": "recipe"
+    },
     "chat.addSavedPhraseRequest.phrase": {
       "kind": "field",
       "status": "resolved",
@@ -3062,6 +3116,21 @@
       "profile.profileViewHolderBinder.bind.holder",
       "profile.profileViewHolderBinder.bind.profileId"
     ],
+    "Sort grid by distance": [
+      "cascade.profileData",
+      "cascade.profileItem",
+      "cascade.profileItem.data",
+      "cascade.response",
+      "cascade.response.items",
+      "cascade.response.nextPage",
+      "cascade.response.shuffled",
+      "cascade.service",
+      "lib.retrofit.get",
+      "lib.retrofit.retrofit",
+      "lib.retrofit.retrofit.create",
+      "retrofit.result.success",
+      "retrofit.result.success.value"
+    ],
     "Unlimited albums": [
       "albums.album",
       "albums.album.albumId",
@@ -3163,7 +3232,7 @@
     "versionCode": 201109,
     "versionName": "26.28.0"
   },
-  "revision": 1,
+  "revision": 2,
   "scanner": "0.1.0",
   "schema": 2
 }
