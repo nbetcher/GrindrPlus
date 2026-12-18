@@ -2365,6 +2365,15 @@
       ]
     },
     {
+      "hint": "newBuilder on 26.0.1: no inputs, returns lib.okhttp.requestBuilder (a copy of the request to change)",
+      "key": "lib.okhttp.request.newBuilder",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
       "hint": "url on 26.0.1: no inputs, returns lib.okhttp.httpUrl",
       "key": "lib.okhttp.request.url",
       "kind": "method",
@@ -2380,6 +2389,24 @@
       "optional": true,
       "owners": [
         "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "build on 26.0.1: no inputs, returns lib.okhttp.request",
+      "key": "lib.okhttp.requestBuilder.build",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "url on 26.0.1: sets the request address from a String, returns lib.okhttp.requestBuilder",
+      "key": "lib.okhttp.requestBuilder.url",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
       ]
     },
     {

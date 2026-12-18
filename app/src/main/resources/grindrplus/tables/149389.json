@@ -1611,6 +1611,12 @@
       "value": "okhttp3.Request",
       "via": "manual"
     },
+    "lib.okhttp.request.newBuilder": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "newBuilder",
+      "via": "manual"
+    },
     "lib.okhttp.request.url": {
       "kind": "method",
       "status": "resolved",
@@ -1621,6 +1627,18 @@
       "kind": "class",
       "status": "resolved",
       "value": "okhttp3.Request$Builder",
+      "via": "manual"
+    },
+    "lib.okhttp.requestBuilder.build": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "build",
+      "via": "manual"
+    },
+    "lib.okhttp.requestBuilder.url": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "url",
       "via": "manual"
     },
     "lib.okhttp.response": {

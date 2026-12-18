@@ -7251,6 +7251,17 @@
       ],
       "superShape": "java.lang.Object"
     },
+    "lib.okhttp.request.newBuilder": {
+      "calleeShapes": [
+        "okhttp3.Request$Builder#<init>(okhttp3.Request)void"
+      ],
+      "fieldTypes": [],
+      "shape": "newBuilder()okhttp3.Request$Builder",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
     "lib.okhttp.request.url": {
       "calleeShapes": [],
       "fieldTypes": [],
@@ -7337,6 +7348,46 @@
         "f23ff0ca29dc2d99"
       ],
       "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.requestBuilder.build": {
+      "calleeShapes": [
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "okhttp3.Headers$Builder#build()okhttp3.Headers",
+        "okhttp3.Request#<init>(okhttp3.HttpUrl,java.lang.String,okhttp3.Headers,okhttp3.RequestBody,java.util.Map)void",
+        "okhttp3.internal.*#toImmutableMap(java.util.Map)java.util.Map"
+      ],
+      "fieldTypes": [],
+      "shape": "build()okhttp3.Request",
+      "strings": [
+        "4b35780a2290d404",
+        "c288082e7f67552d"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.requestBuilder.url": {
+      "calleeShapes": [
+        "java.lang.String#substring(int)java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#*(java.lang.String,java.lang.String)boolean",
+        "okhttp3.HttpUrl$Companion#get(java.lang.String)okhttp3.HttpUrl",
+        "okhttp3.Request$Builder#url(okhttp3.HttpUrl)okhttp3.Request$Builder"
+      ],
+      "fieldTypes": [],
+      "shape": "url(java.lang.String)okhttp3.Request$Builder",
+      "strings": [
+        "046a8c1e85837425",
+        "08cf2045c958cd55",
+        "1c31dda07cb1e09e",
+        "28e5ebabd9d8f6e2",
+        "4820c9aaaefb3aae",
+        "4b35780a2290d404",
+        "9ddcc82269fae5c8"
+      ],
+      "superShape": ""
     },
     "lib.okhttp.response": {
       "calleeShapes": [

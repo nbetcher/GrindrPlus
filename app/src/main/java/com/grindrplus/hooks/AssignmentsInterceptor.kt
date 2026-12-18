@@ -220,17 +220,142 @@ class AssignmentsInterceptor : Hook(
      * network thread.
      */
     private fun interceptResponse(chainObj: Any): Any {
-        val (request, response) = try {
-            val request: Any = callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_REQUEST))
+        val request: Any = try {
+            callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_REQUEST))
                 ?: throw IOException("No request in chain")
-            val response: Any = callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_PROCEED), request)
-                ?: throw IOException("No response from chain")
-            request to response
         } catch (t: Throwable) {
             // Pass the real failure on, exactly as if we weren't in the chain.
             throw unwrap(t)
         }
 
+        // "Sort grid by distance" (where Grindr's grid model drops the distance, 26.0.1) answers grid requests
+        // here: it may read pages ahead down this chain, and answers a page read ahead without a request.
+        gridAnswer(chainObj, request)?.let { return it }
+
+        val response: Any = proceed(chainObj, request)
+        return handleResponse(request, response)
+    }
+
+    /** Sends [request] on down the chain; failures are passed on exactly as if we weren't in the chain. */
+    private fun proceed(chainObj: Any, request: Any): Any = try {
+        callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_PROCEED), request)
+            ?: throw IOException("No response from chain")
+    } catch (t: Throwable) {
+        throw unwrap(t)
+    }
+
+    /** The answer for a grid request when "Sort grid by distance" handles it, else null (then nothing was sent). */
+    private fun gridAnswer(chainObj: Any, request: Any): Any? {
+        if (!DistanceSortedGrid.handlesTextGrid) return null
+        val (path, address) = try {
+            val url = callMethod(request, GrindrNames.name(K.LIB_OKHTTP_REQUEST_URL)) ?: return null
+            val path = callMethod(url, GrindrNames.name(K.LIB_OKHTTP_HTTP_URL_ENCODED_PATH)) as? String ?: return null
+            path to url.toString()
+        } catch (t: Throwable) {
+            return null
+        }
+        return try {
+            sendGrid(chainObj, request, path, address)
+        } catch (t: Throwable) {
+            // Only an IOException may leave Grindr's network chain (OkHttp treats it as a network failure).
+            val cause = unwrap(t)
+            throw cause as? IOException ?: IOException("GrindrPlus failed to answer the grid request for $path", cause)
+        }
+    }
+
+    private fun sendGrid(chainObj: Any, request: Any, path: String, address: String): Any? =
+        DistanceSortedGrid.interceptGridText(
+            path,
+            address,
+            sendOwn = {
+                val response = proceed(chainObj, request)
+                val code = try {
+                    callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_CODE)) as? Int
+                } catch (t: Throwable) {
+                    null
+                }
+                if (code != null) {
+                    val host = try {
+                        callMethod(callMethod(request, GrindrNames.name(K.LIB_OKHTTP_REQUEST_URL)), GrindrNames.name(K.LIB_OKHTTP_HTTP_URL_HOST)) as? String
+                    } catch (t: Throwable) {
+                        null
+                    }
+                    noteGrindrAnswer(host, code)
+                }
+                markAppSettledOnce()
+                val answer = readGridAnswer(response, path)
+                if (answer == null) {
+                    DistanceSortedGrid.OwnText.Other(response)
+                } else {
+                    DistanceSortedGrid.OwnText.Page(answer)
+                }
+            },
+            sendPage = { pageAddress -> readAhead(chainObj, request, pageAddress, path) },
+        )
+
+    /**
+     * Sends Grindr's grid [request] again with [pageAddress] (the same request, only the page number changed)
+     * down the rest of the chain. Null when it failed; never throws.
+     */
+    private fun readAhead(chainObj: Any, request: Any, pageAddress: String, path: String): DistanceSortedGrid.TextAnswer? {
+        var response: Any? = null
+        return try {
+            val builder = callMethod(request, GrindrNames.name(K.LIB_OKHTTP_REQUEST_NEW_BUILDER))
+            callMethod(builder, GrindrNames.name(K.LIB_OKHTTP_REQUEST_BUILDER_URL), pageAddress)
+            val pageRequest = callMethod(builder, GrindrNames.name(K.LIB_OKHTTP_REQUEST_BUILDER_BUILD))
+            response = callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_PROCEED), pageRequest)
+            val answer = response?.let { readGridAnswer(it, path) }
+            if (answer == null) (response as? java.io.Closeable)?.close()
+            answer
+        } catch (t: Throwable) {
+            logd("Grid read-ahead request failed (${unwrap(t).javaClass.simpleName})")
+            try {
+                (response as? java.io.Closeable)?.close()
+            } catch (_: Throwable) {
+            }
+            null
+        }
+    }
+
+    /**
+     * The page text of a successful grid answer with a body, after this interceptor's own grid changes, or null
+     * when it isn't one (then [response] is untouched). Once the body is being read, a failure is an IOException.
+     */
+    private fun readGridAnswer(response: Any, path: String): DistanceSortedGrid.TextAnswer? {
+        val (body, contentType) = try {
+            val code = callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_CODE)) as? Int ?: return null
+            if (code !in 200..299) return null
+            val body = callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_BODY_METHOD)) ?: return null
+            val contentLength = callMethod(body, "contentLength") as? Long ?: -1L
+            if (contentLength == 0L) return null
+            body to callMethod(body, "contentType")
+        } catch (t: Throwable) {
+            loge("Error intercepting $path (${unwrap(t).javaClass.simpleName})")
+            return null
+        }
+        val text = try {
+            callMethod(body, "string") as? String ?: ""
+        } catch (t: Throwable) {
+            val cause = unwrap(t)
+            throw cause as? IOException ?: IOException("GrindrPlus couldn't read the grid page for $path", cause)
+        }
+        val changed = try {
+            if (text.isEmpty()) text else rewriteCascade(text, path)
+        } catch (t: Throwable) {
+            loge("Error rewriting $path: ${t.message}")
+            text
+        }
+        return DistanceSortedGrid.TextAnswer(changed) { newText ->
+            try {
+                rebuildResponse(response, body, newText, contentType)
+            } catch (t: Throwable) {
+                val cause = unwrap(t)
+                throw cause as? IOException ?: IOException("GrindrPlus failed to rebuild the response for $path", cause)
+            }
+        }
+    }
+
+    private fun handleResponse(request: Any, response: Any): Any {
         // Set once the body has been (or is being) read: from then on the original response
         // can't be returned, because its body is consumed.
         var bodyTouched = false
@@ -268,9 +393,7 @@ class AssignmentsInterceptor : Hook(
             } else {
                 try {
                     when {
-                        // "Sort grid by distance" reorders grid pages here where Grindr's grid model drops the
-                        // distance (26.0.1); it gives the text back unchanged when that switch is off.
-                        isCascadePath -> DistanceSortedGrid.onCascadeText(rewriteCascade(originalJson, path), path, url?.toString())
+                        isCascadePath -> rewriteCascade(originalJson, path)
                         dumpMode -> {
                             logi("=== RAW DUMP: $path ===")
                             Logger.writeRaw("--- RAW_DUMP_START $path ---")

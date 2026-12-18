@@ -198,6 +198,24 @@
       ]
     },
     {
+      "key": "lib.okhttp.request.newBuilder",
+      "kind": "method",
+      "owner": "lib.okhttp.request",
+      "where": [
+        {
+          "name": "newBuilder"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": {
+            "key": "lib.okhttp.requestBuilder"
+          }
+        }
+      ]
+    },
+    {
       "key": "lib.okhttp.request.url",
       "kind": "method",
       "owner": "lib.okhttp.request",
@@ -213,6 +231,44 @@
       "where": [
         {
           "name": "okhttp3.Request$Builder"
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.requestBuilder.build",
+      "kind": "method",
+      "owner": "lib.okhttp.requestBuilder",
+      "where": [
+        {
+          "name": "build"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": {
+            "key": "lib.okhttp.request"
+          }
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.requestBuilder.url",
+      "kind": "method",
+      "owner": "lib.okhttp.requestBuilder",
+      "where": [
+        {
+          "name": "url"
+        },
+        {
+          "params": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "returns": {
+            "key": "lib.okhttp.requestBuilder"
+          }
         }
       ]
     },

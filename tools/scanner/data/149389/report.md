@@ -6,7 +6,7 @@ Version code 149389, table revision 4, scanner 0.1.0.
 
 - Found by recipe: 0
 - Found by similarity: 0
-- Set by a person: 408 (3 of them only partly checked, see Events)
+- Set by a person: 411 (3 of them only partly checked, see Events)
 - Not found: 23
 - Changed: 0
 

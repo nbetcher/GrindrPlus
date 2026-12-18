@@ -1736,6 +1736,13 @@
       "value": "hjq",
       "via": "recipe"
     },
+    "lib.okhttp.request.newBuilder": {
+      "kind": "method",
+      "note": "Recipe needs lib.okhttp.requestBuilder, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "lib.okhttp.request.url": {
       "kind": "method",
       "note": "Recipe matched 0 methods",
@@ -1746,6 +1753,20 @@
     "lib.okhttp.requestBuilder": {
       "kind": "class",
       "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.requestBuilder.build": {
+      "kind": "method",
+      "note": "Recipe needs lib.okhttp.requestBuilder, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.requestBuilder.url": {
+      "kind": "method",
+      "note": "Recipe needs lib.okhttp.requestBuilder, which was not found",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
