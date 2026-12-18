@@ -12,6 +12,10 @@ Version code 149389, table revision 2, scanner 0.1.0.
 
 ## Switched off on this version
 
+Nothing is switched off.
+
+## Optional names not found (these never switch a feature off)
+
 - Enable unlimited: `ads.interstitialEventNoInterstitialCreated`
 - Keep Alive WebSocket: `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
 - Profile details: `profile.barProfile.isTeleporting`
