@@ -2,6 +2,8 @@ package com.grindrplus.core.connections
 
 import java.io.File
 import java.io.InputStream
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
 
 /**
  * This install's delay seed: a random 64-bit value that Grindr never sees, so the per-place
@@ -47,27 +49,44 @@ object DelaySeed {
 
     /**
      * The seed stored in [SEED_FILE] under [filesDir]: reads it if present and valid; otherwise
-     * generates one with [newRandomSeed], writes it (temp file, then rename), and returns it.
-     * Null only on I/O failure.
+     * generates one with [newRandomSeed], writes it (own temp file, then put in place only if no other
+     * process got there first), and returns whatever the file then holds. Null only on I/O failure.
      */
     fun fileSeed(filesDir: File, newRandomSeed: () -> Long): Long? = synchronized(fileLock) {
         val file = File(filesDir, SEED_FILE)
         try {
             // A concurrent first-caller may have just written it, so re-check inside the lock.
-            if (file.isFile) parseSeed(file.readText())?.let { return@synchronized it }
+            if (file.isFile) {
+                parseSeed(file.readText())?.let { return@synchronized it }
+                // There but not a seed: remove it so a good one can take its place.
+                file.delete()
+            }
         } catch (_: Throwable) {
-            // Unreadable or invalid: fall through and write a fresh one.
+            // Unreadable: fall through and write a fresh one.
         }
         try {
             val seed = newRandomSeed()
-            val temp = File(filesDir, "$SEED_FILE.tmp")
-            temp.writeText(formatSeed(seed))
-            if (!temp.renameTo(file)) {
-                file.delete()
-                if (!temp.renameTo(file)) {
-                    temp.copyTo(file, overwrite = true)
-                    temp.delete()
+            // Grindr runs several processes and the lock above only covers this one. Each process writes its own
+            // temp file and links it in only if the seed file doesn't exist yet (an atomic step), then every
+            // process uses what the file holds, so they all end up with the same seed.
+            val temp = File.createTempFile("$SEED_FILE.", ".tmp", filesDir)
+            try {
+                temp.writeText(formatSeed(seed))
+                try {
+                    Files.createLink(file.toPath(), temp.toPath())
+                } catch (_: FileAlreadyExistsException) {
+                    // Another process was first: its seed is used below.
+                } catch (_: Exception) {
+                    // No hard links here: fall back to a rename.
+                    if (!file.exists() && !temp.renameTo(file)) temp.copyTo(file, overwrite = false)
                 }
+            } finally {
+                temp.delete()
+            }
+            try {
+                if (file.isFile) parseSeed(file.readText())?.let { return@synchronized it }
+            } catch (_: Throwable) {
+                // Couldn't read it back: use the one just made.
             }
             seed
         } catch (_: Throwable) {

@@ -57,7 +57,11 @@ object HumanDelay {
         installSeed = null
     }
 
-    /** This install's seed, or the per-process fallback while the seed is not yet resolved. */
+    /**
+     * This install's seed, or the per-process fallback while the seed is not yet resolved. The source is asked
+     * once: if it has no seed (nothing could be read or written), the per-process seed is kept for the rest of
+     * the process instead of reading the disk again on every wait.
+     */
     private fun currentSeed(): Long {
         installSeed?.let { return it }
         val source = seedSource ?: return processSeed
@@ -65,7 +69,7 @@ object HumanDelay {
             source()
         } catch (_: Throwable) {
             null
-        } ?: return processSeed
+        } ?: processSeed
         installSeed = seed
         return seed
     }

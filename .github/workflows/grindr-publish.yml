@@ -50,6 +50,7 @@ jobs:
       APKEEP_SHA256: 'badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140'
     outputs:
       any: ${{ steps.pick.outputs.any }}
+      made: ${{ steps.prepare.outputs.made }}
       entries: ${{ steps.prepare.outputs.entries }}
       cache-key: ${{ steps.prepare.outputs.cache-key }}
     steps:
@@ -154,6 +155,15 @@ jobs:
               failed+=("$code")
               continue
             fi
+            # A table still missing names the mod needs to start is never published (same rule as the scan workflow
+            # and the bundler): skip it, so it doesn't stop the ready ones.
+            missing_core="$(jq -r '[(.features.core // [])[] as $k
+                | select((.entries[$k].status // "") != "resolved" or (.entries[$k].value // "") == "")
+                | $k] | join(", ")' "$TABLES/$code.json")"
+            if [[ -n "$missing_core" ]]; then
+              echo "::notice::Grindr $name ($code) is skipped: it isn't ready yet (missing: $missing_core)"
+              continue
+            fi
             echo "Making the download for Grindr $name ($code)"
             rc=0
             entry="$("$BUNDLER" prepare --version "$name" --table "$TABLES/$code.json" --out "$zips" 2> "$errors")" || rc=$?
@@ -177,6 +187,12 @@ jobs:
             echo "::error::Nothing was published. Not ready: ${failed[*]}"
             exit 1
           fi
+          if [[ ! -s "$entries" ]]; then
+            echo "No table is ready to publish."
+            echo "made=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "made=true" >> "$GITHUB_OUTPUT"
           echo "entries=$(jq -s -c . "$entries")" >> "$GITHUB_OUTPUT"
           # Keyed by this run and the version codes (a long list, as with "all", is shortened to its SHA-256).
           versions="$(tr '\n' '-' < "$RUNNER_TEMP/codes.txt" | sed 's/-$//')"
@@ -187,7 +203,7 @@ jobs:
 
       # An Actions cache, not a workflow artifact: artifacts of a public repository can be downloaded by others.
       - name: Keep the downloads for the upload job
-        if: steps.pick.outputs.any == 'true'
+        if: steps.prepare.outputs.made == 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/grindr-zips
@@ -201,7 +217,7 @@ jobs:
 
   sign:
     needs: prepare
-    if: needs.prepare.outputs.any == 'true'
+    if: needs.prepare.outputs.made == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: index-signing
@@ -307,7 +323,7 @@ jobs:
 
   upload:
     needs: [prepare, sign]
-    if: needs.prepare.outputs.any == 'true'
+    if: needs.prepare.outputs.made == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: production

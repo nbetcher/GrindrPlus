@@ -101,4 +101,13 @@ class HumanDelayTest {
         // The source is read lazily and the resolved seed is then kept for the process.
         assertEquals(1, calls)
     }
+
+    @Test
+    fun seedSource_withoutSeed_isAskedOnlyOnce() {
+        var calls = 0
+        HumanDelay.setSeedSource { calls++; null }
+        repeat(5) { HumanDelay.jitter("plumbing.place", 1_000, random) }
+        // No seed could be read or written: the per-process seed is kept, and the disk isn't read on every wait.
+        assertEquals(1, calls)
+    }
 }

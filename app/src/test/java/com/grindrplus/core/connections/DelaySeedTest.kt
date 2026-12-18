@@ -92,4 +92,28 @@ class DelaySeedTest {
         // The reused file keeps it stable even if a different random would be generated.
         assertEquals(fileSeedValue, DelaySeed.resolve(noAsset, dir, { 0x4444444444444444L }))
     }
+
+    @Test
+    fun fileSeed_anotherProcessFirst_usesItsSeed() {
+        val dir = tmp.newFolder("files")
+        val theirs = 0x5555555555555555L
+        // Another Grindr process writes the seed file while this one is making its own.
+        val gen = {
+            File(dir, DelaySeed.SEED_FILE).writeText(DelaySeed.formatSeed(theirs))
+            0x6666666666666666L
+        }
+        assertEquals(theirs, DelaySeed.fileSeed(dir, gen))
+        assertEquals(theirs, DelaySeed.parseSeed(File(dir, DelaySeed.SEED_FILE).readText()))
+        // No temp files are left behind.
+        assertEquals(listOf(DelaySeed.SEED_FILE), dir.list()!!.toList())
+    }
+
+    @Test
+    fun fileSeed_invalidFileIsReplaced() {
+        val dir = tmp.newFolder("files")
+        File(dir, DelaySeed.SEED_FILE).writeText("not a seed")
+        val fresh = 0x7777777777777777L
+        assertEquals(fresh, DelaySeed.fileSeed(dir, { fresh }))
+        assertEquals(fresh, DelaySeed.parseSeed(File(dir, DelaySeed.SEED_FILE).readText()))
+    }
 }
