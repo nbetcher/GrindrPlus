@@ -4,378 +4,353 @@ Version code 201109, table revision 1, scanner 0.1.0.
 
 ## Counts
 
-- Found by recipe: 87
+- Found by recipe: 174
 - Found by similarity: 0
-- Set by a person: 5
-- Not found: 262
+- Set by a person: 12
+- Not found: 236
 - Changed: 0
 
 ## Switched off on this version
 
-A core name is missing, so the mod will not run on this version.
-
-- Anti Block: `block.individualUnblockViewModel`, `block.individualUnblockViewModel.unblock`, `chat.deleteConversationPlugin`, `chat.deleteConversationPlugin.deleteConversations`, `chat.inboxDeleteConversations`, `chat.inboxDeleteConversations.deleteConversations`, `chat.inboxDeleteConversations.deleteConversations.conversationIds`, `network.serverNotification.getRefValue`, `network.serverNotification.getTypeValue`
-- Assignments interceptor: `network.webSocketClientImpl`
-- Ban management: `auth.loginEmailRequest`, `auth.service`, `auth.service.loginEmail.request`, `device.utility`, `device.utility.androidId`
-- Chat indicators: `chat.restService`
+- Assignments interceptor: `lib.okhttp.chain`, `lib.okhttp.interceptor`, `lib.okhttp.mediaType`, `lib.okhttp.mediaTypeCompanion`, `network.webSocketClientImpl`
 - Chat terminal: `chat.chatMessage.content`, `chat.messageContent.body`, `chat.messageContent.recipient`, `chat.messageContent.sender`, `chat.messageHandler`, `chat.messageHandler.sendMessage`, `chat.messageHandler.sendMessage.metaData`, `chat.messageMetaData.chatMessage`
-- Disable analytics: `thirdParty.fyberNetwork`, `thirdParty.fyberNetwork.send`
 - Disable boosting: `boost.drawerProfileUiState`, `boost.drawerProfileUiState.boostButtonState`, `boost.drawerProfileUiState.isRightNowAvailable`, `boost.drawerProfileUiState.roamButtonState`, `boost.drawerProfileUiState.showBoostMeButton`, `boost.drawerProfileUiState.showDayPassItem`, `boost.drawerProfileUiState.showMegaBoost`, `boost.drawerProfileUiState.showRNBoostCard`, `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`, `boost.fabUiModel`, `boost.fabUiModel.isVisible`, `boost.microsDrawerItemStateUnavailable`, `boost.radarUiModel`, `boost.radarUiModel.boostButton`, `boost.radarUiModel.roamButton`, `boost.rightNowMicrosFabUiModel`, `boost.rightNowMicrosFabUiModel.isBoostFabVisible`, `boost.rightNowMicrosFabUiModel.isClickEnabled`, `boost.rightNowMicrosFabUiModel.isFabVisible`, `ctor.homeScreenBottomNavigationUiModel.routes`, `home.bottomNavigationRouteStore`, `home.bottomNavigationUiModel`, `home.tooltipLambda`
 - Disable shuffle: `browse.shuffleUiState`, `browse.shuffleUiState.isDisabledByFavorites`, `browse.shuffleUiState.isDisabledByRightNow`, `browse.shuffleUiState.isShuffleTopBarVisible`, `browse.shuffleUiState.isShuffled`, `browse.shuffleUiState.isShuffling`, `browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters`, `browse.shuffleUiState.showShuffleTooltip`, `browse.shuffleUiState.showShuffleUpsell`, `browse.shuffleUiState.shuffleEnabled`, `browse.viewState`, `browse.viewState.isRightNowUpsellBannerVisible`, `browse.viewState.shouldShowFloatingRatingBanner`
-- Disable updates: `config.appConfiguration`, `config.appConfiguration.appVersion`, `thirdParty.playCoreAppUpdateService`, `thirdParty.playCoreAppUpdateService.requestUpdateInfo`, `update.appUpgradeManager`, `update.appUpgradeManager.showDeprecatedVersionDialog`
-- Enable unlimited: `ads.chatInterstitialsCollector`, `ads.interstitialEventOnInterstitialDismissed`, `ads.persistentBannerContainer`, `ads.persistentBannerContainer.bind`, `ads.persistentBannerContainer.bind.rootView`, `binding.cascadeFragment`, `binding.drawerProfileFragment`, `binding.homeActivity`, `paywall.utils`, `paywall.utils.startGlobalChatStore`, `paywall.utils.startGlobalChatStore.startType`, `paywall.utils.startGlobalChatStore.upsellType`, `paywall.utils.startStoreActivity`, `paywall.utils.startStoreActivity.storeParams`, `paywall.utils.startStoreActivity.upsellType`, `profile.profileViewState`, `profile.profileViewState.isChatPaywalled`, `usersession.userSession.rolesString`, `usersession.userSession.rolesUpdated`, `usersession.userSession.rolesUpdated.roles`
 - Expiring media: `chat.expiringImageBody.getDuration`, `chat.expiringImageBody.getUrl`, `chat.expiringImageBody.getViewsRemaining`, `chat.expiringImageBodyUiData`, `chat.expiringImageBodyUiData.hasViewsRemaining`, `chat.expiringVideoBody`, `chat.expiringVideoBody.getMaxViews`, `chat.expiringVideoBody.getUrl`, `chat.expiringVideoBody.getViewsRemaining`, `chat.expiringVideoBody.mediaId`, `chat.expiringVideoBody.url`
-- Feature granting: `androidx.alertDialogBuilder.params`, `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `taps.tap`, `taps.tap.isViewable`, `taps.tapsInboxEntity`, `taps.tapsInboxEntity.isViewable`, `upsell.inserts.getMpuFree`, `upsell.inserts.getMpuXtra`, `upsell.upsellsV8.getMpuFree`, `upsell.upsellsV8.getMpuXtra`, `usersession.feature`, `usersession.feature.isGranted`
-- Flush session: `session.refreshSessionUseCases`, `session.refreshSessionUseCases.execute`
 - Keep Alive WebSocket: `network.webSocketClientImpl`, `network.webSocketClientImpl.close`, `network.webSocketClientImpl.close.code`, `network.webSocketClientImpl.close.reason`, `network.webSocketClientImpl.connect`, `network.webSocketClientImpl.disconnect`, `network.webSocketFactory`, `network.webSocketFactory.create`, `network.webSocketFactory.create.url`
-- Local saved phrases: `chat.restService`, `chat.restService.addSavedPhrase.request`, `chat.restService.deleteSavedPhrase.id`, `chat.restService.incrementPhraseFrequency.id`, `phrases.restService`
-- Maps key prompt: `browse.browseExploreMapActivity`
 - Notification Alerts: `notifications.reminderManager`, `notifications.reminderManager.showWarning`
-- Online indicator: `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `presence.onlineIndicatorUtils`, `presence.onlineIndicatorUtils.shouldShowOnlineIndicator`, `presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen`, `presence.profileUtilsV2`, `presence.profileUtilsV2.onlineText`, `presence.profileUtilsV2.onlineText.onlineUntilThreshold`
-- Profile command: `chat.chatActivityV2Companion`, `chat.chatArgs`, `profile.profileType`, `profile.profileType.favorites`, `profile.profilesActivityCompanion`, `profile.referrerType`, `profile.referrerType.notification`, `profile.referrerType.unifiedCascade`
-- Profile details: `block.blockedProfileViewHolder`, `block.blockedProfileViewHolder.nameText`, `block.blockedProfilesObserver`, `block.blockedProfilesObserver.target`, `block.blockedProfilesTarget.profileList`, `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getProfileId`, `cascade.cachedProfile.isBoosting`, `profile.barProfile.approximateDistance`, `profile.barProfile.displayName`, `profile.barProfile.distance`, `profile.barProfile.foundViaRoam`, `profile.barProfile.getDisplayName`, `profile.barProfile.getDistance`, `profile.barProfile.getLastSeenText`, `profile.barProfile.isFavorite`, `profile.barProfile.isFromViewedMe`, `profile.barProfile.isJwtBoosting`, `profile.barProfile.isNew`, `profile.barProfile.isRoaming`, `profile.barProfile.isTopPick`, `profile.barProfile.isVisiting`, `profile.barProfile.lastSeenText`, `profile.barProfile.onlineNow`, `profile.barProfile.profileId`, `profile.distanceUtils`, `profile.distanceUtils.formatDistance`, `profile.distanceUtils.formatDistance.distance`, `profile.distanceUtils.formatDistance.isAbbreviated`, `profile.distanceUtils.formatDistance.isFeet`, `profile.profileBarBinding.displayName`, `profile.profileBarView`, `profile.profileBarView.binding`, `profile.profileBarView.setProfile`, `profile.profileBarView.setProfile.profile`, `profile.profileViewState`, `profile.profileViewState.getHeight`, `profile.profileViewState.getWeight`
-- Profile views: `profile.restService`
+- Online indicator: `presence.onlineIndicatorUtils`, `presence.onlineIndicatorUtils.shouldShowOnlineIndicator`, `presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen`, `presence.profileUtilsV2`, `presence.profileUtilsV2.onlineText`, `presence.profileUtilsV2.onlineText.onlineUntilThreshold`
+- Profile details: `block.blockedProfileViewHolder`, `block.blockedProfileViewHolder.nameText`, `block.blockedProfilesObserver`, `block.blockedProfilesObserver.target`, `block.blockedProfilesTarget.profileList`, `profile.barProfile.approximateDistance`, `profile.barProfile.displayName`, `profile.barProfile.distance`, `profile.barProfile.foundViaRoam`, `profile.barProfile.getDisplayName`, `profile.barProfile.getDistance`, `profile.barProfile.getLastSeenText`, `profile.barProfile.isFavorite`, `profile.barProfile.isFromViewedMe`, `profile.barProfile.isJwtBoosting`, `profile.barProfile.isNew`, `profile.barProfile.isRoaming`, `profile.barProfile.isTopPick`, `profile.barProfile.isVisiting`, `profile.barProfile.lastSeenText`, `profile.barProfile.onlineNow`, `profile.barProfile.profileId`, `profile.distanceUtils`, `profile.distanceUtils.formatDistance`, `profile.distanceUtils.formatDistance.distance`, `profile.distanceUtils.formatDistance.isAbbreviated`, `profile.distanceUtils.formatDistance.isFeet`, `profile.profileBarBinding.displayName`, `profile.profileBarView`, `profile.profileBarView.binding`, `profile.profileBarView.setProfile`, `profile.profileBarView.setProfile.profile`, `profile.profileViewState.getHeight`, `profile.profileViewState.getWeight`
 - Quick block: `block.blockViewModel`, `block.blockViewModel.block`, `profile.profileViewBinding.toolbar`, `profile.profileViewHolder.binding`, `profile.profileViewHolderBinder`, `profile.profileViewHolderBinder.bind`, `profile.profileViewHolderBinder.bind.holder`, `profile.profileViewHolderBinder.bind.profileId`
-- Unlimited albums: `albums.album.getAlbumViewable`, `albums.albumBody`, `albums.albumBody.isViewable`, `albums.albumBody.isViewableField`, `albums.albumBodyUiData`, `albums.albumBodyUiData.isViewable`, `albums.albumClickEvent`, `albums.albumClickEvent.isViewable`, `albums.freshContent`, `albums.freshContent.albumViewable`, `albums.freshData`, `albums.freshData.paywallStatus`, `albums.freshFeedContent.paywallStatus`, `albums.freshPaywallStatusData`, `albums.freshPaywallStatusData.allow`, `albums.freshPaywallStatusDomain`, `albums.freshPaywallStatusDomain.unlocked`, `albums.fullScreenUiState`, `albums.fullScreenUiState.getContentToPaywall`, `albums.onFreshItemClicked`, `albums.onFreshItemClicked.isLocked`, `albums.paywalledAlbum.getAlbumId`, `albums.paywalledAlbum.getPaywallUrls`, `albums.service`, `albums.service.getAlbum.albumId`, `albums.service.getAlbumsShares.profileId`, `albums.service.removeAlbumShares.albumId`, `albums.service.viewAlbum.albumId`, `albums.spankBankAlbum`, `albums.spankBankAlbum.albumViewable`, `albums.spankBankAlbum.expiresAt`, `albums.spankBankAlbumContentType`, `albums.spankBankAlbumContentType.albumImage`, `albums.spankBankAlbumContentType.albumMp4Video`
-- Unlimited profiles: `browse.onProfileClickedLambda`, `browse.profileTagCascadeFragment.isProfileClickAllowed`, `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getUpsellType`, `cascade.cachedProfile.isPartialProfile`, `cascade.cachedProfile.profileIdLong`, `cascade.cachedProfileSimpleName`, `profile.profile.setLocalUpdatedTime`, `profile.profile.setRemoteUpdatedTime`, `profile.profileRepo`, `profile.profileRepo.getProfilesWithPhotosFlow`, `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`, `profile.profileWithPhoto`, `profile.profileWithPhoto.getProfile`, `profile.profilesActivityCompanion`, `profile.referrerType`, `profile.referrerType.notification`, `store.upsellBottomBarView.show`, `store.upsellBottomBarView.show.view`
-- Unlock Explorer: `profile.profileViewState`, `profile.profileViewState.getShouldLockQuickbar`
+- Unlock Explorer: `profile.profileViewState.getShouldLockQuickbar`
 - Video calls: `chat.individualChatNavViewModel`, `chat.individualChatNavViewModel.isTalkBefore`
-- core (the whole mod): `usersession.userSession.authTokenFlow`, `usersession.userSession.rolesString`
+
+## Not needed here (another name stands in)
+
+- Anti Block: `network.serverNotification.getRefValue` (`network.serverNotification.refValue` stands in), `network.serverNotification.getTypeValue` (`network.serverNotification.typeValue` stands in)
+- Enable unlimited: `usersession.userSession.rolesString` (`usersession.userSession.rolesStringField` stands in)
+- Feature granting: `upsell.inserts.getMpuFree` (`upsell.inserts.mpuFree` stands in), `upsell.inserts.getMpuXtra` (`upsell.inserts.mpuXtra` stands in), `upsell.upsellsV8.getMpuFree` (`upsell.upsellsV8.mpuFree` stands in), `upsell.upsellsV8.getMpuXtra` (`upsell.upsellsV8.mpuXtra` stands in)
+- Unlimited albums: `albums.albumBodyUiData.isViewable` (`albums.albumBodyUiData.isViewableField` stands in), `albums.albumClickEvent.isViewable` (`albums.albumClickEvent.isViewableField` stands in), `albums.paywalledAlbum.getAlbumId` (`albums.paywalledAlbum.albumId` stands in), `albums.paywalledAlbum.getPaywallUrls` (`albums.paywalledAlbum.paywallUrls` stands in)
+- Unlimited profiles: `profile.profile.setLocalUpdatedTime` (`profile.profile.localUpdatedTime` stands in), `profile.profile.setRemoteUpdatedTime` (`profile.profile.remoteUpdatedTime` stands in)
+- core: `usersession.userSession.authTokenFlow` (`usersession.userSession.authTokenFlowField` stands in), `usersession.userSession.rolesString` (`usersession.userSession.rolesStringField` stands in)
 
 ## Optional names not found (these never switch a feature off)
 
-- Enable unlimited: `ads.interstitialEventNoInterstitialCreated`, `profile.profile.component60`
+- Assignments interceptor: `lib.okhttp.chain.proceed`, `lib.okhttp.chain.request`, `lib.okhttp.clientBuilder.addInterceptor`, `lib.okhttp.clientBuilder.certificatePinner`, `lib.okhttp.clientBuilder.interceptors`, `lib.okhttp.httpUrl`, `lib.okhttp.httpUrl.encodedPath`, `lib.okhttp.httpUrl.host`, `lib.okhttp.mediaTypeCompanion.get`, `lib.okhttp.request.url`, `lib.okhttp.requestBuilder`, `lib.okhttp.response.body`, `lib.okhttp.response.code`, `lib.okhttp.response.newBuilder`, `lib.okhttp.responseBuilder`
+- Ban management: `auth.service.loginEmail.request`
+- Disable updates: `lib.playCore.appUpdateInfo.updateAvailability`, `update.appUpgradeManager`, `update.appUpgradeManager.showDeprecatedVersionDialog`
+- Enable unlimited: `ads.chatInterstitialsCollector`, `ads.interstitialEventNoInterstitialCreated`, `ads.interstitialEventOnInterstitialDismissed`, `ads.persistentBannerContainer`, `ads.persistentBannerContainer.bind`, `ads.persistentBannerContainer.bind.rootView`, `binding.cascadeFragment`, `binding.drawerProfileFragment`, `binding.homeActivity`, `paywall.utils`, `paywall.utils.startGlobalChatStore`, `paywall.utils.startGlobalChatStore.startType`, `paywall.utils.startGlobalChatStore.upsellType`, `paywall.utils.startStoreActivity`, `paywall.utils.startStoreActivity.storeParams`, `paywall.utils.startStoreActivity.upsellType`, `profile.profile.component60`, `profile.profileViewState`, `profile.profileViewState.isChatPaywalled`
+- Feature granting: `androidx.alertDialogBuilder.params`, `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `lib.androidx.alertDialogBuilder`, `lib.androidx.alertDialogBuilder.show`, `taps.tap.isViewable`, `taps.tap.isViewableField`
 - Keep Alive WebSocket: `network.webSocketClientImpl.authToken`, `thirdParty.safeDkBackgroundListener.onForeground`, `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
-- Profile details: `profile.barProfile.isTeleporting`
-- Unlimited albums: `albums.album.isValid`, `albums.albumBody.getIsViewable`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`
-- Unlimited profiles: `cascade.cachedProfile.getIsPartialProfile`
+- Location spoofer: `lib.gms.cameraUpdateFactory`, `lib.gms.mapView`, `lib.gms.onMapClickListener`, `lib.gms.onMapReadyCallback`
+- Online indicator: `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`
+- Profile command: `profile.profileType`, `profile.profileType.favorites`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`
+- Profile details: `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getProfileId`, `cascade.cachedProfile.isBoosting`, `profile.barProfile.isTeleporting`, `profile.profileViewState`
+- Unlimited albums: `albums.album.getAlbumViewable`, `albums.album.isValid`, `albums.albumBody`, `albums.albumBody.getIsViewable`, `albums.albumBody.isViewable`, `albums.albumBody.isViewableField`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`, `albums.freshContent`, `albums.freshContent.albumViewable`, `albums.freshPaywallStatusData`, `albums.freshPaywallStatusData.allow`, `albums.freshPaywallStatusDomain`, `albums.freshPaywallStatusDomain.unlocked`, `albums.fullScreenUiState.getContentToPaywall`, `albums.spankBankAlbum`, `albums.spankBankAlbum.albumViewable`, `albums.spankBankAlbum.expiresAt`, `lib.retrofit.response`
+- Unlimited profiles: `browse.onProfileClickedLambda`, `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getIsPartialProfile`, `cascade.cachedProfile.getUpsellType`, `cascade.cachedProfile.isPartialProfile`, `cascade.cachedProfile.profileIdLong`, `cascade.cachedProfileSimpleName`, `lib.kotlinx.flowKt`, `lib.kotlinx.flowKt.mapLatest`, `profile.profileRepo`, `profile.profileRepo.getProfilesWithPhotosFlow`, `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`, `store.upsellBottomBarView.show`, `store.upsellBottomBarView.show.view`
+- Unlock Explorer: `profile.profileViewState`
 
 ## Not found by a recipe
 
-- `ads.chatInterstitialsCollector`: Recipe needs anchor.g1.chatInterstitialEmitterInit, which was not found; no close look-alike was found
+- `ads.chatInterstitialsCollector`: Recipe needs anchor.g1.chatInterstitialEmitterInit, which was not found
 - `ads.interstitialEventNoInterstitialCreated`: A person must set this name
 - `ads.interstitialEventOnInterstitialDismissed`: A person must set this name
-- `ads.persistentBannerContainer`: Recipe matched 0 classes; no close look-alike was found
-- `ads.persistentBannerContainer.bind`: Recipe needs ads.persistentBannerContainer, which was not found; no class to look in for a look-alike
-- `ads.persistentBannerContainer.bind.rootView`: Recipe needs ads.persistentBannerContainer.bind, which was not found; no method to look in for a look-alike
-- `albums.album.getAlbumViewable`: Recipe matched 0 methods; no close look-alike was found
-- `albums.album.isValid`: No recipe; nothing from the earlier version to compare with
+- `ads.persistentBannerContainer`: Recipe matched 0 classes
+- `ads.persistentBannerContainer.bind`: Recipe needs ads.persistentBannerContainer, which was not found
+- `ads.persistentBannerContainer.bind.rootView`: Recipe needs ads.persistentBannerContainer.bind, which was not found
+- `albums.album.getAlbumViewable`: Recipe matched 0 methods
+- `albums.album.isValid`: No recipe
 - `albums.albumBody`: Recipe matched 0 classes
-- `albums.albumBody.getIsViewable`: No recipe; nothing from the earlier version to compare with
-- `albums.albumBody.isViewable`: Recipe needs albums.albumBody, which was not found; no class to look in for a look-alike
-- `albums.albumBody.isViewableField`: Recipe needs albums.albumBody, which was not found; no class to look in for a look-alike
-- `albums.albumBodyUiData`: Recipe matched 0 classes
-- `albums.albumBodyUiData.isViewable`: Recipe needs albums.albumBodyUiData, which was not found; no class to look in for a look-alike
-- `albums.albumBrief.albumName`: No recipe; nothing from the earlier version to compare with
-- `albums.albumBrief.createdAt`: No recipe; nothing from the earlier version to compare with
-- `albums.albumBrief.updatedAt`: No recipe; nothing from the earlier version to compare with
-- `albums.albumClickEvent`: Recipe matched 0 classes
-- `albums.albumClickEvent.isViewable`: Recipe needs albums.albumClickEvent, which was not found; no class to look in for a look-alike
+- `albums.albumBody.getIsViewable`: No recipe
+- `albums.albumBody.isViewable`: Recipe needs albums.albumBody, which was not found
+- `albums.albumBody.isViewableField`: Recipe needs albums.albumBody, which was not found
+- `albums.albumBodyUiData.isViewable`: Recipe matched 0 methods
+- `albums.albumBrief.albumName`: No recipe
+- `albums.albumBrief.createdAt`: No recipe
+- `albums.albumBrief.updatedAt`: No recipe
+- `albums.albumClickEvent.isViewable`: Recipe matched 0 methods
 - `albums.freshContent`: Recipe matched 0 classes
-- `albums.freshContent.albumViewable`: Recipe needs albums.freshContent, which was not found; no class to look in for a look-alike
-- `albums.freshData`: Recipe matched 0 classes
-- `albums.freshData.paywallStatus`: Recipe needs albums.freshData, which was not found; no class to look in for a look-alike
-- `albums.freshFeedContent.paywallStatus`: Recipe needs albums.freshPaywallStatusData, which was not found; no close look-alike was found
+- `albums.freshContent.albumViewable`: Recipe needs albums.freshContent, which was not found
 - `albums.freshPaywallStatusData`: Recipe matched 0 classes
-- `albums.freshPaywallStatusData.allow`: Recipe needs albums.freshPaywallStatusData, which was not found; no class to look in for a look-alike
+- `albums.freshPaywallStatusData.allow`: Recipe needs albums.freshPaywallStatusData, which was not found
 - `albums.freshPaywallStatusDomain`: Recipe matched 0 classes
-- `albums.freshPaywallStatusDomain.unlocked`: Recipe needs albums.freshPaywallStatusDomain, which was not found; no class to look in for a look-alike
-- `albums.fullScreenUiState`: Recipe matched 0 classes
-- `albums.fullScreenUiState.getContentToPaywall`: Recipe needs albums.fullScreenUiState, which was not found; no class to look in for a look-alike
-- `albums.onFreshItemClicked`: Recipe matched 0 classes
-- `albums.onFreshItemClicked.isLocked`: Recipe needs albums.onFreshItemClicked, which was not found; no class to look in for a look-alike
-- `albums.paywalledAlbum.getAlbumId`: Recipe matched 0 methods; no close look-alike was found
-- `albums.paywalledAlbum.getPaywallUrls`: Recipe matched 0 methods; no close look-alike was found
-- `albums.service`: Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)
-- `albums.service.getAlbum.albumId`: Recipe needs anchor.g3.albumsService.getAlbum, which was not found; no method to look in for a look-alike
-- `albums.service.getAlbumsShares.profileId`: Recipe needs anchor.g3.albumsService.getAlbumsShares, which was not found; no method to look in for a look-alike
-- `albums.service.removeAlbumShares.albumId`: Recipe needs anchor.g3.albumsService.removeAlbumShares, which was not found; no method to look in for a look-alike
-- `albums.service.viewAlbum.albumId`: Recipe needs anchor.g3.albumsService.viewAlbum, which was not found; no method to look in for a look-alike
+- `albums.freshPaywallStatusDomain.unlocked`: Recipe needs albums.freshPaywallStatusDomain, which was not found
+- `albums.fullScreenUiState.getContentToPaywall`: Recipe matched 0 methods
+- `albums.paywalledAlbum.getAlbumId`: Recipe matched 0 methods
+- `albums.paywalledAlbum.getPaywallUrls`: Recipe matched 0 methods
 - `albums.spankBankAlbum`: Recipe matched 0 classes
-- `albums.spankBankAlbum.albumViewable`: Recipe needs albums.spankBankAlbum, which was not found; no class to look in for a look-alike
-- `albums.spankBankAlbum.expiresAt`: Recipe needs albums.spankBankAlbum, which was not found; no class to look in for a look-alike
-- `albums.spankBankAlbumContentType`: Recipe matched 0 classes
-- `albums.spankBankAlbumContentType.albumImage`: Recipe needs albums.spankBankAlbumContentType, which was not found; no class to look in for a look-alike
-- `albums.spankBankAlbumContentType.albumMp4Video`: Recipe needs albums.spankBankAlbumContentType, which was not found; no class to look in for a look-alike
-- `androidx.alertDialogBuilder.params`: Recipe needs anchor.g2.alertDialogBuilder, which was not found; no class to look in for a look-alike
-- `auth.loginEmailRequest`: A person must set this name
-- `auth.service`: Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)
-- `auth.service.loginEmail.request`: Recipe needs anchor.g1.authLoginEmail, which was not found; no method to look in for a look-alike
-- `binding.cascadeFragment`: Recipe matched 0 classes; no close look-alike was found
-- `binding.drawerProfileFragment`: Recipe matched 0 classes; no close look-alike was found
-- `binding.homeActivity`: Recipe needs ads.persistentBannerContainer.bind, which was not found; no close look-alike was found
-- `block.blockViewModel`: Recipe matched 0 classes; no close look-alike was found
-- `block.blockViewModel.block`: Recipe needs block.blockViewModel, which was not found; no class to look in for a look-alike
+- `albums.spankBankAlbum.albumViewable`: Recipe needs albums.spankBankAlbum, which was not found
+- `albums.spankBankAlbum.expiresAt`: Recipe needs albums.spankBankAlbum, which was not found
+- `androidx.alertDialogBuilder.params`: Recipe needs anchor.g2.alertDialogBuilder, which was not found
+- `auth.loginEmailRequest`: No recipe; set by a person
+- `auth.service.loginEmail.request`: Recipe needs anchor.g1.authLoginEmail, which was not found
+- `binding.cascadeFragment`: Recipe matched 0 classes
+- `binding.drawerProfileFragment`: Recipe matched 0 classes
+- `binding.homeActivity`: Recipe needs ads.persistentBannerContainer.bind, which was not found
+- `block.blockViewModel`: Recipe matched 0 classes
+- `block.blockViewModel.block`: Recipe needs block.blockViewModel, which was not found
 - `block.blockedProfileViewHolder`: A person must set this name
 - `block.blockedProfileViewHolder.nameText`: A person must set this name
-- `block.blockedProfilesObserver`: Recipe needs anchor.g2.blockedProfilesAdapter, which was not found; no close look-alike was found
-- `block.blockedProfilesObserver.target`: Recipe needs anchor.g2.blockedProfilesAdapter, which was not found; no class to look in for a look-alike
-- `block.blockedProfilesTarget.profileList`: Recipe needs anchor.g2.blockedProfilesAdapter, which was not found; no class to look in for a look-alike
-- `block.individualUnblockViewModel`: Recipe matched 0 classes; no close look-alike was found
-- `block.individualUnblockViewModel.unblock`: Recipe needs block.individualUnblockViewModel, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState`: Recipe matched 0 classes; no close look-alike was found
-- `boost.drawerProfileUiState.boostButtonState`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState.isRightNowAvailable`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState.roamButtonState`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState.showBoostMeButton`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState.showDayPassItem`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState.showMegaBoost`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState.showRNBoostCard`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
-- `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`: Recipe needs boost.drawerProfileUiState, which was not found; no class to look in for a look-alike
+- `block.blockedProfilesObserver`: Recipe needs anchor.g2.blockedProfilesAdapter, which was not found
+- `block.blockedProfilesObserver.target`: Recipe needs anchor.g2.blockedProfilesAdapter, which was not found
+- `block.blockedProfilesTarget.profileList`: Recipe needs anchor.g2.blockedProfilesAdapter, which was not found
+- `boost.drawerProfileUiState`: Recipe matched 0 classes
+- `boost.drawerProfileUiState.boostButtonState`: Recipe needs boost.drawerProfileUiState, which was not found
+- `boost.drawerProfileUiState.isRightNowAvailable`: Recipe needs boost.drawerProfileUiState, which was not found
+- `boost.drawerProfileUiState.roamButtonState`: Recipe needs boost.drawerProfileUiState, which was not found
+- `boost.drawerProfileUiState.showBoostMeButton`: Recipe needs boost.drawerProfileUiState, which was not found
+- `boost.drawerProfileUiState.showDayPassItem`: Recipe needs boost.drawerProfileUiState, which was not found
+- `boost.drawerProfileUiState.showMegaBoost`: Recipe needs boost.drawerProfileUiState, which was not found
+- `boost.drawerProfileUiState.showRNBoostCard`: Recipe needs boost.drawerProfileUiState, which was not found
+- `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`: Recipe needs boost.drawerProfileUiState, which was not found
 - `boost.fabUiModel`: Recipe matched 0 classes
-- `boost.fabUiModel.isVisible`: Recipe needs boost.fabUiModel, which was not found; no class to look in for a look-alike
+- `boost.fabUiModel.isVisible`: Recipe needs boost.fabUiModel, which was not found
 - `boost.microsDrawerItemStateUnavailable`: Recipe matched 0 classes
-- `boost.radarUiModel`: Recipe matched 0 classes; no close look-alike was found
-- `boost.radarUiModel.boostButton`: Recipe needs boost.radarUiModel, which was not found; no class to look in for a look-alike
-- `boost.radarUiModel.roamButton`: Recipe needs boost.radarUiModel, which was not found; no class to look in for a look-alike
+- `boost.radarUiModel`: Recipe matched 0 classes
+- `boost.radarUiModel.boostButton`: Recipe needs boost.radarUiModel, which was not found
+- `boost.radarUiModel.roamButton`: Recipe needs boost.radarUiModel, which was not found
 - `boost.rightNowMicrosFabUiModel`: Recipe matched 0 classes
-- `boost.rightNowMicrosFabUiModel.isBoostFabVisible`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found; no class to look in for a look-alike
-- `boost.rightNowMicrosFabUiModel.isClickEnabled`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found; no class to look in for a look-alike
-- `boost.rightNowMicrosFabUiModel.isFabVisible`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found; no class to look in for a look-alike
-- `browse.browseExploreMapActivity`: Recipe matched 0 classes
+- `boost.rightNowMicrosFabUiModel.isBoostFabVisible`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found
+- `boost.rightNowMicrosFabUiModel.isClickEnabled`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found
+- `boost.rightNowMicrosFabUiModel.isFabVisible`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found
 - `browse.onProfileClickedLambda`: A person must set this name
-- `browse.profileTagCascadeFragment.isProfileClickAllowed`: Recipe matched 0 methods; no close look-alike was found
-- `browse.shuffleUiState`: Recipe matched 0 classes; no close look-alike was found
-- `browse.shuffleUiState.isDisabledByFavorites`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.isDisabledByRightNow`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.isShuffleTopBarVisible`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.isShuffled`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.isShuffling`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.showShuffleTooltip`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.showShuffleUpsell`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.shuffleUiState.shuffleEnabled`: Recipe needs browse.shuffleUiState, which was not found; no class to look in for a look-alike
-- `browse.viewState`: Recipe needs browse.shuffleUiState, which was not found; no close look-alike was found
-- `browse.viewState.isRightNowUpsellBannerVisible`: Recipe needs browse.viewState, which was not found; no class to look in for a look-alike
-- `browse.viewState.shouldShowFloatingRatingBanner`: Recipe needs browse.viewState, which was not found; no class to look in for a look-alike
+- `browse.shuffleUiState`: Recipe matched 0 classes
+- `browse.shuffleUiState.isDisabledByFavorites`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.isDisabledByRightNow`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.isShuffleTopBarVisible`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.isShuffled`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.isShuffling`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.showShuffleTooltip`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.showShuffleUpsell`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.shuffleUiState.shuffleEnabled`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.viewState`: Recipe needs browse.shuffleUiState, which was not found
+- `browse.viewState.isRightNowUpsellBannerVisible`: Recipe needs browse.viewState, which was not found
+- `browse.viewState.shouldShowFloatingRatingBanner`: Recipe needs browse.viewState, which was not found
 - `cascade.cacheState`: Recipe matched 0 classes
-- `cascade.cacheState.getItems`: Recipe needs cascade.cacheState, which was not found; no class to look in for a look-alike
+- `cascade.cacheState.getItems`: Recipe needs cascade.cacheState, which was not found
 - `cascade.cachedProfile`: Recipe matched 0 classes
-- `cascade.cachedProfile.getIsPartialProfile`: No recipe; nothing from the earlier version to compare with
-- `cascade.cachedProfile.getProfileId`: Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike
-- `cascade.cachedProfile.getUpsellType`: Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike
-- `cascade.cachedProfile.isBoosting`: Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike
-- `cascade.cachedProfile.isPartialProfile`: Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike
-- `cascade.cachedProfile.profileIdLong`: Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike
+- `cascade.cachedProfile.getIsPartialProfile`: No recipe
+- `cascade.cachedProfile.getProfileId`: Recipe needs cascade.cachedProfile, which was not found
+- `cascade.cachedProfile.getUpsellType`: Recipe needs cascade.cachedProfile, which was not found
+- `cascade.cachedProfile.isBoosting`: Recipe needs cascade.cachedProfile, which was not found
+- `cascade.cachedProfile.isPartialProfile`: Recipe needs cascade.cachedProfile, which was not found
+- `cascade.cachedProfile.profileIdLong`: Recipe needs cascade.cachedProfile, which was not found
 - `cascade.cachedProfileSimpleName`: A person must set this name
-- `chat.chatActivityV2Companion`: Recipe needs chat.chatArgs, which was not found; no close look-alike was found
-- `chat.chatArgs`: Recipe matched 0 classes
-- `chat.chatMessage.content`: Recipe needs anchor.g1.chatMessage, which was not found; no class to look in for a look-alike
-- `chat.deleteConversationPlugin`: Recipe matched 0 classes; no close look-alike was found
-- `chat.deleteConversationPlugin.deleteConversations`: Recipe needs chat.deleteConversationPlugin, which was not found; no class to look in for a look-alike
-- `chat.expiringImageBody.getDuration`: Recipe matched 0 methods; no close look-alike was found
-- `chat.expiringImageBody.getUrl`: Recipe matched 0 methods; no close look-alike was found
-- `chat.expiringImageBody.getViewsRemaining`: Recipe matched 0 methods; no close look-alike was found
+- `chat.chatMessage.content`: Recipe needs anchor.g1.chatMessage, which was not found
+- `chat.expiringImageBody.getDuration`: Recipe matched 0 methods
+- `chat.expiringImageBody.getUrl`: Recipe matched 0 methods
+- `chat.expiringImageBody.getViewsRemaining`: Recipe matched 0 methods
 - `chat.expiringImageBodyUiData`: Recipe matched 0 classes
-- `chat.expiringImageBodyUiData.hasViewsRemaining`: Recipe needs chat.expiringImageBodyUiData, which was not found; no class to look in for a look-alike
+- `chat.expiringImageBodyUiData.hasViewsRemaining`: Recipe needs chat.expiringImageBodyUiData, which was not found
 - `chat.expiringVideoBody`: Recipe matched 0 classes
-- `chat.expiringVideoBody.getMaxViews`: Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike
-- `chat.expiringVideoBody.getUrl`: Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike
-- `chat.expiringVideoBody.getViewsRemaining`: Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike
-- `chat.expiringVideoBody.mediaId`: Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike
-- `chat.expiringVideoBody.url`: Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike
-- `chat.inboxDeleteConversations`: Recipe matched 0 classes; no close look-alike was found
-- `chat.inboxDeleteConversations.deleteConversations`: Recipe needs chat.inboxDeleteConversations, which was not found; no class to look in for a look-alike
-- `chat.inboxDeleteConversations.deleteConversations.conversationIds`: Recipe needs chat.inboxDeleteConversations.deleteConversations, which was not found; no method to look in for a look-alike
-- `chat.individualChatNavViewModel`: Recipe matched 0 classes; no close look-alike was found
-- `chat.individualChatNavViewModel.isTalkBefore`: Recipe needs chat.individualChatNavViewModel, which was not found; no class to look in for a look-alike
-- `chat.messageContent.body`: Recipe needs anchor.g1.chatMessageContent, which was not found; no class to look in for a look-alike
-- `chat.messageContent.recipient`: Recipe needs anchor.g1.chatMessageContent, which was not found; no class to look in for a look-alike
-- `chat.messageContent.sender`: Recipe needs anchor.g1.chatMessageContent, which was not found; no class to look in for a look-alike
-- `chat.messageHandler`: Recipe needs anchor.g1.chatMessageMetaData, which was not found; no close look-alike was found
-- `chat.messageHandler.sendMessage`: Recipe needs anchor.g1.chatMessageMetaData, which was not found; no class to look in for a look-alike
-- `chat.messageHandler.sendMessage.metaData`: Recipe needs anchor.g1.chatMessageMetaData, which was not found; no method to look in for a look-alike
-- `chat.messageMetaData.chatMessage`: Recipe needs anchor.g1.chatMessage, which was not found; no class to look in for a look-alike
-- `chat.restService`: Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)
-- `chat.restService.addSavedPhrase.request`: Recipe needs anchor.g2.chatRestService.addSavedPhrase, which was not found; no method to look in for a look-alike
-- `chat.restService.deleteSavedPhrase.id`: Recipe needs anchor.g2.chatRestService.deleteSavedPhrase, which was not found; no method to look in for a look-alike
-- `chat.restService.incrementPhraseFrequency.id`: Recipe needs anchor.g2.chatRestService.incrementPhraseFrequency, which was not found; no method to look in for a look-alike
-- `config.appConfiguration`: Recipe matched 0 classes
-- `config.appConfiguration.appVersion`: Recipe needs config.appConfiguration, which was not found; no class to look in for a look-alike
-- `ctor.homeScreenBottomNavigationUiModel.routes`: Recipe needs home.bottomNavigationUiModel, which was not found; no method to look in for a look-alike
-- `device.utility`: Recipe matched 0 classes; no close look-alike was found
-- `device.utility.androidId`: Recipe needs device.utility, which was not found; no class to look in for a look-alike
-- `featureFlags.flag.getKey`: Recipe needs anchor.g2.assignment, which was not found; no class to look in for a look-alike
-- `featureFlags.isEnabled`: Recipe matched 0 classes; no close look-alike was found
-- `featureFlags.isEnabled.check`: Recipe needs featureFlags.isEnabled, which was not found; no class to look in for a look-alike
-- `featureFlags.isEnabled.check.flag`: Recipe needs featureFlags.isEnabled.check, which was not found; no method to look in for a look-alike
+- `chat.expiringVideoBody.getMaxViews`: Recipe needs chat.expiringVideoBody, which was not found
+- `chat.expiringVideoBody.getUrl`: Recipe needs chat.expiringVideoBody, which was not found
+- `chat.expiringVideoBody.getViewsRemaining`: Recipe needs chat.expiringVideoBody, which was not found
+- `chat.expiringVideoBody.mediaId`: Recipe needs chat.expiringVideoBody, which was not found
+- `chat.expiringVideoBody.url`: Recipe needs chat.expiringVideoBody, which was not found
+- `chat.individualChatNavViewModel`: Recipe matched 0 classes
+- `chat.individualChatNavViewModel.isTalkBefore`: Recipe needs chat.individualChatNavViewModel, which was not found
+- `chat.messageContent.body`: Recipe needs anchor.g1.chatMessageContent, which was not found
+- `chat.messageContent.recipient`: Recipe needs anchor.g1.chatMessageContent, which was not found
+- `chat.messageContent.sender`: Recipe needs anchor.g1.chatMessageContent, which was not found
+- `chat.messageHandler`: Recipe needs anchor.g1.chatMessageMetaData, which was not found
+- `chat.messageHandler.sendMessage`: Recipe needs anchor.g1.chatMessageMetaData, which was not found
+- `chat.messageHandler.sendMessage.metaData`: Recipe needs anchor.g1.chatMessageMetaData, which was not found
+- `chat.messageMetaData.chatMessage`: Recipe needs anchor.g1.chatMessage, which was not found
+- `ctor.homeScreenBottomNavigationUiModel.routes`: Recipe needs home.bottomNavigationUiModel, which was not found
+- `db.chatsFile`: No recipe; set by a person
+- `db.notesFile`: No recipe; set by a person
+- `db.notesTable`: No recipe; set by a person
+- `db.userFile`: No recipe; set by a person
+- `device.utility`: Recipe matched 0 classes; set by a person
+- `featureFlags.flag.getKey`: Recipe needs anchor.g2.assignment, which was not found
+- `featureFlags.isEnabled`: Recipe matched 0 classes
+- `featureFlags.isEnabled.check`: Recipe needs featureFlags.isEnabled, which was not found
+- `featureFlags.isEnabled.check.flag`: Recipe needs featureFlags.isEnabled.check, which was not found
 - `home.bottomNavigationRouteStore`: A person must set this name
 - `home.bottomNavigationUiModel`: Recipe matched 0 classes
-- `home.tooltipLambda`: Recipe needs anchor.g1.homeRestartLambdaInnerInit, which was not found; no close look-alike was found
-- `network.serverNotification.getRefValue`: Recipe matched 0 methods; no close look-alike was found
-- `network.serverNotification.getTypeValue`: Recipe matched 0 methods; no close look-alike was found
+- `home.tooltipLambda`: Recipe needs anchor.g1.homeRestartLambdaInnerInit, which was not found
+- `lib.androidx.alertDialogBuilder`: Recipe matched 0 classes
+- `lib.androidx.alertDialogBuilder.show`: Recipe needs lib.androidx.alertDialogBuilder, which was not found
+- `lib.gms.cameraUpdateFactory`: Recipe matched 0 classes
+- `lib.gms.mapView`: Recipe matched 0 classes
+- `lib.gms.onMapClickListener`: Recipe matched 0 classes
+- `lib.gms.onMapReadyCallback`: Recipe matched 0 classes
+- `lib.kotlinx.flowKt`: Recipe matched 0 classes
+- `lib.kotlinx.flowKt.mapLatest`: Recipe needs lib.kotlinx.flowKt, which was not found
+- `lib.okhttp.chain`: Recipe matched 0 classes
+- `lib.okhttp.chain.proceed`: Recipe needs lib.okhttp.chain, which was not found
+- `lib.okhttp.chain.request`: Recipe needs lib.okhttp.chain, which was not found
+- `lib.okhttp.clientBuilder.addInterceptor`: Recipe matched 0 methods
+- `lib.okhttp.clientBuilder.certificatePinner`: Recipe matched 0 methods
+- `lib.okhttp.clientBuilder.interceptors`: Recipe matched 0 methods
+- `lib.okhttp.httpUrl`: Recipe matched 0 classes
+- `lib.okhttp.httpUrl.encodedPath`: Recipe needs lib.okhttp.httpUrl, which was not found
+- `lib.okhttp.httpUrl.host`: Recipe needs lib.okhttp.httpUrl, which was not found
+- `lib.okhttp.interceptor`: Recipe matched 0 classes
+- `lib.okhttp.mediaType`: Recipe matched 0 classes
+- `lib.okhttp.mediaTypeCompanion`: Recipe matched 0 classes
+- `lib.okhttp.mediaTypeCompanion.get`: Recipe needs lib.okhttp.mediaTypeCompanion, which was not found
+- `lib.okhttp.request.url`: Recipe matched 0 methods
+- `lib.okhttp.requestBuilder`: Recipe matched 0 classes
+- `lib.okhttp.response.body`: Recipe matched 0 methods
+- `lib.okhttp.response.code`: Recipe matched 0 methods
+- `lib.okhttp.response.newBuilder`: Recipe matched 0 methods
+- `lib.okhttp.responseBuilder`: Recipe matched 0 classes
+- `lib.playCore.appUpdateInfo.updateAvailability`: Recipe matched 0 methods
+- `lib.retrofit.response`: Recipe matched 0 classes
+- `network.serverNotification.getRefValue`: Recipe matched 0 methods
+- `network.serverNotification.getTypeValue`: Recipe matched 0 methods
 - `network.webSocketClientImpl`: Recipe matched 0 classes
-- `network.webSocketClientImpl.authToken`: No recipe; no class to look in for a look-alike
-- `network.webSocketClientImpl.close`: Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike
-- `network.webSocketClientImpl.close.code`: Recipe needs network.webSocketClientImpl.close, which was not found; no method to look in for a look-alike
-- `network.webSocketClientImpl.close.reason`: Recipe needs network.webSocketClientImpl.close, which was not found; no method to look in for a look-alike
-- `network.webSocketClientImpl.connect`: Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike
-- `network.webSocketClientImpl.disconnect`: Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike
-- `network.webSocketFactory`: Recipe needs network.webSocketClientImpl, which was not found; no close look-alike was found
-- `network.webSocketFactory.create`: Recipe needs network.webSocketClientImpl, which was not found; no class to look in for a look-alike
-- `network.webSocketFactory.create.url`: Recipe needs network.webSocketFactory.create, which was not found; no method to look in for a look-alike
-- `notifications.reminderManager`: Recipe matched 0 classes; no close look-alike was found
-- `notifications.reminderManager.showWarning`: Recipe needs notifications.reminderManager, which was not found; no class to look in for a look-alike
-- `paywall.utils`: Recipe matched 0 classes; no close look-alike was found
-- `paywall.utils.startGlobalChatStore`: Recipe needs paywall.utils, which was not found; no class to look in for a look-alike
-- `paywall.utils.startGlobalChatStore.startType`: Recipe needs paywall.utils.startGlobalChatStore, which was not found; no method to look in for a look-alike
-- `paywall.utils.startGlobalChatStore.upsellType`: Recipe needs paywall.utils.startGlobalChatStore, which was not found; no method to look in for a look-alike
-- `paywall.utils.startStoreActivity`: Recipe needs paywall.utils, which was not found; no class to look in for a look-alike
-- `paywall.utils.startStoreActivity.storeParams`: Recipe needs paywall.utils.startStoreActivity, which was not found; no method to look in for a look-alike
-- `paywall.utils.startStoreActivity.upsellType`: Recipe needs paywall.utils.startStoreActivity, which was not found; no method to look in for a look-alike
-- `phrases.restService`: Recipe matched 0 classes; two look-alikes are too close to tell apart (100% and 100%)
-- `presence.onlineIndicatorUtils`: Recipe matched 0 classes; no close look-alike was found
-- `presence.onlineIndicatorUtils.shouldShowOnlineIndicator`: Recipe needs presence.onlineIndicatorUtils, which was not found; no class to look in for a look-alike
-- `presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen`: Recipe needs presence.onlineIndicatorUtils.shouldShowOnlineIndicator, which was not found; no method to look in for a look-alike
+- `network.webSocketClientImpl.authToken`: No recipe
+- `network.webSocketClientImpl.close`: Recipe needs network.webSocketClientImpl, which was not found
+- `network.webSocketClientImpl.close.code`: Recipe needs network.webSocketClientImpl.close, which was not found
+- `network.webSocketClientImpl.close.reason`: Recipe needs network.webSocketClientImpl.close, which was not found
+- `network.webSocketClientImpl.connect`: Recipe needs network.webSocketClientImpl, which was not found
+- `network.webSocketClientImpl.disconnect`: Recipe needs network.webSocketClientImpl, which was not found
+- `network.webSocketFactory`: Recipe needs network.webSocketClientImpl, which was not found
+- `network.webSocketFactory.create`: Recipe needs network.webSocketClientImpl, which was not found
+- `network.webSocketFactory.create.url`: Recipe needs network.webSocketFactory.create, which was not found
+- `notifications.reminderManager`: Recipe matched 0 classes
+- `notifications.reminderManager.showWarning`: Recipe needs notifications.reminderManager, which was not found
+- `paywall.utils`: Recipe matched 0 classes
+- `paywall.utils.startGlobalChatStore`: Recipe needs paywall.utils, which was not found
+- `paywall.utils.startGlobalChatStore.startType`: Recipe needs paywall.utils.startGlobalChatStore, which was not found
+- `paywall.utils.startGlobalChatStore.upsellType`: Recipe needs paywall.utils.startGlobalChatStore, which was not found
+- `paywall.utils.startStoreActivity`: Recipe needs paywall.utils, which was not found
+- `paywall.utils.startStoreActivity.storeParams`: Recipe needs paywall.utils.startStoreActivity, which was not found
+- `paywall.utils.startStoreActivity.upsellType`: Recipe needs paywall.utils.startStoreActivity, which was not found
+- `presence.onlineIndicatorUtils`: Recipe matched 0 classes
+- `presence.onlineIndicatorUtils.shouldShowOnlineIndicator`: Recipe needs presence.onlineIndicatorUtils, which was not found
+- `presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen`: Recipe needs presence.onlineIndicatorUtils.shouldShowOnlineIndicator, which was not found
 - `presence.profileUtilsV2`: Recipe matched 0 classes
-- `presence.profileUtilsV2.onlineText`: Recipe needs presence.profileUtilsV2, which was not found; no class to look in for a look-alike
-- `presence.profileUtilsV2.onlineText.onlineUntilThreshold`: Recipe needs presence.profileUtilsV2.onlineText, which was not found; no method to look in for a look-alike
-- `profile.barProfile.approximateDistance`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.displayName`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.distance`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.foundViaRoam`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.getDisplayName`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.getDistance`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.getLastSeenText`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.isFavorite`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.isFromViewedMe`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.isJwtBoosting`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.isNew`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.isRoaming`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.isTeleporting`: No recipe; nothing from the earlier version to compare with
-- `profile.barProfile.isTopPick`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.isVisiting`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.lastSeenText`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.onlineNow`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.barProfile.profileId`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
+- `presence.profileUtilsV2.onlineText`: Recipe needs presence.profileUtilsV2, which was not found
+- `presence.profileUtilsV2.onlineText.onlineUntilThreshold`: Recipe needs presence.profileUtilsV2.onlineText, which was not found
+- `profile.barProfile.approximateDistance`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.displayName`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.distance`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.foundViaRoam`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.getDisplayName`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.getDistance`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.getLastSeenText`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.isFavorite`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.isFromViewedMe`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.isJwtBoosting`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.isNew`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.isRoaming`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.isTeleporting`: No recipe
+- `profile.barProfile.isTopPick`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.isVisiting`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.lastSeenText`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.onlineNow`: Recipe needs profile.profileViewState, which was not found
+- `profile.barProfile.profileId`: Recipe needs profile.profileViewState, which was not found
 - `profile.distanceUtils`: Recipe matched 0 classes
-- `profile.distanceUtils.formatDistance`: Recipe needs profile.distanceUtils, which was not found; no class to look in for a look-alike
-- `profile.distanceUtils.formatDistance.distance`: Recipe needs profile.distanceUtils.formatDistance, which was not found; no method to look in for a look-alike
-- `profile.distanceUtils.formatDistance.isAbbreviated`: Recipe needs profile.distanceUtils.formatDistance, which was not found; no method to look in for a look-alike
-- `profile.distanceUtils.formatDistance.isFeet`: Recipe needs profile.distanceUtils.formatDistance, which was not found; no method to look in for a look-alike
-- `profile.profile.component60`: Recipe matched 0 methods; no close look-alike was found
-- `profile.profile.setLocalUpdatedTime`: Recipe matched 0 methods; no close look-alike was found
-- `profile.profile.setRemoteUpdatedTime`: Recipe matched 0 methods; no close look-alike was found
+- `profile.distanceUtils.formatDistance`: Recipe needs profile.distanceUtils, which was not found
+- `profile.distanceUtils.formatDistance.distance`: Recipe needs profile.distanceUtils.formatDistance, which was not found
+- `profile.distanceUtils.formatDistance.isAbbreviated`: Recipe needs profile.distanceUtils.formatDistance, which was not found
+- `profile.distanceUtils.formatDistance.isFeet`: Recipe needs profile.distanceUtils.formatDistance, which was not found
+- `profile.profile.component60`: Recipe matched 0 methods
+- `profile.profile.setLocalUpdatedTime`: Recipe matched 0 methods
+- `profile.profile.setRemoteUpdatedTime`: Recipe matched 0 methods
 - `profile.profileBarBinding.displayName`: A person must set this name
 - `profile.profileBarView`: Recipe matched 0 classes
-- `profile.profileBarView.binding`: Recipe needs anchor.g2.profileBarBinding, which was not found; no class to look in for a look-alike
-- `profile.profileBarView.setProfile`: Recipe needs profile.profileBarView, which was not found; no class to look in for a look-alike
-- `profile.profileBarView.setProfile.profile`: Recipe needs profile.profileBarView.setProfile, which was not found; no method to look in for a look-alike
+- `profile.profileBarView.binding`: Recipe needs anchor.g2.profileBarBinding, which was not found
+- `profile.profileBarView.setProfile`: Recipe needs profile.profileBarView, which was not found
+- `profile.profileBarView.setProfile.profile`: Recipe needs profile.profileBarView.setProfile, which was not found
 - `profile.profileRepo`: Recipe matched 0 classes
-- `profile.profileRepo.getProfilesWithPhotosFlow`: Recipe needs profile.profileRepo, which was not found; no class to look in for a look-alike
-- `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`: Recipe needs profile.profileRepo.getProfilesWithPhotosFlow, which was not found; no method to look in for a look-alike
+- `profile.profileRepo.getProfilesWithPhotosFlow`: Recipe needs profile.profileRepo, which was not found
+- `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`: Recipe needs profile.profileRepo.getProfilesWithPhotosFlow, which was not found
 - `profile.profileType`: Recipe matched 0 classes
-- `profile.profileType.favorites`: Recipe needs profile.profileType, which was not found; no class to look in for a look-alike
-- `profile.profileViewBinding.toolbar`: Recipe needs anchor.g2.profileViewBinding, which was not found; no class to look in for a look-alike
-- `profile.profileViewHolder.binding`: Recipe needs anchor.g2.profileViewBinding, which was not found; no class to look in for a look-alike
-- `profile.profileViewHolderBinder`: Recipe needs anchor.g2.profileViewBinding, which was not found; no close look-alike was found
-- `profile.profileViewHolderBinder.bind`: Recipe needs profile.profileViewHolderBinder, which was not found; no class to look in for a look-alike
-- `profile.profileViewHolderBinder.bind.holder`: Recipe needs profile.profileViewHolderBinder, which was not found; no method to look in for a look-alike
-- `profile.profileViewHolderBinder.bind.profileId`: Recipe needs profile.profileViewHolderBinder.bind, which was not found; no method to look in for a look-alike
+- `profile.profileType.favorites`: Recipe needs profile.profileType, which was not found
+- `profile.profileViewBinding.toolbar`: Recipe needs anchor.g2.profileViewBinding, which was not found
+- `profile.profileViewHolder.binding`: Recipe needs anchor.g2.profileViewBinding, which was not found
+- `profile.profileViewHolderBinder`: Recipe needs anchor.g2.profileViewBinding, which was not found
+- `profile.profileViewHolderBinder.bind`: Recipe needs profile.profileViewHolderBinder, which was not found
+- `profile.profileViewHolderBinder.bind.holder`: Recipe needs profile.profileViewHolderBinder, which was not found
+- `profile.profileViewHolderBinder.bind.profileId`: Recipe needs profile.profileViewHolderBinder.bind, which was not found
 - `profile.profileViewState`: Recipe matched 0 classes
-- `profile.profileViewState.getHeight`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.profileViewState.getShouldLockQuickbar`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.profileViewState.getWeight`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.profileViewState.isChatPaywalled`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `profile.profileWithPhoto`: Recipe matched 0 classes
-- `profile.profileWithPhoto.getProfile`: Recipe needs profile.profileWithPhoto, which was not found; no class to look in for a look-alike
-- `profile.profilesActivityCompanion`: Recipe needs profile.referrerType, which was not found; no close look-alike was found
-- `profile.referrerType`: Recipe matched 0 classes
-- `profile.referrerType.notification`: Recipe needs profile.referrerType, which was not found; no class to look in for a look-alike
-- `profile.referrerType.unifiedCascade`: Recipe needs profile.referrerType, which was not found; no class to look in for a look-alike
-- `profile.restService`: Recipe matched 0 classes
-- `session.refreshSessionUseCases`: Recipe matched 0 classes; no close look-alike was found
-- `session.refreshSessionUseCases.execute`: Recipe needs session.refreshSessionUseCases, which was not found; no class to look in for a look-alike
-- `store.upsellBottomBarView.show`: Recipe matched 0 methods; no close look-alike was found
-- `store.upsellBottomBarView.show.view`: Recipe needs store.upsellBottomBarView.show, which was not found; no method to look in for a look-alike
-- `taps.tap`: Recipe matched 0 classes
-- `taps.tap.isViewable`: Recipe needs taps.tap, which was not found; no class to look in for a look-alike
-- `taps.tapsInboxEntity`: Recipe matched 0 classes
-- `taps.tapsInboxEntity.isViewable`: Recipe needs taps.tapsInboxEntity, which was not found; no class to look in for a look-alike
-- `thirdParty.fyberNetwork`: Recipe matched 0 classes; the closest look-alike is only 70% alike (needs 80%)
-- `thirdParty.fyberNetwork.send`: Recipe needs thirdParty.fyberNetwork, which was not found; no class to look in for a look-alike
-- `thirdParty.playCoreAppUpdateService`: Recipe matched 0 classes; no close look-alike was found
-- `thirdParty.playCoreAppUpdateService.requestUpdateInfo`: Recipe needs thirdParty.playCoreAppUpdateService, which was not found; no class to look in for a look-alike
-- `thirdParty.safeDkBackgroundListener.onForeground`: No recipe; nothing from the earlier version to compare with
-- `thirdParty.safeDkLifecycleManager`: No recipe; nothing from the earlier version to compare with
-- `thirdParty.safeDkLifecycleManager.identifyBackground`: No recipe; nothing from the earlier version to compare with
-- `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe; nothing from the earlier version to compare with
-- `thirdParty.safeDkLifecycleManager.setBackground`: No recipe; nothing from the earlier version to compare with
-- `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe; nothing from the earlier version to compare with
-- `update.appUpgradeManager`: Recipe matched 0 classes; no close look-alike was found
-- `update.appUpgradeManager.showDeprecatedVersionDialog`: Recipe needs update.appUpgradeManager, which was not found; no class to look in for a look-alike
-- `upsell.inserts.getMpuFree`: Recipe matched 0 methods; no close look-alike was found
-- `upsell.inserts.getMpuXtra`: Recipe matched 0 methods; no close look-alike was found
-- `upsell.upsellsV8.getMpuFree`: Recipe matched 0 methods; no close look-alike was found
-- `upsell.upsellsV8.getMpuXtra`: Recipe matched 0 methods; no close look-alike was found
-- `usersession.feature`: Recipe matched 0 classes
-- `usersession.feature.isGranted`: Recipe needs usersession.feature, which was not found; no class to look in for a look-alike
-- `usersession.userSession.authTokenFlow`: A person must set this name
-- `usersession.userSession.rolesString`: Recipe matched 4 methods; no close look-alike was found
-- `usersession.userSession.rolesUpdated`: Recipe matched 0 methods; no close look-alike was found
-- `usersession.userSession.rolesUpdated.roles`: Recipe needs usersession.userSession.rolesUpdated, which was not found; no method to look in for a look-alike
+- `profile.profileViewState.getHeight`: Recipe needs profile.profileViewState, which was not found
+- `profile.profileViewState.getShouldLockQuickbar`: Recipe needs profile.profileViewState, which was not found
+- `profile.profileViewState.getWeight`: Recipe needs profile.profileViewState, which was not found
+- `profile.profileViewState.isChatPaywalled`: Recipe needs profile.profileViewState, which was not found
+- `profile.profilesActivityCompanion`: Recipe matched 0 classes
+- `profile.referrerType.notification`: Recipe matched 0 fields
+- `profile.referrerType.unifiedCascade`: Recipe matched 0 fields; set by a person
+- `store.upsellBottomBarView.show`: Recipe matched 0 methods
+- `store.upsellBottomBarView.show.view`: Recipe needs store.upsellBottomBarView.show, which was not found
+- `taps.tap.isViewable`: Recipe matched 0 methods
+- `taps.tap.isViewableField`: No recipe
+- `thirdParty.safeDkBackgroundListener.onForeground`: No recipe
+- `thirdParty.safeDkLifecycleManager`: No recipe
+- `thirdParty.safeDkLifecycleManager.identifyBackground`: No recipe
+- `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe
+- `thirdParty.safeDkLifecycleManager.setBackground`: No recipe
+- `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe
+- `update.appUpgradeManager`: Recipe matched 0 classes
+- `update.appUpgradeManager.showDeprecatedVersionDialog`: Recipe needs update.appUpgradeManager, which was not found
+- `upsell.inserts.getMpuFree`: Recipe matched 0 methods
+- `upsell.inserts.getMpuXtra`: Recipe matched 0 methods
+- `upsell.upsellsV8.getMpuFree`: Recipe matched 0 methods
+- `upsell.upsellsV8.getMpuXtra`: Recipe matched 0 methods
+- `usersession.userSession.authTokenFlow`: Recipe matched 0 methods
+- `usersession.userSession.rolesString`: Recipe matched 0 methods
 
 ## Helper names (used by recipes, not in the table)
 
-- `anchor.g1.authLoginEmail`: Recipe needs auth.service, which was not found; no class to look in for a look-alike
-- `anchor.g1.chatInterstitialEmitter`: Recipe matched 0 classes; no close look-alike was found
-- `anchor.g1.chatInterstitialEmitterInit`: Recipe needs anchor.g1.chatInterstitialEmitter, which was not found; no class to look in for a look-alike
-- `anchor.g1.chatMessage`: Recipe matched 0 classes; no close look-alike was found
-- `anchor.g1.chatMessageContent`: Recipe matched 0 classes; no close look-alike was found
-- `anchor.g1.chatMessageMetaData`: Recipe matched 0 classes; no close look-alike was found
+- `anchor.g1.authLoginEmail`: Recipe matched 0 methods
+- `anchor.g1.chatInterstitialEmitter`: Recipe matched 0 classes
+- `anchor.g1.chatInterstitialEmitterInit`: Recipe needs anchor.g1.chatInterstitialEmitter, which was not found
+- `anchor.g1.chatMessage`: Recipe matched 0 classes
+- `anchor.g1.chatMessageContent`: Recipe matched 0 classes
+- `anchor.g1.chatMessageMetaData`: Recipe matched 0 classes
 - `anchor.g1.conversationDeleteNotificationIds`: `a` (found by recipe)
 - `anchor.g1.expiringImageBody.duration`: `a` (found by recipe)
 - `anchor.g1.expiringImageBody.viewsRemaining`: `g` (found by recipe)
 - `anchor.g1.expiringPhotoStatusResponse.available`: `a` (found by recipe)
 - `anchor.g1.expiringPhotoStatusResponse.total`: `b` (found by recipe)
-- `anchor.g1.expiringVideoBody.maxViews`: Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike
-- `anchor.g1.expiringVideoBody.viewsRemaining`: Recipe needs chat.expiringVideoBody, which was not found; no class to look in for a look-alike
-- `anchor.g1.homeRestartCollector`: Recipe matched 0 classes; no close look-alike was found
-- `anchor.g1.homeRestartCollectorInit`: Recipe needs anchor.g1.homeRestartCollector, which was not found; no class to look in for a look-alike
-- `anchor.g1.homeRestartLambdaInner`: Recipe needs anchor.g1.homeRestartCollectorInit, which was not found; no close look-alike was found
-- `anchor.g1.homeRestartLambdaInnerInit`: Recipe needs anchor.g1.homeRestartLambdaInner, which was not found; no class to look in for a look-alike
+- `anchor.g1.expiringVideoBody.maxViews`: Recipe needs chat.expiringVideoBody, which was not found
+- `anchor.g1.expiringVideoBody.viewsRemaining`: Recipe needs chat.expiringVideoBody, which was not found
+- `anchor.g1.homeRestartCollector`: Recipe matched 0 classes
+- `anchor.g1.homeRestartCollectorInit`: Recipe needs anchor.g1.homeRestartCollector, which was not found
+- `anchor.g1.homeRestartLambdaInner`: Recipe needs anchor.g1.homeRestartCollectorInit, which was not found
+- `anchor.g1.homeRestartLambdaInnerInit`: Recipe needs anchor.g1.homeRestartLambdaInner, which was not found
 - `anchor.g1.httpExceptionResponse`: `fkg` (found by recipe)
 - `anchor.g1.profile.isBlockable`: `isBlockable` (found by recipe)
-- `anchor.g1.profileViewState.isChatPaywalled`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
+- `anchor.g1.profileViewState.isChatPaywalled`: Recipe needs profile.profileViewState, which was not found
 - `anchor.g2.addSavedPhraseRequest`: `com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseRequest` (found by recipe)
-- `anchor.g2.alertDialogBuilder`: Recipe matched 0 classes; no close look-alike was found
-- `anchor.g2.assignment`: Recipe matched 0 classes; no close look-alike was found
-- `anchor.g2.blockedProfilesAdapter`: Recipe matched 0 classes; no close look-alike was found
-- `anchor.g2.cacheState.items`: Recipe needs cascade.cacheState, which was not found; no class to look in for a look-alike
-- `anchor.g2.cachedProfile.isPartialProfile`: Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike
-- `anchor.g2.cachedProfile.upsellType`: Recipe needs cascade.cachedProfile, which was not found; no class to look in for a look-alike
-- `anchor.g2.chatRestService.addSavedPhrase`: Recipe needs chat.restService, which was not found; no class to look in for a look-alike
-- `anchor.g2.chatRestService.deleteSavedPhrase`: Recipe needs chat.restService, which was not found; no class to look in for a look-alike
-- `anchor.g2.chatRestService.incrementPhraseFrequency`: Recipe needs chat.restService, which was not found; no class to look in for a look-alike
+- `anchor.g2.alertDialogBuilder`: Recipe matched 0 classes
+- `anchor.g2.assignment`: Recipe matched 0 classes
+- `anchor.g2.blockedProfilesAdapter`: Recipe matched 0 classes
+- `anchor.g2.cacheState.items`: Recipe needs cascade.cacheState, which was not found
+- `anchor.g2.cachedProfile.isPartialProfile`: Recipe needs cascade.cachedProfile, which was not found
+- `anchor.g2.cachedProfile.upsellType`: Recipe needs cascade.cachedProfile, which was not found
+- `anchor.g2.chatRestService.addSavedPhrase`: `k` (found by recipe)
+- `anchor.g2.chatRestService.deleteSavedPhrase`: `b` (found by recipe)
+- `anchor.g2.chatRestService.incrementPhraseFrequency`: `d` (found by recipe)
 - `anchor.g2.inserts.mpuFree`: `a` (found by recipe)
 - `anchor.g2.inserts.mpuXtra`: `b` (found by recipe)
 - `anchor.g2.profile.profileId`: `profileId` (found by recipe)
-- `anchor.g2.profileBarBinding`: Recipe needs profile.profileBarView, which was not found; no close look-alike was found
-- `anchor.g2.profileViewBinding`: Recipe needs profile.profileBarView, which was not found; no close look-alike was found
-- `anchor.g2.profileViewState.height`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `anchor.g2.profileViewState.shouldLockQuickbar`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `anchor.g2.profileViewState.weight`: Recipe needs profile.profileViewState, which was not found; no class to look in for a look-alike
-- `anchor.g2.profileWithPhoto.profile`: Recipe needs profile.profileWithPhoto, which was not found; no class to look in for a look-alike
-- `anchor.g2.tap.isViewable`: Recipe needs taps.tap, which was not found; no class to look in for a look-alike
-- `anchor.g2.tapsInboxEntity.isViewable`: Recipe needs taps.tapsInboxEntity, which was not found; no class to look in for a look-alike
+- `anchor.g2.profileBarBinding`: Recipe needs profile.profileBarView, which was not found
+- `anchor.g2.profileViewBinding`: Recipe needs profile.profileBarView, which was not found
+- `anchor.g2.profileViewState.height`: Recipe needs profile.profileViewState, which was not found
+- `anchor.g2.profileViewState.shouldLockQuickbar`: Recipe needs profile.profileViewState, which was not found
+- `anchor.g2.profileViewState.weight`: Recipe needs profile.profileViewState, which was not found
+- `anchor.g2.profileWithPhoto.profile`: `a` (found by recipe)
+- `anchor.g2.tap.isViewable`: `h` (found by recipe)
+- `anchor.g2.tapsInboxEntity.isViewable`: `i` (found by recipe)
 - `anchor.g2.upsellsV8.mpuFree`: `a` (found by recipe)
 - `anchor.g2.upsellsV8.mpuXtra`: `b` (found by recipe)
-- `anchor.g3.albumBodyUiData.isViewable`: Recipe needs albums.albumBodyUiData, which was not found; no class to look in for a look-alike
-- `anchor.g3.albumClickEvent.isViewable`: Recipe needs albums.albumClickEvent, which was not found; no class to look in for a look-alike
-- `anchor.g3.albumsService.getAlbum`: Recipe needs albums.service, which was not found; no class to look in for a look-alike
-- `anchor.g3.albumsService.getAlbumsShares`: Recipe needs albums.service, which was not found; no class to look in for a look-alike
-- `anchor.g3.albumsService.removeAlbumShares`: Recipe needs albums.service, which was not found; no class to look in for a look-alike
-- `anchor.g3.albumsService.viewAlbum`: Recipe needs albums.service, which was not found; no class to look in for a look-alike
-- `anchor.g3.fullScreenUiState.contentToPaywall`: Recipe needs albums.fullScreenUiState, which was not found; no class to look in for a look-alike
+- `anchor.g3.albumsService.getAlbum`: `d` (found by recipe)
+- `anchor.g3.albumsService.getAlbumsShares`: `x` (found by recipe)
+- `anchor.g3.albumsService.removeAlbumShares`: `q` (found by recipe)
+- `anchor.g3.albumsService.viewAlbum`: `e` (found by recipe)
 - `anchor.g3.serverNotification.notificationId`: `d` (found by recipe)
 - `anchor.g3.serverNotification.payload`: `g` (found by recipe)
-- `anchor.g3.serverNotification.refValue`: `e` (found by recipe)
 - `anchor.g3.serverNotification.status`: `f` (found by recipe)
-- `anchor.g3.serverNotification.typeValue`: `c` (found by recipe)
 - `anchor.g3.spankBankPaywallContent`: `com.grindrapp.android.albums.spankbank.domain.model.SpankBankPaywallContent` (found by recipe)
-- `anchor.g3.spankBankPaywallContent.albumId`: `a` (found by recipe)
-- `anchor.g3.spankBankPaywallContent.paywallUrls`: `d` (found by recipe)
 - `anchor.g3.userSession.profileIdText`: `m` (found by recipe)
+- `anchor.p6.appConfiguration`: `f02` (found by recipe)
 
 ## Events
 

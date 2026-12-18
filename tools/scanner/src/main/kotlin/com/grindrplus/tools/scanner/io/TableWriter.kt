@@ -13,10 +13,23 @@ data class ResolvedEntry(
     val note: String = "",
 )
 
-/** Writes a name table (schema 1) as canonical JSON. */
+/**
+ * Writes a name table as canonical JSON. Schema 1, or schema 2 when the table needs the mod code added for
+ * 26.28.0 (see [schemaFor]), so builds made before that code refuse it.
+ */
 object TableWriter {
     val STATUSES = setOf("resolved", "unresolved", "changed")
     val VIAS = setOf("recipe", "fingerprint", "manual")
+
+    /**
+     * 2 when the table has a resolved `text` entry, or an "either" group whose found member ([Features.firstFound])
+     * is not the group's first (26.0.1) member; otherwise 1. The same rule as the app's `NameTable.neededSchema`.
+     */
+    fun schemaFor(entries: Map<String, ResolvedEntry>, either: List<EitherGroup>): Int {
+        val textName = entries.values.any { it.kind == "text" && it.status == "resolved" && it.value.isNotEmpty() }
+        val laterMember = either.any { g -> Features.firstFound(g, entries).let { it != null && it != g.keys.first() } }
+        return if (textName || laterMember) 2 else 1
+    }
 
     /**
      * Throws [IllegalArgumentException] when an entry breaks the table format. `features` comes from [Features.of]
@@ -62,7 +75,7 @@ object TableWriter {
                 ),
                 "revision" to revision,
                 "scanner" to scannerVersion,
-                "schema" to 1,
+                "schema" to schemaFor(entries, either),
             ),
         )
     }

@@ -163,4 +163,31 @@ class TableWriterTest {
         assertEquals(listOf("s.roles", "s.rolesField", "s.session", "s.token", "s.tokenField"), plain["core"])
         assertEquals(listOf("s.roles", "s.rolesField", "u.flag"), plain["Enable unlimited"])
     }
+
+    // ---- schema 2: only for a table that needs this round's new mod code ----
+
+    private fun schema(entries: Map<String, ResolvedEntry>, either: List<EitherGroup>, catalog: List<CatalogKey> = eitherCatalog): Int =
+        JSONObject(TableWriter.write(facts26, 1, "0.1.0", entries, catalog, either)).getInt("schema")
+
+    @Test
+    fun schemaTwoWhenEitherAnsweredByLaterMember() {
+        val entries = common + mapOf("s.token" to missing("method"), "s.tokenField" to found("field", "B"))
+        assertEquals(2, schema(entries, listOf(tokenGroup)))
+    }
+
+    @Test
+    fun schemaOneWhenEitherAnsweredByFirstMemberOrNone() {
+        val first = common + mapOf("s.token" to found("method", "w"), "s.tokenField" to found("field", "D"))
+        assertEquals(1, schema(first, listOf(tokenGroup)))
+        val none = common + mapOf("s.token" to missing("method"), "s.tokenField" to missing("field"))
+        assertEquals(1, schema(none, listOf(tokenGroup)))
+    }
+
+    @Test
+    fun schemaTwoOnlyForResolvedTextEntry() {
+        val catalog = eitherCatalog + CatalogKey("db.userFile", "text", listOf("Anti Block"), "pin-only: file name", optional = true)
+        val base = common + mapOf("s.token" to found("method", "w"), "s.tokenField" to found("field", "D"))
+        assertEquals(2, schema(base + ("db.userFile" to ResolvedEntry("text", "user.db", "resolved", "manual")), listOf(tokenGroup), catalog))
+        assertEquals(1, schema(base + ("db.userFile" to missing("text")), listOf(tokenGroup), catalog))
+    }
 }

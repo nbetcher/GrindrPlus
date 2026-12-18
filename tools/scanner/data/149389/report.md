@@ -1,13 +1,13 @@
 # Scan report for Grindr 26.0.1
 
-Version code 149389, table revision 2, scanner 0.1.0.
+Version code 149389, table revision 1, scanner 0.1.0.
 
 ## Counts
 
 - Found by recipe: 0
 - Found by similarity: 0
-- Set by a person: 341 (3 of them only partly checked, see Events)
-- Not found: 13
+- Set by a person: 400 (3 of them only partly checked, see Events)
+- Not found: 22
 - Changed: 0
 
 ## Switched off on this version
@@ -16,9 +16,14 @@ Nothing is switched off.
 
 ## Optional names not found (these never switch a feature off)
 
+- Anti Block: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.chatsFile`, `db.userFile`
 - Enable unlimited: `ads.interstitialEventNoInterstitialCreated`
+- Favorites and blocks import: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
+- Feature granting: `taps.tap.isViewableField`
 - Keep Alive WebSocket: `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
+- Profile command: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
 - Profile details: `profile.barProfile.isTeleporting`
+- Quick block: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.userFile`
 - Unlimited albums: `albums.album.isValid`, `albums.albumBody.getIsViewable`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`
 - Unlimited profiles: `cascade.cachedProfile.getIsPartialProfile`
 
@@ -37,17 +42,25 @@ Nothing is switched off.
 - `browse.onProfileClickedLambda`: No recipe; set by a person
 - `cascade.cachedProfile.getIsPartialProfile`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile has no method named getIsPartialProfile
 - `cascade.cachedProfileSimpleName`: No recipe; set by a person
+- `db.bundledSqlite.connectionNatives`: Recipe matched 0 classes
+- `db.bundledSqlite.driverNatives`: Recipe matched 0 classes
+- `db.bundledSqlite.libraryLoader`: Recipe matched 0 classes
+- `db.bundledSqlite.statementNatives`: Recipe matched 0 classes
+- `db.chatsFile`: A person must set this name
+- `db.notesFile`: A person must set this name
+- `db.notesTable`: A person must set this name
+- `db.userFile`: A person must set this name
 - `home.bottomNavigationRouteStore`: No recipe; set by a person
 - `network.webSocketClientImpl.authToken`: No recipe; set by a person
 - `profile.barProfile.isTeleporting`: No recipe; a person set this name, but it failed a check: no class has a field named isTeleporting
 - `profile.profileBarBinding.displayName`: No recipe; set by a person (only partly checked)
+- `taps.tap.isViewableField`: No recipe
 - `thirdParty.safeDkBackgroundListener.onForeground`: No recipe; set by a person (only partly checked)
 - `thirdParty.safeDkLifecycleManager`: No recipe; a person set this name, but it failed a check: there is no class named com.safedk.android.internal.b
 - `thirdParty.safeDkLifecycleManager.identifyBackground`: No recipe; a person set this name, but it failed a check: its class (thirdParty.safeDkLifecycleManager) was not found
 - `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe; a person set this name, but it failed a check: its class (thirdParty.safeDkLifecycleManager) was not found
 - `thirdParty.safeDkLifecycleManager.setBackground`: No recipe; a person set this name, but it failed a check: its class (thirdParty.safeDkLifecycleManager) was not found
 - `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe; a person set this name, but it failed a check: its method (thirdParty.safeDkLifecycleManager.setBackground) was not found
-- `usersession.userSession.authTokenFlow`: No recipe; set by a person
 
 ## Helper names (used by recipes, not in the table)
 
@@ -94,22 +107,16 @@ Nothing is switched off.
 - `anchor.g2.tapsInboxEntity.isViewable`: `isViewable` (found by recipe)
 - `anchor.g2.upsellsV8.mpuFree`: `mpuFree` (found by recipe)
 - `anchor.g2.upsellsV8.mpuXtra`: `mpuXtra` (found by recipe)
-- `anchor.g3.albumBodyUiData.isViewable`: `isViewable` (found by recipe)
-- `anchor.g3.albumClickEvent.isViewable`: `isViewable` (found by recipe)
 - `anchor.g3.albumsService.getAlbum`: `g` (found by recipe)
 - `anchor.g3.albumsService.getAlbumsShares`: `v` (found by recipe)
 - `anchor.g3.albumsService.removeAlbumShares`: `r` (found by recipe)
 - `anchor.g3.albumsService.viewAlbum`: `o` (found by recipe)
-- `anchor.g3.fullScreenUiState.contentToPaywall`: `contentToPaywall` (found by recipe)
 - `anchor.g3.serverNotification.notificationId`: `notificationId` (found by recipe)
 - `anchor.g3.serverNotification.payload`: `payload` (found by recipe)
-- `anchor.g3.serverNotification.refValue`: `refValue` (found by recipe)
 - `anchor.g3.serverNotification.status`: `status` (found by recipe)
-- `anchor.g3.serverNotification.typeValue`: `typeValue` (found by recipe)
 - `anchor.g3.spankBankPaywallContent`: `com.grindrapp.android.albums.spankbank.domain.model.SpankBankPaywallContent` (found by recipe)
-- `anchor.g3.spankBankPaywallContent.albumId`: `albumId` (found by recipe)
-- `anchor.g3.spankBankPaywallContent.paywallUrls`: `paywallUrls` (found by recipe)
 - `anchor.g3.userSession.profileIdText`: `l` (found by recipe)
+- `anchor.p6.appConfiguration`: `com.grindrapp.android.platform.config.AppConfiguration` (found by recipe)
 
 ## Events
 

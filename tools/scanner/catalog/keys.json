@@ -2,6 +2,24 @@
   "either": [
     {
       "keys": [
+        "albums.albumBodyUiData.isViewable",
+        "albums.albumBodyUiData.isViewableField"
+      ],
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "keys": [
+        "albums.albumClickEvent.isViewable",
+        "albums.albumClickEvent.isViewableField"
+      ],
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "keys": [
         "albums.paywalledAlbum.getAlbumId",
         "albums.paywalledAlbum.albumId"
       ],
@@ -56,6 +74,42 @@
     },
     {
       "keys": [
+        "upsell.inserts.getMpuFree",
+        "upsell.inserts.mpuFree"
+      ],
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "keys": [
+        "upsell.inserts.getMpuXtra",
+        "upsell.inserts.mpuXtra"
+      ],
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "keys": [
+        "upsell.upsellsV8.getMpuFree",
+        "upsell.upsellsV8.mpuFree"
+      ],
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "keys": [
+        "upsell.upsellsV8.getMpuXtra",
+        "upsell.upsellsV8.mpuXtra"
+      ],
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "keys": [
         "usersession.userSession.authTokenFlow",
         "usersession.userSession.authTokenFlowField"
       ],
@@ -69,6 +123,7 @@
         "usersession.userSession.rolesStringField"
       ],
       "owners": [
+        "Enable unlimited",
         "core"
       ]
     }
@@ -78,6 +133,7 @@
       "hint": "search for 'com.grindrapp.android.chat.presentation.ui.ChatActivityV2$subscribeToInterstitialAds$1$1$1'",
       "key": "ads.chatInterstitialsCollector",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -95,6 +151,7 @@
       "hint": "pin-only: matched by substring of the ad event's class name in code",
       "key": "ads.interstitialEventOnInterstitialDismissed",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -103,6 +160,7 @@
       "hint": "search for '(ComposeView) ViewBindings.findChildViewById(view,'",
       "key": "ads.persistentBannerContainer",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -111,6 +169,7 @@
       "hint": "",
       "key": "ads.persistentBannerContainer.bind",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -119,6 +178,7 @@
       "hint": "",
       "key": "ads.persistentBannerContainer.bind.rootView",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -183,6 +243,7 @@
       "hint": "",
       "key": "albums.album.getAlbumViewable",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -224,6 +285,7 @@
       "hint": "",
       "key": "albums.albumBody",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -241,6 +303,7 @@
       "hint": "",
       "key": "albums.albumBody.isViewable",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -249,6 +312,7 @@
       "hint": "",
       "key": "albums.albumBody.isViewableField",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -468,6 +532,7 @@
       "hint": "",
       "key": "albums.freshContent",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -476,6 +541,7 @@
       "hint": "",
       "key": "albums.freshContent.albumViewable",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -516,6 +582,7 @@
       "hint": "",
       "key": "albums.freshPaywallStatusData",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -524,6 +591,7 @@
       "hint": "",
       "key": "albums.freshPaywallStatusData.allow",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -532,6 +600,7 @@
       "hint": "",
       "key": "albums.freshPaywallStatusDomain",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -540,6 +609,7 @@
       "hint": "",
       "key": "albums.freshPaywallStatusDomain.unlocked",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -565,6 +635,7 @@
       "hint": "",
       "key": "albums.fullScreenUiState.getContentToPaywall",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -677,6 +748,7 @@
       "hint": "",
       "key": "albums.spankBankAlbum",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -685,6 +757,7 @@
       "hint": "",
       "key": "albums.spankBankAlbum.albumViewable",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -693,6 +766,7 @@
       "hint": "",
       "key": "albums.spankBankAlbum.expiresAt",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -765,6 +839,7 @@
       "hint": "search for 'AlertController.AlertParams' in androidx.appcompat.app.AlertDialog",
       "key": "androidx.alertDialogBuilder.params",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Feature granting"
       ]
@@ -794,9 +869,10 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "the login request's input number; newer builds have no safe recipe, so Ban management finds the input by its class name there",
       "key": "auth.service.loginEmail.request",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Ban management"
       ]
@@ -821,6 +897,7 @@
       "hint": "search for '\"bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentBrowseCascadeBinding;\"'",
       "key": "binding.cascadeFragment",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -829,6 +906,7 @@
       "hint": "search for '\"bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/DrawerProfileBinding;\"'",
       "key": "binding.drawerProfileFragment",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -837,6 +915,7 @@
       "hint": "search for 'ViewBindings.findChildViewById(inflate, R.id.activity_home_content);'",
       "key": "binding.homeActivity",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -1117,6 +1196,7 @@
       "hint": "pin-only: same shape as another lambda class; only its debug label 'ServerDrivenCascadeViewModel$onProfileClicked$1' tells them apart",
       "key": "browse.onProfileClickedLambda",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -1242,9 +1322,10 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "the old profile grid's cache state (ServerDrivenCascadeCacheState on 26.0.1); gone on 26.28.0",
       "key": "cascade.cacheState",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Profile details",
         "Unlimited profiles"
@@ -1254,15 +1335,17 @@
       "hint": "",
       "key": "cascade.cacheState.getItems",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Profile details",
         "Unlimited profiles"
       ]
     },
     {
-      "hint": "",
+      "hint": "a profile in the old profile grid's cache (ServerDrivenCascadeCachedProfile on 26.0.1); gone on 26.28.0",
       "key": "cascade.cachedProfile",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Profile details",
         "Unlimited profiles"
@@ -1281,6 +1364,7 @@
       "hint": "",
       "key": "cascade.cachedProfile.getProfileId",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Profile details"
       ]
@@ -1289,6 +1373,7 @@
       "hint": "",
       "key": "cascade.cachedProfile.getUpsellType",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -1297,6 +1382,7 @@
       "hint": "",
       "key": "cascade.cachedProfile.isBoosting",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Profile details"
       ]
@@ -1305,6 +1391,7 @@
       "hint": "",
       "key": "cascade.cachedProfile.isPartialProfile",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -1313,6 +1400,7 @@
       "hint": "",
       "key": "cascade.cachedProfile.profileIdLong",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -1321,6 +1409,7 @@
       "hint": "pin-only: matched by substring of a field's type name in code; same class as cascade.cachedProfile",
       "key": "cascade.cachedProfileSimpleName",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -1414,14 +1503,6 @@
       ]
     },
     {
-      "hint": "the field expiringImageBody prints as duration=; its getter is gone on 26.28.0",
-      "key": "chat.expiringImageBody.duration",
-      "kind": "field",
-      "owners": [
-        "Expiring media"
-      ]
-    },
-    {
       "hint": "",
       "key": "chat.expiringImageBody.getDuration",
       "kind": "method",
@@ -1456,14 +1537,6 @@
     {
       "hint": "",
       "key": "chat.expiringImageBody.url",
-      "kind": "field",
-      "owners": [
-        "Expiring media"
-      ]
-    },
-    {
-      "hint": "the field expiringImageBody prints as viewsRemaining=; its getter is gone on 26.28.0",
-      "key": "chat.expiringImageBody.viewsRemaining",
       "kind": "field",
       "owners": [
         "Expiring media"
@@ -1542,14 +1615,6 @@
       ]
     },
     {
-      "hint": "the field expiringVideoBody prints as maxViews=; its getter may be gone on 26.28.0",
-      "key": "chat.expiringVideoBody.maxViews",
-      "kind": "field",
-      "owners": [
-        "Expiring media"
-      ]
-    },
-    {
       "hint": "",
       "key": "chat.expiringVideoBody.mediaId",
       "kind": "field",
@@ -1560,14 +1625,6 @@
     {
       "hint": "",
       "key": "chat.expiringVideoBody.url",
-      "kind": "field",
-      "owners": [
-        "Expiring media"
-      ]
-    },
-    {
-      "hint": "the field expiringVideoBody prints as viewsRemaining=; its getter may be gone on 26.28.0",
-      "key": "chat.expiringVideoBody.viewsRemaining",
       "kind": "field",
       "owners": [
         "Expiring media"
@@ -1923,6 +1980,7 @@
       "hint": "",
       "key": "featureFlags.flag.getKey",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Feature granting",
         "Online indicator"
@@ -1932,6 +1990,7 @@
       "hint": "search for 'implements IsFeatureFlagEnabled {' | search for 'implements IsFeatureFlagEnabled'",
       "key": "featureFlags.isEnabled",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Feature granting",
         "Online indicator"
@@ -1941,6 +2000,7 @@
       "hint": "search for 'Assignment.Flag'",
       "key": "featureFlags.isEnabled.check",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Feature granting",
         "Online indicator"
@@ -1950,6 +2010,7 @@
       "hint": "",
       "key": "featureFlags.isEnabled.check.flag",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Feature granting",
         "Online indicator"
@@ -2024,6 +2085,7 @@
       "hint": "androidx's alert dialog builder (androidx.appcompat.app.AlertDialog$Builder on 26.0.1); not found by that name on 26.28.0",
       "key": "lib.androidx.alertDialogBuilder",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Feature granting"
       ]
@@ -2032,6 +2094,7 @@
       "hint": "the method of lib.androidx.alertDialogBuilder that builds and shows the dialog (show on 26.0.1)",
       "key": "lib.androidx.alertDialogBuilder.show",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Feature granting"
       ]
@@ -2076,6 +2139,7 @@
       "hint": "kotlinx's flow helpers (kotlinx.coroutines.flow.FlowKt on 26.0.1); renamed on 26.28.0",
       "key": "lib.kotlinx.flowKt",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -2084,6 +2148,7 @@
       "hint": "the mapLatest flow helper of lib.kotlinx.flowKt (mapLatest on 26.0.1)",
       "key": "lib.kotlinx.flowKt.mapLatest",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -2227,15 +2292,6 @@
       ]
     },
     {
-      "hint": "newBuilder on 26.0.1: no inputs, returns lib.okhttp.requestBuilder",
-      "key": "lib.okhttp.request.newBuilder",
-      "kind": "method",
-      "optional": true,
-      "owners": [
-        "Assignments interceptor"
-      ]
-    },
-    {
       "hint": "url on 26.0.1: no inputs, returns lib.okhttp.httpUrl",
       "key": "lib.okhttp.request.url",
       "kind": "method",
@@ -2245,27 +2301,9 @@
       ]
     },
     {
-      "hint": "Grindr's okhttp Request$Builder (okhttp3.Request$Builder on 26.0.1); what lib.okhttp.request.newBuilder returns",
+      "hint": "Grindr's okhttp Request$Builder (okhttp3.Request$Builder on 26.0.1)",
       "key": "lib.okhttp.requestBuilder",
       "kind": "class",
-      "optional": true,
-      "owners": [
-        "Assignments interceptor"
-      ]
-    },
-    {
-      "hint": "build on 26.0.1: no inputs, returns lib.okhttp.request",
-      "key": "lib.okhttp.requestBuilder.build",
-      "kind": "method",
-      "optional": true,
-      "owners": [
-        "Assignments interceptor"
-      ]
-    },
-    {
-      "hint": "header on 26.0.1: takes two Strings, returns lib.okhttp.requestBuilder",
-      "key": "lib.okhttp.requestBuilder.header",
-      "kind": "method",
       "optional": true,
       "owners": [
         "Assignments interceptor"
@@ -2340,9 +2378,10 @@
       ]
     },
     {
-      "hint": "the method of lib.playCore.appUpdateInfo that says whether an update is available (updateAvailability on 26.0.1)",
+      "hint": "the method of lib.playCore.appUpdateInfo that says whether an update is available (updateAvailability on 26.0.1); newer builds read a field instead, so that part is skipped there",
       "key": "lib.playCore.appUpdateInfo.updateAvailability",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Disable updates"
       ]
@@ -2600,6 +2639,7 @@
       "hint": "search for 'app_restart_required'",
       "key": "paywall.utils",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -2608,6 +2648,7 @@
       "hint": "",
       "key": "paywall.utils.startGlobalChatStore",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -2616,6 +2657,7 @@
       "hint": "",
       "key": "paywall.utils.startGlobalChatStore.startType",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -2624,6 +2666,7 @@
       "hint": "",
       "key": "paywall.utils.startGlobalChatStore.upsellType",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -2632,6 +2675,7 @@
       "hint": "",
       "key": "paywall.utils.startStoreActivity",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -2640,6 +2684,7 @@
       "hint": "",
       "key": "paywall.utils.startStoreActivity.storeParams",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -2648,6 +2693,7 @@
       "hint": "",
       "key": "paywall.utils.startStoreActivity.upsellType",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -3024,9 +3070,10 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "the profile store with a list-of-profiles flow (ProfileRepo on 26.0.1); gone on 26.28.0, which loads profiles one at a time",
       "key": "profile.profileRepo",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -3035,6 +3082,7 @@
       "hint": "",
       "key": "profile.profileRepo.getProfilesWithPhotosFlow",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -3043,14 +3091,16 @@
       "hint": "",
       "key": "profile.profileRepo.getProfilesWithPhotosFlow.profileIds",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
     },
     {
-      "hint": "",
+      "hint": "the profile type the chat screen took on 26.0.1 (ProfileType); newer chat arguments don't take it",
       "key": "profile.profileType",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Profile command"
       ]
@@ -3059,6 +3109,7 @@
       "hint": "",
       "key": "profile.profileType.favorites",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Profile command"
       ]
@@ -3115,6 +3166,7 @@
       "hint": "",
       "key": "profile.profileViewState",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Enable unlimited",
         "Profile details",
@@ -3149,6 +3201,7 @@
       "hint": "",
       "key": "profile.profileViewState.isChatPaywalled",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Enable unlimited"
       ]
@@ -3170,9 +3223,10 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "opens the old profile screen with (Context, profile id, referrer, referrer); gone on 26.28.0 (its new screen takes a different set of inputs)",
       "key": "profile.profilesActivityCompanion",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Profile command",
         "Unlimited profiles"
@@ -3191,6 +3245,7 @@
       "hint": "",
       "key": "profile.referrerType.notification",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Profile command",
         "Unlimited profiles"
@@ -3290,9 +3345,10 @@
       ]
     },
     {
-      "hint": "",
+      "hint": "the static method that shows the upgrade bar (3 inputs on 26.0.1); gone on 26.28.0",
       "key": "store.upsellBottomBarView.show",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -3301,6 +3357,7 @@
       "hint": "",
       "key": "store.upsellBottomBarView.show.view",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Unlimited profiles"
       ]
@@ -3317,6 +3374,7 @@
       "hint": "",
       "key": "taps.tap.isViewable",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Feature granting"
       ]
@@ -3325,6 +3383,7 @@
       "hint": "the viewable flag field of the tap (label isViewable=); the isViewable getter is gone on 26.28.0",
       "key": "taps.tap.isViewableField",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Feature granting"
       ]
@@ -3432,17 +3491,19 @@
       ]
     },
     {
-      "hint": "search for 'Uri.parse(\"market://details?id=com.grindrapp.android\");'",
+      "hint": "search for 'Uri.parse(\"market://details?id=com.grindrapp.android\");' (the old-version dialog part of Disable updates, redesigned in newer builds and left for a later round)",
       "key": "update.appUpgradeManager",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Disable updates"
       ]
     },
     {
-      "hint": "search for '.setMessage(R.string.deprecation_message);'",
+      "hint": "search for '.setMessage(R.string.deprecation_message);' (redesigned in newer builds; left for a later round)",
       "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Disable updates"
       ]

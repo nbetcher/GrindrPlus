@@ -451,6 +451,19 @@
       "strings": [],
       "superShape": ""
     },
+    "albums.albumBodyUiData.isViewableField": {
+      "calleeShapes": [
+        "<init>@9"
+      ],
+      "fieldTypes": [
+        "boolean"
+      ],
+      "shape": "isViewable",
+      "strings": [
+        "59d751a52df06d60"
+      ],
+      "superShape": ""
+    },
     "albums.albumBrief": {
       "calleeShapes": [
         "*#*(int,int,boolean)int",
@@ -589,6 +602,19 @@
       "fieldTypes": [],
       "shape": "isViewable()boolean",
       "strings": [],
+      "superShape": ""
+    },
+    "albums.albumClickEvent.isViewableField": {
+      "calleeShapes": [
+        "<init>@6"
+      ],
+      "fieldTypes": [
+        "boolean"
+      ],
+      "shape": "isViewable",
+      "strings": [
+        "59d751a52df06d60"
+      ],
       "superShape": ""
     },
     "albums.albumContentItem": {
@@ -1161,6 +1187,19 @@
       ],
       "superShape": "java.lang.Object"
     },
+    "albums.fullScreenUiState.contentToPaywall": {
+      "calleeShapes": [
+        "<init>@4"
+      ],
+      "fieldTypes": [
+        "kotlinx.collections.immutable.PersistentMap"
+      ],
+      "shape": "contentToPaywall",
+      "strings": [
+        "babdf50d875ae0dc"
+      ],
+      "superShape": ""
+    },
     "albums.fullScreenUiState.getContentToPaywall": {
       "calleeShapes": [],
       "fieldTypes": [],
@@ -1217,6 +1256,19 @@
       ],
       "superShape": ""
     },
+    "albums.paywalledAlbum.albumId": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "long"
+      ],
+      "shape": "albumId",
+      "strings": [
+        "23f9a1bebda8edfb"
+      ],
+      "superShape": ""
+    },
     "albums.paywalledAlbum.getAlbumId": {
       "calleeShapes": [],
       "fieldTypes": [],
@@ -1230,6 +1282,19 @@
       "shape": "getPaywallUrls()java.util.List",
       "strings": [
         "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "albums.paywalledAlbum.paywallUrls": {
+      "calleeShapes": [
+        "<init>@3"
+      ],
+      "fieldTypes": [
+        "java.util.List"
+      ],
+      "shape": "paywallUrls",
+      "strings": [
+        "662355775c4c1f49"
       ],
       "superShape": ""
     },
@@ -2397,32 +2462,6 @@
       ],
       "superShape": ""
     },
-    "anchor.g3.albumBodyUiData.isViewable": {
-      "calleeShapes": [
-        "<init>@9"
-      ],
-      "fieldTypes": [
-        "boolean"
-      ],
-      "shape": "isViewable",
-      "strings": [
-        "59d751a52df06d60"
-      ],
-      "superShape": ""
-    },
-    "anchor.g3.albumClickEvent.isViewable": {
-      "calleeShapes": [
-        "<init>@6"
-      ],
-      "fieldTypes": [
-        "boolean"
-      ],
-      "shape": "isViewable",
-      "strings": [
-        "59d751a52df06d60"
-      ],
-      "superShape": ""
-    },
     "anchor.g3.albumsService.getAlbum": {
       "calleeShapes": [],
       "fieldTypes": [],
@@ -2459,19 +2498,6 @@
       ],
       "superShape": ""
     },
-    "anchor.g3.fullScreenUiState.contentToPaywall": {
-      "calleeShapes": [
-        "<init>@4"
-      ],
-      "fieldTypes": [
-        "kotlinx.collections.immutable.PersistentMap"
-      ],
-      "shape": "contentToPaywall",
-      "strings": [
-        "babdf50d875ae0dc"
-      ],
-      "superShape": ""
-    },
     "anchor.g3.serverNotification.notificationId": {
       "calleeShapes": [
         "<init>@1"
@@ -2498,19 +2524,6 @@
       ],
       "superShape": ""
     },
-    "anchor.g3.serverNotification.refValue": {
-      "calleeShapes": [
-        "<init>@2"
-      ],
-      "fieldTypes": [
-        "java.lang.String"
-      ],
-      "shape": "refValue",
-      "strings": [
-        "751dc551be88f16d"
-      ],
-      "superShape": ""
-    },
     "anchor.g3.serverNotification.status": {
       "calleeShapes": [
         "<init>@3"
@@ -2521,19 +2534,6 @@
       "shape": "status",
       "strings": [
         "496eb5eddc4e83e6"
-      ],
-      "superShape": ""
-    },
-    "anchor.g3.serverNotification.typeValue": {
-      "calleeShapes": [
-        "<init>@0"
-      ],
-      "fieldTypes": [
-        "java.lang.String"
-      ],
-      "shape": "typeValue",
-      "strings": [
-        "969a01b0b84067d3"
       ],
       "superShape": ""
     },
@@ -2576,32 +2576,6 @@
       ],
       "superShape": "java.lang.Object"
     },
-    "anchor.g3.spankBankPaywallContent.albumId": {
-      "calleeShapes": [
-        "<init>@0"
-      ],
-      "fieldTypes": [
-        "long"
-      ],
-      "shape": "albumId",
-      "strings": [
-        "23f9a1bebda8edfb"
-      ],
-      "superShape": ""
-    },
-    "anchor.g3.spankBankPaywallContent.paywallUrls": {
-      "calleeShapes": [
-        "<init>@3"
-      ],
-      "fieldTypes": [
-        "java.util.List"
-      ],
-      "shape": "paywallUrls",
-      "strings": [
-        "662355775c4c1f49"
-      ],
-      "superShape": ""
-    },
     "anchor.g3.userSession.profileIdText": {
       "calleeShapes": [
         "com.grindrapp.android.usersession.domain.model.UserSessionState#getProfileId()long",
@@ -2614,6 +2588,72 @@
         "4b35780a2290d404"
       ],
       "superShape": ""
+    },
+    "anchor.p6.appConfiguration": {
+      "calleeShapes": [
+        "*#*(int,int,boolean)int",
+        "*#*(int,int,int)int",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Integer#hashCode(int)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.String#concat(java.lang.String)java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [
+        "com.grindrapp.android.platform.config.AppConfiguration$*",
+        "com.grindrapp.android.platform.config.AppConfiguration$*",
+        "com.grindrapp.android.platform.config.AppConfiguration$*",
+        "java.lang.String"
+      ],
+      "shape": "com.grindrapp.android.platform.config.AppConfiguration",
+      "strings": [
+        "0568691e8289f59f",
+        "0782f3f37fbd0330",
+        "170ce5e34b594bb5",
+        "1e1a1be41d0570a7",
+        "1ed19199abbeba04",
+        "1ef9b67ff032cdf2",
+        "25aa362c158e8cfd",
+        "2ad99e27289f81ed",
+        "3335d437ef68f379",
+        "344ab42986267d22",
+        "371c29218cf00cb4",
+        "45081477900f9e55",
+        "52cda929a4c5e3e2",
+        "57ae3c241c9396ef",
+        "61e79a473b797cc1",
+        "6754af9632a2745e",
+        "69e36568cd8b4659",
+        "7bd8b69a49ad153b",
+        "7db027dc1885d469",
+        "82e9a3efd07febc6",
+        "a6042c37f5d5fb5a",
+        "afeafc057cfd9990",
+        "b04e47a880d57ac6",
+        "b063464eb063b79b",
+        "b0a37af1e47d2cd0",
+        "b3b13e599fd012d2",
+        "b53c766d85b9cf7f",
+        "bc30d60603f9a626",
+        "c29cf425f77b2fa9",
+        "c2f2cb373f083931",
+        "c37b4bea34d636f1",
+        "d15b20d31f90cdd5",
+        "d89c5ddb5991ee0e",
+        "e0f7ce601238c27f",
+        "e3b0c44298fc1c14",
+        "e42a07a88805a38f",
+        "e7440dd384f12056",
+        "ec4a96d58ec20e4c",
+        "f10f7b351a784318",
+        "fe3cee499f7878ae"
+      ],
+      "superShape": "java.lang.Object"
     },
     "androidx.alertDialogBuilder.params": {
       "calleeShapes": [],
@@ -6059,6 +6099,183 @@
       ],
       "superShape": "kotlin.coroutines.jvm.internal.SuspendLambda + kotlin.jvm.functions.Function2"
     },
+    "http.authHeaderInterceptor": {
+      "calleeShapes": [
+        "*#*()boolean",
+        "*#*()java.lang.String",
+        "*#*(okhttp3.Request)okhttp3.Request",
+        "android.content.SharedPreferences#edit()android.content.SharedPreferences$Editor",
+        "android.content.SharedPreferences#getString(java.lang.String,java.lang.String)java.lang.String",
+        "android.content.SharedPreferences$Editor#apply()void",
+        "android.content.SharedPreferences$Editor#putString(java.lang.String,java.lang.String)android.content.SharedPreferences$Editor",
+        "com.grindrapp.android.di.network.interceptors.GrindrApiRequestFailedException#<init>(okhttp3.Request)void",
+        "com.grindrapp.android.usersession.UserSession#*()boolean",
+        "com.grindrapp.android.usersession.UserSession#*()java.lang.String",
+        "com.grindrapp.android.usersession.UserSession#*()kotlinx.coroutines.flow.StateFlow",
+        "dagger.*#get()java.lang.Object",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Object#<init>()void",
+        "java.lang.String#concat(java.lang.String)java.lang.String",
+        "java.lang.StringBuilder#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.util.TimeZone#getDefault()java.util.TimeZone",
+        "java.util.TimeZone#getID()java.lang.String",
+        "java.util.UUID#randomUUID()java.util.UUID",
+        "kotlin.*#getValue()java.lang.Object",
+        "kotlin.ExceptionsKt#addSuppressed(java.lang.Throwable,java.lang.Throwable)void",
+        "kotlin.collections.ArraysKt#contains(java.lang.Object[],java.lang.Object)boolean",
+        "kotlin.collections.ArraysKt#plus(java.lang.Object[],java.lang.Object)java.lang.Object[]",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#trim(java.lang.String,char[])java.lang.String",
+        "kotlinx.coroutines.flow.MutableStateFlow#getValue()java.lang.Object",
+        "kotlinx.coroutines.flow.StateFlow#getValue()java.lang.Object",
+        "okhttp3.Headers#get(java.lang.String)java.lang.String",
+        "okhttp3.HttpUrl#encodedPath()java.lang.String",
+        "okhttp3.Interceptor$Chain#proceed(okhttp3.Request)okhttp3.Response",
+        "okhttp3.Interceptor$Chain#request()okhttp3.Request",
+        "okhttp3.Request#headers()okhttp3.Headers",
+        "okhttp3.Request#newBuilder()okhttp3.Request$Builder",
+        "okhttp3.Request#url()okhttp3.HttpUrl",
+        "okhttp3.Request$Builder#build()okhttp3.Request",
+        "okhttp3.Request$Builder#header(java.lang.String,java.lang.String)okhttp3.Request$Builder",
+        "timber.log.Timber#*(java.lang.Throwable,java.lang.String,java.lang.Object[])void",
+        "timber.log.Timber#treeCount()int"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "*",
+        "com.grindrapp.android.usersession.UserSession",
+        "dagger.*",
+        "dagger.*"
+      ],
+      "shape": "*",
+      "strings": [
+        "0d198fcd19dc5a8c",
+        "0f780b5c735e7025",
+        "14f7e9006d6299ed",
+        "1f58b9145b24d108",
+        "281da9e5e6d52981",
+        "34c03d280b643535",
+        "40e32edd51c381a0",
+        "47d07f3a596e7cdb",
+        "545cedb6e8ab4349",
+        "5534edbce74819dd",
+        "60830c5378e5f1c6",
+        "651dfea3b13e4bef",
+        "6a7c57c8515c30df",
+        "6ab1d25db4f0bf69",
+        "70677b5067fe512d",
+        "7f3a8155f3e47ce8",
+        "859437a84bb424d7",
+        "89713b9c9c1b8f65",
+        "8e173afe7b95a6cf",
+        "93e04f86ace609f5",
+        "9414886b1ebf025d",
+        "a733bd4a6c22c0a3",
+        "a8332604d6a798ff",
+        "aa45425833017b17",
+        "b4b3d3b494a3f907",
+        "b5bea41b6c623f7c",
+        "b764cdc0eab71374",
+        "b8bcd45ac0952599",
+        "bacb769b46f6d169",
+        "ca5839e38a15433e",
+        "cac0d11c715afead",
+        "d1120132b2a2c888",
+        "d1a7b01b334e95fc",
+        "d949e13ed68ed3af",
+        "da80e8542300edd1",
+        "e3b0c44298fc1c14",
+        "fa3f43458fe023d2"
+      ],
+      "superShape": "java.lang.Object + okhttp3.Interceptor"
+    },
+    "http.authHeaderInterceptor.addHeaders": {
+      "calleeShapes": [
+        "*#*()boolean",
+        "*#*()java.lang.String",
+        "android.content.SharedPreferences#edit()android.content.SharedPreferences$Editor",
+        "android.content.SharedPreferences#getString(java.lang.String,java.lang.String)java.lang.String",
+        "android.content.SharedPreferences$Editor#apply()void",
+        "android.content.SharedPreferences$Editor#putString(java.lang.String,java.lang.String)android.content.SharedPreferences$Editor",
+        "com.grindrapp.android.usersession.UserSession#*()boolean",
+        "com.grindrapp.android.usersession.UserSession#*()java.lang.String",
+        "com.grindrapp.android.usersession.UserSession#*()kotlinx.coroutines.flow.StateFlow",
+        "dagger.*#get()java.lang.Object",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.String#concat(java.lang.String)java.lang.String",
+        "java.lang.StringBuilder#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.util.TimeZone#getDefault()java.util.TimeZone",
+        "java.util.TimeZone#getID()java.lang.String",
+        "java.util.UUID#randomUUID()java.util.UUID",
+        "kotlin.*#getValue()java.lang.Object",
+        "kotlin.collections.ArraysKt#contains(java.lang.Object[],java.lang.Object)boolean",
+        "kotlin.collections.ArraysKt#plus(java.lang.Object[],java.lang.Object)java.lang.Object[]",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#trim(java.lang.String,char[])java.lang.String",
+        "kotlinx.coroutines.flow.MutableStateFlow#getValue()java.lang.Object",
+        "kotlinx.coroutines.flow.StateFlow#getValue()java.lang.Object",
+        "okhttp3.Headers#get(java.lang.String)java.lang.String",
+        "okhttp3.HttpUrl#encodedPath()java.lang.String",
+        "okhttp3.Request#headers()okhttp3.Headers",
+        "okhttp3.Request#newBuilder()okhttp3.Request$Builder",
+        "okhttp3.Request#url()okhttp3.HttpUrl",
+        "okhttp3.Request$Builder#build()okhttp3.Request",
+        "okhttp3.Request$Builder#header(java.lang.String,java.lang.String)okhttp3.Request$Builder",
+        "timber.log.Timber#*(java.lang.Throwable,java.lang.String,java.lang.Object[])void",
+        "timber.log.Timber#treeCount()int"
+      ],
+      "fieldTypes": [],
+      "shape": "*(okhttp3.Request)okhttp3.Request",
+      "strings": [
+        "0d198fcd19dc5a8c",
+        "0f780b5c735e7025",
+        "1f58b9145b24d108",
+        "40e32edd51c381a0",
+        "47d07f3a596e7cdb",
+        "4b35780a2290d404",
+        "545cedb6e8ab4349",
+        "5534edbce74819dd",
+        "651dfea3b13e4bef",
+        "6a7c57c8515c30df",
+        "6ab1d25db4f0bf69",
+        "70677b5067fe512d",
+        "7f3a8155f3e47ce8",
+        "859437a84bb424d7",
+        "89713b9c9c1b8f65",
+        "8e173afe7b95a6cf",
+        "a733bd4a6c22c0a3",
+        "a8332604d6a798ff",
+        "aa45425833017b17",
+        "b5bea41b6c623f7c",
+        "b764cdc0eab71374",
+        "b8bcd45ac0952599",
+        "bacb769b46f6d169",
+        "ca5839e38a15433e",
+        "cac0d11c715afead",
+        "d1120132b2a2c888",
+        "d949e13ed68ed3af",
+        "da80e8542300edd1",
+        "e3b0c44298fc1c14",
+        "fa3f43458fe023d2"
+      ],
+      "superShape": ""
+    },
     "http.userAgent": {
       "calleeShapes": [
         "*#*(java.lang.String)java.lang.String",
@@ -6108,6 +6325,1255 @@
       "strings": [
         "4b35780a2290d404"
       ],
+      "superShape": ""
+    },
+    "lib.androidx.alertDialogBuilder": {
+      "calleeShapes": [
+        "android.app.Dialog#setCancelable(boolean)void",
+        "android.app.Dialog#setCanceledOnTouchOutside(boolean)void",
+        "android.app.Dialog#setOnCancelListener(android.content.DialogInterface$OnCancelListener)void",
+        "android.app.Dialog#setOnDismissListener(android.content.DialogInterface$OnDismissListener)void",
+        "android.app.Dialog#setOnKeyListener(android.content.DialogInterface$OnKeyListener)void",
+        "android.app.Dialog#show()void",
+        "android.content.Context#getResources()android.content.res.Resources",
+        "android.content.Context#getText(int)java.lang.CharSequence",
+        "android.content.res.Resources#getTextArray(int)java.lang.CharSequence[]",
+        "android.view.ContextThemeWrapper#<init>(android.content.Context,int)void",
+        "androidx.appcompat.app.AlertController$AlertParams#<init>(android.content.Context)void",
+        "androidx.appcompat.app.AlertController$AlertParams#apply(androidx.appcompat.app.AlertController)void",
+        "androidx.appcompat.app.AlertDialog#<init>(android.content.Context,int)void",
+        "androidx.appcompat.app.AlertDialog#resolveDialogTheme(android.content.Context,int)int",
+        "androidx.appcompat.app.AlertDialog$Builder#<init>(android.content.Context,int)void",
+        "androidx.appcompat.app.AlertDialog$Builder#create()androidx.appcompat.app.AlertDialog",
+        "java.lang.Object#<init>()void"
+      ],
+      "fieldTypes": [
+        "androidx.appcompat.app.AlertController$AlertParams",
+        "int"
+      ],
+      "shape": "androidx.appcompat.app.AlertDialog$Builder",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
+    "lib.androidx.alertDialogBuilder.show": {
+      "calleeShapes": [
+        "android.app.Dialog#show()void",
+        "androidx.appcompat.app.AlertDialog$Builder#create()androidx.appcompat.app.AlertDialog"
+      ],
+      "fieldTypes": [],
+      "shape": "show()androidx.appcompat.app.AlertDialog",
+      "strings": [],
+      "superShape": ""
+    },
+    "lib.gms.cameraUpdateFactory": {
+      "calleeShapes": [
+        "com.google.android.gms.common.internal.Preconditions#checkNotNull(java.lang.Object)java.lang.Object",
+        "com.google.android.gms.common.internal.Preconditions#checkNotNull(java.lang.Object,java.lang.Object)java.lang.Object",
+        "com.google.android.gms.maps.CameraUpdate#<init>(com.google.android.gms.dynamic.IObjectWrapper)void",
+        "com.google.android.gms.maps.CameraUpdateFactory#zzb()com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#newCameraPosition(com.google.android.gms.maps.model.CameraPosition)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#newLatLng(com.google.android.gms.maps.model.LatLng)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#newLatLngBounds(com.google.android.gms.maps.model.LatLngBounds,int)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#newLatLngBoundsWithSize(com.google.android.gms.maps.model.LatLngBounds,int,int,int)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#newLatLngZoom(com.google.android.gms.maps.model.LatLng,float)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#scrollBy(float,float)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#zoomBy(float)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#zoomByWithFocus(float,int,int)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#zoomIn()com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#zoomOut()com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate#zoomTo(float)com.google.android.gms.dynamic.IObjectWrapper",
+        "com.google.android.gms.maps.model.RuntimeRemoteException#<init>(android.os.RemoteException)void",
+        "java.lang.Object#<init>()void"
+      ],
+      "fieldTypes": [
+        "com.google.android.gms.maps.internal.ICameraUpdateFactoryDelegate"
+      ],
+      "shape": "com.google.android.gms.maps.CameraUpdateFactory",
+      "strings": [
+        "3b15f4bb28d8bf6a",
+        "7c766f14bb6647ef",
+        "865f5ab128628ea0",
+        "c0dcc52c3ecad106",
+        "ee1715a0132617fd"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.gms.mapView": {
+      "calleeShapes": [
+        "android.os.StrictMode#getThreadPolicy()android.os.StrictMode$ThreadPolicy",
+        "android.os.StrictMode#setThreadPolicy(android.os.StrictMode$ThreadPolicy)void",
+        "android.os.StrictMode$ThreadPolicy$Builder#<init>(android.os.StrictMode$ThreadPolicy)void",
+        "android.os.StrictMode$ThreadPolicy$Builder#build()android.os.StrictMode$ThreadPolicy",
+        "android.os.StrictMode$ThreadPolicy$Builder#permitAll()android.os.StrictMode$ThreadPolicy$Builder",
+        "android.view.View#setClickable(boolean)void",
+        "android.widget.FrameLayout#<init>(android.content.Context)void",
+        "android.widget.FrameLayout#<init>(android.content.Context,android.util.AttributeSet)void",
+        "android.widget.FrameLayout#<init>(android.content.Context,android.util.AttributeSet,int)void",
+        "com.google.android.gms.common.internal.Preconditions#checkMainThread(java.lang.String)void",
+        "com.google.android.gms.common.internal.Preconditions#checkNotNull(java.lang.Object,java.lang.Object)java.lang.Object",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#getDelegate()com.google.android.gms.dynamic.LifecycleDelegate",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onCreate(android.os.Bundle)void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onDestroy()void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onLowMemory()void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onPause()void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onResume()void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onSaveInstanceState(android.os.Bundle)void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onStart()void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#onStop()void",
+        "com.google.android.gms.dynamic.DeferredLifecycleHelper#showGooglePlayUnavailableMessage(android.widget.FrameLayout)void",
+        "com.google.android.gms.maps.*#<init>(android.view.ViewGroup,android.content.Context,com.google.android.gms.maps.GoogleMapOptions)void",
+        "com.google.android.gms.maps.*#zza(android.os.Bundle)void",
+        "com.google.android.gms.maps.*#zza(com.google.android.gms.maps.OnMapReadyCallback)void",
+        "com.google.android.gms.maps.*#zzb()void",
+        "com.google.android.gms.maps.GoogleMapOptions#createFromAttributes(android.content.Context,android.util.AttributeSet)com.google.android.gms.maps.GoogleMapOptions"
+      ],
+      "fieldTypes": [
+        "com.google.android.gms.maps.*"
+      ],
+      "shape": "com.google.android.gms.maps.MapView",
+      "strings": [
+        "70a082cca6aa9453",
+        "bbdf1f1210efca43",
+        "d7ab85a6bd87e26e",
+        "efe50b453a14e698"
+      ],
+      "superShape": "android.widget.FrameLayout"
+    },
+    "lib.gms.onMapClickListener": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "com.google.android.gms.maps.GoogleMap$OnMapClickListener",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
+    "lib.gms.onMapReadyCallback": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "com.google.android.gms.maps.OnMapReadyCallback",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
+    "lib.kotlinx.flowKt": {
+      "calleeShapes": [
+        "kotlinx.coroutines.flow.FlowKt__BuildersKt#callbackFlow(kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__BuildersKt#channelFlow(kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__BuildersKt#emptyFlow()kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__BuildersKt#flow(kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__BuildersKt#flowOf(java.lang.Object)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__BuildersKt#flowOf(java.lang.Object[])kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ChannelsKt#consumeAsFlow(kotlinx.coroutines.channels.ReceiveChannel)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ChannelsKt#emitAll(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__ChannelsKt#receiveAsFlow(kotlinx.coroutines.channels.ReceiveChannel)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__CollectKt#collect(kotlinx.coroutines.flow.*,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__CollectKt#collectLatest(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__CollectKt#emitAll(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.flow.*,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__CollectKt#launchIn(kotlinx.coroutines.flow.*,kotlinx.coroutines.CoroutineScope)kotlinx.coroutines.*",
+        "kotlinx.coroutines.flow.FlowKt__ContextKt#buffer$default(kotlinx.coroutines.flow.*,int,kotlinx.coroutines.channels.BufferOverflow,int,java.lang.Object)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ContextKt#buffer(kotlinx.coroutines.flow.*,int,kotlinx.coroutines.channels.BufferOverflow)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ContextKt#cancellable(kotlinx.coroutines.flow.*)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ContextKt#conflate(kotlinx.coroutines.flow.*)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ContextKt#flowOn(kotlinx.coroutines.flow.*,kotlin.coroutines.CoroutineContext)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__DelayKt#debounce(kotlinx.coroutines.flow.*,long)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__DelayKt#debounce-HG0u8IE(kotlinx.coroutines.flow.*,long)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__DistinctKt#distinctUntilChanged(kotlinx.coroutines.flow.*)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__DistinctKt#distinctUntilChanged(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__DistinctKt#distinctUntilChangedBy(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function1)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__EmittersKt#ensureActive(kotlinx.coroutines.flow.FlowCollector)void",
+        "kotlinx.coroutines.flow.FlowKt__EmittersKt#onCompletion(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__EmittersKt#onStart(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ErrorsKt#catch(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ErrorsKt#catchImpl(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.FlowCollector,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__LimitKt#drop(kotlinx.coroutines.flow.*,int)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__LimitKt#dropWhile(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__LimitKt#take(kotlinx.coroutines.flow.*,int)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__LimitKt#takeWhile(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__LimitKt#transformWhile(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#flatMapConcat(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#flatMapMerge$default(kotlinx.coroutines.flow.*,int,kotlin.jvm.functions.Function2,int,java.lang.Object)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#flatMapMerge(kotlinx.coroutines.flow.*,int,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#flattenConcat(kotlinx.coroutines.flow.*)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#flattenMerge$default(kotlinx.coroutines.flow.*,int,int,java.lang.Object)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#flattenMerge(kotlinx.coroutines.flow.*,int)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#mapLatest(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#merge(java.lang.Iterable)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#merge(kotlinx.coroutines.flow.*[])kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#transformLatest(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ReduceKt#first(kotlinx.coroutines.flow.*,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__ReduceKt#first(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__ReduceKt#firstOrNull(kotlinx.coroutines.flow.*,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__ReduceKt#firstOrNull(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__ReduceKt#single(kotlinx.coroutines.flow.*,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__ShareKt#asSharedFlow(kotlinx.coroutines.flow.MutableSharedFlow)kotlinx.coroutines.flow.SharedFlow",
+        "kotlinx.coroutines.flow.FlowKt__ShareKt#asStateFlow(kotlinx.coroutines.flow.MutableStateFlow)kotlinx.coroutines.flow.StateFlow",
+        "kotlinx.coroutines.flow.FlowKt__ShareKt#onSubscription(kotlinx.coroutines.flow.SharedFlow,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.SharedFlow",
+        "kotlinx.coroutines.flow.FlowKt__ShareKt#shareIn$default(kotlinx.coroutines.flow.*,kotlinx.coroutines.CoroutineScope,kotlinx.coroutines.flow.SharingStarted,int,int,java.lang.Object)kotlinx.coroutines.flow.SharedFlow",
+        "kotlinx.coroutines.flow.FlowKt__ShareKt#shareIn(kotlinx.coroutines.flow.*,kotlinx.coroutines.CoroutineScope,kotlinx.coroutines.flow.SharingStarted,int)kotlinx.coroutines.flow.SharedFlow",
+        "kotlinx.coroutines.flow.FlowKt__ShareKt#stateIn(kotlinx.coroutines.flow.*,kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)java.lang.Object",
+        "kotlinx.coroutines.flow.FlowKt__ShareKt#stateIn(kotlinx.coroutines.flow.*,kotlinx.coroutines.CoroutineScope,kotlinx.coroutines.flow.SharingStarted,java.lang.Object)kotlinx.coroutines.flow.StateFlow",
+        "kotlinx.coroutines.flow.FlowKt__TransformKt#filterNotNull(kotlinx.coroutines.flow.*)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__TransformKt#onEach(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__TransformKt#runningReduce(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__TransformKt#withIndex(kotlinx.coroutines.flow.*)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ZipKt#combine(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ZipKt#combine(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function4)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ZipKt#combine(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function5)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ZipKt#combine(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function6)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ZipKt#flowCombine(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ZipKt#flowCombineTransform(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function4)kotlinx.coroutines.flow.*",
+        "kotlinx.coroutines.flow.FlowKt__ZipKt#zip(kotlinx.coroutines.flow.*,kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function3)kotlinx.coroutines.flow.*"
+      ],
+      "fieldTypes": [],
+      "shape": "kotlinx.coroutines.flow.FlowKt",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
+    "lib.kotlinx.flowKt.mapLatest": {
+      "calleeShapes": [
+        "kotlinx.coroutines.flow.FlowKt__MergeKt#mapLatest(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*"
+      ],
+      "fieldTypes": [],
+      "shape": "mapLatest(kotlinx.coroutines.flow.*,kotlin.jvm.functions.Function2)kotlinx.coroutines.flow.*",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.certificatePinner": {
+      "calleeShapes": [
+        "*#*(java.util.Set,int,int)int",
+        "java.lang.AssertionError#<init>(java.lang.Object)void",
+        "java.lang.Iterable#iterator()java.util.Iterator",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.security.Principal#getName()java.lang.String",
+        "java.security.cert.X509Certificate#getSubjectDN()java.security.Principal",
+        "java.util.ArrayList#<init>()void",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.List#add(java.lang.Object)boolean",
+        "java.util.List#isEmpty()boolean",
+        "java.util.List#iterator()java.util.Iterator",
+        "javax.net.ssl.SSLPeerUnverifiedException#<init>(java.lang.String)void",
+        "kotlin.collections.CollectionsKt#emptyList()java.util.List",
+        "kotlin.jvm.functions.Function0#invoke()java.lang.Object",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.TypeIntrinsics#asMutableList(java.lang.Object)java.util.List",
+        "okhttp3.CertificatePinner#<init>(java.util.Set,okhttp3.internal.tls.CertificateChainCleaner)void",
+        "okhttp3.CertificatePinner#check$okhttp(java.lang.String,kotlin.jvm.functions.Function0)void",
+        "okhttp3.CertificatePinner#findMatchingPins(java.lang.String)java.util.List",
+        "okhttp3.CertificatePinner$*#getHash()okio.ByteString",
+        "okhttp3.CertificatePinner$*#getHashAlgorithm()java.lang.String",
+        "okhttp3.CertificatePinner$*#matchesHostname(java.lang.String)boolean",
+        "okhttp3.CertificatePinner$Builder#<init>()void",
+        "okhttp3.CertificatePinner$Builder#build()okhttp3.CertificatePinner",
+        "okhttp3.CertificatePinner$Companion#<init>(kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "okhttp3.CertificatePinner$Companion#pin(java.security.cert.Certificate)java.lang.String",
+        "okhttp3.CertificatePinner$Companion#sha1Hash(java.security.cert.X509Certificate)okio.ByteString",
+        "okhttp3.CertificatePinner$Companion#sha256Hash(java.security.cert.X509Certificate)okio.ByteString",
+        "okhttp3.CertificatePinner$check$*#<init>(okhttp3.CertificatePinner,java.util.List,java.lang.String)void"
+      ],
+      "fieldTypes": [
+        "java.util.Set",
+        "okhttp3.CertificatePinner",
+        "okhttp3.CertificatePinner$Companion",
+        "okhttp3.internal.tls.CertificateChainCleaner"
+      ],
+      "shape": "okhttp3.CertificatePinner",
+      "strings": [
+        "0d0788681044a44d",
+        "150a56eebec8129d",
+        "1656be3f2213ed7f",
+        "45822f54a0d0e030",
+        "4dc501d66cd78903",
+        "57968d6a64a97f12",
+        "5d5b09f6dcb2d53a",
+        "65c092cc51397b41",
+        "7063dece7cccf374",
+        "994093716368d435",
+        "a105050bfcec3bd1",
+        "b1565820a5cdac40",
+        "e1d014a65115f547",
+        "e7ac0786668e0ff0",
+        "f671ee3ebdd0de6c"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.chain": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "okhttp3.Interceptor$Chain",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.chain.proceed": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "proceed(okhttp3.Request)okhttp3.Response",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.chain.request": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "request()okhttp3.Request",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.clientBuilder": {
+      "calleeShapes": [
+        "*#*(java.lang.String,java.util.List)java.lang.String",
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#toString()java.lang.String",
+        "java.util.ArrayList#<init>()void",
+        "java.util.Collection#add(java.lang.Object)boolean",
+        "java.util.Collections#unmodifiableList(java.util.List)java.util.List",
+        "java.util.List#contains(java.lang.Object)boolean",
+        "java.util.List#remove(java.lang.Object)boolean",
+        "java.util.List#size()int",
+        "javax.net.SocketFactory#getDefault()javax.net.SocketFactory",
+        "kotlin.collections.CollectionsKt#*(java.util.Collection,java.lang.Iterable)void",
+        "kotlin.collections.CollectionsKt#toMutableList(java.util.Collection)java.util.List",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.ConnectionPool#<init>()void",
+        "okhttp3.Dispatcher#<init>()void",
+        "okhttp3.OkHttpClient#<init>(okhttp3.OkHttpClient$Builder)void",
+        "okhttp3.OkHttpClient#access$getSslSocketFactoryOrNull$p(okhttp3.OkHttpClient)javax.net.ssl.SSLSocketFactory",
+        "okhttp3.OkHttpClient#authenticator()okhttp3.Authenticator",
+        "okhttp3.OkHttpClient#cache()okhttp3.Cache",
+        "okhttp3.OkHttpClient#callTimeoutMillis()int",
+        "okhttp3.OkHttpClient#certificateChainCleaner()okhttp3.internal.tls.CertificateChainCleaner",
+        "okhttp3.OkHttpClient#certificatePinner()okhttp3.CertificatePinner",
+        "okhttp3.OkHttpClient#connectTimeoutMillis()int",
+        "okhttp3.OkHttpClient#connectionPool()okhttp3.ConnectionPool",
+        "okhttp3.OkHttpClient#connectionSpecs()java.util.List",
+        "okhttp3.OkHttpClient#cookieJar()okhttp3.CookieJar",
+        "okhttp3.OkHttpClient#dispatcher()okhttp3.Dispatcher",
+        "okhttp3.OkHttpClient#dns()okhttp3.*",
+        "okhttp3.OkHttpClient#eventListenerFactory()okhttp3.EventListener$Factory",
+        "okhttp3.OkHttpClient#followRedirects()boolean",
+        "okhttp3.OkHttpClient#followSslRedirects()boolean",
+        "okhttp3.OkHttpClient#getRouteDatabase()okhttp3.internal.connection.RouteDatabase",
+        "okhttp3.OkHttpClient#hostnameVerifier()javax.net.ssl.HostnameVerifier",
+        "okhttp3.OkHttpClient#interceptors()java.util.List",
+        "okhttp3.OkHttpClient#minWebSocketMessageToCompress()long",
+        "okhttp3.OkHttpClient#networkInterceptors()java.util.List",
+        "okhttp3.OkHttpClient#pingIntervalMillis()int",
+        "okhttp3.OkHttpClient#protocols()java.util.List",
+        "okhttp3.OkHttpClient#proxy()java.net.Proxy",
+        "okhttp3.OkHttpClient#proxyAuthenticator()okhttp3.Authenticator",
+        "okhttp3.OkHttpClient#proxySelector()java.net.ProxySelector",
+        "okhttp3.OkHttpClient#readTimeoutMillis()int",
+        "okhttp3.OkHttpClient#retryOnConnectionFailure()boolean",
+        "okhttp3.OkHttpClient#socketFactory()javax.net.SocketFactory",
+        "okhttp3.OkHttpClient#writeTimeoutMillis()int",
+        "okhttp3.OkHttpClient#x509TrustManager()javax.net.ssl.X509TrustManager",
+        "okhttp3.OkHttpClient$Builder#<init>()void",
+        "okhttp3.OkHttpClient$Companion#getDEFAULT_CONNECTION_SPECS$okhttp()java.util.List",
+        "okhttp3.OkHttpClient$Companion#getDEFAULT_PROTOCOLS$okhttp()java.util.List",
+        "okhttp3.internal.*#asFactory(okhttp3.EventListener)okhttp3.EventListener$Factory",
+        "okhttp3.internal.*#checkDuration(java.lang.String,long,java.util.concurrent.TimeUnit)int",
+        "okhttp3.internal.tls.CertificateChainCleaner$Companion#get(javax.net.ssl.X509TrustManager)okhttp3.internal.tls.CertificateChainCleaner"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "boolean",
+        "boolean",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int",
+        "java.net.Proxy",
+        "java.net.ProxySelector",
+        "java.util.List",
+        "java.util.List",
+        "java.util.List",
+        "java.util.List",
+        "javax.net.SocketFactory",
+        "javax.net.ssl.HostnameVerifier",
+        "javax.net.ssl.SSLSocketFactory",
+        "javax.net.ssl.X509TrustManager",
+        "long",
+        "okhttp3.*",
+        "okhttp3.Authenticator",
+        "okhttp3.Authenticator",
+        "okhttp3.Cache",
+        "okhttp3.CertificatePinner",
+        "okhttp3.ConnectionPool",
+        "okhttp3.CookieJar",
+        "okhttp3.Dispatcher",
+        "okhttp3.EventListener$Factory",
+        "okhttp3.internal.connection.RouteDatabase",
+        "okhttp3.internal.tls.CertificateChainCleaner"
+      ],
+      "shape": "okhttp3.OkHttpClient$Builder",
+      "strings": [
+        "041c2c8a35da0348",
+        "07edd65b2389bd08",
+        "09a70c168c45f81a",
+        "15dbb5a422acb6fc",
+        "2e5cc3e71250b3e2",
+        "385cfdbc00ec3203",
+        "3fe1406a8254afd4",
+        "4a7000859299fee6",
+        "5f3ee310cfe14abf",
+        "625cf5600eca1be6",
+        "66ecdd9246ba554c",
+        "6ec6cf027420b992",
+        "832401b3b873ed97",
+        "89986171158d633a",
+        "c2d253a3ac521a15",
+        "c399b7860de18e5d",
+        "c5cd31da50a5f26d",
+        "f77d1bb58da886e3",
+        "ff7fce673d2f52b0"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.clientBuilder.addInterceptor": {
+      "calleeShapes": [
+        "java.util.Collection#add(java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [],
+      "shape": "addInterceptor(okhttp3.Interceptor)okhttp3.OkHttpClient$Builder",
+      "strings": [
+        "4b35780a2290d404",
+        "66ecdd9246ba554c"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.clientBuilder.certificatePinner": {
+      "calleeShapes": [
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [],
+      "shape": "certificatePinner(okhttp3.CertificatePinner)okhttp3.OkHttpClient$Builder",
+      "strings": [
+        "4b35780a2290d404",
+        "625cf5600eca1be6"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.clientBuilder.interceptors": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "interceptors()java.util.List",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.httpUrl": {
+      "calleeShapes": [
+        "java.lang.CharSequence#length()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.RuntimeException#<init>(java.lang.Throwable)void",
+        "java.lang.String#hashCode()int",
+        "java.lang.String#length()int",
+        "java.lang.String#substring(int)java.lang.String",
+        "java.lang.String#substring(int,int)java.lang.String",
+        "java.lang.StringBuilder#<init>()void",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.net.URI#<init>(java.lang.String)void",
+        "java.net.URI#create(java.lang.String)java.net.URI",
+        "java.net.URL#<init>(java.lang.String)void",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.List#addAll(java.util.Collection)boolean",
+        "java.util.List#clear()void",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.Regex#<init>(java.lang.String)void",
+        "kotlin.text.Regex#replace(java.lang.CharSequence,java.lang.String)java.lang.String",
+        "kotlin.text.StringsKt#*(java.lang.CharSequence,char,int,int)int",
+        "okhttp3.HttpUrl#encodedFragment()java.lang.String",
+        "okhttp3.HttpUrl#encodedPassword()java.lang.String",
+        "okhttp3.HttpUrl#encodedPathSegments()java.util.List",
+        "okhttp3.HttpUrl#encodedQuery()java.lang.String",
+        "okhttp3.HttpUrl#encodedUsername()java.lang.String",
+        "okhttp3.HttpUrl#newBuilder()okhttp3.HttpUrl$Builder",
+        "okhttp3.HttpUrl#newBuilder(java.lang.String)okhttp3.HttpUrl$Builder",
+        "okhttp3.HttpUrl#toString()java.lang.String",
+        "okhttp3.HttpUrl$Builder#<init>()void",
+        "okhttp3.HttpUrl$Builder#build()okhttp3.HttpUrl",
+        "okhttp3.HttpUrl$Builder#encodedQuery(java.lang.String)okhttp3.HttpUrl$Builder",
+        "okhttp3.HttpUrl$Builder#getEncodedPathSegments$okhttp()java.util.List",
+        "okhttp3.HttpUrl$Builder#parse$okhttp(okhttp3.HttpUrl,java.lang.String)okhttp3.HttpUrl$Builder",
+        "okhttp3.HttpUrl$Builder#password(java.lang.String)okhttp3.HttpUrl$Builder",
+        "okhttp3.HttpUrl$Builder#reencodeForUri$okhttp()okhttp3.HttpUrl$Builder",
+        "okhttp3.HttpUrl$Builder#setEncodedFragment$okhttp(java.lang.String)void",
+        "okhttp3.HttpUrl$Builder#setEncodedPassword$okhttp(java.lang.String)void",
+        "okhttp3.HttpUrl$Builder#setEncodedUsername$okhttp(java.lang.String)void",
+        "okhttp3.HttpUrl$Builder#setHost$okhttp(java.lang.String)void",
+        "okhttp3.HttpUrl$Builder#setPort$okhttp(int)void",
+        "okhttp3.HttpUrl$Builder#setScheme$okhttp(java.lang.String)void",
+        "okhttp3.HttpUrl$Builder#toString()java.lang.String",
+        "okhttp3.HttpUrl$Builder#username(java.lang.String)okhttp3.HttpUrl$Builder",
+        "okhttp3.HttpUrl$Companion#<init>(kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "okhttp3.HttpUrl$Companion#defaultPort(java.lang.String)int",
+        "okhttp3.HttpUrl$Companion#get(java.lang.String)okhttp3.HttpUrl",
+        "okhttp3.HttpUrl$Companion#parse(java.lang.String)okhttp3.HttpUrl",
+        "okhttp3.HttpUrl$Companion#toQueryString$okhttp(java.util.List,java.lang.StringBuilder)void",
+        "okhttp3.internal.*#delimiterOffset(java.lang.String,char,int,int)int",
+        "okhttp3.internal.*#delimiterOffset(java.lang.String,java.lang.String,int,int)int"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "char[]",
+        "int",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.util.List",
+        "java.util.List",
+        "okhttp3.HttpUrl$Companion"
+      ],
+      "shape": "okhttp3.HttpUrl",
+      "strings": [
+        "0184d32974660521",
+        "16f78a7d6317f102",
+        "28e5ebabd9d8f6e2",
+        "301c8b04a8897d78",
+        "3d3d34ae342891f2",
+        "3e1943522517e813",
+        "40cb5ea094245dd7",
+        "4740ae6347b0172c",
+        "4820c9aaaefb3aae",
+        "5e884898da280471",
+        "9db5fbffa2730848",
+        "b1b1bdb480c61d07",
+        "cd892494455f6fa0",
+        "d0f09e73e71c4c85",
+        "d3d9e15e0c1bc012",
+        "e3b0c44298fc1c14"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.httpUrl.encodedPath": {
+      "calleeShapes": [
+        "java.lang.String#length()int",
+        "java.lang.String#substring(int,int)java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#*(java.lang.CharSequence,char,int,int)int",
+        "okhttp3.internal.*#delimiterOffset(java.lang.String,java.lang.String,int,int)int"
+      ],
+      "fieldTypes": [],
+      "shape": "encodedPath()java.lang.String",
+      "strings": [
+        "0184d32974660521",
+        "4b35780a2290d404",
+        "d3d9e15e0c1bc012"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.httpUrl.host": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "host()java.lang.String",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.interceptor": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "okhttp3.Interceptor",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.mediaType": {
+      "calleeShapes": [
+        "java.lang.Object#<init>()void",
+        "java.lang.String#hashCode()int",
+        "java.nio.charset.Charset#forName(java.lang.String)java.nio.charset.Charset",
+        "java.util.regex.Pattern#compile(java.lang.String)java.util.regex.Pattern",
+        "kotlin.internal.ProgressionUtilKt#getProgressionLastElement(int,int,int)int",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#equals(java.lang.String,java.lang.String,boolean)boolean",
+        "okhttp3.MediaType#<init>(java.lang.String,java.lang.String,java.lang.String,java.lang.String[])void",
+        "okhttp3.MediaType#charset(java.nio.charset.Charset)java.nio.charset.Charset",
+        "okhttp3.MediaType#parameter(java.lang.String)java.lang.String",
+        "okhttp3.MediaType$Companion#<init>(kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "okhttp3.MediaType$Companion#get(java.lang.String)okhttp3.MediaType",
+        "okhttp3.MediaType$Companion#parse(java.lang.String)okhttp3.MediaType"
+      ],
+      "fieldTypes": [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String[]",
+        "java.util.regex.Pattern",
+        "java.util.regex.Pattern",
+        "okhttp3.MediaType$Companion"
+      ],
+      "shape": "okhttp3.MediaType",
+      "strings": [
+        "17a5b90572d13b7c",
+        "82a3537ff0dbce7e",
+        "89fe8c86633de068",
+        "c1f0fa4ec66e614c"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.mediaTypeCompanion": {
+      "calleeShapes": [
+        "*#*(char,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.StringBuilder,java.lang.String,char)java.lang.String",
+        "*#*(java.util.Locale,java.lang.String,java.lang.String,java.util.Locale,java.lang.String)java.lang.String",
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#toString()java.lang.String",
+        "java.lang.String#length()int",
+        "java.lang.String#substring(int)java.lang.String",
+        "java.lang.String#substring(int,int)java.lang.String",
+        "java.lang.String#toLowerCase(java.util.Locale)java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.ArrayList#toArray(java.lang.Object[])java.lang.Object[]",
+        "java.util.regex.Matcher#end()int",
+        "java.util.regex.Matcher#group(int)java.lang.String",
+        "java.util.regex.Matcher#lookingAt()boolean",
+        "java.util.regex.Matcher#region(int,int)java.util.regex.Matcher",
+        "java.util.regex.Pattern#matcher(java.lang.CharSequence)java.util.regex.Matcher",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#*(java.lang.String,java.lang.String)boolean",
+        "okhttp3.MediaType#<init>(java.lang.String,java.lang.String,java.lang.String,java.lang.String[],kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "okhttp3.MediaType#access$getPARAMETER$cp()java.util.regex.Pattern",
+        "okhttp3.MediaType#access$getTYPE_SUBTYPE$cp()java.util.regex.Pattern",
+        "okhttp3.MediaType$Companion#<init>()void",
+        "okhttp3.MediaType$Companion#get(java.lang.String)okhttp3.MediaType"
+      ],
+      "fieldTypes": [],
+      "shape": "okhttp3.MediaType$Companion",
+      "strings": [
+        "012a868ef2b313a1",
+        "265fda17a34611b1",
+        "2d7a23ce1a69b2d8",
+        "4820c9aaaefb3aae",
+        "60dc5a93c74bca2d",
+        "8f200e1412174f5a",
+        "9b202ecbc6d45c6d",
+        "c56b3ab1623cc8ea",
+        "d3d9e15e0c1bc012",
+        "e97c9e61fa5c3775",
+        "f1773276ba9c2aac"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.mediaTypeCompanion.get": {
+      "calleeShapes": [
+        "*#*(char,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.StringBuilder,java.lang.String,char)java.lang.String",
+        "*#*(java.util.Locale,java.lang.String,java.lang.String,java.util.Locale,java.lang.String)java.lang.String",
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.Object#toString()java.lang.String",
+        "java.lang.String#length()int",
+        "java.lang.String#substring(int)java.lang.String",
+        "java.lang.String#substring(int,int)java.lang.String",
+        "java.lang.String#toLowerCase(java.util.Locale)java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.ArrayList#toArray(java.lang.Object[])java.lang.Object[]",
+        "java.util.regex.Matcher#end()int",
+        "java.util.regex.Matcher#group(int)java.lang.String",
+        "java.util.regex.Matcher#lookingAt()boolean",
+        "java.util.regex.Matcher#region(int,int)java.util.regex.Matcher",
+        "java.util.regex.Pattern#matcher(java.lang.CharSequence)java.util.regex.Matcher",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#*(java.lang.String,java.lang.String)boolean",
+        "okhttp3.MediaType#<init>(java.lang.String,java.lang.String,java.lang.String,java.lang.String[],kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "okhttp3.MediaType#access$getPARAMETER$cp()java.util.regex.Pattern",
+        "okhttp3.MediaType#access$getTYPE_SUBTYPE$cp()java.util.regex.Pattern"
+      ],
+      "fieldTypes": [],
+      "shape": "get(java.lang.String)okhttp3.MediaType",
+      "strings": [
+        "012a868ef2b313a1",
+        "265fda17a34611b1",
+        "2d7a23ce1a69b2d8",
+        "4820c9aaaefb3aae",
+        "4b35780a2290d404",
+        "60dc5a93c74bca2d",
+        "8f200e1412174f5a",
+        "9b202ecbc6d45c6d",
+        "c56b3ab1623cc8ea",
+        "d3d9e15e0c1bc012",
+        "e97c9e61fa5c3775",
+        "f1773276ba9c2aac"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.request": {
+      "calleeShapes": [
+        "java.lang.Class#cast(java.lang.Object)java.lang.Object",
+        "java.lang.Iterable#iterator()java.util.Iterator",
+        "java.lang.Object#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(char)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.Map#get(java.lang.Object)java.lang.Object",
+        "java.util.Map#isEmpty()boolean",
+        "kotlin.*#component1()java.lang.Object",
+        "kotlin.*#component2()java.lang.Object",
+        "kotlin.collections.CollectionsKt#throwIndexOverflow()void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.CacheControl$Companion#parse(okhttp3.Headers)okhttp3.CacheControl",
+        "okhttp3.Headers#get(java.lang.String)java.lang.String",
+        "okhttp3.Headers#size()int",
+        "okhttp3.Headers#values(java.lang.String)java.util.List",
+        "okhttp3.HttpUrl#isHttps()boolean",
+        "okhttp3.Request#tag(java.lang.Class)java.lang.Object",
+        "okhttp3.Request$Builder#<init>(okhttp3.Request)void"
+      ],
+      "fieldTypes": [
+        "java.lang.String",
+        "java.util.Map",
+        "okhttp3.CacheControl",
+        "okhttp3.Headers",
+        "okhttp3.HttpUrl",
+        "okhttp3.RequestBody"
+      ],
+      "shape": "okhttp3.Request",
+      "strings": [
+        "0a07f659461970d8",
+        "1303c06b0b014d0c",
+        "28e5ebabd9d8f6e2",
+        "31b53c5af1d5d0bc",
+        "353fa69680d73b2d",
+        "378f37b1fb33fa4d",
+        "569b14d8ab259fe2",
+        "5b7e6bf2dc4a32a6",
+        "65c092cc51397b41",
+        "7400a224df5d6d27",
+        "82a3537ff0dbce7e",
+        "978c2f8941354cf5"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.request.url": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "url()okhttp3.HttpUrl",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.requestBuilder": {
+      "calleeShapes": [
+        "*#*(java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "java.lang.CharSequence#length()int",
+        "java.lang.Class#cast(java.lang.Object)java.lang.Object",
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#toString()java.lang.String",
+        "java.lang.String#substring(int)java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.util.LinkedHashMap#<init>()void",
+        "java.util.Map#isEmpty()boolean",
+        "java.util.Map#put(java.lang.Object,java.lang.Object)java.lang.Object",
+        "java.util.Map#remove(java.lang.Object)java.lang.Object",
+        "kotlin.collections.MapsKt#toMutableMap(java.util.Map)java.util.Map",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullExpressionValue(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "kotlin.text.StringsKt#*(java.lang.String,java.lang.String)boolean",
+        "okhttp3.CacheControl#toString()java.lang.String",
+        "okhttp3.Headers#newBuilder()okhttp3.Headers$Builder",
+        "okhttp3.Headers$Builder#<init>()void",
+        "okhttp3.Headers$Builder#add(java.lang.String,java.lang.String)okhttp3.Headers$Builder",
+        "okhttp3.Headers$Builder#build()okhttp3.Headers",
+        "okhttp3.Headers$Builder#removeAll(java.lang.String)okhttp3.Headers$Builder",
+        "okhttp3.Headers$Builder#set(java.lang.String,java.lang.String)okhttp3.Headers$Builder",
+        "okhttp3.HttpUrl$Companion#get(java.lang.String)okhttp3.HttpUrl",
+        "okhttp3.Request#<init>(okhttp3.HttpUrl,java.lang.String,okhttp3.Headers,okhttp3.RequestBody,java.util.Map)void",
+        "okhttp3.Request#body()okhttp3.RequestBody",
+        "okhttp3.Request#getTags$okhttp()java.util.Map",
+        "okhttp3.Request#headers()okhttp3.Headers",
+        "okhttp3.Request#method()java.lang.String",
+        "okhttp3.Request#url()okhttp3.HttpUrl",
+        "okhttp3.Request$Builder#header(java.lang.String,java.lang.String)okhttp3.Request$Builder",
+        "okhttp3.Request$Builder#method(java.lang.String,okhttp3.RequestBody)okhttp3.Request$Builder",
+        "okhttp3.Request$Builder#removeHeader(java.lang.String)okhttp3.Request$Builder",
+        "okhttp3.Request$Builder#url(okhttp3.HttpUrl)okhttp3.Request$Builder",
+        "okhttp3.internal.*#toImmutableMap(java.util.Map)java.util.Map",
+        "okhttp3.internal.http.HttpMethod#permitsRequestBody(java.lang.String)boolean",
+        "okhttp3.internal.http.HttpMethod#requiresRequestBody(java.lang.String)boolean"
+      ],
+      "fieldTypes": [
+        "java.lang.String",
+        "java.util.Map",
+        "okhttp3.Headers$Builder",
+        "okhttp3.HttpUrl",
+        "okhttp3.RequestBody"
+      ],
+      "shape": "okhttp3.Request$Builder",
+      "strings": [
+        "046a8c1e85837425",
+        "08cf2045c958cd55",
+        "1303c06b0b014d0c",
+        "14e30cd163c73291",
+        "1c31dda07cb1e09e",
+        "1f58b9145b24d108",
+        "20210cf2f205af40",
+        "230d8358dc8e8890",
+        "28e5ebabd9d8f6e2",
+        "378f37b1fb33fa4d",
+        "4820c9aaaefb3aae",
+        "5b7e6bf2dc4a32a6",
+        "669dc5876d0a3d7f",
+        "82a3537ff0dbce7e",
+        "9aee6b1bcdf617d8",
+        "9ddcc82269fae5c8",
+        "a4875d56a4506368",
+        "c288082e7f67552d",
+        "cd42404d52ad55cc",
+        "d5aa6e82c8a6b7d2",
+        "eae8c32f538ed0b0",
+        "f23ff0ca29dc2d99"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.okhttp.response": {
+      "calleeShapes": [
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(char)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(int)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.collections.CollectionsKt#emptyList()java.util.List",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.CacheControl$Companion#parse(okhttp3.Headers)okhttp3.CacheControl",
+        "okhttp3.Headers#get(java.lang.String)java.lang.String",
+        "okhttp3.Request#url()okhttp3.HttpUrl",
+        "okhttp3.Response#header$default(okhttp3.Response,java.lang.String,java.lang.String,int,java.lang.Object)java.lang.String",
+        "okhttp3.Response#header(java.lang.String,java.lang.String)java.lang.String",
+        "okhttp3.Response$Builder#<init>(okhttp3.Response)void",
+        "okhttp3.ResponseBody#close()void",
+        "okhttp3.internal.http.HttpHeaders#parseChallenges(okhttp3.Headers,java.lang.String)java.util.List"
+      ],
+      "fieldTypes": [
+        "int",
+        "java.lang.String",
+        "long",
+        "long",
+        "okhttp3.CacheControl",
+        "okhttp3.Handshake",
+        "okhttp3.Headers",
+        "okhttp3.Protocol",
+        "okhttp3.Request",
+        "okhttp3.Response",
+        "okhttp3.Response",
+        "okhttp3.Response",
+        "okhttp3.ResponseBody",
+        "okhttp3.internal.connection.Exchange"
+      ],
+      "shape": "okhttp3.Response",
+      "strings": [
+        "1f58b9145b24d108",
+        "2c510c67829e2426",
+        "2ea88c7a30351b12",
+        "378f37b1fb33fa4d",
+        "44f487171b69e5b0",
+        "6da1b7a922bae0ae",
+        "7400a224df5d6d27",
+        "82a3537ff0dbce7e",
+        "934eeaed8a117eda",
+        "ab530a13e4591498",
+        "c23222ba33e6df0f",
+        "c814ac68e390fa03"
+      ],
+      "superShape": "java.lang.Object + java.io.Closeable"
+    },
+    "lib.okhttp.response.body": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "body()okhttp3.ResponseBody",
+      "strings": [],
+      "superShape": ""
+    },
+    "lib.okhttp.response.code": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "code()int",
+      "strings": [],
+      "superShape": ""
+    },
+    "lib.okhttp.response.newBuilder": {
+      "calleeShapes": [
+        "okhttp3.Response$Builder#<init>(okhttp3.Response)void"
+      ],
+      "fieldTypes": [],
+      "shape": "newBuilder()okhttp3.Response$Builder",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.responseBody": {
+      "calleeShapes": [
+        "*#*(int,java.lang.String,java.lang.String,long)java.lang.StringBuilder",
+        "androidx.profileinstaller.*#*(long,java.lang.String)java.lang.String",
+        "java.io.IOException#<init>(java.lang.String)void",
+        "java.lang.Number#intValue()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.io.CloseableKt#closeFinally(java.io.Closeable,java.lang.Throwable)void",
+        "kotlin.jvm.functions.Function1#invoke(java.lang.Object)java.lang.Object",
+        "kotlin.jvm.internal.InlineMarker#finallyEnd(int)void",
+        "kotlin.jvm.internal.InlineMarker#finallyStart(int)void",
+        "okhttp3.MediaType#charset(java.nio.charset.Charset)java.nio.charset.Charset",
+        "okhttp3.ResponseBody#charset()java.nio.charset.Charset",
+        "okhttp3.ResponseBody#contentLength()long",
+        "okhttp3.ResponseBody#contentType()okhttp3.MediaType",
+        "okhttp3.ResponseBody#source()okio.BufferedSource",
+        "okhttp3.ResponseBody$BomAwareReader#<init>(okio.BufferedSource,java.nio.charset.Charset)void",
+        "okhttp3.ResponseBody$Companion#<init>(kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "okhttp3.ResponseBody$Companion#create(byte[],okhttp3.MediaType)okhttp3.ResponseBody",
+        "okhttp3.ResponseBody$Companion#create(java.lang.String,okhttp3.MediaType)okhttp3.ResponseBody",
+        "okhttp3.ResponseBody$Companion#create(okhttp3.MediaType,byte[])okhttp3.ResponseBody",
+        "okhttp3.ResponseBody$Companion#create(okhttp3.MediaType,java.lang.String)okhttp3.ResponseBody",
+        "okhttp3.ResponseBody$Companion#create(okhttp3.MediaType,long,okio.BufferedSource)okhttp3.ResponseBody",
+        "okhttp3.ResponseBody$Companion#create(okhttp3.MediaType,okio.ByteString)okhttp3.ResponseBody",
+        "okhttp3.ResponseBody$Companion#create(okio.BufferedSource,okhttp3.MediaType,long)okhttp3.ResponseBody",
+        "okhttp3.ResponseBody$Companion#create(okio.ByteString,okhttp3.MediaType)okhttp3.ResponseBody",
+        "okhttp3.internal.*#closeQuietly(java.io.Closeable)void",
+        "okhttp3.internal.*#readBomAsCharset(okio.BufferedSource,java.nio.charset.Charset)java.nio.charset.Charset",
+        "okio.BufferedSource#inputStream()java.io.InputStream",
+        "okio.BufferedSource#readByteArray()byte[]",
+        "okio.BufferedSource#readByteString()okio.ByteString",
+        "okio.BufferedSource#readString(java.nio.charset.Charset)java.lang.String",
+        "okio.ByteString#size()int"
+      ],
+      "fieldTypes": [
+        "java.io.Reader",
+        "okhttp3.ResponseBody$Companion"
+      ],
+      "shape": "okhttp3.ResponseBody",
+      "strings": [
+        "4b3d1622706a5a13",
+        "7cd43076ca7ff46d",
+        "aa171fcb7398ce1a",
+        "dcb32db4d309e6cc"
+      ],
+      "superShape": "java.lang.Object + java.io.Closeable"
+    },
+    "lib.okhttp.responseBuilder": {
+      "calleeShapes": [
+        "*#*(java.lang.String,java.lang.String)java.lang.String",
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#toString()java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(int)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.Headers#newBuilder()okhttp3.Headers$Builder",
+        "okhttp3.Headers$Builder#<init>()void",
+        "okhttp3.Headers$Builder#add(java.lang.String,java.lang.String)okhttp3.Headers$Builder",
+        "okhttp3.Headers$Builder#build()okhttp3.Headers",
+        "okhttp3.Headers$Builder#set(java.lang.String,java.lang.String)okhttp3.Headers$Builder",
+        "okhttp3.Response#<init>(okhttp3.Request,okhttp3.Protocol,java.lang.String,int,okhttp3.Handshake,okhttp3.Headers,okhttp3.ResponseBody,okhttp3.Response,okhttp3.Response,okhttp3.Response,long,long,okhttp3.internal.connection.Exchange)void",
+        "okhttp3.Response#body()okhttp3.ResponseBody",
+        "okhttp3.Response#cacheResponse()okhttp3.Response",
+        "okhttp3.Response#code()int",
+        "okhttp3.Response#exchange()okhttp3.internal.connection.Exchange",
+        "okhttp3.Response#handshake()okhttp3.Handshake",
+        "okhttp3.Response#headers()okhttp3.Headers",
+        "okhttp3.Response#message()java.lang.String",
+        "okhttp3.Response#networkResponse()okhttp3.Response",
+        "okhttp3.Response#priorResponse()okhttp3.Response",
+        "okhttp3.Response#protocol()okhttp3.Protocol",
+        "okhttp3.Response#receivedResponseAtMillis()long",
+        "okhttp3.Response#request()okhttp3.Request",
+        "okhttp3.Response#sentRequestAtMillis()long",
+        "okhttp3.Response$Builder#checkPriorResponse(okhttp3.Response)void",
+        "okhttp3.Response$Builder#checkSupportResponse(java.lang.String,okhttp3.Response)void"
+      ],
+      "fieldTypes": [
+        "int",
+        "java.lang.String",
+        "long",
+        "long",
+        "okhttp3.Handshake",
+        "okhttp3.Headers$Builder",
+        "okhttp3.Protocol",
+        "okhttp3.Request",
+        "okhttp3.Response",
+        "okhttp3.Response",
+        "okhttp3.Response",
+        "okhttp3.ResponseBody",
+        "okhttp3.internal.connection.Exchange"
+      ],
+      "shape": "okhttp3.Response$Builder",
+      "strings": [
+        "033ff600cefb8969",
+        "0d9af6e519df1d03",
+        "1f58b9145b24d108",
+        "2ea88c7a30351b12",
+        "378f37b1fb33fa4d",
+        "5568de5de4b6c036",
+        "5e2f795a3f6c7d82",
+        "7d6acf3c012c3098",
+        "82a3537ff0dbce7e",
+        "97bf043dad7200a6",
+        "a2dfb871e68d411e",
+        "a8256b04b6026b54",
+        "a875cb5bde9cebb0",
+        "a9f4b3d22a523fda",
+        "ab530a13e4591498",
+        "bdc5f028f7e7d439",
+        "cd42404d52ad55cc",
+        "f5dbb36765c081ba",
+        "f788d731c02bd0f2"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.playCore.appUpdateInfo": {
+      "calleeShapes": [
+        "com.google.android.play.core.appupdate.AppUpdateInfo#<init>(java.lang.String,int,int,int,java.lang.Integer,int,long,long,long,long,android.app.PendingIntent,android.app.PendingIntent,android.app.PendingIntent,android.app.PendingIntent,java.util.Map)void",
+        "com.google.android.play.core.appupdate.AppUpdateInfo#zza(com.google.android.play.core.appupdate.AppUpdateOptions)android.app.PendingIntent",
+        "com.google.android.play.core.appupdate.AppUpdateInfo#zzf(com.google.android.play.core.appupdate.AppUpdateOptions)boolean",
+        "com.google.android.play.core.appupdate.AppUpdateOptions#allowAssetPackDeletion()boolean",
+        "com.google.android.play.core.appupdate.AppUpdateOptions#appUpdateType()int",
+        "com.google.android.play.core.appupdate.AppUpdateOptions#defaultOptions(int)com.google.android.play.core.appupdate.AppUpdateOptions",
+        "java.lang.Object#<init>()void"
+      ],
+      "fieldTypes": [
+        "android.app.PendingIntent",
+        "android.app.PendingIntent",
+        "android.app.PendingIntent",
+        "android.app.PendingIntent",
+        "boolean",
+        "int",
+        "int",
+        "int",
+        "int",
+        "java.lang.Integer",
+        "java.lang.String",
+        "java.util.Map",
+        "long",
+        "long",
+        "long",
+        "long"
+      ],
+      "shape": "com.google.android.play.core.appupdate.AppUpdateInfo",
+      "strings": [],
+      "superShape": "java.lang.Object"
+    },
+    "lib.playCore.appUpdateInfo.isUpdateTypeAllowed": {
+      "calleeShapes": [
+        "com.google.android.play.core.appupdate.AppUpdateInfo#zza(com.google.android.play.core.appupdate.AppUpdateOptions)android.app.PendingIntent",
+        "com.google.android.play.core.appupdate.AppUpdateOptions#defaultOptions(int)com.google.android.play.core.appupdate.AppUpdateOptions"
+      ],
+      "fieldTypes": [],
+      "shape": "isUpdateTypeAllowed(int)boolean",
+      "strings": [],
+      "superShape": ""
+    },
+    "lib.playCore.appUpdateInfo.updateAvailability": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "updateAvailability()int",
+      "strings": [],
+      "superShape": ""
+    },
+    "lib.retrofit.delete": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "retrofit2.http.DELETE",
+      "strings": [],
+      "superShape": "java.lang.Object + java.lang.annotation.Annotation"
+    },
+    "lib.retrofit.get": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "retrofit2.http.*",
+      "strings": [],
+      "superShape": "java.lang.Object + java.lang.annotation.Annotation"
+    },
+    "lib.retrofit.post": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "retrofit2.http.*",
+      "strings": [],
+      "superShape": "java.lang.Object + java.lang.annotation.Annotation"
+    },
+    "lib.retrofit.put": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "retrofit2.http.*",
+      "strings": [],
+      "superShape": "java.lang.Object + java.lang.annotation.Annotation"
+    },
+    "lib.retrofit.response": {
+      "calleeShapes": [
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.util.Objects#requireNonNull(java.lang.Object,java.lang.String)java.lang.Object",
+        "okhttp3.Request$Builder#<init>()void",
+        "okhttp3.Request$Builder#build()okhttp3.Request",
+        "okhttp3.Request$Builder#url(java.lang.String)okhttp3.Request$Builder",
+        "okhttp3.Response#code()int",
+        "okhttp3.Response#isSuccessful()boolean",
+        "okhttp3.Response#message()java.lang.String",
+        "okhttp3.Response#toString()java.lang.String",
+        "okhttp3.Response$Builder#<init>()void",
+        "okhttp3.Response$Builder#build()okhttp3.Response",
+        "okhttp3.Response$Builder#code(int)okhttp3.Response$Builder",
+        "okhttp3.Response$Builder#message(java.lang.String)okhttp3.Response$Builder",
+        "okhttp3.Response$Builder#protocol(okhttp3.Protocol)okhttp3.Response$Builder",
+        "okhttp3.Response$Builder#request(okhttp3.Request)okhttp3.Response$Builder",
+        "retrofit2.Response#<init>(okhttp3.Response,java.lang.Object,okhttp3.ResponseBody)void",
+        "retrofit2.Response#success(java.lang.Object,okhttp3.Response)retrofit2.Response"
+      ],
+      "fieldTypes": [
+        "java.lang.Object",
+        "okhttp3.Response",
+        "okhttp3.ResponseBody"
+      ],
+      "shape": "retrofit2.Response",
+      "strings": [
+        "51dbcabe7aa29c6a",
+        "565339bc4d33d728",
+        "5c32fff9f1baf7cc",
+        "b6d56592f7875bac",
+        "e35da960b323d1fc",
+        "fa937f3d9ed4a900"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.retrofit.retrofit": {
+      "calleeShapes": [
+        "java.lang.Class#getClassLoader()java.lang.ClassLoader",
+        "java.lang.Class#getDeclaredMethods()java.lang.reflect.Method[]",
+        "java.lang.Class#getInterfaces()java.lang.Class[]",
+        "java.lang.Class#getName()java.lang.String",
+        "java.lang.Class#getTypeParameters()java.lang.reflect.TypeVariable[]",
+        "java.lang.Class#isInterface()boolean",
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(char)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.lang.reflect.Method#getModifiers()int",
+        "java.lang.reflect.Method#isSynthetic()boolean",
+        "java.lang.reflect.Modifier#isStatic(int)boolean",
+        "java.lang.reflect.Proxy#newProxyInstance(java.lang.ClassLoader,java.lang.Class[],java.lang.reflect.InvocationHandler)java.lang.Object",
+        "java.util.ArrayDeque#<init>(int)void",
+        "java.util.ArrayDeque#add(java.lang.Object)boolean",
+        "java.util.ArrayDeque#isEmpty()boolean",
+        "java.util.ArrayDeque#removeFirst()java.lang.Object",
+        "java.util.Collections#addAll(java.util.Collection,java.lang.Object[])boolean",
+        "java.util.List#get(int)java.lang.Object",
+        "java.util.List#indexOf(java.lang.Object)int",
+        "java.util.List#size()int",
+        "java.util.Objects#requireNonNull(java.lang.Object,java.lang.String)java.lang.Object",
+        "java.util.concurrent.ConcurrentHashMap#<init>()void",
+        "java.util.concurrent.ConcurrentHashMap#get(java.lang.Object)java.lang.Object",
+        "java.util.concurrent.ConcurrentHashMap#put(java.lang.Object,java.lang.Object)java.lang.Object",
+        "java.util.concurrent.ConcurrentHashMap#putIfAbsent(java.lang.Object,java.lang.Object)java.lang.Object",
+        "java.util.concurrent.ConcurrentHashMap#remove(java.lang.Object)java.lang.Object",
+        "retrofit2.CallAdapter$Factory#get(java.lang.reflect.Type,java.lang.annotation.Annotation[],retrofit2.Retrofit)retrofit2.CallAdapter",
+        "retrofit2.Converter$Factory#requestBodyConverter(java.lang.reflect.Type,java.lang.annotation.Annotation[],java.lang.annotation.Annotation[],retrofit2.Retrofit)retrofit2.Converter",
+        "retrofit2.Converter$Factory#responseBodyConverter(java.lang.reflect.Type,java.lang.annotation.Annotation[],retrofit2.Retrofit)retrofit2.Converter",
+        "retrofit2.Converter$Factory#stringConverter(java.lang.reflect.Type,java.lang.annotation.Annotation[],retrofit2.Retrofit)retrofit2.Converter",
+        "retrofit2.Reflection#isDefaultMethod(java.lang.reflect.Method)boolean",
+        "retrofit2.Retrofit#loadServiceMethod(java.lang.Class,java.lang.reflect.Method)retrofit2.ServiceMethod",
+        "retrofit2.Retrofit#nextCallAdapter(retrofit2.CallAdapter$Factory,java.lang.reflect.Type,java.lang.annotation.Annotation[])retrofit2.CallAdapter",
+        "retrofit2.Retrofit#nextRequestBodyConverter(retrofit2.Converter$Factory,java.lang.reflect.Type,java.lang.annotation.Annotation[],java.lang.annotation.Annotation[])retrofit2.Converter",
+        "retrofit2.Retrofit#nextResponseBodyConverter(retrofit2.Converter$Factory,java.lang.reflect.Type,java.lang.annotation.Annotation[])retrofit2.Converter",
+        "retrofit2.Retrofit#validateServiceInterface(java.lang.Class)void",
+        "retrofit2.Retrofit$*#<init>(retrofit2.Retrofit,java.lang.Class)void",
+        "retrofit2.ServiceMethod#parseAnnotations(retrofit2.Retrofit,java.lang.Class,java.lang.reflect.Method)retrofit2.ServiceMethod"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "int",
+        "int",
+        "java.util.List",
+        "java.util.List",
+        "java.util.concurrent.ConcurrentHashMap",
+        "java.util.concurrent.Executor",
+        "okhttp3.*$Factory",
+        "okhttp3.HttpUrl"
+      ],
+      "shape": "retrofit2.Retrofit",
+      "strings": [
+        "125691a8c3393033",
+        "1a08436e29c19286",
+        "20dbb9b884b7e450",
+        "38ce44fcaadaab3b",
+        "6db66eb3815a3a18",
+        "91c4260bb4600541",
+        "9970fc13833fed23",
+        "a5ecaa40329d218d",
+        "ad9a45ae9b0b541f",
+        "bea916b5ad9068a3",
+        "deb35006b3c73741",
+        "e2529c6e42c9c1f8",
+        "eac7f1aebd4f9f64",
+        "eb4bd64f7014f7d4",
+        "f1f015bf2958c498"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "lib.retrofit.retrofit.create": {
+      "calleeShapes": [
+        "java.lang.Class#getClassLoader()java.lang.ClassLoader",
+        "java.lang.reflect.Proxy#newProxyInstance(java.lang.ClassLoader,java.lang.Class[],java.lang.reflect.InvocationHandler)java.lang.Object",
+        "retrofit2.Retrofit#validateServiceInterface(java.lang.Class)void",
+        "retrofit2.Retrofit$*#<init>(retrofit2.Retrofit,java.lang.Class)void"
+      ],
+      "fieldTypes": [],
+      "shape": "create(java.lang.Class)java.lang.Object",
+      "strings": [],
       "superShape": ""
     },
     "location.grindrLocationProvider": {
@@ -6263,6 +7729,32 @@
       "shape": "getTypeValue()java.lang.String",
       "strings": [
         "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "network.serverNotification.refValue": {
+      "calleeShapes": [
+        "<init>@2"
+      ],
+      "fieldTypes": [
+        "java.lang.String"
+      ],
+      "shape": "refValue",
+      "strings": [
+        "751dc551be88f16d"
+      ],
+      "superShape": ""
+    },
+    "network.serverNotification.typeValue": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "java.lang.String"
+      ],
+      "shape": "typeValue",
+      "strings": [
+        "969a01b0b84067d3"
       ],
       "superShape": ""
     },
@@ -7426,6 +8918,32 @@
       "fieldTypes": [],
       "shape": "isBlockable()boolean",
       "strings": [],
+      "superShape": ""
+    },
+    "profile.profile.localUpdatedTime": {
+      "calleeShapes": [
+        "<init>@38"
+      ],
+      "fieldTypes": [
+        "long"
+      ],
+      "shape": "localUpdatedTime",
+      "strings": [
+        "0b097ae9ca7bebad"
+      ],
+      "superShape": ""
+    },
+    "profile.profile.remoteUpdatedTime": {
+      "calleeShapes": [
+        "<init>@2"
+      ],
+      "fieldTypes": [
+        "long"
+      ],
+      "shape": "remoteUpdatedTime",
+      "strings": [
+        "c9710ae8be71908e"
+      ],
       "superShape": ""
     },
     "profile.profile.setLocalUpdatedTime": {
@@ -9611,6 +11129,32 @@
       "strings": [],
       "superShape": ""
     },
+    "upsell.inserts.mpuFree": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "java.lang.Integer"
+      ],
+      "shape": "mpuFree",
+      "strings": [
+        "6696b52b352c2c57"
+      ],
+      "superShape": ""
+    },
+    "upsell.inserts.mpuXtra": {
+      "calleeShapes": [
+        "<init>@1"
+      ],
+      "fieldTypes": [
+        "java.lang.Integer"
+      ],
+      "shape": "mpuXtra",
+      "strings": [
+        "7fd150a1e7ce2afa"
+      ],
+      "superShape": ""
+    },
     "upsell.upsellsV8": {
       "calleeShapes": [
         "com.grindrapp.android.model.UpsellsV8#<init>(java.lang.Integer,java.lang.Integer,java.util.List,java.lang.Integer,java.lang.Integer,java.lang.Integer)void",
@@ -9657,6 +11201,32 @@
       "fieldTypes": [],
       "shape": "getMpuXtra()java.lang.Integer",
       "strings": [],
+      "superShape": ""
+    },
+    "upsell.upsellsV8.mpuFree": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "java.lang.Integer"
+      ],
+      "shape": "mpuFree",
+      "strings": [
+        "6696b52b352c2c57"
+      ],
+      "superShape": ""
+    },
+    "upsell.upsellsV8.mpuXtra": {
+      "calleeShapes": [
+        "<init>@1"
+      ],
+      "fieldTypes": [
+        "java.lang.Integer"
+      ],
+      "shape": "mpuXtra",
+      "strings": [
+        "7fd150a1e7ce2afa"
+      ],
       "superShape": ""
     },
     "usersession.feature": {
@@ -10063,6 +11633,15 @@
       ],
       "superShape": ""
     },
+    "usersession.userSession.authTokenFlowField": {
+      "calleeShapes": [],
+      "fieldTypes": [
+        "kotlinx.coroutines.flow.StateFlow"
+      ],
+      "shape": "*",
+      "strings": [],
+      "superShape": ""
+    },
     "usersession.userSession.isLoggedIn": {
       "calleeShapes": [
         "com.grindrapp.android.usersession.*#*()java.lang.String",
@@ -10082,6 +11661,15 @@
       "strings": [
         "4b35780a2290d404"
       ],
+      "superShape": ""
+    },
+    "usersession.userSession.rolesStringField": {
+      "calleeShapes": [],
+      "fieldTypes": [
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [],
       "superShape": ""
     },
     "usersession.userSession.rolesUpdated": {

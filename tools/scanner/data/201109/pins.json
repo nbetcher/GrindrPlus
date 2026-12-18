@@ -1,31 +1,73 @@
 {
   "pins": [
     {
-      "by": "lead (to be checked by Nick)",
+      "by": "Nick (2026-12-18)",
+      "key": "auth.loginEmailRequest",
+      "reason": "Same text as 26.0.1. The class com.grindrapp.android.model.LoginEmailRequest keeps that exact name on 26.28.0 (its printed text starts with LoginEmailRequest), and it is the second input of qhj.a, the login method of the auth service qhj, which Grindr's login code lk2.j builds and calls",
+      "value": "LoginEmailRequest"
+    },
+    {
+      "by": "Nick (2026-12-18)",
+      "key": "db.chatsFile",
+      "reason": "The chat database builder (ChatDatabase) is given this file name, and that database's own table set (Room tag 3) creates chat_conversations; AppDatabase's migration drops the old chat tables from grindr_user_1.db",
+      "value": "grindr_chat_v2_final.db"
+    },
+    {
+      "by": "Nick (2026-12-18)",
+      "key": "db.notesFile",
+      "reason": "The profile database builder (ProfileDatabase) is given this file name, and that database's own table set (Room tag 6) creates profile_note_v2; AppDatabase's migration drops profile_note from grindr_user_1.db",
+      "value": "grindr_profile.db"
+    },
+    {
+      "by": "Nick (2026-12-18)",
+      "key": "db.notesTable",
+      "reason": "Created by ProfileDatabase's table set (Room tag 6) with the same columns as 26.0.1's profile_note (profile_id, note, phone_number); AppDatabase's migration drops the old profile_note",
+      "value": "profile_note_v2"
+    },
+    {
+      "by": "Nick (2026-12-18)",
+      "key": "db.userFile",
+      "reason": "The main database builder (AppDatabase) is given this file name, and that database's own table set (Room tag 0) creates blocks; same file name as 26.0.1",
+      "value": "grindr_user_1.db"
+    },
+    {
+      "by": "Nick (2026-12-18)",
       "key": "device.deviceInfo",
       "reason": "Holds the static AdvertisingIdClient.Info(\"00000000-0000-0000-0000-000000000000\") and the same Context/Info/Lazy fields as 26.0.1 ek.y; Grindr's header code reads its Lazy for L-Device-Info",
       "value": "q7a"
     },
     {
-      "by": "lead (to be checked by Nick)",
+      "by": "Nick (2026-12-18)",
+      "key": "device.utility",
+      "reason": "tke.a() is the only method in Grindr's own code that reads Settings.Secure android_id and returns it; the device-info class q7a holds a tke field and its builder xc9 calls tke.a() where 26.0.1's device-info builder ek.x calls w80.m.h()",
+      "value": "tke"
+    },
+    {
+      "by": "Nick (2026-12-18)",
       "key": "http.userAgent",
       "reason": "Only class building \"grindr3/26.28.0.201109;201109;\" + \";Android \" in its constructor; same three fields (session, prefix, device part) as 26.0.1 as.r; Grindr's header code calls szx.a() for User-Agent",
       "value": "szx"
     },
     {
-      "by": "lead (to be checked by Nick)",
+      "by": "Nick (2026-12-18)",
       "key": "http.userAgent.userAgentString",
       "reason": "Only no-input String method of szx; same body as 26.0.1 as.r.a (role flow value -> role title -> joined with the two stored parts); used for the User-Agent header",
       "value": "a"
     },
     {
-      "by": "lead (to be checked by Nick)",
+      "by": "Nick (2026-12-18)",
+      "key": "profile.referrerType.unifiedCascade",
+      "reason": "Enum constant of o3q (profile.referrerType, found by recipe). Evidence 1: o3q's static setup builds this constant with the referrer text unified_cascade, the same text 26.0.1's UNIFIED_CASCADE carries. Evidence 2: it is constant number 0 on both versions, and the constants after it keep 26.0.1's order (nearby, explore, inbox, fresh, tag_search, unknown, album, chat, profile_multi_screen, viewed_me). Grindr renamed the constants to this mixed-case style on 26.28.0, so the old name-based recipe can't find it.",
+      "value": "UnifiedCascade"
+    },
+    {
+      "by": "Nick (2026-12-18)",
       "key": "usersession.userSession",
       "reason": "Only class implementing f0y (the session interface szx and the header code hold); has the jwt_fallback_preferences/session_roles_fallback/jwt_exps code and the \"[]\" roles text field of 26.0.1 usersession.b",
       "value": "h1y"
     },
     {
-      "by": "lead (to be checked by Nick)",
+      "by": "Nick (2026-12-18)",
       "key": "usersession.userSession.isLoggedIn",
       "reason": "Same body as 26.0.1 q(): session-state jwt length > 0 and profile-id text (m) length > 0, after a wait-for-load step; called from HomeActivity, IntentEntryActivity, TimeChangedReceiver, CropImageActivity as q() was",
       "value": "u"

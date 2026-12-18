@@ -22,7 +22,7 @@ class NameTableTest {
 
     @Test
     fun rejectsOtherSchema() {
-        val json = EXAMPLE.replace("\"schema\": 1", "\"schema\": 2")
+        val json = EXAMPLE.replace("\"schema\": 1", "\"schema\": 3")
         assertThrows(IllegalArgumentException::class.java) { NameTable.parse(json) }
     }
 

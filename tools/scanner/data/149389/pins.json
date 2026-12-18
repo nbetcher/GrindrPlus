@@ -146,6 +146,12 @@
     },
     {
       "by": "baseline",
+      "key": "albums.albumBodyUiData.isViewableField",
+      "reason": "26.0.1 baseline: the field the isViewable() getter returns (label isViewable=)",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
       "key": "albums.albumBrief",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.model.albums.AlbumBrief"
@@ -196,6 +202,12 @@
       "by": "baseline",
       "key": "albums.albumClickEvent.isViewable",
       "reason": "26.0.1 baseline from code",
+      "value": "isViewable"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.albumClickEvent.isViewableField",
+      "reason": "26.0.1 baseline: the field the isViewable() getter returns (label isViewable=)",
       "value": "isViewable"
     },
     {
@@ -344,6 +356,12 @@
     },
     {
       "by": "baseline",
+      "key": "albums.fullScreenUiState.contentToPaywall",
+      "reason": "26.0.1 baseline: the field getContentToPaywall() returns (label contentToPaywall=)",
+      "value": "contentToPaywall"
+    },
+    {
+      "by": "baseline",
       "key": "albums.fullScreenUiState.getContentToPaywall",
       "reason": "26.0.1 baseline from code",
       "value": "getContentToPaywall"
@@ -362,6 +380,12 @@
     },
     {
       "by": "baseline",
+      "key": "albums.paywalledAlbum.albumId",
+      "reason": "26.0.1 baseline: the field getAlbumId() returns (label albumId=)",
+      "value": "albumId"
+    },
+    {
+      "by": "baseline",
       "key": "albums.paywalledAlbum.getAlbumId",
       "reason": "26.0.1 baseline from code",
       "value": "getAlbumId"
@@ -371,6 +395,12 @@
       "key": "albums.paywalledAlbum.getPaywallUrls",
       "reason": "26.0.1 baseline from code",
       "value": "getPaywallUrls"
+    },
+    {
+      "by": "baseline",
+      "key": "albums.paywalledAlbum.paywallUrls",
+      "reason": "26.0.1 baseline: the field getPaywallUrls() returns (label paywallUrls=)",
+      "value": "paywallUrls"
     },
     {
       "by": "baseline",
@@ -1304,6 +1334,18 @@
     },
     {
       "by": "baseline",
+      "key": "http.authHeaderInterceptor",
+      "reason": "26.0.1 baseline: the class holding both header names L-Grindr-Roles and L-Device-Info",
+      "value": "zr.c"
+    },
+    {
+      "by": "baseline",
+      "key": "http.authHeaderInterceptor.addHeaders",
+      "reason": "26.0.1 baseline: the method of that class holding L-Grindr-Roles",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
       "key": "http.userAgent",
       "reason": "26.0.1 baseline from code",
       "value": "as.r"
@@ -1313,6 +1355,258 @@
       "key": "http.userAgent.userAgentString",
       "reason": "26.0.1 baseline from code",
       "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.androidx.alertDialogBuilder",
+      "reason": "26.0.1 baseline: the name 26.0.1 uses",
+      "value": "androidx.appcompat.app.AlertDialog$Builder"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.androidx.alertDialogBuilder.show",
+      "reason": "26.0.1 baseline: the name 26.0.1 uses",
+      "value": "show"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.gms.cameraUpdateFactory",
+      "reason": "26.0.1 baseline: Google Maps' real class name",
+      "value": "com.google.android.gms.maps.CameraUpdateFactory"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.gms.mapView",
+      "reason": "26.0.1 baseline: Google Maps' real class name",
+      "value": "com.google.android.gms.maps.MapView"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.gms.onMapClickListener",
+      "reason": "26.0.1 baseline: Google Maps' real class name",
+      "value": "com.google.android.gms.maps.GoogleMap$OnMapClickListener"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.gms.onMapReadyCallback",
+      "reason": "26.0.1 baseline: Google Maps' real class name",
+      "value": "com.google.android.gms.maps.OnMapReadyCallback"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.kotlinx.flowKt",
+      "reason": "26.0.1 baseline: the literal class name UnlimitedProfiles.kt used before this key existed",
+      "value": "kotlinx.coroutines.flow.FlowKt"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.kotlinx.flowKt.mapLatest",
+      "reason": "26.0.1 baseline: the literal method name UnlimitedProfiles.kt used before this key existed",
+      "value": "mapLatest"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.certificatePinner",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.CertificatePinner"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.chain",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.Interceptor$Chain"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.chain.proceed",
+      "reason": "26.0.1 baseline from code",
+      "value": "proceed"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.chain.request",
+      "reason": "26.0.1 baseline from code",
+      "value": "request"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.clientBuilder",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.OkHttpClient$Builder"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.clientBuilder.addInterceptor",
+      "reason": "26.0.1 baseline from code",
+      "value": "addInterceptor"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.clientBuilder.certificatePinner",
+      "reason": "26.0.1 baseline from code",
+      "value": "certificatePinner"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.clientBuilder.interceptors",
+      "reason": "26.0.1 baseline from code",
+      "value": "interceptors"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.httpUrl",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.HttpUrl"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.httpUrl.encodedPath",
+      "reason": "26.0.1 baseline from code",
+      "value": "encodedPath"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.httpUrl.host",
+      "reason": "26.0.1 baseline from code",
+      "value": "host"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.interceptor",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.Interceptor"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.mediaType",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.MediaType"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.mediaTypeCompanion",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.MediaType$Companion"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.mediaTypeCompanion.get",
+      "reason": "26.0.1 baseline from code",
+      "value": "get"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.request",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.Request"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.request.url",
+      "reason": "26.0.1 baseline from code",
+      "value": "url"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.requestBuilder",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.Request$Builder"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.response",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.Response"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.response.body",
+      "reason": "26.0.1 baseline from code",
+      "value": "body"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.response.code",
+      "reason": "26.0.1 baseline from code",
+      "value": "code"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.response.newBuilder",
+      "reason": "26.0.1 baseline from code",
+      "value": "newBuilder"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.responseBody",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.ResponseBody"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.responseBuilder",
+      "reason": "26.0.1 baseline from code",
+      "value": "okhttp3.Response$Builder"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.playCore.appUpdateInfo",
+      "reason": "26.0.1 baseline: Play Core's real update-info class (the literal DisableUpdates.kt used before)",
+      "value": "com.google.android.play.core.appupdate.AppUpdateInfo"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.playCore.appUpdateInfo.isUpdateTypeAllowed",
+      "reason": "26.0.1 baseline: Play Core's real method name (the literal DisableUpdates.kt used before)",
+      "value": "isUpdateTypeAllowed"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.playCore.appUpdateInfo.updateAvailability",
+      "reason": "26.0.1 baseline: Play Core's real method name (the literal DisableUpdates.kt used before)",
+      "value": "updateAvailability"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.retrofit.delete",
+      "reason": "26.0.1 baseline: Retrofit's real annotation class",
+      "value": "retrofit2.http.DELETE"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.retrofit.get",
+      "reason": "26.0.1 baseline: Retrofit's real annotation class",
+      "value": "retrofit2.http.GET"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.retrofit.post",
+      "reason": "26.0.1 baseline: Retrofit's real annotation class",
+      "value": "retrofit2.http.POST"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.retrofit.put",
+      "reason": "26.0.1 baseline: Retrofit's real annotation class",
+      "value": "retrofit2.http.PUT"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.retrofit.response",
+      "reason": "26.0.1 baseline: Retrofit's real response wrapper",
+      "value": "retrofit2.Response"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.retrofit.retrofit",
+      "reason": "26.0.1 baseline: Retrofit's real service-factory class",
+      "value": "retrofit2.Retrofit"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.retrofit.retrofit.create",
+      "reason": "26.0.1 baseline: Retrofit's real create method",
+      "value": "create"
     },
     {
       "by": "baseline",
@@ -1361,6 +1655,18 @@
       "key": "network.serverNotification.getTypeValue",
       "reason": "26.0.1 baseline from code",
       "value": "getTypeValue"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification.refValue",
+      "reason": "26.0.1 baseline: the String field getRefValue() returns",
+      "value": "refValue"
+    },
+    {
+      "by": "baseline",
+      "key": "network.serverNotification.typeValue",
+      "reason": "26.0.1 baseline: the String field getTypeValue() returns",
+      "value": "typeValue"
     },
     {
       "by": "baseline",
@@ -1691,6 +1997,18 @@
       "key": "profile.profile.isBlockable",
       "reason": "26.0.1 baseline from code",
       "value": "isBlockable"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.localUpdatedTime",
+      "reason": "26.0.1 baseline: the long field Profile prints as localUpdatedTime=; setLocalUpdatedTime is a plain write of it",
+      "value": "localUpdatedTime"
+    },
+    {
+      "by": "baseline",
+      "key": "profile.profile.remoteUpdatedTime",
+      "reason": "26.0.1 baseline: the long field Profile prints as remoteUpdatedTime=; setRemoteUpdatedTime is a plain write of it",
+      "value": "remoteUpdatedTime"
     },
     {
       "by": "baseline",
@@ -2060,6 +2378,18 @@
     },
     {
       "by": "baseline",
+      "key": "upsell.inserts.mpuFree",
+      "reason": "26.0.1 baseline: the name 26.0.1 uses",
+      "value": "mpuFree"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.inserts.mpuXtra",
+      "reason": "26.0.1 baseline: the name 26.0.1 uses",
+      "value": "mpuXtra"
+    },
+    {
+      "by": "baseline",
       "key": "upsell.upsellsV8",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.model.UpsellsV8"
@@ -2075,6 +2405,18 @@
       "key": "upsell.upsellsV8.getMpuXtra",
       "reason": "26.0.1 baseline from code",
       "value": "getMpuXtra"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.upsellsV8.mpuFree",
+      "reason": "26.0.1 baseline: the name 26.0.1 uses",
+      "value": "mpuFree"
+    },
+    {
+      "by": "baseline",
+      "key": "upsell.upsellsV8.mpuXtra",
+      "reason": "26.0.1 baseline: the name 26.0.1 uses",
+      "value": "mpuXtra"
     },
     {
       "by": "baseline",
@@ -2102,6 +2444,12 @@
     },
     {
       "by": "baseline",
+      "key": "usersession.userSession.authTokenFlowField",
+      "reason": "26.0.1 baseline: the field the authTokenFlow getter w() returns",
+      "value": "D"
+    },
+    {
+      "by": "baseline",
       "key": "usersession.userSession.isLoggedIn",
       "reason": "26.0.1 baseline from code",
       "value": "q"
@@ -2111,6 +2459,12 @@
       "key": "usersession.userSession.rolesString",
       "reason": "26.0.1 baseline from code",
       "value": "D"
+    },
+    {
+      "by": "baseline",
+      "key": "usersession.userSession.rolesStringField",
+      "reason": "26.0.1 baseline: the field the rolesString getter D() returns",
+      "value": "p"
     },
     {
       "by": "baseline",
