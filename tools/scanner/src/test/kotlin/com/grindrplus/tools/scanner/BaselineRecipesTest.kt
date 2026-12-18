@@ -11,9 +11,9 @@ import java.io.File
 
 /**
  * Every recipe, run against the 26.0.1 reference bundle with no pins, must find exactly
- * the name the mod uses on 26.0.1 (its baseline pin). An optional key with no baseline pin
- * is a name 26.0.1 doesn't have: it must stay unresolved (a recipe that finds something
- * there is wrong). Pin-only keys (every `text` key among them), and optional keys that have
+ * the name the mod uses on 26.0.1 (its baseline pin). An optional key, or a later (not
+ * first) member of an either group, with no baseline pin is a name 26.0.1 doesn't have: it
+ * must stay unresolved (a recipe that finds something there is wrong). Pin-only keys (every `text` key among them), and optional keys that have
  * a baseline pin but no recipe, are skipped. Skipped when the reference bundle isn't on this
  * machine (it is never committed, so CI skips this).
  */
@@ -39,14 +39,22 @@ class BaselineRecipesTest {
             val recipes = JSONObject(file.readText()).getJSONArray("recipes")
             (0 until recipes.length()).map { recipes.getJSONObject(it).getString("key") }
         }.toSet()
-        val keys = JSONObject(catalog.readText()).getJSONArray("keys")
+        val root = JSONObject(catalog.readText())
+        val keys = root.getJSONArray("keys")
+        // later (not first) members of the either groups: the first member is the 26.0.1 name
+        val groups = root.optJSONArray("either")
+        val laterEither = (0 until (groups?.length() ?: 0)).flatMap { i ->
+            val members = groups!!.getJSONObject(i).getJSONArray("keys")
+            (1 until members.length()).map { members.getString(it) }
+        }.toSet()
         // pin-only keys (text keys included) are set by a person
         val candidates = (0 until keys.length())
             .map { keys.getJSONObject(it) }
             .filterNot { it.getString("hint").startsWith("pin-only: ") }
         val optional = candidates.filter { it.optBoolean("optional", false) }.map { it.getString("key") }.toSet()
-        // optional keys with no baseline pin: names that don't exist on 26.0.1
-        val notIn26 = optional.filter { it !in expected }.toSet()
+        // optional keys and later either members with no baseline pin: names that don't exist on 26.0.1
+        val notIn26 = candidates.map { it.getString("key") }
+            .filter { (it in optional || it in laterEither) && it !in expected }.toSet()
         // optional keys with a baseline pin but no recipe can't be found by a recipe: nothing to check
         val checked = candidates.map { it.getString("key") }
             .filterNot { it in optional && it in expected && it !in recipeKeys }

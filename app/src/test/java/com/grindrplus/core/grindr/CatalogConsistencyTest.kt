@@ -62,12 +62,20 @@ class CatalogConsistencyTest {
         return out
     }
 
+    /** Keys that are a later (not first) member of some either group. */
+    private fun laterEitherMembers(): Set<String> = eitherGroups().flatMapTo(HashSet()) { it.first.drop(1) }
+
     /**
-     * Names that don't exist on 26.0.1: optional catalog keys with no 26.0.1 pin. The 26.0.1 table lists them as
-     * unresolved; everything else in it is resolved and pinned.
+     * Names that don't exist on 26.0.1: catalog keys with no 26.0.1 pin that are optional or a later (not first)
+     * member of an either group. The 26.0.1 table lists them as unresolved; everything else in it is resolved and
+     * pinned.
      */
-    private fun notIn2601(catalog: Map<String, JSONObject>, pinned: Set<String>): Set<String> =
-        catalog.filter { (key, entry) -> entry.optBoolean("optional", false) && key !in pinned }.keys
+    private fun notIn2601(catalog: Map<String, JSONObject>, pinned: Set<String>): Set<String> {
+        val later = laterEitherMembers()
+        return catalog.filter { (key, entry) ->
+            key !in pinned && (entry.optBoolean("optional", false) || key in later)
+        }.keys
+    }
 
     /** The mod's rule: marked `resolved` and carrying a name. */
     private fun resolved(entries: JSONObject, key: String): Boolean {
@@ -194,6 +202,32 @@ class CatalogConsistencyTest {
             if (entry.getString("kind") == "arg") {
                 assertNotNull("Parameter position of $key is not a number: $value", value.toIntOrNull())
             }
+        }
+    }
+
+    @Test
+    fun newerEitherMemberIsNotIn2601() {
+        // A later either member with no 26.0.1 pin is a newer name: 26.0.1's table must leave it unresolved.
+        val pins = baselinePins()
+        val entries = tableJson().getJSONObject("entries")
+        for (key in laterEitherMembers().filter { it !in pins }.sorted()) {
+            assertTrue("Newer either key missing from 149389.json: $key", entries.has(key))
+            val entry = entries.getJSONObject(key)
+            assertEquals("Status of $key (newer either key)", "unresolved", entry.getString("status"))
+            assertEquals("Value of $key (newer either key)", "", entry.getString("value"))
+            assertEquals("Source of $key (newer either key)", "manual", entry.getString("via"))
+        }
+    }
+
+    @Test
+    fun eitherFirstMemberIsPinnedOn2601() {
+        // Each group's first member is the 26.0.1 name, so 26.0.1's features keep today's keys.
+        val pins = baselinePins()
+        val entries = tableJson().getJSONObject("entries")
+        for ((keys, _) in eitherGroups()) {
+            val first = keys.first()
+            assertTrue("First member of either group $keys has no 26.0.1 pin: $first", first in pins)
+            assertTrue("First member of either group $keys is not resolved in 149389.json: $first", resolved(entries, first))
         }
     }
 

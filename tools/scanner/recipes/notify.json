@@ -1,0 +1,69 @@
+{
+  "recipes": [
+    {
+      "key": "notifications.reminderManager",
+      "kind": "class",
+      "where": [
+        {
+          "string": "notification_reminder_time"
+        },
+        {
+          "string": "notification_reminder_trigger"
+        },
+        {
+          "string": "android.permission.POST_NOTIFICATIONS"
+        }
+      ]
+    },
+    {
+      "key": "notifications.reminderManager.showWarning",
+      "kind": "method",
+      "owner": "notifications.reminderManager",
+      "where": [
+        {
+          "string": "notification_reminder_time"
+        },
+        {
+          "params": [
+            "androidx.fragment.app.FragmentManager",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "update.appUpgradeManager",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "com.google.android.play.core.install.InstallStateUpdatedListener"
+        },
+        {
+          "string": "market://details?id=com.grindrapp.android"
+        },
+        {
+          "hasFieldType": "com.google.android.play.core.appupdate.AppUpdateManager"
+        }
+      ]
+    },
+    {
+      "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
+      "kind": "method",
+      "owner": "update.appUpgradeManager",
+      "where": [
+        {
+          "params": [
+            "androidx.appcompat.app.AppCompatActivity"
+          ]
+        },
+        {
+          "returns": "void"
+        },
+        {
+          "string": "setMessage(...)"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

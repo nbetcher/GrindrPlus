@@ -4,7 +4,7 @@
  * A recipe's "where" list holds conditions; every one must hold. Each condition is an object with exactly one
  * field. T is a type: a Java name as the scanner writes it ("java.lang.String", "int", "byte[]", "a.b$c") or
  * {"key": "<class key>"} for the class found for that key. A name in "returnsField", "readsField", "readBy", "calls"
- * and "storedToField" is the key of a field or method recipe. Kinds: C = class (and readable), M = method,
+ * "calledBy" and "storedToField" is the key of a field or method recipe. Kinds: C = class (and readable), M = method,
  * F = field, A = arg (a method input).
  *
  *   {"string": "text"}                       C M  the code holds exactly this text
@@ -27,6 +27,12 @@
  *                                            C M  the class or method itself carries annotation T ("value" optional)
  *   {"calls": "<method key>"}                C M  calls the method found for that key; a text holding "#" is a
  *                                                 written-out call instead: "java.lang.String#length()int"
+ *   {"calledBy": {"method": "<method key>", "paramCount": n, "returns": T}}
+ *                                            C M  the method found for that key calls this method directly
+ *                                                 (C: calls some method of this class); "paramCount" and "returns"
+ *                                                 are optional and filter the called method. A plain text is short
+ *                                                 for {"method": text}. The call must name this class itself (a
+ *                                                 call made through a parent class or an interface doesn't count)
  *   {"returns": T}                           M    returns T
  *   {"params": [T, ...]}                     M    takes exactly these inputs, in this order
  *   {"paramCount": n}                        M    takes n inputs
@@ -137,6 +143,13 @@ data class HasAnnotation(val type: TypeRef, val value: String?) : Condition
  * A text holding `#` is taken as a written-out call instead, e.g. `java.lang.String#length()int`.
  */
 data class Calls(val method: String) : Condition
+
+/**
+ * `{"calledBy": {"method": methodKey, "paramCount": n, "returns": T}}`: the method(s) found for that key call this
+ * method directly (for a class: some method of the class). [paramCount] and [returns], when given, filter the called
+ * method. Only calls that name this class itself count, not calls made through a parent class or an interface.
+ */
+data class CalledBy(val method: String, val paramCount: Int?, val returns: TypeRef?) : Condition
 
 /**
  * `{"toStringLabel": "viewableUntil="}`: a class whose `toString()` prints this label; a field printed right after
@@ -261,6 +274,7 @@ internal val Condition.jsonName: String
         is HasMethodAnnotation -> "hasMethodAnnotation"
         is ReadBy -> "readBy"
         is UsedAsMethodAnnotationValue -> "usedAsMethodAnnotationValue"
+        is CalledBy -> "calledBy"
     }
 
 private val CLASS_KINDS = setOf("class", "readable")
@@ -270,7 +284,7 @@ internal fun Condition.notAllowedIn(kind: String): Condition? =
     if (this is Not) condition.notAllowedIn(kind) else if (allowedIn(kind)) null else this
 
 private fun Condition.allowedIn(kind: String): Boolean = when (this) {
-    is HasString, is HasStringPrefix, is HasAnnotation, is Calls -> kind in CLASS_KINDS || kind == "method"
+    is HasString, is HasStringPrefix, is HasAnnotation, is Calls, is CalledBy -> kind in CLASS_KINDS || kind == "method"
     is NameIs -> kind != "arg"
     is InPackage, is Extends, is Implements, is HasFieldType, is HasMethod -> kind in CLASS_KINDS
     is Returns, is Params, is ParamCount -> kind == "method"
@@ -306,6 +320,10 @@ internal fun Condition.addRefs(into: KeyRefs) {
         is ReadsField -> into.fields += field
         is HasMethodAnnotation -> type.addRef(into)
         is ReadBy -> into.methods += method
+        is CalledBy -> {
+            into.methods += method
+            returns?.addRef(into)
+        }
         is HasString, is HasStringPrefix, is NameIs, is InPackage, is ParamCount, is HasToStringLabel,
         is StoredByConstructor, is Position, is ParamName, is UsedAsMethodAnnotationValue -> Unit
     }
@@ -372,6 +390,24 @@ internal fun Condition.holds(s: Subject, keys: KeyLookup): Boolean = when (this)
     }
     is ReadBy -> s is FieldSubject && matches(s, keys)
     is UsedAsMethodAnnotationValue -> s is ClassSubject && value in keys.methodAnnotationValues(s.cls.name)
+    is CalledBy -> matches(s, keys)
+}
+
+/**
+ * The method(s) found for [CalledBy.method] call this method (or, for a class, some method of it) directly, and
+ * that called method passes the optional input-count and return filters.
+ */
+private fun CalledBy.matches(s: Subject, keys: KeyLookup): Boolean {
+    val callers = keys.methodInfos(method) ?: return false
+    val called = callers.flatMapTo(HashSet()) { it.invokes }
+    val r = returns?.let { it.resolve(keys) ?: return false }
+    fun ok(cls: ClassInfo, m: MethodInfo) = callKey(cls.name, m.name, m.params, m.returns) in called &&
+        (paramCount == null || m.params.size == paramCount) && (r == null || m.returns == r)
+    return when (s) {
+        is ClassSubject -> s.cls.methods.any { ok(s.cls, it) }
+        is MethodSubject -> ok(s.cls, s.method)
+        else -> false
+    }
 }
 
 /**
@@ -491,6 +527,7 @@ internal fun parseCondition(value: Any?, at: String): Condition {
         "hasMethodAnnotation" -> annotation(v, what).let { HasMethodAnnotation(it.type, it.value) }
         "readBy" -> ReadBy(text(v, what))
         "usedAsMethodAnnotationValue" -> UsedAsMethodAnnotationValue(text(v, what))
+        "calledBy" -> calledBy(v, what)
         else -> throw IllegalArgumentException("$at has an unknown condition \"$name\"")
     }
 }
@@ -507,6 +544,22 @@ private fun storedFromParam(v: Any?, what: String): StoredFromParam {
         throw IllegalArgumentException("$what: input $index is not in a list of ${params.size} inputs")
     }
     return StoredFromParam(index, params)
+}
+
+private fun calledBy(v: Any?, what: String): CalledBy {
+    if (v is String) return CalledBy(text(v, what), null, null)
+    val o = v as? JSONObject
+        ?: throw IllegalArgumentException("$what needs a method key, or an object with \"method\" and maybe \"paramCount\" and \"returns\"")
+    for (field in o.keySet().sorted()) {
+        if (field != "method" && field != "paramCount" && field != "returns") {
+            throw IllegalArgumentException("$what has an unknown field \"$field\"")
+        }
+    }
+    if (!o.has("method")) throw IllegalArgumentException("$what needs a \"method\" (the key of a method recipe)")
+    val method = text(o.opt("method"), what)
+    val paramCount = if (o.has("paramCount")) count(o.opt("paramCount"), what) else null
+    val returns = if (o.has("returns")) typeRef(o.opt("returns"), what) else null
+    return CalledBy(method, paramCount, returns)
 }
 
 private fun text(v: Any?, what: String): String =

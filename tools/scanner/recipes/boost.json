@@ -432,38 +432,6 @@
       ]
     },
     {
-      "key": "chat.individualChatNavViewModel",
-      "kind": "class",
-      "where": [
-        {
-          "extends": "androidx.lifecycle.ViewModel"
-        },
-        {
-          "hasFieldType": "com.grindrapp.android.chat.model.TypingLiveData"
-        },
-        {
-          "string": "videoCallUseCase"
-        }
-      ]
-    },
-    {
-      "key": "chat.individualChatNavViewModel.isTalkBefore",
-      "kind": "method",
-      "owner": "chat.individualChatNavViewModel",
-      "where": [
-        {
-          "params": [
-            "java.lang.String",
-            "java.lang.String",
-            "kotlin.coroutines.jvm.internal.ContinuationImpl"
-          ]
-        },
-        {
-          "returns": "java.lang.Object"
-        }
-      ]
-    },
-    {
       "key": "ctor.homeScreenBottomNavigationUiModel.routes",
       "kind": "arg",
       "method": "<init>",
@@ -502,70 +470,6 @@
         },
         {
           "calls": "androidx.lifecycle.RepeatOnLifecycleKt#repeatOnLifecycle(androidx.lifecycle.Lifecycle,androidx.lifecycle.Lifecycle$State,kotlin.jvm.functions.Function2,kotlin.coroutines.Continuation)java.lang.Object"
-        }
-      ]
-    },
-    {
-      "key": "notifications.reminderManager",
-      "kind": "class",
-      "where": [
-        {
-          "string": "notification_reminder_time"
-        },
-        {
-          "string": "notification_reminder_trigger"
-        },
-        {
-          "string": "android.permission.POST_NOTIFICATIONS"
-        }
-      ]
-    },
-    {
-      "key": "notifications.reminderManager.showWarning",
-      "kind": "method",
-      "owner": "notifications.reminderManager",
-      "where": [
-        {
-          "string": "notification_reminder_time"
-        },
-        {
-          "params": [
-            "androidx.fragment.app.FragmentManager",
-            "java.lang.String"
-          ]
-        }
-      ]
-    },
-    {
-      "key": "update.appUpgradeManager",
-      "kind": "class",
-      "where": [
-        {
-          "implements": "com.google.android.play.core.install.InstallStateUpdatedListener"
-        },
-        {
-          "string": "market://details?id=com.grindrapp.android"
-        },
-        {
-          "hasFieldType": "com.google.android.play.core.appupdate.AppUpdateManager"
-        }
-      ]
-    },
-    {
-      "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
-      "kind": "method",
-      "owner": "update.appUpgradeManager",
-      "where": [
-        {
-          "params": [
-            "androidx.appcompat.app.AppCompatActivity"
-          ]
-        },
-        {
-          "returns": "void"
-        },
-        {
-          "string": "setMessage(...)"
         }
       ]
     }

@@ -496,4 +496,174 @@ class ConditionsTest {
         }
         assertTrue(e.message, e.message!!.contains("a field recipe can't use \"usedAsMethodAnnotationValue\""))
     }
+
+    // ---- calledBy ----
+
+    /**
+     * Caller `v.c` with the one method `run`, which calls `v.callee.check(String, int, Object)` (returns Object),
+     * `v.callee.other()` and `v.side.log(String)`. `v.callee` also has `notCalled`, with the same shape as `check`
+     * but never called. `v.idle` has a method with that shape too, and nobody calls it.
+     */
+    private val caller = """
+        .class public Lv/c;
+        .super Ljava/lang/Object;
+
+        .method public run(Lv/callee;)V
+            .registers 5
+            const-string v0, "x"
+            const/4 v1, 0x0
+            const/4 v2, 0x0
+            invoke-virtual {p1, v0, v1, v2}, Lv/callee;->check(Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
+            invoke-virtual {p1}, Lv/callee;->other()V
+            invoke-static {v0}, Lv/side;->log(Ljava/lang/String;)V
+            return-void
+        .end method
+    """.trimIndent()
+
+    private val callee = """
+        .class public Lv/callee;
+        .super Ljava/lang/Object;
+
+        .method public check(Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
+            .registers 5
+            return-object p3
+        .end method
+
+        .method public other()V
+            .registers 1
+            return-void
+        .end method
+
+        .method public notCalled(Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
+            .registers 5
+            return-object p3
+        .end method
+    """.trimIndent()
+
+    private val side = """
+        .class public Lv/side;
+        .super Ljava/lang/Object;
+
+        .method public static log(Ljava/lang/String;)V
+            .registers 1
+            return-void
+        .end method
+    """.trimIndent()
+
+    private val idle = """
+        .class public Lv/idle;
+        .super Ljava/lang/Object;
+
+        .method public check(Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
+            .registers 5
+            return-object p3
+        .end method
+    """.trimIndent()
+
+    private val callIndex = EngineFixtures.index(caller, callee, side, idle)
+
+    /**
+     * Runs the caller recipes (`k.c` = `v.c`, `k.c.run` found by [runName]) and the class recipe `k.callee`
+     * (`v.callee`) plus [recipes] for the extra catalog [keys]; returns the entries by key.
+     */
+    private fun called(keys: List<Pair<String, String>>, vararg recipes: String, runName: String = "run"): Map<String, ResolvedEntry> {
+        val catalog = EngineFixtures.catalog("k.c" to "class", "k.c.run" to "method", "k.callee" to "class", *keys.toTypedArray())
+        return EngineFixtures.run(
+            callIndex,
+            catalog,
+            EngineFixtures.recipes(
+                """{"key": "k.c", "kind": "class", "where": [{"name": "v.c"}]}""",
+                """{"key": "k.c.run", "kind": "method", "owner": "k.c", "where": [{"name": "$runName"}]}""",
+                """{"key": "k.callee", "kind": "class", "where": [{"name": "v.callee"}]}""",
+                *recipes,
+            ),
+        ).entries
+    }
+
+    @Test
+    fun calledByClassForm() {
+        val result = called(
+            listOf("k.any" to "class", "k.side" to "class", "k.idle" to "class"),
+            // run calls methods of v.callee and v.side
+            """{"key": "k.any", "kind": "class", "where": [{"calledBy": "k.c.run"}]}""",
+            """{"key": "k.side", "kind": "class", "where": [{"calledBy": "k.c.run"}, {"name": "v.side"}]}""",
+            // v.idle has the same shape as check, but run never calls it
+            """{"key": "k.idle", "kind": "class", "where": [{"calledBy": "k.c.run"}, {"name": "v.idle"}]}""",
+        )
+        assertEquals(ResolvedEntry("class", "", "unresolved", "recipe", "Recipe matched 2 classes"), result["k.any"])
+        assertEquals(found("class", "v.side"), result["k.side"])
+        assertEquals(ResolvedEntry("class", "", "unresolved", "recipe", "Recipe matched 0 classes"), result["k.idle"])
+    }
+
+    @Test
+    fun calledByMethodForm() {
+        val result = called(
+            listOf("k.callee.called" to "method", "k.callee.other" to "method", "k.callee.notCalled" to "method"),
+            // check and other are called; notCalled is not
+            """{"key": "k.callee.called", "kind": "method", "owner": "k.callee", "where": [{"calledBy": {"method": "k.c.run"}}]}""",
+            """{"key": "k.callee.other", "kind": "method", "owner": "k.callee", "where": [{"calledBy": "k.c.run"}, {"paramCount": 0}]}""",
+            """{"key": "k.callee.notCalled", "kind": "method", "owner": "k.callee", "where": [{"calledBy": "k.c.run"}, {"name": "notCalled"}]}""",
+        )
+        assertEquals(ResolvedEntry("method", "", "unresolved", "recipe", "Recipe matched 2 methods"), result["k.callee.called"])
+        assertEquals(found("method", "other"), result["k.callee.other"])
+        assertEquals(ResolvedEntry("method", "", "unresolved", "recipe", "Recipe matched 0 methods"), result["k.callee.notCalled"])
+    }
+
+    @Test
+    fun calledByShapeFilterDropsOtherCallee() {
+        val result = called(
+            listOf(
+                "k.byCount" to "method", "k.byReturn" to "method", "k.byVoid" to "method",
+                "k.classByShape" to "class", "k.noneByShape" to "method",
+            ),
+            """{"key": "k.byCount", "kind": "method", "owner": "k.callee", "where": [{"calledBy": {"method": "k.c.run", "paramCount": 3}}]}""",
+            """{"key": "k.byReturn", "kind": "method", "owner": "k.callee", "where": [{"calledBy": {"method": "k.c.run", "returns": "java.lang.Object"}}]}""",
+            """{"key": "k.byVoid", "kind": "method", "owner": "k.callee", "where": [{"calledBy": {"method": "k.c.run", "returns": "void"}}]}""",
+            // class form: of the two called classes only v.callee has a called method with 3 inputs returning Object
+            """{"key": "k.classByShape", "kind": "class", "where": [{"calledBy": {"method": "k.c.run", "paramCount": 3, "returns": "java.lang.Object"}}]}""",
+            // no called method has 2 inputs
+            """{"key": "k.noneByShape", "kind": "method", "owner": "k.callee", "where": [{"calledBy": {"method": "k.c.run", "paramCount": 2}}]}""",
+        )
+        assertEquals(found("method", "check"), result["k.byCount"])
+        assertEquals(found("method", "check"), result["k.byReturn"])
+        assertEquals(found("method", "other"), result["k.byVoid"])
+        assertEquals(found("class", "v.callee"), result["k.classByShape"])
+        assertEquals(ResolvedEntry("method", "", "unresolved", "recipe", "Recipe matched 0 methods"), result["k.noneByShape"])
+    }
+
+    @Test
+    fun calledByMissingCallerFails() {
+        // the caller key finds nothing, so the recipe that needs it waits instead of matching
+        val result = called(
+            listOf("k.check" to "class"),
+            """{"key": "k.check", "kind": "class", "where": [{"calledBy": "k.c.run"}]}""",
+            runName = "nothing",
+        )
+        assertEquals(ResolvedEntry("method", "", "unresolved", "recipe", "Recipe matched 0 methods"), result["k.c.run"])
+        assertEquals(
+            ResolvedEntry("class", "", "unresolved", "recipe", "Recipe needs k.c.run, which was not found"),
+            result["k.check"],
+        )
+    }
+
+    @Test
+    fun calledByBadShapeIsAnError() {
+        fun error(condition: String, kind: String = "method"): String {
+            val owner = if (kind == "class") "" else """"owner": "k.t", """
+            val e = assertThrows(IllegalArgumentException::class.java) {
+                EngineFixtures.recipes("""{"key": "k.t.x", "kind": "$kind", $owner"where": [$condition]}""")
+            }
+            assertTrue(e.message, e.message!!.contains("test.json"))
+            assertTrue(e.message, e.message!!.contains("k.t.x"))
+            return e.message!!
+        }
+        assertTrue(error("""{"calledBy": {"method": "k.c.run", "inputs": 3}}""").contains("unknown field \"inputs\""))
+        assertTrue(error("""{"calledBy": {"paramCount": 3}}""", kind = "class").contains("needs a \"method\""))
+        assertTrue(error("""{"calledBy": 5}""").contains("needs a method key"))
+        assertTrue(error("""{"calledBy": ""}""").contains("needs text"))
+        assertTrue(error("""{"calledBy": {"method": 5}}""").contains("needs text"))
+        assertTrue(error("""{"calledBy": {"method": "k.c.run", "paramCount": "3"}}""").contains("whole number"))
+        assertTrue(error("""{"calledBy": {"method": "k.c.run", "returns": 5}}""").contains("needs a type name"))
+        assertTrue(error("""{"calledBy": "k.c.run"}""", kind = "field").contains("a field recipe can't use \"calledBy\""))
+    }
 }

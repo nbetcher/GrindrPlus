@@ -1,6 +1,49 @@
 {
   "recipes": [
     {
+      "key": "lib.okhttp.call",
+      "kind": "class",
+      "where": [
+        {
+          "name": "okhttp3.Call"
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.call.execute",
+      "kind": "method",
+      "owner": "lib.okhttp.call",
+      "where": [
+        {
+          "name": "execute"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": {
+            "key": "lib.okhttp.response"
+          }
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.call.isCanceled",
+      "kind": "method",
+      "owner": "lib.okhttp.call",
+      "where": [
+        {
+          "name": "isCanceled"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
       "key": "lib.okhttp.certificatePinner",
       "kind": "class",
       "where": [
@@ -34,6 +77,24 @@
       ]
     },
     {
+      "key": "lib.okhttp.chain.call",
+      "kind": "method",
+      "owner": "lib.okhttp.chain",
+      "where": [
+        {
+          "name": "call"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": {
+            "key": "lib.okhttp.call"
+          }
+        }
+      ]
+    },
+    {
       "key": "lib.okhttp.chain.proceed",
       "kind": "method",
       "owner": "lib.okhttp.chain",
@@ -50,6 +111,37 @@
       "where": [
         {
           "name": "request"
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.client",
+      "kind": "class",
+      "where": [
+        {
+          "name": "okhttp3.OkHttpClient"
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.client.newCall",
+      "kind": "method",
+      "owner": "lib.okhttp.client",
+      "where": [
+        {
+          "name": "newCall"
+        },
+        {
+          "params": [
+            {
+              "key": "lib.okhttp.request"
+            }
+          ]
+        },
+        {
+          "returns": {
+            "key": "lib.okhttp.call"
+          }
         }
       ]
     },

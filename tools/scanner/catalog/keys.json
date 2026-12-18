@@ -38,6 +38,213 @@
     },
     {
       "keys": [
+        "chat.chatMessage.content",
+        "chat.outgoingMessageContent.body"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringImageBody.getDuration",
+        "ctor.expiringImageMetadata.viewingDuration"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringImageBody.getUrl",
+        "ctor.expiringImageMetadata.signedUrl"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringImageBody.getViewsRemaining",
+        "chat.messageBody.viewsRemaining"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringImageBodyUiData",
+        "chat.expiringImageBubbleMapper"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringImageBodyUiData.hasViewsRemaining",
+        "chat.expiringImageBubbleMapper.map"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringVideoBody",
+        "chat.videoPlaybackMetadata"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringVideoBody.getMaxViews",
+        "chat.expiringVideoBubbleMapper"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringVideoBody.getUrl",
+        "ctor.videoPlaybackMetadata.signedUrl"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringVideoBody.getViewsRemaining",
+        "chat.expiringVideoBubbleMapper.map"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringVideoBody.mediaId",
+        "ctor.videoPlaybackMetadata.mediaId"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.expiringVideoBody.url",
+        "chat.messageWithBody.body"
+      ],
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "keys": [
+        "chat.individualChatNavViewModel",
+        "chat.videoCallChatCheck"
+      ],
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "keys": [
+        "chat.individualChatNavViewModel.isTalkBefore",
+        "chat.videoCallChatCheck.hasChatted"
+      ],
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "keys": [
+        "chat.messageContent.body",
+        "chat.outgoingMessageBody.text"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "chat.messageContent.recipient",
+        "chat.outgoingMessage.recipientId"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "chat.messageContent.sender",
+        "chat.outgoingMessage.senderId"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "chat.messageHandler",
+        "chat.outgoingMessageSender"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "chat.messageHandler.sendMessage",
+        "chat.outgoingMessageSender.send"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "chat.messageHandler.sendMessage.metaData",
+        "chat.outgoingMessageSender.send.message"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "chat.messageMetaData.chatMessage",
+        "chat.outgoingMessage.content"
+      ],
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "keys": [
+        "lib.okhttp.chain",
+        "lib.okhttp.realCall.runChain"
+      ],
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "keys": [
+        "lib.okhttp.interceptor",
+        "lib.okhttp.realCall"
+      ],
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "keys": [
         "network.serverNotification.getRefValue",
         "network.serverNotification.refValue"
       ],
@@ -52,6 +259,51 @@
       ],
       "owners": [
         "Anti Block"
+      ]
+    },
+    {
+      "keys": [
+        "notifications.reminderManager",
+        "notifications.rePromptCheck"
+      ],
+      "owners": [
+        "Notification Alerts"
+      ]
+    },
+    {
+      "keys": [
+        "notifications.reminderManager.showWarning",
+        "notifications.rePromptCheck.shouldAsk"
+      ],
+      "owners": [
+        "Notification Alerts"
+      ]
+    },
+    {
+      "keys": [
+        "presence.onlineIndicatorUtils",
+        "presence.onlineUntilCheck"
+      ],
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "keys": [
+        "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+        "presence.onlineUntilCheck.isOnline"
+      ],
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "keys": [
+        "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
+        "presence.onlineUntilCheck.isOnline.onlineUntil"
+      ],
+      "owners": [
+        "Online indicator"
       ]
     },
     {
@@ -1036,6 +1288,7 @@
       "hint": "search for 'DrawerProfileUiState(showBoostMeButton='",
       "key": "boost.drawerProfileUiState",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1044,6 +1297,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.boostButtonState",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1052,6 +1306,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.isRightNowAvailable",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1060,6 +1315,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.roamButtonState",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1068,6 +1324,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.showBoostMeButton",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1076,6 +1333,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.showDayPassItem",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1084,6 +1342,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.showMegaBoost",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1092,6 +1351,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.showRNBoostCard",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1100,6 +1360,7 @@
       "hint": "",
       "key": "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1124,6 +1385,43 @@
       "hint": "",
       "key": "boost.microsDrawerItemStateUnavailable",
       "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "newer builds only: the boost, Right Now and roam rows of the Store & Profile tab (prints OnDemandRowsState(boost=)",
+      "key": "boost.onDemandRowsState",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "newer builds only: the boost row of boost.onDemandRowsState (printed as boost=; may be null)",
+      "key": "boost.onDemandRowsState.boost",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "newer builds only: the Right Now row of boost.onDemandRowsState (printed as rightNow=; may be null)",
+      "key": "boost.onDemandRowsState.rightNow",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
+      "hint": "newer builds only: the roam row of boost.onDemandRowsState (printed as roam=; may be null)",
+      "key": "boost.onDemandRowsState.roam",
+      "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1132,6 +1430,7 @@
       "hint": "search for 'RadarUiModel(boostButton='",
       "key": "boost.radarUiModel",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1140,6 +1439,7 @@
       "hint": "",
       "key": "boost.radarUiModel.boostButton",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1148,6 +1448,7 @@
       "hint": "",
       "key": "boost.radarUiModel.roamButton",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1161,9 +1462,19 @@
       ]
     },
     {
+      "hint": "newer builds only: the boolean of boost.rightNowMicrosFabUiModel printed as isBoostFabClickEnabled=",
+      "key": "boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Disable boosting"
+      ]
+    },
+    {
       "hint": "",
       "key": "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1172,6 +1483,7 @@
       "hint": "",
       "key": "boost.rightNowMicrosFabUiModel.isClickEnabled",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -1221,6 +1533,7 @@
       "hint": "search for 'ShuffleUiState(isShuffleEnabled='",
       "key": "browse.shuffleUiState",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1229,6 +1542,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.isDisabledByFavorites",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1237,6 +1551,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.isDisabledByRightNow",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1245,6 +1560,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.isShuffleTopBarVisible",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1253,6 +1569,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.isShuffled",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1261,6 +1578,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.isShuffling",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1269,6 +1587,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1277,6 +1596,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.showShuffleTooltip",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1285,6 +1605,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.showShuffleUpsell",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1293,6 +1614,7 @@
       "hint": "",
       "key": "browse.shuffleUiState.shuffleEnabled",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1301,6 +1623,7 @@
       "hint": "search for 'ViewState(isRefreshing='",
       "key": "browse.viewState",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1309,6 +1632,7 @@
       "hint": "",
       "key": "browse.viewState.isRightNowUpsellBannerVisible",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1317,6 +1641,7 @@
       "hint": "",
       "key": "browse.viewState.shouldShowFloatingRatingBanner",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Disable shuffle"
       ]
@@ -1632,6 +1957,67 @@
       ]
     },
     {
+      "hint": "newer builds only: the class that turns a chat message into an expiring photo bubble (it builds the class printing ExpiringImage(text=)",
+      "key": "chat.expiringImageBubbleMapper",
+      "kind": "class",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the method of chat.expiringImageBubbleMapper that builds the expiring photo bubble",
+      "key": "chat.expiringImageBubbleMapper.map",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the input of chat.expiringImageBubbleMapper.map that holds the message (the class printing ChatMessageWithBody(message=)",
+      "key": "chat.expiringImageBubbleMapper.map.message",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the photo viewer's data (prints ExpiringImageMetadata(ownProfileIsSender=)",
+      "key": "chat.expiringImageMetadata",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "the class that asks the server for one chat message again (it calls the single-message GET /v4/chat/conversation/{conversationId}/message/{messageId})",
+      "key": "chat.expiringMessageRefresher",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "the method of chat.expiringMessageRefresher that asks the server for one message again (3 inputs)",
+      "key": "chat.expiringMessageRefresher.refresh",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "the message id input (a String, second input) of chat.expiringMessageRefresher.refresh",
+      "key": "chat.expiringMessageRefresher.refresh.messageId",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
       "hint": "",
       "key": "chat.expiringPhotoStatusResponse",
       "kind": "readable",
@@ -1704,6 +2090,31 @@
       ]
     },
     {
+      "hint": "newer builds only: the class that turns a chat message into a video bubble (it builds the class printing Video(text=)",
+      "key": "chat.expiringVideoBubbleMapper",
+      "kind": "class",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the method of chat.expiringVideoBubbleMapper that builds the video bubble",
+      "key": "chat.expiringVideoBubbleMapper.map",
+      "kind": "method",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the input of chat.expiringVideoBubbleMapper.map that holds the message (the class printing ChatMessageWithBody(message=)",
+      "key": "chat.expiringVideoBubbleMapper.map.message",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
       "hint": "search for '(\"chat_read_receipt\", conversationId, null);'",
       "key": "chat.inboxDeleteConversations",
       "kind": "class",
@@ -1741,6 +2152,41 @@
       "kind": "method",
       "owners": [
         "Video calls"
+      ]
+    },
+    {
+      "hint": "newer builds only: the media id of a chat message body (a Long printed as mediaId=)",
+      "key": "chat.messageBody.mediaId",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the message id of a chat message body (a String printed as messageId=)",
+      "key": "chat.messageBody.messageId",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the media link of a chat message body (a String printed as url=)",
+      "key": "chat.messageBody.url",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the views left of a chat message body (an Integer printed as viewsRemaining=; the class prints ChatMessageBody(messageId=)",
+      "key": "chat.messageBody.viewsRemaining",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
       ]
     },
     {
@@ -1800,6 +2246,78 @@
       ]
     },
     {
+      "hint": "newer builds only: the body field of a chat message with its body (printed as body=; the class prints ChatMessageWithBody(message=)",
+      "key": "chat.messageWithBody.body",
+      "kind": "field",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the content field of the outgoing message (printed as content=, its class prints ChatOutgoingMessageContent(body=)",
+      "key": "chat.outgoingMessage.content",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "newer builds only: the other person's id in the outgoing message (a long, printed as recipientId=)",
+      "key": "chat.outgoingMessage.recipientId",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "newer builds only: your own id in the outgoing message (a long, printed as senderId=)",
+      "key": "chat.outgoingMessage.senderId",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "newer builds only: the typed text of the outgoing message body (a String printed as text=; null for messages that are not text)",
+      "key": "chat.outgoingMessageBody.text",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "newer builds only: the body field of the outgoing message content (printed as body=, its class prints ChatOutgoingMessageBody(contentType=)",
+      "key": "chat.outgoingMessageContent.body",
+      "kind": "field",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "newer builds only: the class that saves a typed message as Sending and then sends it (it builds ChatMessageEntityWrapperInput from the outgoing message)",
+      "key": "chat.outgoingMessageSender",
+      "kind": "class",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "newer builds only: the method of chat.outgoingMessageSender that sends one message: 4 inputs, returns Object, builds ChatMessageEntityWrapperInput",
+      "key": "chat.outgoingMessageSender.send",
+      "kind": "method",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
+      "hint": "newer builds only: the input of chat.outgoingMessageSender.send that holds the message (the class printing ChatOutgoingMessage(referenceId=); null when Grindr resumes its own call",
+      "key": "chat.outgoingMessageSender.send.message",
+      "kind": "arg",
+      "owners": [
+        "Chat terminal"
+      ]
+    },
+    {
       "hint": "search for '\"(Lcom/grindrapp/android/chat/data/datasource/api/model/MessageRateResponseRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;\"' | search for '\"v4/chat/conversation/{conversationId}\"'",
       "key": "chat.restService",
       "kind": "class",
@@ -1830,6 +2348,48 @@
       "kind": "arg",
       "owners": [
         "Local saved phrases"
+      ]
+    },
+    {
+      "hint": "the class of the \"have you both chatted?\" check the video-call job asks (the one method it calls with 3 inputs that returns Object)",
+      "key": "chat.videoCallChatCheck",
+      "kind": "class",
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "hint": "the method of chat.videoCallChatCheck called by chat.videoCallLauncher.start: 3 inputs, returns Object",
+      "key": "chat.videoCallChatCheck.hasChatted",
+      "kind": "method",
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "hint": "the chat screen's video-call job: holds the chat fragment (ChatIndividualFragment) and builds VideoCallHasNotChattedException",
+      "key": "chat.videoCallLauncher",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "hint": "the method of chat.videoCallLauncher that builds VideoCallHasNotChattedException (invokeSuspend)",
+      "key": "chat.videoCallLauncher.start",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Video calls"
+      ]
+    },
+    {
+      "hint": "newer builds only: the video player's data (prints VideoPlaybackMetadata(isLooping=)",
+      "key": "chat.videoPlaybackMetadata",
+      "kind": "class",
+      "owners": [
+        "Expiring media"
       ]
     },
     {
@@ -1921,11 +2481,62 @@
       ]
     },
     {
+      "hint": "newer builds only: the photo viewer data's photo link input (a String printed as signedUrl=) of chat.expiringImageMetadata's constructor",
+      "key": "ctor.expiringImageMetadata.signedUrl",
+      "kind": "arg",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the photo viewer data's viewing time input (a long printed as viewingDuration=) of chat.expiringImageMetadata's constructor",
+      "key": "ctor.expiringImageMetadata.viewingDuration",
+      "kind": "arg",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "the expiring photos left input (an int printed as available=) of chat.expiringPhotoStatusResponse's constructor",
+      "key": "ctor.expiringPhotoStatusResponse.available",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "the expiring photos total input (an int printed as total=) of chat.expiringPhotoStatusResponse's constructor",
+      "key": "ctor.expiringPhotoStatusResponse.total",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
       "hint": "",
       "key": "ctor.homeScreenBottomNavigationUiModel.routes",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Disable boosting"
+      ]
+    },
+    {
+      "hint": "newer builds only: the media id input (a Long printed as mediaId=) of chat.videoPlaybackMetadata's constructor",
+      "key": "ctor.videoPlaybackMetadata.mediaId",
+      "kind": "arg",
+      "owners": [
+        "Expiring media"
+      ]
+    },
+    {
+      "hint": "newer builds only: the video link input (a String printed as signedUrl=) of chat.videoPlaybackMetadata's constructor",
+      "key": "ctor.videoPlaybackMetadata.signedUrl",
+      "kind": "arg",
+      "owners": [
+        "Expiring media"
       ]
     },
     {
@@ -2093,6 +2704,7 @@
       "hint": "pin-only: compared with a navigation route's simple class name in code",
       "key": "home.bottomNavigationRouteStore",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -2101,6 +2713,7 @@
       "hint": "",
       "key": "home.bottomNavigationUiModel",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -2117,6 +2730,7 @@
       "hint": "search for:\n???     - 'com.grindrapp.android.ui.home.HomeActivity$showTapsAndViewedMePopup$1$1'\n???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous> (HomeActivity.kt'\n???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous>.<anonymous> (HomeActivity.kt'\n\"Il.w0\" - 'com.grindrapp.android.ui.home.HomeActivity$subscribeForBoostRedeem$1'",
       "key": "home.tooltipLambda",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Disable boosting"
       ]
@@ -2227,6 +2841,33 @@
       ]
     },
     {
+      "hint": "okhttp3.Call on 26.0.1: one request that can be sent",
+      "key": "lib.okhttp.call",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "execute on 26.0.1: no inputs, sends the call and returns lib.okhttp.response",
+      "key": "lib.okhttp.call.execute",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "isCanceled on 26.0.1: no inputs, returns boolean (true once the call was stopped)",
+      "key": "lib.okhttp.call.isCanceled",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
       "hint": "Grindr's okhttp CertificatePinner (okhttp3.CertificatePinner on 26.0.1)",
       "key": "lib.okhttp.certificatePinner",
       "kind": "class",
@@ -2241,6 +2882,15 @@
       "kind": "class",
       "owners": [
         "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "call on 26.0.1: no inputs, returns lib.okhttp.call (the call this request belongs to)",
+      "key": "lib.okhttp.chain.call",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
       ]
     },
     {
@@ -2259,6 +2909,24 @@
       "optional": true,
       "owners": [
         "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "okhttp3.OkHttpClient on 26.0.1: the network client that sends Grindr's calls",
+      "key": "lib.okhttp.client",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "newCall on 26.0.1: takes one lib.okhttp.request, returns lib.okhttp.call",
+      "key": "lib.okhttp.client.newCall",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Sort grid by distance"
       ]
     },
     {
@@ -2335,6 +3003,7 @@
       "hint": "Grindr's okhttp MediaType (okhttp3.MediaType on 26.0.1)",
       "key": "lib.okhttp.mediaType",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Assignments interceptor"
       ]
@@ -2343,6 +3012,7 @@
       "hint": "the class with Grindr's okhttp MediaType lookup by text (okhttp3.MediaType$Companion on 26.0.1)",
       "key": "lib.okhttp.mediaTypeCompanion",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Assignments interceptor"
       ]
@@ -2352,6 +3022,22 @@
       "key": "lib.okhttp.mediaTypeCompanion.get",
       "kind": "method",
       "optional": true,
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "Grindr's okhttp call class (okhttp3.internal.connection.RealCall on 26.0.1); holds the text Already Executed and a request field, and builds the interceptor chain",
+      "key": "lib.okhttp.realCall",
+      "kind": "class",
+      "owners": [
+        "Assignments interceptor"
+      ]
+    },
+    {
+      "hint": "getResponseWithInterceptorChain$okhttp on 26.0.1: no inputs, returns lib.okhttp.response; runs every interceptor and returns the final response",
+      "key": "lib.okhttp.realCall.runChain",
+      "kind": "method",
       "owners": [
         "Assignments interceptor"
       ]
@@ -2645,7 +3331,6 @@
       "key": "network.webSocketClientImpl",
       "kind": "readable",
       "owners": [
-        "Assignments interceptor",
         "Keep Alive WebSocket"
       ]
     },
@@ -2720,6 +3405,31 @@
       "kind": "arg",
       "owners": [
         "Keep Alive WebSocket"
+      ]
+    },
+    {
+      "hint": "newer builds only: the store of permission-prompt dates and counts (holds the texts suppression_date_ms_ and permissions_prefs)",
+      "key": "notifications.permissionPrefs",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Notification Alerts"
+      ]
+    },
+    {
+      "hint": "newer builds only: the check that decides whether to ask again to turn notifications on (holds notifications.permissionPrefs, reads the reminder interval)",
+      "key": "notifications.rePromptCheck",
+      "kind": "class",
+      "owners": [
+        "Notification Alerts"
+      ]
+    },
+    {
+      "hint": "newer builds only: the method of notifications.rePromptCheck that answers yes or no for a permission kind (an enum such as NOTIFICATIONS) and a coroutine input",
+      "key": "notifications.rePromptCheck.shouldAsk",
+      "kind": "method",
+      "owners": [
+        "Notification Alerts"
       ]
     },
     {
@@ -2850,9 +3560,43 @@
       ]
     },
     {
+      "hint": "newer builds only: the one check that decides whether a profile is online, from the server's online-until time (the class with the app's only (Long, Long) -> boolean method that reads the clock)",
+      "key": "presence.onlineUntilCheck",
+      "kind": "class",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "newer builds only: the method of presence.onlineUntilCheck that answers online or not: takes (Long online-until time, Long profile id), returns boolean",
+      "key": "presence.onlineUntilCheck.isOnline",
+      "kind": "method",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "newer builds only: the online-until time input (first input) of presence.onlineUntilCheck.isOnline",
+      "key": "presence.onlineUntilCheck.isOnline.onlineUntil",
+      "kind": "arg",
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "newer builds only: the profile id input (second input) of presence.onlineUntilCheck.isOnline",
+      "key": "presence.onlineUntilCheck.isOnline.profileId",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
       "hint": "",
       "key": "presence.profileUtilsV2",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Online indicator"
       ]
@@ -2861,6 +3605,7 @@
       "hint": "search for 'R.string.profile_time_online_minutes_ago'",
       "key": "presence.profileUtilsV2.onlineText",
       "kind": "method",
+      "optional": true,
       "owners": [
         "Online indicator"
       ]
@@ -2869,6 +3614,7 @@
       "hint": "",
       "key": "presence.profileUtilsV2.onlineText.onlineUntilThreshold",
       "kind": "arg",
+      "optional": true,
       "owners": [
         "Online indicator"
       ]
@@ -3596,7 +4342,7 @@
       ]
     },
     {
-      "hint": "search for 'Uri.parse(\"market://details?id=com.grindrapp.android\");' (the old-version dialog part of Disable updates, redesigned in newer builds and left for a later round)",
+      "hint": "the old-version (forced upgrade) dialog manager: holds the Play Store link market://details?id=com.grindrapp.android, a Play Task field and a method taking the activity",
       "key": "update.appUpgradeManager",
       "kind": "class",
       "optional": true,
@@ -3605,7 +4351,7 @@
       ]
     },
     {
-      "hint": "search for '.setMessage(R.string.deprecation_message);' (redesigned in newer builds; left for a later round)",
+      "hint": "the method of update.appUpgradeManager that shows the old-version dialog: takes the activity, returns nothing, checks isFinishing first",
       "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
       "kind": "method",
       "optional": true,

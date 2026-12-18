@@ -1454,6 +1454,24 @@
     },
     {
       "by": "baseline",
+      "key": "lib.okhttp.call",
+      "reason": "26.0.1 baseline: okhttp3.Call is kept by name in 26.0.1 (scanner show lists it with execute, isCanceled, request); used to send grid pages ahead through Grindr's own client",
+      "value": "okhttp3.Call"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.call.execute",
+      "reason": "26.0.1 baseline: okhttp3.Call.execute() returns okhttp3.Response (scanner show); sends a grid page ahead on the mod's read-ahead thread",
+      "value": "execute"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.call.isCanceled",
+      "reason": "26.0.1 baseline: okhttp3.Call.isCanceled() returns boolean (scanner show); lets a grid request that waits for a page on its way notice that Grindr stopped it",
+      "value": "isCanceled"
+    },
+    {
+      "by": "baseline",
       "key": "lib.okhttp.certificatePinner",
       "reason": "26.0.1 baseline from code",
       "value": "okhttp3.CertificatePinner"
@@ -1466,6 +1484,12 @@
     },
     {
       "by": "baseline",
+      "key": "lib.okhttp.chain.call",
+      "reason": "26.0.1 baseline: okhttp3.Interceptor$Chain.call() returns okhttp3.Call (scanner show); gives the call, and through it the client, of Grindr's grid request",
+      "value": "call"
+    },
+    {
+      "by": "baseline",
       "key": "lib.okhttp.chain.proceed",
       "reason": "26.0.1 baseline from code",
       "value": "proceed"
@@ -1475,6 +1499,18 @@
       "key": "lib.okhttp.chain.request",
       "reason": "26.0.1 baseline from code",
       "value": "request"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.client",
+      "reason": "26.0.1 baseline: okhttp3.OkHttpClient is kept by name in 26.0.1 (scanner show; okhttp3.internal.connection.RealCall holds one field of this type)",
+      "value": "okhttp3.OkHttpClient"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.client.newCall",
+      "reason": "26.0.1 baseline: okhttp3.OkHttpClient.newCall(okhttp3.Request) returns okhttp3.Call (scanner show); makes the background grid read a new call of Grindr's own client",
+      "value": "newCall"
     },
     {
       "by": "baseline",

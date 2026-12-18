@@ -1,0 +1,37 @@
+{
+  "recipes": [
+    {
+      "key": "chat.individualChatNavViewModel",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.lifecycle.ViewModel"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.model.TypingLiveData"
+        },
+        {
+          "string": "videoCallUseCase"
+        }
+      ]
+    },
+    {
+      "key": "chat.individualChatNavViewModel.isTalkBefore",
+      "kind": "method",
+      "owner": "chat.individualChatNavViewModel",
+      "where": [
+        {
+          "params": [
+            "java.lang.String",
+            "java.lang.String",
+            "kotlin.coroutines.jvm.internal.ContinuationImpl"
+          ]
+        },
+        {
+          "returns": "java.lang.Object"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}
