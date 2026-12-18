@@ -1,5 +1,6 @@
 package com.grindrplus.core.connections
 
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,6 +9,10 @@ import kotlin.random.Random
 
 class HumanDelayTest {
     private val random = Random(42)
+
+    // HumanDelay keeps its resolved seed for the process; clear it so tests don't leak into each other.
+    @After
+    fun clearSeed() = HumanDelay.resetForTest()
 
     // A couple of fixed install seeds standing in for whatever DelaySeed resolves to.
     private val seedA = 0x0123456789abcdefL

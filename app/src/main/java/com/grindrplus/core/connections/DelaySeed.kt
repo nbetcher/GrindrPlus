@@ -26,6 +26,9 @@ object DelaySeed {
     /** File name in the app's own files dir, used when there is no baked asset. */
     const val SEED_FILE = "grindrplus-delay-seed"
 
+    /** Serializes [fileSeed] so two first-callers can't each generate and race on the temp file. */
+    private val fileLock = Any()
+
     /**
      * The seed for this install: the baked asset if present, otherwise the file seed (created on
      * first use). [openAsset] opens an APK asset by path (null if absent); [newRandomSeed]
@@ -47,14 +50,15 @@ object DelaySeed {
      * generates one with [newRandomSeed], writes it (temp file, then rename), and returns it.
      * Null only on I/O failure.
      */
-    fun fileSeed(filesDir: File, newRandomSeed: () -> Long): Long? {
+    fun fileSeed(filesDir: File, newRandomSeed: () -> Long): Long? = synchronized(fileLock) {
         val file = File(filesDir, SEED_FILE)
         try {
-            if (file.isFile) parseSeed(file.readText())?.let { return it }
+            // A concurrent first-caller may have just written it, so re-check inside the lock.
+            if (file.isFile) parseSeed(file.readText())?.let { return@synchronized it }
         } catch (_: Throwable) {
             // Unreadable or invalid: fall through and write a fresh one.
         }
-        return try {
+        try {
             val seed = newRandomSeed()
             val temp = File(filesDir, "$SEED_FILE.tmp")
             temp.writeText(formatSeed(seed))

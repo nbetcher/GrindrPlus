@@ -51,6 +51,12 @@ object HumanDelay {
         seedSource = source
     }
 
+    /** Clears the source and the cached seed so each test starts fresh. Test-only. */
+    internal fun resetForTest() {
+        seedSource = null
+        installSeed = null
+    }
+
     /** This install's seed, or the per-process fallback while the seed is not yet resolved. */
     private fun currentSeed(): Long {
         installSeed?.let { return it }
