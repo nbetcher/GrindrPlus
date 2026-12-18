@@ -205,7 +205,7 @@ fun DebugLogsScreen(
         ReportIssueDialog(
             onDismiss = { showReportDialog = false },
             onOpenGitHub = {
-                val intent = Intent(Intent.ACTION_VIEW, "https://github.com/gustarmartins/GrindrPlus/issues".toUri())
+                val intent = Intent(Intent.ACTION_VIEW, "${com.grindrplus.core.Constants.REPO_URL}/issues".toUri())
                 context.startActivity(intent)
                 showReportDialog = false
             }

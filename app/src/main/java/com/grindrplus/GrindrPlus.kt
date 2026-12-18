@@ -151,7 +151,7 @@ object GrindrPlus {
     private var currentActivityRef: WeakReference<Activity>? = null
 
     private val splineDataEndpoint =
-        "https://raw.githubusercontent.com/gustarmartins/GrindrPlus/refs/heads/master/spline.json"
+        "${com.grindrplus.core.Constants.REPO_RAW}/spline.json"
 
     val serverNotifications = EventManager.serverNotifications
 

@@ -72,6 +72,27 @@ ssh-keygen -t ed25519 -N "" -C "grindrplus-deploy" -f "$HOME/.grindrplus/deploy_
 Send `$HOME/.grindrplus/deploy_key.pub` to the server owner. Paste the whole of `$HOME/.grindrplus/deploy_key` into
 the `DEPLOY_SSH_KEY` secret, then delete both files.
 
+**Repository settings the workflows need** (Settings → Actions → General):
+- "Workflow permissions": the workflows ask for what they need themselves; leave the default.
+- Tick **"Allow GitHub Actions to create and approve pull requests"**: the daily "Look for a new Grindr version"
+  run opens a pull request for each new version.
+- If `master` gets branch protection: the scan run pushes `version.json` and the news run pushes `news.json`
+  straight to `master`, so allow GitHub Actions to push there (or they fail).
+
+**Optional secrets** (Settings → Secrets and variables → Actions → Repository secrets):
+
+| Secret                      | Used by          | What it is                                                     |
+|-----------------------------|------------------|----------------------------------------------------------------|
+| `RELEASE_KEYSTORE_BASE64`   | "Build the app"  | your release keystore (`.jks`) as base64                       |
+| `RELEASE_KEYSTORE_PASSWORD` | "Build the app"  | its password                                                   |
+| `RELEASE_KEY_ALIAS`         | "Build the app"  | the key's alias (`key0` unless you chose another)              |
+| `RELEASE_KEY_PASSWORD`      | "Build the app"  | the key's password (the keystore password if they're the same) |
+| `TELEGRAM_BOT_TOKEN`        | news, "Build the app" | a Telegram bot in your news channel; without it the news run does nothing |
+| `TELEGRAM_CHAT_ID`          | "Build the app"  | where "Send to Telegram" posts the APKs                        |
+
+Use the same release key as on your PC, or phones can't update from one build to the other. No variables
+(Settings → Variables) are needed.
+
 ## 3. Build the manager with the public key
 
 The manager reads the public key from `tools/release/index-signing.pub.pem` when it is built. After committing the

@@ -2,3 +2,5 @@
 app/src/main/resources/grindrplus/tables/*.json text eol=lf
 tools/scanner/catalog/*.json text eol=lf
 tools/scanner/data/**/*.json text eol=lf
+# Signed test files: their bytes must never change (no line-ending conversion).
+app/src/test/resources/index-signature/** -text

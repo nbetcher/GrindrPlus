@@ -39,8 +39,8 @@ class HomeViewModel : ViewModel() {
     companion object {
         private val TAG = HomeViewModel::class.simpleName
 
-        private const val CONTRIBUTORS_URL = "https://api.github.com/repos/gustarmartins/GrindrPlus/contributors"
-        private const val RELEASES_URL = "https://api.github.com/repos/gustarmartins/GrindrPlus/releases"
+        private const val CONTRIBUTORS_URL = "https://api.github.com/repos/${com.grindrplus.core.Constants.REPO}/contributors"
+        private const val RELEASES_URL = "https://api.github.com/repos/${com.grindrplus.core.Constants.REPO}/releases"
         // Reuse the HTTP client across requests
         private val client = OkHttpClient()
     }

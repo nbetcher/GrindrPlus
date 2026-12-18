@@ -86,8 +86,6 @@ import timber.log.Timber.DebugTree
 
 
 internal const val TAG = "GrindrPlus"
-internal const val DATA_URL =
-    "https://raw.githubusercontent.com/gustarmartins/GrindrPlus/refs/heads/master/manifest.json"
 
 sealed class MainNavItem(
     val icon: ImageVector? = null,

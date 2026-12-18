@@ -16,7 +16,6 @@ import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
 import com.grindrplus.core.FeatureDefinitions
 import com.grindrplus.core.SettingsSource
-import com.grindrplus.manager.DATA_URL
 import com.grindrplus.manager.fetchRemoteSpoof
 import com.grindrplus.manager.server.ServerClient
 import com.grindrplus.manager.server.ServerException
@@ -462,16 +461,6 @@ class SettingsViewModel(
                                 null
                             }
                         )
-                    ),
-                    TextSetting(
-                        id = "custom_manifest",
-                        title = "Custom Manifest URL",
-                        description = "Use a custom manifest URL when using Grindr Plus with LSPatch",
-                        value = Config.get("custom_manifest", DATA_URL) as String,
-                        onValueChange = {
-                            viewModelScope.launch { Config.put("custom_manifest", it) }
-                        },
-                        validator = { null }
                     ),
                     SwitchSetting(
                         id = "discreet_icon",

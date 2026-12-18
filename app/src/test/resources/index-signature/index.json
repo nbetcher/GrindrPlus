@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "versions": [
+    {
+      "file": "grindr-149389-r6.zip",
+      "sha256": "914756c899adf27285146ff421c0d2924e5112ed2f6bc0266d1adbd0101a2064",
+      "size": 17,
+      "tableRevision": 6,
+      "versionCode": 149389,
+      "versionName": "26.0.1"
+    }
+  ]
+}

@@ -27,8 +27,8 @@ class GPlusMessage(
     val timestamp: Long
 )
 
-const val CHANNEL_PING_URL = "https://github.com/gustarmartins/GrindrPlus/raw/refs/heads/master/news.json"
-const val SPOOF_PING_URL = "https://github.com/gustarmartins/GrindrPlus/raw/refs/heads/master/version_spoof.json"
+const val CHANNEL_PING_URL = "${com.grindrplus.core.Constants.REPO_RAW}/news.json"
+const val SPOOF_PING_URL = "${com.grindrplus.core.Constants.REPO_RAW}/version_spoof.json"
 val tgMessages = MutableStateFlow<List<GPlusMessage>>(listOf())
 private val fetchMutex = Mutex()
 private val spoofFetchMutex = Mutex()

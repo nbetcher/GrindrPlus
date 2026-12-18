@@ -137,7 +137,7 @@ fun SettingsScreen(
             onDismiss = { showAboutDialog = false },
             onViewSourceCode = {
                 val intent =
-                    Intent(Intent.ACTION_VIEW, "https://github.com/gustarmartins/GrindrPlus".toUri())
+                    Intent(Intent.ACTION_VIEW, com.grindrplus.core.Constants.REPO_URL.toUri())
                 context.startActivity(intent)
             }
         )

@@ -1,22 +1,42 @@
+# Copies new posts from a Telegram channel into news.json on master; the manager shows them as news.
+# Needs the TELEGRAM_BOT_TOKEN secret (a bot that is a member of the channel). Without it every run stops at once
+# and changes nothing.
 name: Fetch News from Telegram and dump to a json
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/1 * * * *'
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
 
 jobs:
   fetch-news:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+      - name: Check out the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Fetch updates and append to news.json
+        id: fetch
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
-          curl -s "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/getUpdates?offset=-20" \
-          | jq '[.result[]
+          set -euo pipefail
+          if [[ -z "$TELEGRAM_BOT_TOKEN" ]]; then
+            echo "No TELEGRAM_BOT_TOKEN secret: nothing to fetch."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl -fsS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?offset=-20" > "$RUNNER_TEMP/updates.json"
+          jq '[(.result // [])[]
                   | select(.channel_post != null)
                   | {
                       message_id: .channel_post.message_id,
@@ -24,20 +44,27 @@ jobs:
                       date: .channel_post.date
                     }
                   | select(.text != null)
-                ]' \
+                ]' "$RUNNER_TEMP/updates.json" \
           | jq -s '
               (.[1] // []) as $old
             | (.[0] // []) as $new
             | ($old + $new)
             | unique_by(.message_id)
           ' - news.json > news.tmp.json
-
           mv news.tmp.json news.json
+          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push if changed
+        if: steps.fetch.outputs.skip == 'false'
         run: |
+          set -euo pipefail
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add news.json
-          git diff --cached --quiet || git commit -m "GrindrPlus: Fetch latest news from Telegram"
-          git push
+          if git diff --cached --quiet; then
+            echo "No new posts."
+            exit 0
+          fi
+          git commit -m "GrindrPlus: Fetch latest news from Telegram"
+          git pull --rebase --quiet origin master
+          git push origin HEAD:refs/heads/master

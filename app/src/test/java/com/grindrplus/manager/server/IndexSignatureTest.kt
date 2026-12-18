@@ -41,6 +41,22 @@ class IndexSignatureTest {
     private fun refusal(checker: IndexSignature, idx: ByteArray, sig: ByteArray): String =
         assertThrows(IndexNotVerified::class.java) { checker.verify(idx, sig) }.message.orEmpty()
 
+    /**
+     * The real pair: index.json and index.sig.json exactly as `bundler index-add` and `bundler index-sign` wrote
+     * them (JDK Ed25519, the CI side), checked here with this app's BouncyCastle code and a test-only key.
+     */
+    @Test
+    fun acceptsWhatTheBundlerSigned() {
+        fun resource(name: String): ByteArray =
+            javaClass.classLoader!!.getResourceAsStream("index-signature/$name")!!.use { it.readBytes() }
+        val checker = IndexSignature.fromPem(String(resource("test-only.pub.pem"), Charsets.UTF_8))
+        val signedIndex = resource("index.json")
+        checker.verify(signedIndex, resource("index.sig.json"))
+        // One changed byte and it is refused.
+        val changed = signedIndex.copyOf().also { it[it.size - 2] = (it[it.size - 2] + 1).toByte() }
+        assertThrows(IndexNotVerified::class.java) { checker.verify(changed, resource("index.sig.json")) }
+    }
+
     @Test
     fun acceptsGoodSignature() {
         val key = newKey()
