@@ -1,10 +1,10 @@
 # Scan report for Grindr 26.28.0
 
-Version code 201109, table revision 2, scanner 0.1.0.
+Version code 201109, table revision 3, scanner 0.1.0.
 
 ## Counts
 
-- Found by recipe: 183
+- Found by recipe: 237
 - Found by similarity: 0
 - Set by a person: 12
 - Not found: 239
@@ -12,41 +12,41 @@ Version code 201109, table revision 2, scanner 0.1.0.
 
 ## Switched off on this version
 
-- Assignments interceptor: `lib.okhttp.chain`, `lib.okhttp.interceptor`, `lib.okhttp.mediaType`, `lib.okhttp.mediaTypeCompanion`, `network.webSocketClientImpl`
-- Chat terminal: `chat.chatMessage.content`, `chat.messageContent.body`, `chat.messageContent.recipient`, `chat.messageContent.sender`, `chat.messageHandler`, `chat.messageHandler.sendMessage`, `chat.messageHandler.sendMessage.metaData`, `chat.messageMetaData.chatMessage`
-- Disable boosting: `boost.drawerProfileUiState`, `boost.drawerProfileUiState.boostButtonState`, `boost.drawerProfileUiState.isRightNowAvailable`, `boost.drawerProfileUiState.roamButtonState`, `boost.drawerProfileUiState.showBoostMeButton`, `boost.drawerProfileUiState.showDayPassItem`, `boost.drawerProfileUiState.showMegaBoost`, `boost.drawerProfileUiState.showRNBoostCard`, `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`, `boost.fabUiModel`, `boost.fabUiModel.isVisible`, `boost.microsDrawerItemStateUnavailable`, `boost.radarUiModel`, `boost.radarUiModel.boostButton`, `boost.radarUiModel.roamButton`, `boost.rightNowMicrosFabUiModel`, `boost.rightNowMicrosFabUiModel.isBoostFabVisible`, `boost.rightNowMicrosFabUiModel.isClickEnabled`, `boost.rightNowMicrosFabUiModel.isFabVisible`, `ctor.homeScreenBottomNavigationUiModel.routes`, `home.bottomNavigationRouteStore`, `home.bottomNavigationUiModel`, `home.tooltipLambda`
-- Disable shuffle: `browse.shuffleUiState`, `browse.shuffleUiState.isDisabledByFavorites`, `browse.shuffleUiState.isDisabledByRightNow`, `browse.shuffleUiState.isShuffleTopBarVisible`, `browse.shuffleUiState.isShuffled`, `browse.shuffleUiState.isShuffling`, `browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters`, `browse.shuffleUiState.showShuffleTooltip`, `browse.shuffleUiState.showShuffleUpsell`, `browse.shuffleUiState.shuffleEnabled`, `browse.viewState`, `browse.viewState.isRightNowUpsellBannerVisible`, `browse.viewState.shouldShowFloatingRatingBanner`
-- Expiring media: `chat.expiringImageBody.getDuration`, `chat.expiringImageBody.getUrl`, `chat.expiringImageBody.getViewsRemaining`, `chat.expiringImageBodyUiData`, `chat.expiringImageBodyUiData.hasViewsRemaining`, `chat.expiringVideoBody`, `chat.expiringVideoBody.getMaxViews`, `chat.expiringVideoBody.getUrl`, `chat.expiringVideoBody.getViewsRemaining`, `chat.expiringVideoBody.mediaId`, `chat.expiringVideoBody.url`
 - Keep Alive WebSocket: `network.webSocketClientImpl`, `network.webSocketClientImpl.close`, `network.webSocketClientImpl.close.code`, `network.webSocketClientImpl.close.reason`, `network.webSocketClientImpl.connect`, `network.webSocketClientImpl.disconnect`, `network.webSocketFactory`, `network.webSocketFactory.create`, `network.webSocketFactory.create.url`
-- Notification Alerts: `notifications.reminderManager`, `notifications.reminderManager.showWarning`
-- Online indicator: `presence.onlineIndicatorUtils`, `presence.onlineIndicatorUtils.shouldShowOnlineIndicator`, `presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen`, `presence.profileUtilsV2`, `presence.profileUtilsV2.onlineText`, `presence.profileUtilsV2.onlineText.onlineUntilThreshold`
 - Profile details: `block.blockedProfileViewHolder`, `block.blockedProfileViewHolder.nameText`, `block.blockedProfilesObserver`, `block.blockedProfilesObserver.target`, `block.blockedProfilesTarget.profileList`, `profile.barProfile.approximateDistance`, `profile.barProfile.displayName`, `profile.barProfile.distance`, `profile.barProfile.foundViaRoam`, `profile.barProfile.getDisplayName`, `profile.barProfile.getDistance`, `profile.barProfile.getLastSeenText`, `profile.barProfile.isFavorite`, `profile.barProfile.isFromViewedMe`, `profile.barProfile.isJwtBoosting`, `profile.barProfile.isNew`, `profile.barProfile.isRoaming`, `profile.barProfile.isTopPick`, `profile.barProfile.isVisiting`, `profile.barProfile.lastSeenText`, `profile.barProfile.onlineNow`, `profile.barProfile.profileId`, `profile.distanceUtils`, `profile.distanceUtils.formatDistance`, `profile.distanceUtils.formatDistance.distance`, `profile.distanceUtils.formatDistance.isAbbreviated`, `profile.distanceUtils.formatDistance.isFeet`, `profile.profileBarBinding.displayName`, `profile.profileBarView`, `profile.profileBarView.binding`, `profile.profileBarView.setProfile`, `profile.profileBarView.setProfile.profile`, `profile.profileViewState.getHeight`, `profile.profileViewState.getWeight`
 - Quick block: `block.blockViewModel`, `block.blockViewModel.block`, `profile.profileViewBinding.toolbar`, `profile.profileViewHolder.binding`, `profile.profileViewHolderBinder`, `profile.profileViewHolderBinder.bind`, `profile.profileViewHolderBinder.bind.holder`, `profile.profileViewHolderBinder.bind.profileId`
 - Unlock Explorer: `profile.profileViewState.getShouldLockQuickbar`
-- Video calls: `chat.individualChatNavViewModel`, `chat.individualChatNavViewModel.isTalkBefore`
 
 ## Not needed here (another name stands in)
 
 - Anti Block: `network.serverNotification.getRefValue` (`network.serverNotification.refValue` stands in), `network.serverNotification.getTypeValue` (`network.serverNotification.typeValue` stands in)
+- Assignments interceptor: `lib.okhttp.chain` (`lib.okhttp.realCall.runChain` stands in), `lib.okhttp.interceptor` (`lib.okhttp.realCall` stands in)
+- Chat terminal: `chat.chatMessage.content` (`chat.outgoingMessageContent.body` stands in), `chat.messageContent.body` (`chat.outgoingMessageBody.text` stands in), `chat.messageContent.recipient` (`chat.outgoingMessage.recipientId` stands in), `chat.messageContent.sender` (`chat.outgoingMessage.senderId` stands in), `chat.messageHandler` (`chat.outgoingMessageSender` stands in), `chat.messageHandler.sendMessage` (`chat.outgoingMessageSender.send` stands in), `chat.messageHandler.sendMessage.metaData` (`chat.outgoingMessageSender.send.message` stands in), `chat.messageMetaData.chatMessage` (`chat.outgoingMessage.content` stands in)
 - Enable unlimited: `usersession.userSession.rolesString` (`usersession.userSession.rolesStringField` stands in)
+- Expiring media: `chat.expiringImageBody.getDuration` (`ctor.expiringImageMetadata.viewingDuration` stands in), `chat.expiringImageBody.getUrl` (`ctor.expiringImageMetadata.signedUrl` stands in), `chat.expiringImageBody.getViewsRemaining` (`chat.messageBody.viewsRemaining` stands in), `chat.expiringImageBodyUiData` (`chat.expiringImageBubbleMapper` stands in), `chat.expiringImageBodyUiData.hasViewsRemaining` (`chat.expiringImageBubbleMapper.map` stands in), `chat.expiringVideoBody` (`chat.videoPlaybackMetadata` stands in), `chat.expiringVideoBody.getMaxViews` (`chat.expiringVideoBubbleMapper` stands in), `chat.expiringVideoBody.getUrl` (`ctor.videoPlaybackMetadata.signedUrl` stands in), `chat.expiringVideoBody.getViewsRemaining` (`chat.expiringVideoBubbleMapper.map` stands in), `chat.expiringVideoBody.mediaId` (`ctor.videoPlaybackMetadata.mediaId` stands in), `chat.expiringVideoBody.url` (`chat.messageWithBody.body` stands in)
 - Feature granting: `upsell.inserts.getMpuFree` (`upsell.inserts.mpuFree` stands in), `upsell.inserts.getMpuXtra` (`upsell.inserts.mpuXtra` stands in), `upsell.upsellsV8.getMpuFree` (`upsell.upsellsV8.mpuFree` stands in), `upsell.upsellsV8.getMpuXtra` (`upsell.upsellsV8.mpuXtra` stands in)
+- Notification Alerts: `notifications.reminderManager` (`notifications.rePromptCheck` stands in), `notifications.reminderManager.showWarning` (`notifications.rePromptCheck.shouldAsk` stands in)
+- Online indicator: `presence.onlineIndicatorUtils` (`presence.onlineUntilCheck` stands in), `presence.onlineIndicatorUtils.shouldShowOnlineIndicator` (`presence.onlineUntilCheck.isOnline` stands in), `presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen` (`presence.onlineUntilCheck.isOnline.onlineUntil` stands in)
 - Unlimited albums: `albums.albumBodyUiData.isViewable` (`albums.albumBodyUiData.isViewableField` stands in), `albums.albumClickEvent.isViewable` (`albums.albumClickEvent.isViewableField` stands in), `albums.paywalledAlbum.getAlbumId` (`albums.paywalledAlbum.albumId` stands in), `albums.paywalledAlbum.getPaywallUrls` (`albums.paywalledAlbum.paywallUrls` stands in)
 - Unlimited profiles: `profile.profile.setLocalUpdatedTime` (`profile.profile.localUpdatedTime` stands in), `profile.profile.setRemoteUpdatedTime` (`profile.profile.remoteUpdatedTime` stands in)
+- Video calls: `chat.individualChatNavViewModel` (`chat.videoCallChatCheck` stands in), `chat.individualChatNavViewModel.isTalkBefore` (`chat.videoCallChatCheck.hasChatted` stands in)
 - core: `usersession.userSession.authTokenFlow` (`usersession.userSession.authTokenFlowField` stands in), `usersession.userSession.rolesString` (`usersession.userSession.rolesStringField` stands in)
 
 ## Optional names not found (these never switch a feature off)
 
-- Assignments interceptor: `lib.okhttp.chain.proceed`, `lib.okhttp.chain.request`, `lib.okhttp.clientBuilder.addInterceptor`, `lib.okhttp.clientBuilder.certificatePinner`, `lib.okhttp.clientBuilder.interceptors`, `lib.okhttp.httpUrl`, `lib.okhttp.httpUrl.encodedPath`, `lib.okhttp.httpUrl.host`, `lib.okhttp.mediaTypeCompanion.get`, `lib.okhttp.request.url`, `lib.okhttp.requestBuilder`, `lib.okhttp.response.body`, `lib.okhttp.response.code`, `lib.okhttp.response.newBuilder`, `lib.okhttp.responseBuilder`
+- Assignments interceptor: `lib.okhttp.chain.proceed`, `lib.okhttp.chain.request`, `lib.okhttp.clientBuilder.addInterceptor`, `lib.okhttp.clientBuilder.certificatePinner`, `lib.okhttp.clientBuilder.interceptors`, `lib.okhttp.httpUrl`, `lib.okhttp.httpUrl.encodedPath`, `lib.okhttp.httpUrl.host`, `lib.okhttp.mediaType`, `lib.okhttp.mediaTypeCompanion`, `lib.okhttp.mediaTypeCompanion.get`, `lib.okhttp.request.url`, `lib.okhttp.requestBuilder`, `lib.okhttp.response.body`, `lib.okhttp.response.code`, `lib.okhttp.response.newBuilder`, `lib.okhttp.responseBuilder`
 - Ban management: `auth.service.loginEmail.request`
-- Disable updates: `lib.playCore.appUpdateInfo.updateAvailability`, `update.appUpgradeManager`, `update.appUpgradeManager.showDeprecatedVersionDialog`
+- Disable boosting: `boost.drawerProfileUiState`, `boost.drawerProfileUiState.boostButtonState`, `boost.drawerProfileUiState.isRightNowAvailable`, `boost.drawerProfileUiState.roamButtonState`, `boost.drawerProfileUiState.showBoostMeButton`, `boost.drawerProfileUiState.showDayPassItem`, `boost.drawerProfileUiState.showMegaBoost`, `boost.drawerProfileUiState.showRNBoostCard`, `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`, `boost.microsDrawerItemStateUnavailable`, `boost.radarUiModel`, `boost.radarUiModel.boostButton`, `boost.radarUiModel.roamButton`, `boost.rightNowMicrosFabUiModel.isBoostFabVisible`, `boost.rightNowMicrosFabUiModel.isClickEnabled`, `ctor.homeScreenBottomNavigationUiModel.routes`, `home.bottomNavigationRouteStore`, `home.bottomNavigationUiModel`, `home.tooltipLambda`
+- Disable shuffle: `browse.shuffleUiState`, `browse.shuffleUiState.isDisabledByFavorites`, `browse.shuffleUiState.isDisabledByRightNow`, `browse.shuffleUiState.isShuffleTopBarVisible`, `browse.shuffleUiState.isShuffled`, `browse.shuffleUiState.isShuffling`, `browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters`, `browse.shuffleUiState.showShuffleTooltip`, `browse.shuffleUiState.showShuffleUpsell`, `browse.shuffleUiState.shuffleEnabled`, `browse.viewState`, `browse.viewState.isRightNowUpsellBannerVisible`, `browse.viewState.shouldShowFloatingRatingBanner`
+- Disable updates: `lib.playCore.appUpdateInfo.updateAvailability`
 - Enable unlimited: `ads.chatInterstitialsCollector`, `ads.interstitialEventNoInterstitialCreated`, `ads.interstitialEventOnInterstitialDismissed`, `ads.persistentBannerContainer`, `ads.persistentBannerContainer.bind`, `ads.persistentBannerContainer.bind.rootView`, `binding.cascadeFragment`, `binding.drawerProfileFragment`, `binding.homeActivity`, `paywall.utils`, `paywall.utils.startGlobalChatStore`, `paywall.utils.startGlobalChatStore.startType`, `paywall.utils.startGlobalChatStore.upsellType`, `paywall.utils.startStoreActivity`, `paywall.utils.startStoreActivity.storeParams`, `paywall.utils.startStoreActivity.upsellType`, `profile.profile.component60`, `profile.profileViewState`, `profile.profileViewState.isChatPaywalled`
 - Feature granting: `androidx.alertDialogBuilder.params`, `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `lib.androidx.alertDialogBuilder`, `lib.androidx.alertDialogBuilder.show`, `taps.tap.isViewable`, `taps.tap.isViewableField`
 - Keep Alive WebSocket: `network.webSocketClientImpl.authToken`, `thirdParty.safeDkBackgroundListener.onForeground`, `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
 - Location spoofer: `lib.gms.cameraUpdateFactory`, `lib.gms.mapView`, `lib.gms.onMapClickListener`, `lib.gms.onMapReadyCallback`
-- Online indicator: `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`
+- Online indicator: `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `presence.profileUtilsV2`, `presence.profileUtilsV2.onlineText`, `presence.profileUtilsV2.onlineText.onlineUntilThreshold`
 - Profile command: `profile.profileType`, `profile.profileType.favorites`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`
 - Profile details: `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getProfileId`, `cascade.cachedProfile.isBoosting`, `profile.barProfile.isTeleporting`, `profile.profileViewState`
-- Sort grid by distance: `lib.okhttp.request.newBuilder`, `lib.okhttp.requestBuilder.build`, `lib.okhttp.requestBuilder.url`
+- Sort grid by distance: `lib.okhttp.call`, `lib.okhttp.call.execute`, `lib.okhttp.call.isCanceled`, `lib.okhttp.chain.call`, `lib.okhttp.client`, `lib.okhttp.client.newCall`, `lib.okhttp.request.newBuilder`, `lib.okhttp.requestBuilder.build`, `lib.okhttp.requestBuilder.url`
 - Unlimited albums: `albums.album.getAlbumViewable`, `albums.album.isValid`, `albums.albumBody`, `albums.albumBody.getIsViewable`, `albums.albumBody.isViewable`, `albums.albumBody.isViewableField`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`, `albums.freshContent`, `albums.freshContent.albumViewable`, `albums.freshPaywallStatusData`, `albums.freshPaywallStatusData.allow`, `albums.freshPaywallStatusDomain`, `albums.freshPaywallStatusDomain.unlocked`, `albums.fullScreenUiState.getContentToPaywall`, `albums.spankBankAlbum`, `albums.spankBankAlbum.albumViewable`, `albums.spankBankAlbum.expiresAt`, `lib.retrofit.response`
 - Unlimited profiles: `browse.onProfileClickedLambda`, `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getIsPartialProfile`, `cascade.cachedProfile.getUpsellType`, `cascade.cachedProfile.isPartialProfile`, `cascade.cachedProfile.profileIdLong`, `cascade.cachedProfileSimpleName`, `lib.kotlinx.flowKt`, `lib.kotlinx.flowKt.mapLatest`, `profile.profileRepo`, `profile.profileRepo.getProfilesWithPhotosFlow`, `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`, `store.upsellBottomBarView.show`, `store.upsellBottomBarView.show.view`
 - Unlock Explorer: `profile.profileViewState`
@@ -104,16 +104,12 @@ Version code 201109, table revision 2, scanner 0.1.0.
 - `boost.drawerProfileUiState.showMegaBoost`: Recipe needs boost.drawerProfileUiState, which was not found
 - `boost.drawerProfileUiState.showRNBoostCard`: Recipe needs boost.drawerProfileUiState, which was not found
 - `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`: Recipe needs boost.drawerProfileUiState, which was not found
-- `boost.fabUiModel`: Recipe matched 0 classes
-- `boost.fabUiModel.isVisible`: Recipe needs boost.fabUiModel, which was not found
 - `boost.microsDrawerItemStateUnavailable`: Recipe matched 0 classes
 - `boost.radarUiModel`: Recipe matched 0 classes
 - `boost.radarUiModel.boostButton`: Recipe needs boost.radarUiModel, which was not found
 - `boost.radarUiModel.roamButton`: Recipe needs boost.radarUiModel, which was not found
-- `boost.rightNowMicrosFabUiModel`: Recipe matched 0 classes
-- `boost.rightNowMicrosFabUiModel.isBoostFabVisible`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found
-- `boost.rightNowMicrosFabUiModel.isClickEnabled`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found
-- `boost.rightNowMicrosFabUiModel.isFabVisible`: Recipe needs boost.rightNowMicrosFabUiModel, which was not found
+- `boost.rightNowMicrosFabUiModel.isBoostFabVisible`: Recipe matched 0 fields
+- `boost.rightNowMicrosFabUiModel.isClickEnabled`: Recipe matched 0 fields
 - `browse.onProfileClickedLambda`: A person must set this name
 - `browse.shuffleUiState`: Recipe matched 0 classes
 - `browse.shuffleUiState.isDisabledByFavorites`: Recipe needs browse.shuffleUiState, which was not found
@@ -180,9 +176,15 @@ Version code 201109, table revision 2, scanner 0.1.0.
 - `lib.gms.onMapReadyCallback`: Recipe matched 0 classes
 - `lib.kotlinx.flowKt`: Recipe matched 0 classes
 - `lib.kotlinx.flowKt.mapLatest`: Recipe needs lib.kotlinx.flowKt, which was not found
+- `lib.okhttp.call`: Recipe matched 0 classes
+- `lib.okhttp.call.execute`: Recipe needs lib.okhttp.call, which was not found
+- `lib.okhttp.call.isCanceled`: Recipe needs lib.okhttp.call, which was not found
 - `lib.okhttp.chain`: Recipe matched 0 classes
+- `lib.okhttp.chain.call`: Recipe needs lib.okhttp.call, which was not found
 - `lib.okhttp.chain.proceed`: Recipe needs lib.okhttp.chain, which was not found
 - `lib.okhttp.chain.request`: Recipe needs lib.okhttp.chain, which was not found
+- `lib.okhttp.client`: Recipe matched 0 classes
+- `lib.okhttp.client.newCall`: Recipe needs lib.okhttp.call, which was not found
 - `lib.okhttp.clientBuilder.addInterceptor`: Recipe matched 0 methods
 - `lib.okhttp.clientBuilder.certificatePinner`: Recipe matched 0 methods
 - `lib.okhttp.clientBuilder.interceptors`: Recipe matched 0 methods
@@ -291,8 +293,6 @@ Version code 201109, table revision 2, scanner 0.1.0.
 - `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe
 - `thirdParty.safeDkLifecycleManager.setBackground`: No recipe
 - `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe
-- `update.appUpgradeManager`: Recipe matched 0 classes
-- `update.appUpgradeManager.showDeprecatedVersionDialog`: Recipe needs update.appUpgradeManager, which was not found
 - `upsell.inserts.getMpuFree`: Recipe matched 0 methods
 - `upsell.inserts.getMpuXtra`: Recipe matched 0 methods
 - `upsell.upsellsV8.getMpuFree`: Recipe matched 0 methods
@@ -302,6 +302,18 @@ Version code 201109, table revision 2, scanner 0.1.0.
 
 ## Helper names (used by recipes, not in the table)
 
+- `anchor.ct.entityWrapperInput`: `mw6` (found by recipe)
+- `anchor.ct.entityWrapperInputInit`: `<init>` (found by recipe)
+- `anchor.ct.outgoingMessage`: `t47` (found by recipe)
+- `anchor.ct.outgoingMessageBody`: `u47` (found by recipe)
+- `anchor.ct.outgoingMessageContent`: `v47` (found by recipe)
+- `anchor.em.expiringImageBubble`: `pu6` (found by recipe)
+- `anchor.em.expiringImageBubbleInit`: `<init>` (found by recipe)
+- `anchor.em.expiringVideoBubble`: `ev6` (found by recipe)
+- `anchor.em.expiringVideoBubbleInit`: `<init>` (found by recipe)
+- `anchor.em.getSingleMessage`: `s` (found by recipe)
+- `anchor.em.messageBody`: `cu6` (found by recipe)
+- `anchor.em.messageWithBody`: `n37` (found by recipe)
 - `anchor.g1.authLoginEmail`: Recipe matched 0 methods
 - `anchor.g1.chatInterstitialEmitter`: Recipe matched 0 classes
 - `anchor.g1.chatInterstitialEmitterInit`: Recipe needs anchor.g1.chatInterstitialEmitter, which was not found
@@ -354,6 +366,8 @@ Version code 201109, table revision 2, scanner 0.1.0.
 - `anchor.g3.serverNotification.status`: `f` (found by recipe)
 - `anchor.g3.spankBankPaywallContent`: `com.grindrapp.android.albums.spankbank.domain.model.SpankBankPaywallContent` (found by recipe)
 - `anchor.g3.userSession.profileIdText`: `m` (found by recipe)
+- `anchor.ok.realChain`: `owp` (found by recipe)
+- `anchor.ok.realChainInit`: `<init>` (found by recipe)
 - `anchor.p6.appConfiguration`: `f02` (found by recipe)
 
 ## Events

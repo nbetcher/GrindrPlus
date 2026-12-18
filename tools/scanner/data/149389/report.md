@@ -1,26 +1,37 @@
 # Scan report for Grindr 26.0.1
 
-Version code 149389, table revision 4, scanner 0.1.0.
+Version code 149389, table revision 5, scanner 0.1.0.
 
 ## Counts
 
 - Found by recipe: 0
 - Found by similarity: 0
-- Set by a person: 411 (3 of them only partly checked, see Events)
-- Not found: 23
+- Set by a person: 428 (3 of them only partly checked, see Events)
+- Not found: 60
 - Changed: 0
 
 ## Switched off on this version
 
 Nothing is switched off.
 
+## Not needed here (another name stands in)
+
+- Chat terminal: `chat.outgoingMessage.content` (`chat.messageMetaData.chatMessage` stands in), `chat.outgoingMessage.recipientId` (`chat.messageContent.recipient` stands in), `chat.outgoingMessage.senderId` (`chat.messageContent.sender` stands in), `chat.outgoingMessageBody.text` (`chat.messageContent.body` stands in), `chat.outgoingMessageContent.body` (`chat.chatMessage.content` stands in), `chat.outgoingMessageSender` (`chat.messageHandler` stands in), `chat.outgoingMessageSender.send` (`chat.messageHandler.sendMessage` stands in), `chat.outgoingMessageSender.send.message` (`chat.messageHandler.sendMessage.metaData` stands in)
+- Expiring media: `chat.expiringImageBubbleMapper` (`chat.expiringImageBodyUiData` stands in), `chat.expiringImageBubbleMapper.map` (`chat.expiringImageBodyUiData.hasViewsRemaining` stands in), `chat.expiringVideoBubbleMapper` (`chat.expiringVideoBody.getMaxViews` stands in), `chat.expiringVideoBubbleMapper.map` (`chat.expiringVideoBody.getViewsRemaining` stands in), `chat.messageBody.viewsRemaining` (`chat.expiringImageBody.getViewsRemaining` stands in), `chat.messageWithBody.body` (`chat.expiringVideoBody.url` stands in), `chat.videoPlaybackMetadata` (`chat.expiringVideoBody` stands in), `ctor.expiringImageMetadata.signedUrl` (`chat.expiringImageBody.getUrl` stands in), `ctor.expiringImageMetadata.viewingDuration` (`chat.expiringImageBody.getDuration` stands in), `ctor.videoPlaybackMetadata.mediaId` (`chat.expiringVideoBody.mediaId` stands in), `ctor.videoPlaybackMetadata.signedUrl` (`chat.expiringVideoBody.getUrl` stands in)
+- Notification Alerts: `notifications.rePromptCheck` (`notifications.reminderManager` stands in), `notifications.rePromptCheck.shouldAsk` (`notifications.reminderManager.showWarning` stands in)
+- Online indicator: `presence.onlineUntilCheck` (`presence.onlineIndicatorUtils` stands in), `presence.onlineUntilCheck.isOnline` (`presence.onlineIndicatorUtils.shouldShowOnlineIndicator` stands in), `presence.onlineUntilCheck.isOnline.onlineUntil` (`presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen` stands in)
+
 ## Optional names not found (these never switch a feature off)
 
 - Anti Block: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.chatsFile`, `db.userFile`
+- Disable boosting: `boost.onDemandRowsState`, `boost.onDemandRowsState.boost`, `boost.onDemandRowsState.rightNow`, `boost.onDemandRowsState.roam`, `boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled`
 - Enable unlimited: `ads.interstitialEventNoInterstitialCreated`
+- Expiring media: `chat.expiringImageBubbleMapper.map.message`, `chat.expiringImageMetadata`, `chat.expiringVideoBubbleMapper.map.message`, `chat.messageBody.mediaId`, `chat.messageBody.messageId`, `chat.messageBody.url`
 - Favorites and blocks import: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
 - Feature granting: `taps.tap.isViewableField`
 - Keep Alive WebSocket: `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
+- Notification Alerts: `notifications.permissionPrefs`
+- Online indicator: `presence.onlineUntilCheck.isOnline.profileId`
 - Profile command: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
 - Profile details: `profile.barProfile.isTeleporting`
 - Quick block: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.userFile`
@@ -40,10 +51,40 @@ Nothing is switched off.
 - `auth.loginEmailRequest`: No recipe; set by a person
 - `block.blockedProfileViewHolder`: No recipe; set by a person
 - `block.blockedProfileViewHolder.nameText`: No recipe; set by a person (only partly checked)
+- `boost.onDemandRowsState`: Recipe matched 0 classes
+- `boost.onDemandRowsState.boost`: Recipe needs boost.onDemandRowsState, which was not found
+- `boost.onDemandRowsState.rightNow`: Recipe needs boost.onDemandRowsState, which was not found
+- `boost.onDemandRowsState.roam`: Recipe needs boost.onDemandRowsState, which was not found
+- `boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled`: Recipe matched 0 fields
 - `browse.onProfileClickedLambda`: No recipe; set by a person
 - `cascade.cachedProfile.getIsPartialProfile`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile has no method named getIsPartialProfile
 - `cascade.cachedProfileSimpleName`: No recipe; set by a person
 - `cascade.profileData.distanceMeters`: Recipe matched 0 fields
+- `chat.expiringImageBubbleMapper`: Recipe needs anchor.em.expiringImageBubbleInit, which was not found
+- `chat.expiringImageBubbleMapper.map`: Recipe needs chat.expiringImageBubbleMapper, which was not found
+- `chat.expiringImageBubbleMapper.map.message`: Recipe needs anchor.em.messageWithBody, which was not found
+- `chat.expiringImageMetadata`: Recipe matched 0 classes
+- `chat.expiringVideoBubbleMapper`: Recipe needs anchor.em.expiringVideoBubbleInit, which was not found
+- `chat.expiringVideoBubbleMapper.map`: Recipe needs chat.expiringVideoBubbleMapper, which was not found
+- `chat.expiringVideoBubbleMapper.map.message`: Recipe needs anchor.em.messageWithBody, which was not found
+- `chat.messageBody.mediaId`: Recipe needs anchor.em.messageBody, which was not found
+- `chat.messageBody.messageId`: Recipe needs anchor.em.messageBody, which was not found
+- `chat.messageBody.url`: Recipe needs anchor.em.messageBody, which was not found
+- `chat.messageBody.viewsRemaining`: Recipe needs anchor.em.messageBody, which was not found
+- `chat.messageWithBody.body`: Recipe needs anchor.em.messageBody, which was not found
+- `chat.outgoingMessage.content`: Recipe needs anchor.ct.outgoingMessage, which was not found
+- `chat.outgoingMessage.recipientId`: Recipe needs anchor.ct.outgoingMessage, which was not found
+- `chat.outgoingMessage.senderId`: Recipe needs anchor.ct.outgoingMessage, which was not found
+- `chat.outgoingMessageBody.text`: Recipe needs anchor.ct.outgoingMessageBody, which was not found
+- `chat.outgoingMessageContent.body`: Recipe needs anchor.ct.outgoingMessageBody, which was not found
+- `chat.outgoingMessageSender`: Recipe needs anchor.ct.entityWrapperInputInit, which was not found
+- `chat.outgoingMessageSender.send`: Recipe needs chat.outgoingMessageSender, which was not found
+- `chat.outgoingMessageSender.send.message`: Recipe needs anchor.ct.outgoingMessage, which was not found
+- `chat.videoPlaybackMetadata`: Recipe matched 0 classes
+- `ctor.expiringImageMetadata.signedUrl`: Recipe needs chat.expiringImageMetadata, which was not found
+- `ctor.expiringImageMetadata.viewingDuration`: Recipe needs chat.expiringImageMetadata, which was not found
+- `ctor.videoPlaybackMetadata.mediaId`: Recipe needs chat.videoPlaybackMetadata, which was not found
+- `ctor.videoPlaybackMetadata.signedUrl`: Recipe needs chat.videoPlaybackMetadata, which was not found
 - `db.bundledSqlite.connectionNatives`: Recipe matched 0 classes
 - `db.bundledSqlite.driverNatives`: Recipe matched 0 classes
 - `db.bundledSqlite.libraryLoader`: Recipe matched 0 classes
@@ -54,6 +95,13 @@ Nothing is switched off.
 - `db.userFile`: A person must set this name
 - `home.bottomNavigationRouteStore`: No recipe; set by a person
 - `network.webSocketClientImpl.authToken`: No recipe; set by a person
+- `notifications.permissionPrefs`: Recipe matched 0 classes
+- `notifications.rePromptCheck`: Recipe needs notifications.permissionPrefs, which was not found
+- `notifications.rePromptCheck.shouldAsk`: Recipe needs notifications.rePromptCheck, which was not found
+- `presence.onlineUntilCheck`: Recipe matched 0 classes
+- `presence.onlineUntilCheck.isOnline`: Recipe needs presence.onlineUntilCheck, which was not found
+- `presence.onlineUntilCheck.isOnline.onlineUntil`: Recipe needs presence.onlineUntilCheck.isOnline, which was not found
+- `presence.onlineUntilCheck.isOnline.profileId`: Recipe needs presence.onlineUntilCheck.isOnline, which was not found
 - `profile.barProfile.isTeleporting`: No recipe; a person set this name, but it failed a check: no class has a field named isTeleporting
 - `profile.profileBarBinding.displayName`: No recipe; set by a person (only partly checked)
 - `taps.tap.isViewableField`: No recipe
@@ -66,6 +114,18 @@ Nothing is switched off.
 
 ## Helper names (used by recipes, not in the table)
 
+- `anchor.ct.entityWrapperInput`: Recipe needs anchor.ct.outgoingMessage, which was not found
+- `anchor.ct.entityWrapperInputInit`: Recipe needs anchor.ct.entityWrapperInput, which was not found
+- `anchor.ct.outgoingMessage`: Recipe matched 0 classes
+- `anchor.ct.outgoingMessageBody`: Recipe matched 0 classes
+- `anchor.ct.outgoingMessageContent`: Recipe matched 0 classes
+- `anchor.em.expiringImageBubble`: `com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$ExpiringImage` (found by recipe)
+- `anchor.em.expiringImageBubbleInit`: Recipe matched 2 methods
+- `anchor.em.expiringVideoBubble`: `com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$Video` (found by recipe)
+- `anchor.em.expiringVideoBubbleInit`: Recipe matched 2 methods
+- `anchor.em.getSingleMessage`: `h` (found by recipe)
+- `anchor.em.messageBody`: Recipe matched 0 classes
+- `anchor.em.messageWithBody`: Recipe matched 0 classes
 - `anchor.g1.authLoginEmail`: `e` (found by recipe)
 - `anchor.g1.chatInterstitialEmitter`: `mo.b1$a$a` (found by recipe)
 - `anchor.g1.chatInterstitialEmitterInit`: `<init>` (found by recipe)
@@ -118,6 +178,8 @@ Nothing is switched off.
 - `anchor.g3.serverNotification.status`: `status` (found by recipe)
 - `anchor.g3.spankBankPaywallContent`: `com.grindrapp.android.albums.spankbank.domain.model.SpankBankPaywallContent` (found by recipe)
 - `anchor.g3.userSession.profileIdText`: `l` (found by recipe)
+- `anchor.ok.realChain`: `okhttp3.internal.http.RealInterceptorChain` (found by recipe)
+- `anchor.ok.realChainInit`: `<init>` (found by recipe)
 - `anchor.p6.appConfiguration`: `com.grindrapp.android.platform.config.AppConfiguration` (found by recipe)
 
 ## Events

@@ -1,9 +1,12 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logi
+import com.grindrplus.core.logw
+import com.grindrplus.hooks.presence.OnlineWindow
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
@@ -29,6 +32,10 @@ class OnlineIndicator : Hook(
                     val lastSeen = param.arg<Long>(GrindrNames.arg(K.PRESENCE_ONLINE_INDICATOR_UTILS_SHOULD_SHOW_ONLINE_INDICATOR_LAST_SEEN))
                     param.setResult(System.currentTimeMillis() - lastSeen <= savedDurationMillis)
                 }
+        } else if (GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK)
+            && GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE)
+            && GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_ONLINE_UNTIL)) {
+            hookOnlineUntilCheck(savedDurationMillis)
         } else {
             logi("Skipping online-indicator duration override: the presence utility was redesigned on this Grindr version")
         }
@@ -56,5 +63,49 @@ class OnlineIndicator : Hook(
                         param.setArg(onlineUntilThresholdArg, savedDurationMillis)
                 }
         }
+    }
+
+    // Own profile id as text and as a number, kept together, so the text is turned into a number only when it
+    // changes (this check runs for every profile on screen).
+    private class OwnId(val text: String, val id: Long?)
+    @Volatile private var ownId: OwnId? = null
+
+    private fun ownProfileId(): Long? {
+        val text = GrindrPlus.myProfileId
+        val known = ownId
+        if (known != null && known.text === text) return known.id
+        return OwnId(text, text.toLongOrNull()).also { ownId = it }.id
+    }
+
+    /**
+     * Newer Grindr: the server sends an "online until" time and one check compares it with the clock. Move that
+     * cut-off so someone shows as online for the set number of minutes after they were last active.
+     */
+    private fun hookOnlineUntilCheck(savedDurationMillis: Long) {
+        val untilArg = GrindrNames.arg(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_ONLINE_UNTIL)
+        val idArg = if (GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_PROFILE_ID))
+            GrindrNames.arg(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_PROFILE_ID) else null
+        if (idArg == null)
+            logi("Online indicator: the profile id input was not found, so your own profile also follows the set duration")
+        var failed = false
+        findClass(GrindrNames.name(K.PRESENCE_ONLINE_UNTIL_CHECK))
+            .hook(GrindrNames.name(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE), HookStage.BEFORE) { param ->
+                try {
+                    // No time, or a number that isn't a clock time: leave Grindr's answer.
+                    val onlineUntil = param.args().getOrNull(untilArg) as? Long ?: return@hook
+                    if (!OnlineWindow.isBelievable(onlineUntil)) return@hook
+                    if (idArg != null) {
+                        // Your own profile: leave Grindr's answer.
+                        val profileId = param.args().getOrNull(idArg) as? Long
+                        if (profileId != null && profileId == ownProfileId()) return@hook
+                    }
+                    param.setResult(OnlineWindow.isOnline(System.currentTimeMillis(), onlineUntil, savedDurationMillis))
+                } catch (e: Throwable) {
+                    if (!failed) {
+                        failed = true
+                        logw("Online indicator: could not check a profile, so Grindr's answer stays (${e.message})")
+                    }
+                }
+            }
     }
 }

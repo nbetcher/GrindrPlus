@@ -1129,6 +1129,421 @@
       ],
       "superShape": ""
     },
+    "anchor.ct.entityWrapperInput": {
+      "calleeShapes": [
+        "*#*(int,int,long)int",
+        "*#hashCode()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.Object#hashCode()int",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(long)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "java.lang.String",
+        "long"
+      ],
+      "shape": "*",
+      "strings": [
+        "5d4b3e57d073d3fc",
+        "6fdbef0d5c7379f0",
+        "96e5c73eee51a5cf",
+        "ba5ec51d07a4ac0e",
+        "c33ef6b625b0d665"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "anchor.ct.entityWrapperInputInit": {
+      "calleeShapes": [
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class"
+      ],
+      "fieldTypes": [],
+      "shape": "<init>(*,long,java.lang.String,*)void",
+      "strings": [],
+      "superShape": ""
+    },
+    "anchor.ct.outgoingMessage": {
+      "calleeShapes": [
+        "*#*(*,int,int)int",
+        "*#*(int,int,java.lang.String)int",
+        "*#*(int,int,long)int",
+        "*#*(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)java.lang.StringBuilder",
+        "*#*(java.lang.StringBuilder,java.lang.String,long,java.lang.String)void",
+        "*#equals(java.lang.Object)boolean",
+        "*#hashCode()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.Object#hashCode()int",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(long)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "java.lang.String",
+        "java.lang.String",
+        "long",
+        "long"
+      ],
+      "shape": "*",
+      "strings": [
+        "078aad64be90451d",
+        "13baad509505cb72",
+        "2e01854989edeb43",
+        "313acc35446a059d",
+        "3d83dc310c2757cc",
+        "ba5ec51d07a4ac0e",
+        "d5733f6a93be95ec",
+        "f38ede33376f6a41"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "anchor.ct.outgoingMessageBody": {
+      "calleeShapes": [
+        "*#*(java.lang.Long,java.lang.String,java.lang.String,java.lang.String,java.lang.StringBuilder)void",
+        "*#*(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)java.lang.StringBuilder",
+        "*#*(java.lang.StringBuilder,java.lang.Integer,java.lang.String,java.lang.Integer,java.lang.String)void",
+        "*#*(java.lang.StringBuilder,java.lang.String,java.lang.String,java.lang.String,java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#hashCode()int",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Double",
+        "java.lang.Double",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [
+        "01d1399e88fc4ed2",
+        "08495b0ab3fde588",
+        "1049bf1e02c2f334",
+        "1b3192db6d07ab7f",
+        "273c6d124d63d037",
+        "35e50fe3d1083854",
+        "3b350c87dc1ef752",
+        "3b4c1c2730972ed4",
+        "4e37517fc377cf57",
+        "5851b137ce578d5b",
+        "589281c80ca8632a",
+        "79962973134af8e3",
+        "7b5f43c811758f77",
+        "83a0eb18776c742d",
+        "8c77eef5d6751f21",
+        "8f7f8353f7ec6e17",
+        "950d1f58615471b1",
+        "99da3a081d73bfe5",
+        "9b33cacd0f07e49e",
+        "a4a828ae12764fb6",
+        "b0292f7485ae8b91",
+        "ba5ec51d07a4ac0e",
+        "d1b80f7d40dd5447",
+        "d73ecdd079e5140f",
+        "da84d9be3e2db037",
+        "e78208160d6dd4b6",
+        "f8c604c159170685",
+        "f94c186b82c821df"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "anchor.ct.outgoingMessageContent": {
+      "calleeShapes": [
+        "*#*(java.lang.StringBuilder,java.lang.String,java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "*#<init>(*,*,java.lang.String,java.lang.String)void",
+        "*#hashCode()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "java.lang.String",
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [
+        "0469647e192067a7",
+        "9a92e35baf847b10",
+        "a127eeb216bddec9",
+        "a7c4b4f7ed04a5db",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "anchor.em.expiringImageBubble": {
+      "calleeShapes": [
+        "com.grindrapp.android.platform.ui.UiText$Resource#equals(java.lang.Object)boolean",
+        "com.grindrapp.android.platform.ui.UiText$Resource#hashCode()int",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "com.grindrapp.android.platform.ui.UiText$Resource"
+      ],
+      "shape": "*",
+      "strings": [
+        "87d92c37fd01696c",
+        "9d16148094e621f1",
+        "a12aa756ccf0326f"
+      ],
+      "superShape": "java.lang.Object + *"
+    },
+    "anchor.em.expiringImageBubbleInit": {
+      "calleeShapes": [
+        "java.lang.Object#<init>()void"
+      ],
+      "fieldTypes": [],
+      "shape": "<init>(com.grindrapp.android.platform.ui.UiText$Resource,boolean)void",
+      "strings": [],
+      "superShape": ""
+    },
+    "anchor.em.expiringVideoBubble": {
+      "calleeShapes": [
+        "com.grindrapp.android.platform.ui.UiText$Resource#equals(java.lang.Object)boolean",
+        "com.grindrapp.android.platform.ui.UiText$Resource#hashCode()int",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "com.grindrapp.android.platform.ui.UiText$Resource"
+      ],
+      "shape": "*",
+      "strings": [
+        "2a324c71b37d2605",
+        "450d3be1af5b934a",
+        "9d16148094e621f1"
+      ],
+      "superShape": "java.lang.Object + *"
+    },
+    "anchor.em.expiringVideoBubbleInit": {
+      "calleeShapes": [
+        "java.lang.Object#<init>()void"
+      ],
+      "fieldTypes": [],
+      "shape": "<init>(com.grindrapp.android.platform.ui.UiText$Resource,boolean)void",
+      "strings": [],
+      "superShape": ""
+    },
+    "anchor.em.getSingleMessage": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "*(java.lang.String,java.lang.String,*)java.lang.Object",
+      "strings": [
+        "6579899d642a0c81"
+      ],
+      "superShape": ""
+    },
+    "anchor.em.messageBody": {
+      "calleeShapes": [
+        "*#*(int,int,java.lang.String)int",
+        "*#*(java.lang.Long,java.lang.String,java.lang.String,java.lang.String,java.lang.StringBuilder)void",
+        "*#*(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)java.lang.StringBuilder",
+        "*#*(java.lang.StringBuilder,java.lang.Boolean,java.lang.String,java.lang.Boolean,java.lang.String)void",
+        "*#*(java.lang.StringBuilder,java.lang.Integer,java.lang.String,java.lang.Integer,java.lang.String)void",
+        "*#*(java.lang.StringBuilder,java.lang.String,java.lang.String,java.lang.String,java.lang.String)void",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.Object#hashCode()int",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Boolean",
+        "java.lang.Double",
+        "java.lang.Double",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.Long",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [
+        "01d1399e88fc4ed2",
+        "0780f70a70046b3b",
+        "08495b0ab3fde588",
+        "1049bf1e02c2f334",
+        "13baad509505cb72",
+        "1b6979acb625b810",
+        "1bd55bcca943ae13",
+        "273c6d124d63d037",
+        "2c43a7e4df154185",
+        "2de8fa87d3c0669a",
+        "302b093a9da2c529",
+        "35e50fe3d1083854",
+        "3b350c87dc1ef752",
+        "3b4c1c2730972ed4",
+        "3f21ce90de442d13",
+        "426e599e561a4b6c",
+        "4e37517fc377cf57",
+        "5851b137ce578d5b",
+        "589281c80ca8632a",
+        "693c8f1505ea1194",
+        "6f78fe15f9cab699",
+        "7400a224df5d6d27",
+        "74df467d09f64ecd",
+        "79962973134af8e3",
+        "7b25c1d54dff8252",
+        "7b5f43c811758f77",
+        "83a0eb18776c742d",
+        "8c77eef5d6751f21",
+        "8edf436070edcdf1",
+        "8f7f8353f7ec6e17",
+        "950d1f58615471b1",
+        "993f2989df82eab4",
+        "99da3a081d73bfe5",
+        "9b33cacd0f07e49e",
+        "9e0e81997f694dbd",
+        "a11f3c561875bbe5",
+        "a4a828ae12764fb6",
+        "b0292f7485ae8b91",
+        "ba5ec51d07a4ac0e",
+        "c48a0397a5cca8dd",
+        "cb9dfb4e1f020df8",
+        "cdcb11b67c2d3c79",
+        "d1b80f7d40dd5447",
+        "d27b30f5eb5ff04b",
+        "d73ecdd079e5140f",
+        "d8fe8638ce8eff1d",
+        "da84d9be3e2db037",
+        "db45611a182b9ece",
+        "e2962b421732eb71",
+        "e78208160d6dd4b6",
+        "f8c604c159170685",
+        "f94c186b82c821df",
+        "f9e3611616174f5d"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "anchor.em.messageWithBody": {
+      "calleeShapes": [
+        "*#hashCode()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "29aa41640cfbfb1d",
+        "9b99b8278be53296",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "java.lang.Object"
+    },
     "anchor.g1.conversationDeleteNotificationIds": {
       "calleeShapes": [
         "<init>@0"
@@ -1498,6 +1913,71 @@
       "strings": [],
       "superShape": ""
     },
+    "anchor.ok.realChain": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*(*,int,*,*,int)*",
+        "*#*(java.lang.Object,java.lang.Object,java.lang.String)void",
+        "*#*(java.lang.String)void",
+        "*#<init>(*,java.util.ArrayList,int,*,*,int,int,int,*,*,*,*,*,*,javax.net.ssl.HostnameVerifier,*,java.net.ProxySelector,boolean,javax.net.SocketFactory,javax.net.ssl.SSLSocketFactory,javax.net.ssl.X509TrustManager,*)void",
+        "*#intercept(*)*",
+        "java.lang.NullPointerException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.util.ArrayList#get(int)java.lang.Object",
+        "java.util.ArrayList#size()int",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "boolean",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int",
+        "java.net.ProxySelector",
+        "java.util.ArrayList",
+        "javax.net.SocketFactory",
+        "javax.net.ssl.HostnameVerifier",
+        "javax.net.ssl.SSLSocketFactory",
+        "javax.net.ssl.X509TrustManager"
+      ],
+      "shape": "*",
+      "strings": [
+        "332b5fa5fa64c7a4",
+        "61499f6fa502356e",
+        "b286807e22e8d9ae",
+        "bb2b293bcd847146",
+        "d8d11bf9ca284657",
+        "dcbf160a44ab3b07"
+      ],
+      "superShape": "java.lang.Object + *"
+    },
+    "anchor.ok.realChainInit": {
+      "calleeShapes": [
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class"
+      ],
+      "fieldTypes": [],
+      "shape": "<init>(*,java.util.ArrayList,int,*,*,int,int,int,*,*,*,*,*,*,javax.net.ssl.HostnameVerifier,*,java.net.ProxySelector,boolean,javax.net.SocketFactory,javax.net.ssl.SSLSocketFactory,javax.net.ssl.X509TrustManager,*)void",
+      "strings": [],
+      "superShape": ""
+    },
     "anchor.p6.appConfiguration": {
       "calleeShapes": [
         "*#<init>(java.lang.Throwable)void",
@@ -1806,6 +2286,191 @@
       "fieldTypes": [],
       "shape": "*(java.lang.String)void",
       "strings": [],
+      "superShape": ""
+    },
+    "boost.fabUiModel": {
+      "calleeShapes": [
+        "*#*(*,int,int)int",
+        "*#*(int,int,boolean)int",
+        "*#*(java.lang.String,java.lang.String,java.lang.String,boolean,boolean)java.lang.StringBuilder",
+        "*#<init>(boolean,boolean,*,*,*)void",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.Object#hashCode()int",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "boolean",
+        "boolean"
+      ],
+      "shape": "*",
+      "strings": [
+        "19be93254590f94d",
+        "4906ab9920ff9500",
+        "5bcb3f41246d7e58",
+        "abf860af031a27e9",
+        "ba5ec51d07a4ac0e",
+        "d5e3756476ebb29d"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "boost.fabUiModel.isVisible": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "boolean"
+      ],
+      "shape": "*",
+      "strings": [
+        "04f2076b9eca1087"
+      ],
+      "superShape": ""
+    },
+    "boost.onDemandRowsState": {
+      "calleeShapes": [
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "4dd083f85f017ced",
+        "5122afbed162e964",
+        "7405dfe6cb854ca3",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "boost.onDemandRowsState.boost": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "600aa41108a40b11"
+      ],
+      "superShape": ""
+    },
+    "boost.onDemandRowsState.rightNow": {
+      "calleeShapes": [
+        "<init>@1"
+      ],
+      "fieldTypes": [
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "de54cefc30a8240f"
+      ],
+      "superShape": ""
+    },
+    "boost.onDemandRowsState.roam": {
+      "calleeShapes": [
+        "<init>@2"
+      ],
+      "fieldTypes": [
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "8da371d69f30b80e"
+      ],
+      "superShape": ""
+    },
+    "boost.rightNowMicrosFabUiModel": {
+      "calleeShapes": [
+        "*#*(*,int,int)int",
+        "*#*(int,int,boolean)int",
+        "*#*(java.lang.String,java.lang.String,java.lang.StringBuilder,boolean,boolean)void",
+        "*#<init>(*,*,*,boolean,boolean,boolean,boolean,com.grindrapp.android.platform.ui.UiText$Resource,boolean,*,*,*)void",
+        "com.grindrapp.android.platform.ui.UiText$Resource#hashCode()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#equals(java.lang.Object)boolean",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.Object#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "com.grindrapp.android.platform.ui.UiText$Resource"
+      ],
+      "shape": "*",
+      "strings": [
+        "0a9b7b04ca68b19d",
+        "0c77226fe930bbb7",
+        "22850f03c483d58b",
+        "408c08f7d35190e8",
+        "4906ab9920ff9500",
+        "70fe4103d4c5d51e",
+        "8c3cf2174eff2cd0",
+        "ba5ec51d07a4ac0e",
+        "c19c960821c0a8a2",
+        "d5684d0cbdad1ebe",
+        "d5e3756476ebb29d",
+        "d95c2709d35f9bf7",
+        "f495fe388bc25dc5"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled": {
+      "calleeShapes": [
+        "<init>@5"
+      ],
+      "fieldTypes": [
+        "boolean"
+      ],
+      "shape": "*",
+      "strings": [
+        "cfa35d096dfbe38c"
+      ],
+      "superShape": ""
+    },
+    "boost.rightNowMicrosFabUiModel.isFabVisible": {
+      "calleeShapes": [
+        "<init>@3"
+      ],
+      "fieldTypes": [
+        "boolean"
+      ],
+      "shape": "*",
+      "strings": [
+        "4798f3f5266dd8a4"
+      ],
       "superShape": ""
     },
     "browse.browseExploreMapActivity": {
@@ -2725,6 +3390,267 @@
       ],
       "superShape": ""
     },
+    "chat.expiringImageBubbleMapper": {
+      "calleeShapes": [
+        "*#<init>(com.grindrapp.android.platform.ui.UiText$Resource,boolean)void",
+        "com.grindrapp.android.platform.ui.UiText$Resource#<init>(int,java.lang.Object[])void",
+        "java.lang.Integer#intValue()int",
+        "java.lang.Object#<init>()void"
+      ],
+      "fieldTypes": [],
+      "shape": "*",
+      "strings": [],
+      "superShape": "java.lang.Object + *"
+    },
+    "chat.expiringImageBubbleMapper.map": {
+      "calleeShapes": [
+        "*#<init>(com.grindrapp.android.platform.ui.UiText$Resource,boolean)void",
+        "com.grindrapp.android.platform.ui.UiText$Resource#<init>(int,java.lang.Object[])void",
+        "java.lang.Integer#intValue()int"
+      ],
+      "fieldTypes": [],
+      "shape": "*(*,*,*,*,*)java.lang.Object",
+      "strings": [],
+      "superShape": ""
+    },
+    "chat.expiringImageBubbleMapper.map.message": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "*",
+      "strings": [],
+      "superShape": "*(*,*,*,*,*)java.lang.Object"
+    },
+    "chat.expiringImageMetadata": {
+      "calleeShapes": [
+        "*#*(long,java.lang.String,java.lang.StringBuilder)java.lang.String",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Long#hashCode(long)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "java.lang.String",
+        "long"
+      ],
+      "shape": "*",
+      "strings": [
+        "24a354b9e29c9635",
+        "9e1145668f8f755a",
+        "b9cd2e015eb20fb6",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "chat.expiringMessageRefresher": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()boolean",
+        "*#*()int",
+        "*#*()java.lang.String",
+        "*#*()java.lang.UnsupportedOperationException",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*)boolean",
+        "*#*(*)java.io.Serializable",
+        "*#*(*)java.lang.Object",
+        "*#*(*)long",
+        "*#*(*)okio.Socket",
+        "*#*(*)void",
+        "*#*(*,*)boolean",
+        "*#*(*,*)java.lang.Object",
+        "*#*(*,*)void",
+        "*#*(*,boolean,*)java.lang.Object",
+        "*#*(*,int)java.lang.String",
+        "*#*(*,int,java.lang.Object,kotlin.jvm.functions.Function0,java.lang.Throwable,int)void",
+        "*#*(*,java.lang.Class,*)java.lang.Object",
+        "*#*(*,java.lang.Exception,*,int)void",
+        "*#*(*,java.lang.Object[])void",
+        "*#*(*,java.lang.String,java.lang.Class,*)java.lang.Object",
+        "*#*(*,java.lang.Throwable,kotlin.jvm.functions.Function0,int)void",
+        "*#*(*,java.util.List,java.lang.String,boolean,boolean,boolean,*,int)java.lang.Object",
+        "*#*(*,long)void",
+        "*#*(android.webkit.WebView)*",
+        "*#*(byte[],int)void",
+        "*#*(com.grindrapp.android.model.SmsSendCodeRequest,*)java.lang.Object",
+        "*#*(com.grindrapp.android.model.SmsVerifyCodeRequest,*)java.lang.Object",
+        "*#*(int)void",
+        "*#*(int,byte[])int",
+        "*#*(int,java.lang.String)boolean",
+        "*#*(java.io.Closeable)void",
+        "*#*(java.lang.Iterable,int)int",
+        "*#*(java.lang.Long,*)java.lang.Object",
+        "*#*(java.lang.Object)java.lang.Throwable",
+        "*#*(java.lang.Object)java.util.Set",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.Object,java.lang.String,boolean)void",
+        "*#*(java.lang.String)boolean",
+        "*#*(java.lang.String)java.lang.String",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.String,char,int,int)int",
+        "*#*(java.lang.String,char,int,int,int)int",
+        "*#*(java.lang.String,com.grindrapp.android.model.SmsSendCodeRequest,*)java.lang.Object",
+        "*#*(java.lang.String,com.grindrapp.android.model.SmsVerifyCodeRequest,*)java.lang.Object",
+        "*#*(java.lang.String,int,int)int",
+        "*#*(java.lang.String,java.lang.Enum,java.lang.Class)java.lang.Enum",
+        "*#*(java.lang.String,java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.String,java.lang.String[])*",
+        "*#*(java.lang.String,java.util.Map,*)java.lang.Object",
+        "*#*(java.lang.Throwable)*",
+        "*#*(java.util.ArrayList,java.util.ArrayList)void",
+        "*#*(kotlin.*)java.util.Map",
+        "*#*(kotlin.coroutines.CoroutineContext,kotlin.jvm.functions.Function2,*)java.lang.Object",
+        "*#*(long)boolean",
+        "*#*(long)long",
+        "*#*(long,*,java.lang.String,java.lang.String)java.lang.Object",
+        "*#*(long,long)com.grindrapp.android.chat.model.DirectConversationMetaData",
+        "*#<init>()void",
+        "*#<init>(*)void",
+        "*#<init>(*,*)void",
+        "*#<init>(*,*,byte)void",
+        "*#<init>(*,byte)void",
+        "*#<init>(boolean,java.lang.Integer,boolean,java.lang.Integer,boolean,boolean)void",
+        "*#<init>(byte)void",
+        "*#<init>(com.grindrapp.android.chat.ChatRuntimeException,byte)void",
+        "*#<init>(com.grindrapp.android.chat.model.DirectConversationMetaData,long,long,java.lang.String)void",
+        "*#<init>(com.grindrapp.android.network.http.HttpCallException,java.lang.Object)void",
+        "*#<init>(int,long,long)void",
+        "*#<init>(java.lang.Object)void",
+        "*#<init>(java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,*,byte)void",
+        "*#<init>(java.lang.Object,long,byte)void",
+        "*#<init>(java.lang.String,*)void",
+        "*#<init>(java.lang.String,*,*)void",
+        "*#<init>(java.lang.String,kotlin.jvm.functions.Function0)void",
+        "*#<init>(java.lang.Throwable)void",
+        "*#<init>(okio.RealBufferedSink,java.util.Random,boolean,boolean,long)void",
+        "*#<init>(okio.RealBufferedSource,*,boolean,boolean)void",
+        "*#<init>(okio.Socket)void",
+        "*#peekFully(byte[],int,int,boolean)boolean",
+        "*#setValue(java.lang.Object)void",
+        "*#size()int",
+        "com.grindrapp.android.chat.data.datasource.api.model.MessagesResponse#<init>(java.util.List,long,com.grindrapp.android.chat.data.datasource.api.model.ConversationMetaData,com.grindrapp.android.chat.data.datasource.api.model.AIProfileData,java.lang.String,java.lang.Boolean,int,kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "com.grindrapp.android.feature.profile.data.repository.*#*(*)java.lang.Object",
+        "com.grindrapp.android.model.SmsSendCodeRequest#<init>(java.lang.String,java.lang.String)void",
+        "com.grindrapp.android.model.SmsVerifyCodeRequest#<init>(java.lang.String,java.lang.String,java.lang.String)void",
+        "java.lang.Boolean#valueOf(boolean)java.lang.Boolean",
+        "java.lang.Enum#ordinal()int",
+        "java.lang.IllegalAccessException#<init>(java.lang.String)void",
+        "java.lang.Integer#intValue()int",
+        "java.lang.Integer#valueOf(int)java.lang.Integer",
+        "java.lang.Iterable#iterator()java.util.Iterator",
+        "java.lang.Long#<init>(long)void",
+        "java.lang.Math#min(int,int)int",
+        "java.lang.Math#min(long,long)long",
+        "java.lang.Number#intValue()int",
+        "java.lang.Number#longValue()long",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.RuntimeException#<init>(java.lang.String,java.lang.Throwable)void",
+        "java.lang.String#equalsIgnoreCase(java.lang.String)boolean",
+        "java.lang.String#length()int",
+        "java.lang.String#substring(int,int)java.lang.String",
+        "java.lang.String#valueOf(long)java.lang.String",
+        "java.lang.StringBuilder#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.util.ArrayDeque#clear()void",
+        "java.util.ArrayDeque#isEmpty()boolean",
+        "java.util.ArrayList#<init>(int)void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.Collection#isEmpty()boolean",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.LinkedHashSet#<init>()void",
+        "java.util.List#contains(java.lang.Object)boolean",
+        "java.util.Set#toArray(java.lang.Object[])java.lang.Object[]",
+        "java.util.concurrent.TimeUnit#toNanos(long)long",
+        "kotlin.*#<init>(java.lang.Object,java.lang.Object)void",
+        "kotlin.collections.*#*(java.lang.Object)java.util.List",
+        "kotlin.jvm.functions.Function1#invoke(java.lang.Object)java.lang.Object",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.text.StringsKt#*(java.lang.String)java.lang.String",
+        "kotlin.text.StringsKt#toIntOrNull(java.lang.String)java.lang.Integer"
+      ],
+      "fieldTypes": [
+        "java.lang.Object",
+        "java.lang.Object"
+      ],
+      "shape": "*",
+      "strings": [
+        "0476c1a829e10792",
+        "07b59a365ec50e94",
+        "0fcd568a5cb9bdb4",
+        "1061a92bcf78b645",
+        "1711c63e8b4e7167",
+        "2dc96cad8c471eb5",
+        "4163807036772034",
+        "450ea28be07773a8",
+        "4a0e18795891add7",
+        "5890082f002fe2c6",
+        "60c411b2baec2ab5",
+        "631678f771e866e6",
+        "77a3f88ff8499326",
+        "78b304eb53ee059e",
+        "7939af4c0f1ebe40",
+        "81df1e0da6e2c756",
+        "8a331fdde7032f33",
+        "943228791b9efe16",
+        "97b60f219e87d96f",
+        "b130abfaed577e12",
+        "b20ec645610642c3",
+        "b857617e69407521",
+        "bdfeb2597e803a8a",
+        "c47f7d1e3438dda3",
+        "cf79869167d2063e",
+        "cfae0d4248f7142f",
+        "d338fc92c7773ac2",
+        "dbb2a10d675b9bdc",
+        "e18578faca8ebcf3",
+        "e3e426ab46dcb644",
+        "ef2c7d374618a457"
+      ],
+      "superShape": "java.lang.Object + * + * + * + * + *"
+    },
+    "chat.expiringMessageRefresher.refresh": {
+      "calleeShapes": [
+        "*#*()void",
+        "*#*(*,java.lang.Throwable,kotlin.jvm.functions.Function0,int)void",
+        "*#*(*,java.util.List,java.lang.String,boolean,boolean,boolean,*,int)java.lang.Object",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.Throwable)*",
+        "*#<init>(*,*)void",
+        "*#<init>(com.grindrapp.android.chat.ChatRuntimeException,byte)void",
+        "com.grindrapp.android.chat.data.datasource.api.model.MessagesResponse#<init>(java.util.List,long,com.grindrapp.android.chat.data.datasource.api.model.ConversationMetaData,com.grindrapp.android.chat.data.datasource.api.model.AIProfileData,java.lang.String,java.lang.Boolean,int,kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "java.lang.RuntimeException#<init>(java.lang.String,java.lang.Throwable)void",
+        "kotlin.collections.*#*(java.lang.Object)java.util.List"
+      ],
+      "fieldTypes": [],
+      "shape": "*(java.lang.String,java.lang.String,*)java.lang.Object",
+      "strings": [
+        "631678f771e866e6",
+        "b20ec645610642c3",
+        "cfae0d4248f7142f"
+      ],
+      "superShape": ""
+    },
+    "chat.expiringMessageRefresher.refresh.messageId": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "java.lang.String",
+      "strings": [],
+      "superShape": "*(java.lang.String,java.lang.String,*)java.lang.Object"
+    },
     "chat.expiringPhotoStatusResponse": {
       "calleeShapes": [
         "*#*(int,int,java.lang.String,java.lang.String,java.lang.String)java.lang.String",
@@ -2757,6 +3683,36 @@
       "shape": "*()int",
       "strings": [],
       "superShape": ""
+    },
+    "chat.expiringVideoBubbleMapper": {
+      "calleeShapes": [
+        "*#<init>(com.grindrapp.android.platform.ui.UiText$Resource,boolean)void",
+        "com.grindrapp.android.platform.ui.UiText$Resource#<init>(int,java.lang.Object[])void",
+        "java.lang.Integer#intValue()int",
+        "java.lang.Object#<init>()void"
+      ],
+      "fieldTypes": [],
+      "shape": "*",
+      "strings": [],
+      "superShape": "java.lang.Object + *"
+    },
+    "chat.expiringVideoBubbleMapper.map": {
+      "calleeShapes": [
+        "*#<init>(com.grindrapp.android.platform.ui.UiText$Resource,boolean)void",
+        "com.grindrapp.android.platform.ui.UiText$Resource#<init>(int,java.lang.Object[])void",
+        "java.lang.Integer#intValue()int"
+      ],
+      "fieldTypes": [],
+      "shape": "*(*,*,*,*,*)java.lang.Object",
+      "strings": [],
+      "superShape": ""
+    },
+    "chat.expiringVideoBubbleMapper.map.message": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "*",
+      "strings": [],
+      "superShape": "*(*,*,*,*,*)java.lang.Object"
     },
     "chat.inboxDeleteConversations": {
       "calleeShapes": [
@@ -3052,6 +4008,544 @@
       "strings": [],
       "superShape": "*(java.util.ArrayList,*)java.lang.Object"
     },
+    "chat.messageBody.mediaId": {
+      "calleeShapes": [
+        "<init>@3"
+      ],
+      "fieldTypes": [
+        "java.lang.Long"
+      ],
+      "shape": "*",
+      "strings": [
+        "b2438e7ecce76e45"
+      ],
+      "superShape": ""
+    },
+    "chat.messageBody.messageId": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [
+        "db1a98259e84a803"
+      ],
+      "superShape": ""
+    },
+    "chat.messageBody.url": {
+      "calleeShapes": [
+        "<init>@4"
+      ],
+      "fieldTypes": [
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [
+        "5d7491c449cd9964"
+      ],
+      "superShape": ""
+    },
+    "chat.messageBody.viewsRemaining": {
+      "calleeShapes": [
+        "<init>@13"
+      ],
+      "fieldTypes": [
+        "java.lang.Integer"
+      ],
+      "shape": "*",
+      "strings": [
+        "7fa9636658befba2"
+      ],
+      "superShape": ""
+    },
+    "chat.messageWithBody.body": {
+      "calleeShapes": [
+        "<init>@1"
+      ],
+      "fieldTypes": [
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "99749c16b4010b76"
+      ],
+      "superShape": ""
+    },
+    "chat.outgoingMessage.content": {
+      "calleeShapes": [
+        "<init>@5"
+      ],
+      "fieldTypes": [
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "ade8f68cd4576525"
+      ],
+      "superShape": ""
+    },
+    "chat.outgoingMessage.recipientId": {
+      "calleeShapes": [
+        "<init>@3"
+      ],
+      "fieldTypes": [
+        "long"
+      ],
+      "shape": "*",
+      "strings": [
+        "0bfffa1ade7bd611"
+      ],
+      "superShape": ""
+    },
+    "chat.outgoingMessage.senderId": {
+      "calleeShapes": [
+        "<init>@2"
+      ],
+      "fieldTypes": [
+        "long"
+      ],
+      "shape": "*",
+      "strings": [
+        "ec33ac1b4473da25"
+      ],
+      "superShape": ""
+    },
+    "chat.outgoingMessageBody.text": {
+      "calleeShapes": [],
+      "fieldTypes": [
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [
+        "9d3c44103905d83a"
+      ],
+      "superShape": ""
+    },
+    "chat.outgoingMessageContent.body": {
+      "calleeShapes": [
+        "<init>@0"
+      ],
+      "fieldTypes": [
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "99749c16b4010b76"
+      ],
+      "superShape": ""
+    },
+    "chat.outgoingMessageSender": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()android.app.Notification",
+        "*#*()boolean",
+        "*#*()byte[]",
+        "*#*()java.lang.Object",
+        "*#*()java.lang.String",
+        "*#*()java.util.concurrent.Executor",
+        "*#*()java.util.concurrent.ScheduledExecutorService",
+        "*#*()long",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*)boolean",
+        "*#*(*)int[]",
+        "*#*(*)java.io.Serializable",
+        "*#*(*)java.lang.Object",
+        "*#*(*)void",
+        "*#*(*,*)java.lang.Object",
+        "*#*(*,*)void",
+        "*#*(*,*,com.grindrapp.android.login.domain.model.AuthMethodType,*)java.lang.Object",
+        "*#*(*,*,java.util.concurrent.Executor)*",
+        "*#*(*,*,java.util.concurrent.Executor)void",
+        "*#*(*,*,kotlin.jvm.functions.Function2,boolean,boolean)java.lang.Object",
+        "*#*(*,boolean,*)java.lang.Object",
+        "*#*(*,com.grindrapp.android.login.data.model.AuthResponse,boolean,*)java.lang.Object",
+        "*#*(*,com.grindrapp.android.login.data.model.AuthResponse,boolean,boolean,*)java.lang.Object",
+        "*#*(*,com.grindrapp.android.login.domain.model.AuthMethodType,*)java.lang.Object",
+        "*#*(*,com.grindrapp.android.login.domain.model.AuthMethodType,com.grindrapp.android.login.domain.model.AuthSourceType,*)java.lang.Object",
+        "*#*(*,int)java.lang.String",
+        "*#*(*,java.lang.String,boolean,boolean)java.lang.Object",
+        "*#*(*,java.lang.String,com.grindrapp.android.login.domain.model.AuthMethodType,com.grindrapp.android.login.domain.model.AuthSourceType,*)java.lang.Object",
+        "*#*(*,java.lang.Throwable,kotlin.jvm.functions.Function0,int)void",
+        "*#*(*,kotlin.coroutines.CoroutineContext,*,kotlin.jvm.functions.Function2,int)*",
+        "*#*(*,kotlin.jvm.functions.Function1)java.lang.Object",
+        "*#*(android.app.Activity)android.view.View",
+        "*#*(android.content.Context)android.content.Intent",
+        "*#*(android.content.Context)void",
+        "*#*(android.content.Context,double)java.lang.String",
+        "*#*(android.content.Intent)void",
+        "*#*(android.graphics.Bitmap)void",
+        "*#*(android.os.Bundle)void",
+        "*#*(android.os.Looper,android.os.Handler$Callback)*",
+        "*#*(androidx.core.graphics.drawable.IconCompat,android.content.Context)android.graphics.drawable.Icon",
+        "*#*(boolean,*)java.lang.Object",
+        "*#*(com.google.android.gms.ads.internal.client.*)*",
+        "*#*(com.google.android.gms.ads.internal.client.*)void",
+        "*#*(com.grindrapp.android.chat.model.ConversationMetaData,java.lang.String,*)java.lang.Object",
+        "*#*(double,double)boolean",
+        "*#*(double,int)double",
+        "*#*(int)*",
+        "*#*(int)int",
+        "*#*(int,android.content.Context)androidx.core.graphics.drawable.IconCompat",
+        "*#*(int,boolean)void",
+        "*#*(int,int,*)*",
+        "*#*(int,int,int)void",
+        "*#*(int,java.lang.String)boolean",
+        "*#*(int,java.lang.String)java.lang.String",
+        "*#*(int,java.lang.String,java.lang.Throwable)void",
+        "*#*(int,long,java.lang.String)*",
+        "*#*(java.lang.CharSequence)java.lang.CharSequence",
+        "*#*(java.lang.Long,boolean,*)void",
+        "*#*(java.lang.Object)*",
+        "*#*(java.lang.Object)boolean",
+        "*#*(java.lang.Object)java.lang.Object",
+        "*#*(java.lang.Object)java.lang.Throwable",
+        "*#*(java.lang.Object)java.util.Set",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.Object,java.lang.Class)void",
+        "*#*(java.lang.Object,java.lang.Object,*)java.lang.Object",
+        "*#*(java.lang.Object,java.lang.Throwable)void",
+        "*#*(java.lang.String)boolean",
+        "*#*(java.lang.String)int",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.String,*)void",
+        "*#*(java.lang.String,boolean)void",
+        "*#*(java.lang.String,boolean,java.util.List,*,java.lang.Integer,*,*)java.lang.Object",
+        "*#*(java.lang.String,int,java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.String,java.lang.Enum,java.lang.Class)java.lang.Enum",
+        "*#*(java.lang.String,java.lang.Object,java.lang.Object,java.lang.Object)void",
+        "*#*(java.lang.String,java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.String,java.lang.String,*)void",
+        "*#*(java.lang.String,java.lang.String,java.lang.String)void",
+        "*#*(java.lang.StringBuilder,java.lang.String,char)java.lang.String",
+        "*#*(java.lang.StringBuilder,java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.Throwable)*",
+        "*#*(java.lang.Throwable,*)com.google.android.gms.ads.internal.client.*",
+        "*#*(java.util.List,*)java.lang.Object",
+        "*#*(java.util.TreeSet,boolean)void",
+        "*#*(java.util.concurrent.Callable)*",
+        "*#*(kotlin.coroutines.CoroutineContext)void",
+        "*#*(kotlin.coroutines.CoroutineContext,kotlin.jvm.functions.Function2,*)java.lang.Object",
+        "*#*(kotlin.jvm.functions.Function0)*",
+        "*#*(kotlin.jvm.functions.Function1)*",
+        "*#*(kotlin.jvm.functions.Function1,java.lang.Object)kotlin.sequences.Sequence",
+        "*#*(kotlin.sequences.Sequence,kotlin.jvm.functions.Function1)*",
+        "*#*(long,*)java.lang.Object",
+        "*#*(long,*,*)java.lang.Object",
+        "*#*(long,*,java.lang.String)java.lang.Object",
+        "*#*(long,boolean,java.lang.String,java.util.TreeMap)void",
+        "*#*(long,java.lang.Boolean,*)java.lang.Object",
+        "*#*(long,java.lang.String,java.util.ArrayList)void",
+        "*#*(long,java.lang.String,long,*)java.lang.Object",
+        "*#*(long,java.util.Map,java.util.HashMap,java.lang.String,java.util.TreeMap)void",
+        "*#*(long,long)com.grindrapp.android.chat.model.DirectConversationMetaData",
+        "*#*(long[],long,boolean)int",
+        "*#<init>()void",
+        "*#<init>(*)void",
+        "*#<init>(*,*)void",
+        "*#<init>(*,*,*,*,*,*,*)void",
+        "*#<init>(*,*,int,*,*)void",
+        "*#<init>(*,*,java.lang.String,*,byte)void",
+        "*#<init>(*,*,long,java.lang.String,*)void",
+        "*#<init>(*,byte)void",
+        "*#<init>(*,int,long,java.lang.String)void",
+        "*#<init>(*,java.lang.String,byte)void",
+        "*#<init>(*,java.util.concurrent.ScheduledFuture)void",
+        "*#<init>(*,kotlin.jvm.functions.Function2)void",
+        "*#<init>(*,long,java.lang.String,*)void",
+        "*#<init>(android.app.Notification,*,java.lang.Throwable)void",
+        "*#<init>(android.content.Context)void",
+        "*#<init>(android.content.Context,byte)void",
+        "*#<init>(android.content.Context,java.lang.String)void",
+        "*#<init>(android.util.Size,android.graphics.Rect,*,int,boolean)void",
+        "*#<init>(android.view.View,android.os.Handler,java.util.HashSet,java.lang.String)void",
+        "*#<init>(byte)void",
+        "*#<init>(com.grindrapp.android.chat.model.DirectConversationMetaData,long,*,java.lang.String,boolean)void",
+        "*#<init>(int,android.os.Bundle)void",
+        "*#<init>(int,java.lang.String)void",
+        "*#<init>(int,java.lang.String,android.app.PendingIntent)void",
+        "*#<init>(java.lang.CharSequence,android.text.Layout$Alignment,android.text.Layout$Alignment,android.graphics.Bitmap,float,int,int,float,int,int,float,float,float,boolean,int,int,float,int)void",
+        "*#<init>(java.lang.Class,*,byte)void",
+        "*#<init>(java.lang.Class,byte)void",
+        "*#<init>(java.lang.Object)void",
+        "*#<init>(java.lang.Object,*,byte)void",
+        "*#<init>(java.lang.Object,byte)void",
+        "*#<init>(java.lang.Object,java.lang.Object,*,byte)void",
+        "*#<init>(java.lang.Object,java.lang.Object,byte)void",
+        "*#<init>(java.lang.Object,java.lang.Object,java.lang.Object,byte)void",
+        "*#<init>(java.lang.String)void",
+        "*#<init>(java.lang.String,*,*)void",
+        "*#<init>(java.lang.String,*,*,byte)void",
+        "*#<init>(java.lang.String,*,byte)void",
+        "*#<init>(java.lang.String,*,java.lang.String,java.lang.Object,*)void",
+        "*#<init>(java.lang.String,boolean)void",
+        "*#<init>(java.lang.String,java.lang.CharSequence,java.lang.CharSequence[],boolean,int,android.os.Bundle,java.util.HashSet)void",
+        "*#<init>(java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,int,java.lang.String)void",
+        "*#<init>(java.lang.Throwable)void",
+        "*#<init>(java.util.Set,*,long,java.lang.String,java.lang.String,*)void",
+        "*#<init>(java.util.concurrent.Callable)void",
+        "*#<init>(kotlin.jvm.functions.Function2)void",
+        "*#<init>(long,*,java.lang.String,java.lang.String)void",
+        "*#<init>(long,int,java.lang.String,java.lang.String)void",
+        "*#<init>(long,java.lang.String,java.lang.String,boolean)void",
+        "*#emit(java.lang.Object,*)java.lang.Object",
+        "*#getContext()kotlin.coroutines.CoroutineContext",
+        "*#getValue()java.lang.Object",
+        "*#hasNext()boolean",
+        "*#invoke(java.lang.Object)java.lang.Object",
+        "*#next()java.lang.Object",
+        "*#zza()void",
+        "*#zzb()java.lang.Object",
+        "*#zzd(boolean)*",
+        "*#zzi(java.lang.String)*",
+        "*#zzm()*",
+        "android.app.PendingIntent#getActivity(android.content.Context,int,android.content.Intent,int)android.app.PendingIntent",
+        "android.app.PendingIntent#getBroadcast(android.content.Context,int,android.content.Intent,int)android.app.PendingIntent",
+        "android.content.Context#getApplicationContext()android.content.Context",
+        "android.content.Context#getAssets()android.content.res.AssetManager",
+        "android.content.Context#getColor(int)int",
+        "android.content.Context#getPackageManager()android.content.pm.PackageManager",
+        "android.content.Context#getPackageName()java.lang.String",
+        "android.content.Context#getString(int)java.lang.String",
+        "android.content.Context#getString(int,java.lang.Object[])java.lang.String",
+        "android.content.Context#getSystemService(java.lang.String)java.lang.Object",
+        "android.content.Intent#<init>()void",
+        "android.content.Intent#<init>(android.content.Context,java.lang.Class)void",
+        "android.content.Intent#<init>(android.content.Intent)void",
+        "android.content.Intent#addFlags(int)android.content.Intent",
+        "android.content.Intent#putExtra(java.lang.String,android.os.Bundle)android.content.Intent",
+        "android.content.Intent#putExtra(java.lang.String,android.os.Parcelable)android.content.Intent",
+        "android.content.Intent#putExtra(java.lang.String,int[])android.content.Intent",
+        "android.content.Intent#putExtras(android.os.Bundle)android.content.Intent",
+        "android.content.Intent#putParcelableArrayListExtra(java.lang.String,java.util.ArrayList)android.content.Intent",
+        "android.content.Intent#setAction(java.lang.String)android.content.Intent",
+        "android.content.Intent#setClass(android.content.Context,java.lang.Class)android.content.Intent",
+        "android.content.Intent#setData(android.net.Uri)android.content.Intent",
+        "android.content.Intent#setFlags(int)android.content.Intent",
+        "android.content.pm.PackageManager#getLaunchIntentForPackage(java.lang.String)android.content.Intent",
+        "android.graphics.BitmapFactory#decodeByteArray(byte[],int,int)android.graphics.Bitmap",
+        "android.media.AudioManager#requestAudioFocus(android.media.AudioFocusRequest)int",
+        "android.net.Uri#buildUpon()android.net.Uri$Builder",
+        "android.net.Uri#getEncodedQuery()java.lang.String",
+        "android.net.Uri#parse(java.lang.String)android.net.Uri",
+        "android.net.Uri$Builder#appendQueryParameter(java.lang.String,java.lang.String)android.net.Uri$Builder",
+        "android.net.Uri$Builder#build()android.net.Uri",
+        "android.net.Uri$Builder#clearQuery()android.net.Uri$Builder",
+        "android.os.BaseBundle#getString(java.lang.String)java.lang.String",
+        "android.os.Bundle#<init>()void",
+        "android.os.Handler#<init>(android.os.Looper)void",
+        "android.os.Handler#post(java.lang.Runnable)boolean",
+        "android.os.Looper#getMainLooper()android.os.Looper",
+        "android.os.Looper#getThread()java.lang.Thread",
+        "android.text.SpannableStringBuilder#charAt(int)char",
+        "android.text.SpannableStringBuilder#delete(int,int)android.text.SpannableStringBuilder",
+        "android.text.SpannableStringBuilder#getSpanEnd(java.lang.Object)int",
+        "android.text.SpannableStringBuilder#getSpanStart(java.lang.Object)int",
+        "android.text.SpannableStringBuilder#getSpans(int,int,java.lang.Class)java.lang.Object[]",
+        "android.text.SpannableStringBuilder#length()int",
+        "android.text.SpannableStringBuilder#replace(int,int,java.lang.CharSequence)android.text.SpannableStringBuilder",
+        "android.util.Base64#decode(java.lang.String,int)byte[]",
+        "android.util.Base64#encodeToString(byte[],int)java.lang.String",
+        "android.view.View#getContext()android.content.Context",
+        "com.facebook.FacebookException#<init>(java.lang.String)void",
+        "com.google.android.gms.ads.internal.*#zzc()com.google.android.gms.ads.internal.util.*",
+        "com.google.android.gms.ads.internal.*#zzk()com.google.android.gms.common.util.Clock",
+        "com.google.android.gms.ads.internal.client.*#zzc()*",
+        "com.google.android.gms.ads.internal.util.*#zzb(java.lang.String,java.lang.Throwable)void",
+        "com.google.android.gms.ads.internal.util.*#zzh(java.lang.String)boolean",
+        "com.google.android.gms.ads.internal.util.*#zzi(java.lang.String)boolean",
+        "com.google.android.gms.ads.internal.util.client.*#zza()int",
+        "com.google.android.gms.ads.internal.util.client.*#zzc(java.lang.String,java.util.Map)com.google.android.gms.ads.internal.util.client.*",
+        "com.google.android.gms.ads.internal.util.client.*#zzd()boolean",
+        "com.google.android.gms.common.util.Clock#currentTimeMillis()long",
+        "com.grindrapp.android.login.data.model.ThirdPartyAuthResponse#*()com.grindrapp.android.login.data.model.AuthResponse",
+        "com.grindrapp.android.platform.ui.UiText#*(android.content.Context)java.lang.String",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Boolean#valueOf(boolean)java.lang.Boolean",
+        "java.lang.Class#asSubclass(java.lang.Class)java.lang.Class",
+        "java.lang.Class#forName(java.lang.String)java.lang.Class",
+        "java.lang.Class#getSimpleName()java.lang.String",
+        "java.lang.Enum#name()java.lang.String",
+        "java.lang.Enum#ordinal()int",
+        "java.lang.IllegalArgumentException#<init>(java.lang.String)void",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Integer#intValue()int",
+        "java.lang.Integer#toString(int)java.lang.String",
+        "java.lang.Integer#valueOf(int)java.lang.Integer",
+        "java.lang.Long#<init>(long)void",
+        "java.lang.Long#longValue()long",
+        "java.lang.Long#valueOf(long)java.lang.Long",
+        "java.lang.Math#abs(double)double",
+        "java.lang.Number#intValue()int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.Object#hashCode()int",
+        "java.lang.Object#toString()java.lang.String",
+        "java.lang.String#concat(java.lang.String)java.lang.String",
+        "java.lang.String#isEmpty()boolean",
+        "java.lang.String#length()int",
+        "java.lang.String#valueOf(java.lang.Object)java.lang.String",
+        "java.lang.String#valueOf(long)java.lang.String",
+        "java.lang.StringBuilder#<init>(int)void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(char)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(int)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.lang.System#currentTimeMillis()long",
+        "java.lang.Thread#currentThread()java.lang.Thread",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.ArrayList#clear()void",
+        "java.util.ArrayList#get(int)java.lang.Object",
+        "java.util.ArrayList#isEmpty()boolean",
+        "java.util.ArrayList#iterator()java.util.Iterator",
+        "java.util.ArrayList#size()int",
+        "java.util.Collections#newSetFromMap(java.util.Map)java.util.Set",
+        "java.util.Collections#unmodifiableMap(java.util.Map)java.util.Map",
+        "java.util.HashMap#<init>()void",
+        "java.util.HashMap#get(java.lang.Object)java.lang.Object",
+        "java.util.HashMap#put(java.lang.Object,java.lang.Object)java.lang.Object",
+        "java.util.HashSet#<init>()void",
+        "java.util.HashSet#clear()void",
+        "java.util.HashSet#clone()java.lang.Object",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.LinkedHashMap#get(java.lang.Object)java.lang.Object",
+        "java.util.LinkedHashSet#<init>()void",
+        "java.util.Map#containsKey(java.lang.Object)boolean",
+        "java.util.Map#put(java.lang.Object,java.lang.Object)java.lang.Object",
+        "java.util.Map$Entry#getKey()java.lang.Object",
+        "java.util.Map$Entry#getValue()java.lang.Object",
+        "java.util.Objects#toString(java.lang.Object)java.lang.String",
+        "java.util.Set#add(java.lang.Object)boolean",
+        "java.util.Set#clear()void",
+        "java.util.Set#contains(java.lang.Object)boolean",
+        "java.util.Set#iterator()java.util.Iterator",
+        "java.util.Set#remove(java.lang.Object)boolean",
+        "java.util.TreeMap#<init>()void",
+        "java.util.TreeMap#entrySet()java.util.Set",
+        "java.util.TreeSet#<init>()void",
+        "java.util.TreeSet#iterator()java.util.Iterator",
+        "java.util.TreeSet#size()int",
+        "java.util.WeakHashMap#<init>()void",
+        "java.util.concurrent.Executor#execute(java.lang.Runnable)void",
+        "java.util.concurrent.ScheduledExecutorService#schedule(java.lang.Runnable,long,java.util.concurrent.TimeUnit)java.util.concurrent.ScheduledFuture",
+        "java.util.concurrent.atomic.AtomicBoolean#<init>(boolean)void",
+        "java.util.concurrent.atomic.AtomicBoolean#compareAndSet(boolean,boolean)boolean",
+        "java.util.concurrent.atomic.AtomicBoolean#set(boolean)void",
+        "java.util.concurrent.atomic.AtomicReference#getAndSet(java.lang.Object)java.lang.Object",
+        "kotlin.NoWhenBranchMatchedException#<init>()void",
+        "kotlin.collections.*#<init>()void",
+        "kotlin.collections.*#addLast(java.lang.Object)void",
+        "kotlin.collections.*#isEmpty()boolean",
+        "kotlin.collections.*#removeFirst()java.lang.Object",
+        "kotlin.collections.CollectionsKt#*(java.util.Collection)int[]",
+        "kotlin.coroutines.*#plus(kotlin.coroutines.CoroutineContext)kotlin.coroutines.CoroutineContext",
+        "kotlin.jvm.functions.Function1#invoke(java.lang.Object)java.lang.Object",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.String)void",
+        "kotlin.text.StringsKt#*(java.lang.CharSequence)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "byte",
+        "java.lang.Object",
+        "java.lang.Object",
+        "java.lang.Object",
+        "java.lang.Object",
+        "java.lang.Object"
+      ],
+      "shape": "*",
+      "strings": [
+        "0081779c287d567d",
+        "0102b18d8fd63966",
+        "091f38e7f96a4f3f",
+        "0b27c158feb36ab1",
+        "135cdaade3b7c1ef",
+        "16e15e13565c1662",
+        "194aaeb339833c58",
+        "1b12d9f8e926f8a2",
+        "2237c18a4bba4027",
+        "3a09d2da6a3ab16f",
+        "403f743c945becf1",
+        "45822f54a0d0e030",
+        "46043fdf86307e83",
+        "472295cd5232f436",
+        "4913c744b46a6bc7",
+        "4a134ae0bc778c6d",
+        "4a40c796120d23ba",
+        "54990bcef1beaf7e",
+        "5c9b37b35b23e9f7",
+        "5ca4f3850ccc331a",
+        "5e7c87659493e812",
+        "61137984d57b40f3",
+        "631678f771e866e6",
+        "6557d2e83b992d6d",
+        "6a1875632c685eab",
+        "6b9d9872483aa9d6",
+        "6ed8919ce20490a5",
+        "780107fe96067575",
+        "8a331fdde7032f33",
+        "8b0ba5302dcee53d",
+        "8d903416da2acd99",
+        "8dc8d12165cc45e6",
+        "934eeaed8a117eda",
+        "9513229d43597826",
+        "951dcee3a7a4f3aa",
+        "9773541cbf6ea2a5",
+        "97d83ba6ef4e2ba3",
+        "9af9ab8dfc4b990e",
+        "9e745809a135f600",
+        "a4801022f7d50d7d",
+        "a483260258e16367",
+        "b60e72ae0a6a0188",
+        "b8e830cc997504a9",
+        "c073fe33007fb590",
+        "c5eb58a75c4b22ef",
+        "dc00ff86903f4725",
+        "de515d6e684e85d9",
+        "e3b0c44298fc1c14",
+        "ee8fd1651c1b121a",
+        "ee973b43b8dfe01b"
+      ],
+      "superShape": "java.lang.Object + * + * + *"
+    },
+    "chat.outgoingMessageSender.send": {
+      "calleeShapes": [
+        "*#*(*)*",
+        "*#*(*,*)java.lang.Object",
+        "*#*(*,boolean,*)java.lang.Object",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,java.lang.String,*)void",
+        "*#*(kotlin.coroutines.CoroutineContext)void",
+        "*#<init>(*,*)void",
+        "*#<init>(*,long,java.lang.String,*)void",
+        "*#<init>(java.lang.Throwable)void",
+        "*#getContext()kotlin.coroutines.CoroutineContext",
+        "java.lang.String#valueOf(long)java.lang.String",
+        "java.lang.System#currentTimeMillis()long"
+      ],
+      "fieldTypes": [],
+      "shape": "*(*,boolean,java.lang.String,*)java.lang.Object",
+      "strings": [
+        "631678f771e866e6"
+      ],
+      "superShape": ""
+    },
+    "chat.outgoingMessageSender.send.message": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "*",
+      "strings": [],
+      "superShape": "*(*,boolean,java.lang.String,*)java.lang.Object"
+    },
     "chat.restService": {
       "calleeShapes": [],
       "fieldTypes": [],
@@ -3079,6 +4573,174 @@
       "shape": "java.lang.String",
       "strings": [],
       "superShape": "*(java.lang.String,*)java.lang.Object"
+    },
+    "chat.videoCallChatCheck": {
+      "calleeShapes": [
+        "*#*()long",
+        "*#*(*,*,kotlin.jvm.functions.Function2,boolean,boolean)java.lang.Object",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(long,*,java.lang.String)java.lang.Object",
+        "*#<init>(*,*)void",
+        "*#<init>(boolean,java.lang.Long,boolean,java.lang.String)void",
+        "*#<init>(java.lang.String,*,byte)void",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Long#longValue()long",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.text.StringsKt#*(java.lang.String)java.lang.Long"
+      ],
+      "fieldTypes": [
+        "*",
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "631678f771e866e6"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "chat.videoCallChatCheck.hasChatted": {
+      "calleeShapes": [
+        "*#*()long",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(long,*,java.lang.String)java.lang.Object",
+        "*#<init>(*,*)void",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Long#longValue()long",
+        "kotlin.text.StringsKt#*(java.lang.String)java.lang.Long"
+      ],
+      "fieldTypes": [],
+      "shape": "*(java.lang.String,java.lang.String,*)java.lang.Object",
+      "strings": [
+        "631678f771e866e6"
+      ],
+      "superShape": ""
+    },
+    "chat.videoCallLauncher": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()long",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*,*,kotlin.jvm.functions.Function2,*)java.lang.Object",
+        "*#*(*,java.lang.String)void",
+        "*#*(*,java.lang.Throwable,kotlin.jvm.functions.Function0,int)void",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.Throwable,*)void",
+        "*#*(long,*)java.lang.Object",
+        "*#<init>(*,byte)void",
+        "*#<init>(byte)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,*,byte)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,androidx.fragment.app.*,byte)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,byte)void",
+        "*#<init>(int,*)void",
+        "*#collect(*,*)java.lang.Object",
+        "*#create(java.lang.Object,*)*",
+        "*#getValue()java.lang.Object",
+        "*#invokeSuspend(java.lang.Object)java.lang.Object",
+        "androidx.fragment.app.Fragment#getActivity()androidx.fragment.app.*",
+        "androidx.fragment.app.Fragment#getViewLifecycleOwner()*",
+        "com.grindrapp.android.chat.presentation.model.ChatArgs#*()java.lang.String",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()*",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()com.grindrapp.android.chat.presentation.model.ChatArgs",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*()*",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*(int,int)void",
+        "com.grindrapp.android.exception.VideoCallHasNotChattedException#<init>()void",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Long#parseLong(java.lang.String)long",
+        "java.lang.Object#getClass()java.lang.Class",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.String)void"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "byte",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment"
+      ],
+      "shape": "*",
+      "strings": [
+        "5355aea1293e51df",
+        "631678f771e866e6",
+        "ac40318ccd7054b5"
+      ],
+      "superShape": "* + kotlin.jvm.functions.Function2"
+    },
+    "chat.videoCallLauncher.start": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()long",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*,*,kotlin.jvm.functions.Function2,*)java.lang.Object",
+        "*#*(*,java.lang.String)void",
+        "*#*(*,java.lang.Throwable,kotlin.jvm.functions.Function0,int)void",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.Throwable,*)void",
+        "*#*(long,*)java.lang.Object",
+        "*#<init>(*,byte)void",
+        "*#<init>(byte)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,*,byte)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,androidx.fragment.app.*,byte)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,byte)void",
+        "*#collect(*,*)java.lang.Object",
+        "*#getValue()java.lang.Object",
+        "androidx.fragment.app.Fragment#getActivity()androidx.fragment.app.*",
+        "androidx.fragment.app.Fragment#getViewLifecycleOwner()*",
+        "com.grindrapp.android.chat.presentation.model.ChatArgs#*()java.lang.String",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()*",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()com.grindrapp.android.chat.presentation.model.ChatArgs",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*()*",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*(int,int)void",
+        "com.grindrapp.android.exception.VideoCallHasNotChattedException#<init>()void",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Long#parseLong(java.lang.String)long",
+        "java.lang.Object#getClass()java.lang.Class",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.String)void"
+      ],
+      "fieldTypes": [],
+      "shape": "invokeSuspend(java.lang.Object)java.lang.Object",
+      "strings": [
+        "5355aea1293e51df",
+        "631678f771e866e6",
+        "ac40318ccd7054b5"
+      ],
+      "superShape": ""
+    },
+    "chat.videoPlaybackMetadata": {
+      "calleeShapes": [
+        "*#*(int,int,boolean)int",
+        "*#*(java.lang.StringBuilder,java.lang.String,java.lang.String,java.lang.String,boolean)java.lang.String",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#hashCode()int",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "boolean",
+        "java.lang.Long",
+        "java.lang.String"
+      ],
+      "shape": "*",
+      "strings": [
+        "589281c80ca8632a",
+        "9ae9be49e05ceac1",
+        "9e1145668f8f755a",
+        "ba5ec51d07a4ac0e",
+        "d312c6ff2babebab"
+      ],
+      "superShape": "java.lang.Object"
     },
     "config.appConfiguration": {
       "calleeShapes": [
@@ -3224,6 +4886,72 @@
         "7250767ce9306e90"
       ],
       "superShape": "<init>(int,boolean,java.util.Set)void"
+    },
+    "ctor.expiringImageMetadata.signedUrl": {
+      "calleeShapes": [
+        "stored:*"
+      ],
+      "fieldTypes": [],
+      "shape": "java.lang.String",
+      "strings": [
+        "7ec115236cb05a18"
+      ],
+      "superShape": "<init>(long,java.lang.String,boolean)void"
+    },
+    "ctor.expiringImageMetadata.viewingDuration": {
+      "calleeShapes": [
+        "stored:*"
+      ],
+      "fieldTypes": [],
+      "shape": "long",
+      "strings": [
+        "d7d88ec4fb7bf0ae"
+      ],
+      "superShape": "<init>(long,java.lang.String,boolean)void"
+    },
+    "ctor.expiringPhotoStatusResponse.available": {
+      "calleeShapes": [
+        "stored:*"
+      ],
+      "fieldTypes": [],
+      "shape": "int",
+      "strings": [
+        "479c237cbc8a24c9"
+      ],
+      "superShape": "<init>(int,int)void"
+    },
+    "ctor.expiringPhotoStatusResponse.total": {
+      "calleeShapes": [
+        "stored:*"
+      ],
+      "fieldTypes": [],
+      "shape": "int",
+      "strings": [
+        "24206dd8dfc57bcb"
+      ],
+      "superShape": "<init>(int,int)void"
+    },
+    "ctor.videoPlaybackMetadata.mediaId": {
+      "calleeShapes": [
+        "stored:*"
+      ],
+      "fieldTypes": [],
+      "shape": "java.lang.Long",
+      "strings": [
+        "b2438e7ecce76e45"
+      ],
+      "superShape": "<init>(boolean,java.lang.Long,boolean,java.lang.String)void"
+    },
+    "ctor.videoPlaybackMetadata.signedUrl": {
+      "calleeShapes": [
+        "stored:*"
+      ],
+      "fieldTypes": [],
+      "shape": "java.lang.String",
+      "strings": [
+        "7ec115236cb05a18"
+      ],
+      "superShape": "<init>(boolean,java.lang.Long,boolean,java.lang.String)void"
     },
     "db.bundledSqlite.connectionNatives": {
       "calleeShapes": [
@@ -4012,6 +5740,111 @@
       ],
       "superShape": "java.lang.Object"
     },
+    "lib.okhttp.realCall": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()java.lang.Object",
+        "*#*()java.net.Socket",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*,*)void",
+        "*#*(*,*,*,*,int)void",
+        "*#*(*,boolean,boolean,boolean,boolean,java.io.IOException)java.io.IOException",
+        "*#*(java.io.Closeable)void",
+        "*#*(java.io.IOException)java.io.IOException",
+        "*#*(java.lang.Iterable,java.util.Collection)void",
+        "*#*(java.lang.String)void",
+        "*#*(java.net.Socket)void",
+        "*#<init>(*)void",
+        "*#<init>(*,*)void",
+        "*#<init>(*,*,boolean)void",
+        "*#<init>(*,java.lang.Object)void",
+        "*#<init>(*,java.util.ArrayList,int,*,*,int,int,int,*,*,*,*,*,*,javax.net.ssl.HostnameVerifier,*,java.net.ProxySelector,boolean,javax.net.SocketFactory,javax.net.ssl.SSLSocketFactory,javax.net.ssl.X509TrustManager,*)void",
+        "*#<init>(byte)void",
+        "*#cancel()void",
+        "java.io.IOException#<init>(java.lang.String)void",
+        "java.io.InterruptedIOException#<init>(java.lang.String)void",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#equals(java.lang.Object)boolean",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.System#nanoTime()long",
+        "java.lang.Throwable#initCause(java.lang.Throwable)java.lang.Throwable",
+        "java.lang.ref.Reference#get()java.lang.Object",
+        "java.util.ArrayDeque#add(java.lang.Object)boolean",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.ArrayList#isEmpty()boolean",
+        "java.util.ArrayList#iterator()java.util.Iterator",
+        "java.util.ArrayList#remove(int)java.lang.Object",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.concurrent.ConcurrentLinkedQueue#isEmpty()boolean",
+        "java.util.concurrent.ConcurrentLinkedQueue#remove(java.lang.Object)boolean",
+        "java.util.concurrent.CopyOnWriteArrayList#<init>()void",
+        "java.util.concurrent.CopyOnWriteArrayList#iterator()java.util.Iterator",
+        "java.util.concurrent.atomic.AtomicBoolean#<init>()void",
+        "java.util.concurrent.atomic.AtomicBoolean#compareAndSet(boolean,boolean)boolean",
+        "java.util.concurrent.atomic.AtomicReference#<init>(java.lang.Object)void",
+        "java.util.concurrent.atomic.AtomicReferenceFieldUpdater#newUpdater(java.lang.Class,java.lang.Class,java.lang.String)java.util.concurrent.atomic.AtomicReferenceFieldUpdater",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean",
+        "okio.AsyncTimeout#*()boolean",
+        "okio.AsyncTimeout#*()void",
+        "okio.Timeout#*(long,java.util.concurrent.TimeUnit)okio.Timeout"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "java.lang.Object",
+        "java.util.concurrent.CopyOnWriteArrayList",
+        "java.util.concurrent.atomic.AtomicBoolean"
+      ],
+      "shape": "*",
+      "strings": [
+        "13ca2ee2499310d9",
+        "3f79bb7b435b0532",
+        "61499f6fa502356e",
+        "681daaebc751878f",
+        "d29eae1372c39624",
+        "f77d1bb58da886e3"
+      ],
+      "superShape": "java.lang.Object + * + java.lang.Cloneable"
+    },
+    "lib.okhttp.realCall.runChain": {
+      "calleeShapes": [
+        "*#*(*)*",
+        "*#*(java.io.Closeable)void",
+        "*#*(java.io.IOException)java.io.IOException",
+        "*#*(java.lang.Iterable,java.util.Collection)void",
+        "*#<init>(*,java.util.ArrayList,int,*,*,int,int,int,*,*,*,*,*,*,javax.net.ssl.HostnameVerifier,*,java.net.ProxySelector,boolean,javax.net.SocketFactory,javax.net.ssl.SSLSocketFactory,javax.net.ssl.X509TrustManager,*)void",
+        "*#<init>(byte)void",
+        "java.io.IOException#<init>(java.lang.String)void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean"
+      ],
+      "fieldTypes": [],
+      "shape": "*()*",
+      "strings": [
+        "13ca2ee2499310d9"
+      ],
+      "superShape": ""
+    },
     "lib.okhttp.request": {
       "calleeShapes": [
         "*#*(*)*",
@@ -4466,6 +6299,101 @@
       ],
       "superShape": ""
     },
+    "notifications.permissionPrefs": {
+      "calleeShapes": [
+        "*#*(*)*",
+        "*#*(int,int,*,int)*",
+        "*#*(int,java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)java.lang.String",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,*)java.lang.Object",
+        "*#*(java.lang.String,boolean,*)java.lang.Object",
+        "*#*(java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.String,java.lang.String,boolean,*)java.lang.Object",
+        "*#*(long,java.lang.String,*)java.lang.Object",
+        "*#<init>(*,*)void",
+        "*#<init>(java.lang.String,boolean,int,int,boolean,boolean,boolean,java.lang.Long)void",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Long#longValue()long",
+        "java.lang.Number#intValue()int",
+        "java.lang.Number#longValue()long",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "1449f3a6697506f9",
+        "3e53debd4ae74833",
+        "494f6225d06949ce",
+        "4db643e679d13406",
+        "5874983b7f05f44c",
+        "631678f771e866e6",
+        "63a48f01ff51da9b",
+        "b0b3e431439feb9e",
+        "d262255314ccebcb"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "notifications.rePromptCheck": {
+      "calleeShapes": [
+        "*#*(*)boolean",
+        "*#*(*)java.lang.Object",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,*)java.lang.Object",
+        "*#<init>(*,*)void",
+        "java.lang.Boolean#valueOf(boolean)java.lang.Boolean",
+        "java.lang.Enum#name()java.lang.String",
+        "java.lang.Long#<init>(long)void",
+        "java.lang.Long#longValue()long",
+        "java.lang.Number#longValue()long",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.System#currentTimeMillis()long"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*"
+      ],
+      "shape": "*",
+      "strings": [
+        "631678f771e866e6"
+      ],
+      "superShape": "java.lang.Object"
+    },
+    "notifications.rePromptCheck.shouldAsk": {
+      "calleeShapes": [
+        "*#*(*)boolean",
+        "*#*(*)java.lang.Object",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,*)java.lang.Object",
+        "*#<init>(*,*)void",
+        "java.lang.Boolean#valueOf(boolean)java.lang.Boolean",
+        "java.lang.Enum#name()java.lang.String",
+        "java.lang.Long#<init>(long)void",
+        "java.lang.Long#longValue()long",
+        "java.lang.Number#longValue()long",
+        "java.lang.System#currentTimeMillis()long"
+      ],
+      "fieldTypes": [],
+      "shape": "*(*,*)java.lang.Object",
+      "strings": [
+        "631678f771e866e6"
+      ],
+      "superShape": ""
+    },
     "phrases.phrase": {
       "calleeShapes": [
         "*#*(int,int,java.lang.String)int",
@@ -4514,6 +6442,232 @@
       "shape": "*",
       "strings": [],
       "superShape": "java.lang.Object"
+    },
+    "presence.onlineUntilCheck": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()android.location.Location",
+        "*#*()boolean",
+        "*#*()com.grindrapp.android.chat.domain.model.Conversation",
+        "*#*()java.lang.Long",
+        "*#*()java.lang.String",
+        "*#*()java.util.List",
+        "*#*()kotlin.jvm.functions.Function1",
+        "*#*()long",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*)android.app.PendingIntent",
+        "*#*(*)boolean",
+        "*#*(*)int",
+        "*#*(*)java.lang.Object",
+        "*#*(*,*)*",
+        "*#*(*,*,*)java.lang.Object",
+        "*#*(*,*,kotlin.jvm.functions.Function1)void",
+        "*#*(*,*,kotlin.jvm.functions.Function2,boolean,boolean)java.lang.Object",
+        "*#*(*,boolean)void",
+        "*#*(*,boolean,java.lang.String[],kotlin.jvm.functions.Function2)*",
+        "*#*(*,float,float,int)*",
+        "*#*(*,java.lang.Class)java.lang.Object",
+        "*#*(*,java.lang.Class,*)java.lang.Object",
+        "*#*(*,java.lang.Long,*)java.lang.Object",
+        "*#*(*,java.lang.String,java.util.List)java.lang.Object",
+        "*#*(*,java.lang.Throwable,kotlin.jvm.functions.Function0,int)void",
+        "*#*(*,kotlin.*,boolean,*,*,*)java.lang.Object",
+        "*#*(*,kotlin.coroutines.CoroutineContext,*,kotlin.jvm.functions.Function2,int)*",
+        "*#*(com.grindrapp.android.settings.domain.model.GrowthNotificationPreferencesPayload)*",
+        "*#*(double,double,*)java.lang.Object",
+        "*#*(float)float",
+        "*#*(java.lang.Number,java.lang.Number,java.lang.Number)java.util.LinkedHashMap",
+        "*#*(java.lang.Object)*",
+        "*#*(java.lang.Object)java.lang.Object",
+        "*#*(java.lang.Object)void",
+        "*#*(java.lang.Object,java.lang.reflect.Type)java.lang.String",
+        "*#*(java.lang.StackTraceElement[])java.lang.StackTraceElement[]",
+        "*#*(java.lang.String)java.lang.String[]",
+        "*#*(java.lang.String)void",
+        "*#*(java.lang.String,*,*)java.lang.Object",
+        "*#*(java.lang.String,*,*)void",
+        "*#*(java.lang.String,java.lang.Enum,java.lang.Class)java.lang.Enum",
+        "*#*(java.lang.String,java.lang.String)void",
+        "*#*(java.lang.String,java.lang.String,boolean,*)java.lang.Object",
+        "*#*(java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.String,java.lang.Throwable)void",
+        "*#*(java.lang.StringBuilder,java.lang.String,java.lang.String,java.lang.String)java.lang.String",
+        "*#*(java.lang.Throwable,*,kotlin.jvm.functions.Function0)void",
+        "*#*(java.util.concurrent.CancellationException)void",
+        "*#*(kotlin.*[])java.util.Map",
+        "*#*(kotlin.coroutines.CoroutineContext,kotlin.jvm.functions.Function2,*)java.lang.Object",
+        "*#*(long,java.lang.String)java.lang.String",
+        "*#*(long,kotlin.jvm.functions.Function2,*)java.lang.Object",
+        "*#<init>()void",
+        "*#<init>(*)void",
+        "*#<init>(*,*)void",
+        "*#<init>(*,*,*)void",
+        "*#<init>(*,*,java.lang.String,com.applovin.mediation.nativeAds.MaxNativeAdLoader,java.lang.String)void",
+        "*#<init>(*,boolean,*)void",
+        "*#<init>(*,java.lang.Object,*,int)void",
+        "*#<init>(*,java.lang.Object,*,long,long,boolean)void",
+        "*#<init>(*,java.lang.String)void",
+        "*#<init>(*,java.lang.String,*,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.Boolean,java.lang.String,java.lang.String,java.lang.String)void",
+        "*#<init>(byte)void",
+        "*#<init>(byte,java.lang.String,java.lang.String)void",
+        "*#<init>(com.grindrapp.android.location.domain.model.FetchLocationException,byte)void",
+        "*#<init>(int)void",
+        "*#<init>(int,*,*)void",
+        "*#<init>(int,java.lang.String,*)void",
+        "*#<init>(java.lang.IllegalStateException,byte)void",
+        "*#<init>(java.lang.Object)void",
+        "*#<init>(java.lang.Object,*,byte)void",
+        "*#<init>(java.lang.Object,byte)void",
+        "*#<init>(java.lang.String,*)void",
+        "*#<init>(java.lang.String,*,*)void",
+        "*#<init>(java.lang.String,boolean,boolean,int)void",
+        "*#<init>(java.lang.Throwable)void",
+        "*#get()java.lang.Object",
+        "*#getKey()java.lang.String",
+        "*#getValue()java.lang.Object",
+        "*#put(java.lang.Object,java.lang.Object)java.lang.Object",
+        "*#toString()java.lang.String",
+        "android.location.Location#getLatitude()double",
+        "android.location.Location#getLongitude()double",
+        "androidx.compose.runtime.*#*(java.lang.Object)*",
+        "com.applovin.mediation.nativeAds.MaxNativeAdLoader#loadAd()void",
+        "com.applovin.mediation.nativeAds.MaxNativeAdLoader#setNativeAdListener(com.applovin.mediation.nativeAds.MaxNativeAdListener)void",
+        "com.applovin.mediation.nativeAds.MaxNativeAdLoader#setPlacement(java.lang.String)void",
+        "com.grindrapp.android.ads.experiments.config.AdsRemoteConfigPayload#*()boolean",
+        "com.grindrapp.android.ads.experiments.config.AdsRemoteConfigPayload#*()int",
+        "com.grindrapp.android.ads.experiments.config.AdsRemoteConfigPayload#<init>(boolean,int,int,kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "com.grindrapp.android.chat.ConversationNotFoundException#<init>(java.lang.String)void",
+        "com.grindrapp.android.chat.domain.model.Conversation#*()long",
+        "com.grindrapp.android.micros.roam.ui.data.ExploreMapLocation#<init>(double,double,int,java.lang.String,java.lang.String,boolean)void",
+        "java.io.File#<init>(java.lang.String)void",
+        "java.io.File#getParentFile()java.io.File",
+        "java.io.File#mkdirs()boolean",
+        "java.io.FileOutputStream#<init>(java.io.File)void",
+        "java.io.FileOutputStream#getChannel()java.nio.channels.FileChannel",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.Boolean#valueOf(boolean)java.lang.Boolean",
+        "java.lang.Double#<init>(double)void",
+        "java.lang.Enum#ordinal()int",
+        "java.lang.Float#valueOf(float)java.lang.Float",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Integer#intValue()int",
+        "java.lang.Integer#valueOf(int)java.lang.Integer",
+        "java.lang.Iterable#iterator()java.util.Iterator",
+        "java.lang.Long#longValue()long",
+        "java.lang.Number#doubleValue()double",
+        "java.lang.Number#floatValue()float",
+        "java.lang.Number#longValue()long",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.lang.String#concat(java.lang.String)java.lang.String",
+        "java.lang.String#valueOf(java.lang.Object)java.lang.String",
+        "java.lang.String#valueOf(long)java.lang.String",
+        "java.lang.StringBuilder#<init>()void",
+        "java.lang.System#currentTimeMillis()long",
+        "java.nio.channels.FileChannel#lock()java.nio.channels.FileLock",
+        "java.nio.channels.spi.AbstractInterruptibleChannel#close()void",
+        "java.time.Instant#ofEpochMilli(long)java.time.Instant",
+        "java.time.Instant#toString()java.lang.String",
+        "java.time.LocalDateTime#atZone(java.time.ZoneId)java.time.ZonedDateTime",
+        "java.time.ZoneId#systemDefault()java.time.ZoneId",
+        "java.time.chrono.ChronoZonedDateTime#toInstant()java.time.Instant",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#<init>(int)void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.ArrayList#toArray(java.lang.Object[])java.lang.Object[]",
+        "java.util.Collection#isEmpty()boolean",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.LinkedHashMap#<init>()void",
+        "java.util.List#isEmpty()boolean",
+        "java.util.Map#entrySet()java.util.Set",
+        "java.util.Map#put(java.lang.Object,java.lang.Object)java.lang.Object",
+        "java.util.Map$Entry#getKey()java.lang.Object",
+        "java.util.Map$Entry#getValue()java.lang.Object",
+        "java.util.Set#iterator()java.util.Iterator",
+        "kotlin.*#<init>(java.lang.Object,java.lang.Object)void",
+        "kotlin.collections.*#*(java.lang.Object)java.util.List",
+        "kotlin.jvm.functions.Function1#invoke(java.lang.Object)java.lang.Object",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.text.StringsKt#*(java.lang.CharSequence)boolean",
+        "kotlin.text.StringsKt#*(java.lang.CharSequence,java.lang.String[],int,int)java.util.List",
+        "kotlin.text.StringsKt#*(java.lang.String)java.lang.Long"
+      ],
+      "fieldTypes": [
+        "byte",
+        "java.lang.Object",
+        "java.lang.Object"
+      ],
+      "shape": "*",
+      "strings": [
+        "013f54400c82da08",
+        "0844df8fee9eeada",
+        "0f653f8d77206553",
+        "140bedbf9c3f6d56",
+        "1f6fa6f69d185e60",
+        "1ff3a3c1830a1531",
+        "39e0f5efdc39ec10",
+        "41acbd25ae8e02e0",
+        "49995044ff25518b",
+        "5a452459503be70d",
+        "631678f771e866e6",
+        "6ec391d35933d95f",
+        "74444acf1291d083",
+        "758dcac1e7ae8b22",
+        "8a331fdde7032f33",
+        "8a5edab282632443",
+        "8ba6edfaa247c51c",
+        "8cbfaa57eb5223b0",
+        "8e525ff9ce271e70",
+        "9baf3a40312f3984",
+        "a2b34a5ab402ff59",
+        "a83fcd0e7071137f",
+        "ae60ca4516886494",
+        "af8d328034209a1e",
+        "b01ae69dfa00822b",
+        "b5bea41b6c623f7c",
+        "bedfecb3197f9392",
+        "c0b2a3de2ea0e6d8",
+        "c8401c0d0c04578c",
+        "d03502c43d74a30b",
+        "d098ab5e44b9aabb",
+        "e365ec4345269c78",
+        "e6c9cfd107352e8a",
+        "eb792ae4f4e33e57",
+        "ed6790a588b9b31f",
+        "f1c628fc05ffd069",
+        "f521a3efbeea9180"
+      ],
+      "superShape": "java.lang.Object + * + * + *"
+    },
+    "presence.onlineUntilCheck.isOnline": {
+      "calleeShapes": [
+        "*#*()boolean",
+        "*#*()java.lang.String",
+        "java.lang.Long#longValue()long",
+        "java.lang.Number#longValue()long",
+        "java.lang.System#currentTimeMillis()long",
+        "kotlin.text.StringsKt#*(java.lang.String)java.lang.Long"
+      ],
+      "fieldTypes": [],
+      "shape": "*(java.lang.Long,java.lang.Long)boolean",
+      "strings": [],
+      "superShape": ""
+    },
+    "presence.onlineUntilCheck.isOnline.onlineUntil": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "java.lang.Long",
+      "strings": [],
+      "superShape": "*(java.lang.Long,java.lang.Long)boolean"
+    },
+    "presence.onlineUntilCheck.isOnline.profileId": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "java.lang.Long",
+      "strings": [],
+      "superShape": "*(java.lang.Long,java.lang.Long)boolean"
     },
     "profile.profile": {
       "calleeShapes": [
@@ -5441,6 +7595,106 @@
         "356c08cfffe04ad1",
         "52e8d6dd526ce626",
         "8e45049d422a9be4"
+      ],
+      "superShape": ""
+    },
+    "update.appUpgradeManager": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()android.os.Handler",
+        "*#*()com.google.android.gms.tasks.TaskCompletionSource",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*)void",
+        "*#*(*,int)void",
+        "*#*(*,java.lang.Throwable,kotlin.jvm.functions.Function0,int)void",
+        "*#*(android.content.DialogInterface$OnDismissListener)*",
+        "*#*(int)*",
+        "*#*(int)void",
+        "*#*(int,android.content.DialogInterface$OnClickListener)*",
+        "*#*(java.lang.String,java.lang.Object[])void",
+        "*#*(java.lang.String,java.lang.String,java.lang.Object[])java.lang.String",
+        "*#<init>()void",
+        "*#<init>(*)void",
+        "*#<init>(*,com.google.android.gms.tasks.TaskCompletionSource,java.lang.String,com.google.android.gms.tasks.TaskCompletionSource)void",
+        "*#<init>(android.content.Context,char)void",
+        "*#<init>(android.content.Context,int)void",
+        "*#<init>(byte)void",
+        "*#<init>(byte,int,boolean)void",
+        "*#<init>(java.lang.Object,byte)void",
+        "*#<init>(java.lang.Object,com.google.android.gms.tasks.TaskCompletionSource,com.google.android.gms.tasks.TaskCompletionSource,java.lang.Object,byte)void",
+        "*#<init>(kotlin.jvm.functions.Function0,*,int,boolean,kotlin.jvm.functions.Function0)void",
+        "*#<init>(kotlin.jvm.functions.Function0,byte)void",
+        "*#getLifecycle()*",
+        "*#zza()java.lang.Object",
+        "android.app.Activity#isFinishing()boolean",
+        "android.content.Context#getApplicationContext()android.content.Context",
+        "android.content.Context#getPackageName()java.lang.String",
+        "android.net.Uri#parse(java.lang.String)android.net.Uri",
+        "android.os.Handler#post(java.lang.Runnable)boolean",
+        "android.util.Log#e(java.lang.String,java.lang.String)int",
+        "android.util.Log#isLoggable(java.lang.String,int)boolean",
+        "com.google.android.gms.tasks.*#addOnFailureListener(com.google.android.gms.tasks.OnFailureListener)com.google.android.gms.tasks.*",
+        "com.google.android.gms.tasks.*#addOnSuccessListener(com.google.android.gms.tasks.OnSuccessListener)com.google.android.gms.tasks.*",
+        "com.google.android.gms.tasks.*#isComplete()boolean",
+        "com.google.android.gms.tasks.TaskCompletionSource#<init>()void",
+        "com.google.android.gms.tasks.TaskCompletionSource#getTask()com.google.android.gms.tasks.*",
+        "com.google.android.gms.tasks.Tasks#forException(java.lang.Exception)com.google.android.gms.tasks.*",
+        "com.google.android.play.core.install.InstallException#<init>(int)void",
+        "java.lang.Enum#compareTo(java.lang.Enum)int",
+        "java.lang.Integer#valueOf(int)java.lang.Integer",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.util.HashSet#add(java.lang.Object)boolean",
+        "java.util.HashSet#remove(java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "*",
+        "android.net.Uri",
+        "com.google.android.gms.tasks.*",
+        "java.lang.Integer"
+      ],
+      "shape": "*",
+      "strings": [
+        "2ce645e9456fd2fa",
+        "2fbc3d4261041003",
+        "356c08cfffe04ad1",
+        "96b3b3d50ff5c7c8",
+        "d65f9f44bfa35325",
+        "e376b8aca9da6033",
+        "eab9f13eed687158"
+      ],
+      "superShape": "java.lang.Object + *"
+    },
+    "update.appUpgradeManager.showDeprecatedVersionDialog": {
+      "calleeShapes": [
+        "*#*()*",
+        "*#*()void",
+        "*#*(*)*",
+        "*#*(*)void",
+        "*#*(*,int)void",
+        "*#*(android.content.DialogInterface$OnDismissListener)*",
+        "*#*(int)*",
+        "*#*(int)void",
+        "*#*(int,android.content.DialogInterface$OnClickListener)*",
+        "*#<init>()void",
+        "*#<init>(android.content.Context,int)void",
+        "*#<init>(java.lang.Object,byte)void",
+        "*#getLifecycle()*",
+        "android.app.Activity#isFinishing()boolean",
+        "java.lang.Enum#compareTo(java.lang.Enum)int",
+        "java.lang.Object#getClass()java.lang.Class"
+      ],
+      "fieldTypes": [],
+      "shape": "*(androidx.appcompat.app.AppCompatActivity)void",
+      "strings": [
+        "2fbc3d4261041003"
       ],
       "superShape": ""
     },

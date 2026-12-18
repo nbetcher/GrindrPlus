@@ -153,7 +153,7 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.boost2.presentation.model.FabUiModel"
+          "string": "FabUiModel(isVisible="
         }
       ]
     },
@@ -176,6 +176,48 @@
       "where": [
         {
           "name": "com.grindrapp.android.ui.drawer.model.MicrosDrawerItemState$Unavailable"
+        }
+      ]
+    },
+    {
+      "key": "boost.onDemandRowsState",
+      "kind": "class",
+      "where": [
+        {
+          "string": "OnDemandRowsState(boost="
+        },
+        {
+          "toStringLabel": "roam="
+        }
+      ]
+    },
+    {
+      "key": "boost.onDemandRowsState.boost",
+      "kind": "field",
+      "owner": "boost.onDemandRowsState",
+      "where": [
+        {
+          "toStringLabel": "boost="
+        }
+      ]
+    },
+    {
+      "key": "boost.onDemandRowsState.rightNow",
+      "kind": "field",
+      "owner": "boost.onDemandRowsState",
+      "where": [
+        {
+          "toStringLabel": "rightNow="
+        }
+      ]
+    },
+    {
+      "key": "boost.onDemandRowsState.roam",
+      "kind": "field",
+      "owner": "boost.onDemandRowsState",
+      "where": [
+        {
+          "toStringLabel": "roam="
         }
       ]
     },
@@ -216,7 +258,20 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.rightnow.presentation.model.RightNowMicrosFabUiModel"
+          "string": "RightNowMicrosFabUiModel(progressUiState="
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled",
+      "kind": "field",
+      "owner": "boost.rightNowMicrosFabUiModel",
+      "where": [
+        {
+          "toStringLabel": "isBoostFabClickEnabled="
+        },
+        {
+          "type": "boolean"
         }
       ]
     },

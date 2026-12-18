@@ -393,6 +393,15 @@ class SettingsViewModel(
                         }
                     ),
                     SwitchSetting(
+                        id = "save_chat_videos",
+                        title = "Save chat videos",
+                        description = "Newer Grindr only: keep a copy of each chat video you play",
+                        isChecked = Config.get("save_chat_videos", true) as Boolean,
+                        onCheckedChange = {
+                            viewModelScope.launch { Config.put("save_chat_videos", it) }
+                        }
+                    ),
+                    SwitchSetting(
                         id = "reset_database",
                         title = "Reset local database on next start",
                         description = "Will delete all local data on next app start",

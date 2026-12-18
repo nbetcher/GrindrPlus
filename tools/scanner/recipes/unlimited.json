@@ -570,6 +570,69 @@
       ]
     },
     {
+      "key": "presence.onlineUntilCheck",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.Long",
+              "java.lang.Long"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "calls": "java.lang.System#currentTimeMillis()long"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineUntilCheck.isOnline",
+      "kind": "method",
+      "owner": "presence.onlineUntilCheck",
+      "where": [
+        {
+          "params": [
+            "java.lang.Long",
+            "java.lang.Long"
+          ]
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "calls": "java.lang.System#currentTimeMillis()long"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineUntilCheck.isOnline.onlineUntil",
+      "kind": "arg",
+      "method": "presence.onlineUntilCheck.isOnline",
+      "where": [
+        {
+          "position": 0
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineUntilCheck.isOnline.profileId",
+      "kind": "arg",
+      "method": "presence.onlineUntilCheck.isOnline",
+      "where": [
+        {
+          "position": 1
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
       "key": "presence.profileUtilsV2",
       "kind": "readable",
       "where": [

@@ -760,16 +760,14 @@
     },
     "boost.fabUiModel": {
       "kind": "readable",
-      "note": "Recipe matched 0 classes",
-      "status": "unresolved",
-      "value": "",
+      "status": "resolved",
+      "value": "rsc",
       "via": "recipe"
     },
     "boost.fabUiModel.isVisible": {
       "kind": "field",
-      "note": "Recipe needs boost.fabUiModel, which was not found",
-      "status": "unresolved",
-      "value": "",
+      "status": "resolved",
+      "value": "a",
       "via": "recipe"
     },
     "boost.microsDrawerItemStateUnavailable": {
@@ -777,6 +775,30 @@
       "note": "Recipe matched 0 classes",
       "status": "unresolved",
       "value": "",
+      "via": "recipe"
+    },
+    "boost.onDemandRowsState": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "syl",
+      "via": "recipe"
+    },
+    "boost.onDemandRowsState.boost": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "boost.onDemandRowsState.rightNow": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "boost.onDemandRowsState.roam": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
       "via": "recipe"
     },
     "boost.radarUiModel": {
@@ -802,30 +824,34 @@
     },
     "boost.rightNowMicrosFabUiModel": {
       "kind": "readable",
-      "note": "Recipe matched 0 classes",
-      "status": "unresolved",
-      "value": "",
+      "status": "resolved",
+      "value": "dgr",
+      "via": "recipe"
+    },
+    "boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "f",
       "via": "recipe"
     },
     "boost.rightNowMicrosFabUiModel.isBoostFabVisible": {
       "kind": "field",
-      "note": "Recipe needs boost.rightNowMicrosFabUiModel, which was not found",
+      "note": "Recipe matched 0 fields",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
     },
     "boost.rightNowMicrosFabUiModel.isClickEnabled": {
       "kind": "field",
-      "note": "Recipe needs boost.rightNowMicrosFabUiModel, which was not found",
+      "note": "Recipe matched 0 fields",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
     },
     "boost.rightNowMicrosFabUiModel.isFabVisible": {
       "kind": "field",
-      "note": "Recipe needs boost.rightNowMicrosFabUiModel, which was not found",
-      "status": "unresolved",
-      "value": "",
+      "status": "resolved",
+      "value": "d",
       "via": "recipe"
     },
     "browse.browseExploreMapActivity": {
@@ -1182,6 +1208,48 @@
       "value": "",
       "via": "recipe"
     },
+    "chat.expiringImageBubbleMapper": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "bjc",
+      "via": "recipe"
+    },
+    "chat.expiringImageBubbleMapper.map": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "chat.expiringImageBubbleMapper.map.message": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
+    "chat.expiringImageMetadata": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "cjc",
+      "via": "recipe"
+    },
+    "chat.expiringMessageRefresher": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "g9m",
+      "via": "recipe"
+    },
+    "chat.expiringMessageRefresher.refresh": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "r",
+      "via": "recipe"
+    },
+    "chat.expiringMessageRefresher.refresh.messageId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "recipe"
+    },
     "chat.expiringPhotoStatusResponse": {
       "kind": "readable",
       "status": "resolved",
@@ -1242,6 +1310,24 @@
       "value": "",
       "via": "recipe"
     },
+    "chat.expiringVideoBubbleMapper": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "pfy",
+      "via": "recipe"
+    },
+    "chat.expiringVideoBubbleMapper.map": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "chat.expiringVideoBubbleMapper.map.message": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
     "chat.inboxDeleteConversations": {
       "kind": "class",
       "status": "resolved",
@@ -1272,6 +1358,30 @@
       "note": "Recipe needs chat.individualChatNavViewModel, which was not found",
       "status": "unresolved",
       "value": "",
+      "via": "recipe"
+    },
+    "chat.messageBody.mediaId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "recipe"
+    },
+    "chat.messageBody.messageId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "chat.messageBody.url": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "e",
+      "via": "recipe"
+    },
+    "chat.messageBody.viewsRemaining": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "n",
       "via": "recipe"
     },
     "chat.messageContent.body": {
@@ -1323,6 +1433,60 @@
       "value": "",
       "via": "recipe"
     },
+    "chat.messageWithBody.body": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "chat.outgoingMessage.content": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "f",
+      "via": "recipe"
+    },
+    "chat.outgoingMessage.recipientId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "d",
+      "via": "recipe"
+    },
+    "chat.outgoingMessage.senderId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "recipe"
+    },
+    "chat.outgoingMessageBody.text": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "f",
+      "via": "recipe"
+    },
+    "chat.outgoingMessageContent.body": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
+    "chat.outgoingMessageSender": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "ys7",
+      "via": "recipe"
+    },
+    "chat.outgoingMessageSender.send": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "i",
+      "via": "recipe"
+    },
+    "chat.outgoingMessageSender.send.message": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
     "chat.restService": {
       "kind": "class",
       "status": "resolved",
@@ -1345,6 +1509,36 @@
       "kind": "arg",
       "status": "resolved",
       "value": "0",
+      "via": "recipe"
+    },
+    "chat.videoCallChatCheck": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "xte",
+      "via": "recipe"
+    },
+    "chat.videoCallChatCheck.hasChatted": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
+      "via": "recipe"
+    },
+    "chat.videoCallLauncher": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "wq6",
+      "via": "recipe"
+    },
+    "chat.videoCallLauncher.start": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "invokeSuspend",
+      "via": "recipe"
+    },
+    "chat.videoPlaybackMetadata": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "zfy",
       "via": "recipe"
     },
     "config.appConfiguration": {
@@ -1413,11 +1607,47 @@
       "value": "1",
       "via": "recipe"
     },
+    "ctor.expiringImageMetadata.signedUrl": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "recipe"
+    },
+    "ctor.expiringImageMetadata.viewingDuration": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
+    "ctor.expiringPhotoStatusResponse.available": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
+    "ctor.expiringPhotoStatusResponse.total": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "recipe"
+    },
     "ctor.homeScreenBottomNavigationUiModel.routes": {
       "kind": "arg",
       "note": "Recipe needs home.bottomNavigationUiModel, which was not found",
       "status": "unresolved",
       "value": "",
+      "via": "recipe"
+    },
+    "ctor.videoPlaybackMetadata.mediaId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "recipe"
+    },
+    "ctor.videoPlaybackMetadata.signedUrl": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "3",
       "via": "recipe"
     },
     "db.bundledSqlite.connectionNatives": {
@@ -1627,6 +1857,27 @@
       "value": "",
       "via": "recipe"
     },
+    "lib.okhttp.call": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.call.execute": {
+      "kind": "method",
+      "note": "Recipe needs lib.okhttp.call, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.call.isCanceled": {
+      "kind": "method",
+      "note": "Recipe needs lib.okhttp.call, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "lib.okhttp.certificatePinner": {
       "kind": "class",
       "status": "resolved",
@@ -1636,6 +1887,13 @@
     "lib.okhttp.chain": {
       "kind": "class",
       "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.chain.call": {
+      "kind": "method",
+      "note": "Recipe needs lib.okhttp.call, which was not found",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
@@ -1650,6 +1908,20 @@
     "lib.okhttp.chain.request": {
       "kind": "method",
       "note": "Recipe needs lib.okhttp.chain, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.client": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.client.newCall": {
+      "kind": "method",
+      "note": "Recipe needs lib.okhttp.call, which was not found",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
@@ -1728,6 +2000,18 @@
       "note": "Recipe needs lib.okhttp.mediaTypeCompanion, which was not found",
       "status": "unresolved",
       "value": "",
+      "via": "recipe"
+    },
+    "lib.okhttp.realCall": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "xvp",
+      "via": "recipe"
+    },
+    "lib.okhttp.realCall.runChain": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "j",
       "via": "recipe"
     },
     "lib.okhttp.request": {
@@ -2005,6 +2289,24 @@
       "value": "",
       "via": "recipe"
     },
+    "notifications.permissionPrefs": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "zwm",
+      "via": "recipe"
+    },
+    "notifications.rePromptCheck": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "hf7",
+      "via": "recipe"
+    },
+    "notifications.rePromptCheck.shouldAsk": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "recipe"
+    },
     "notifications.reminderManager": {
       "kind": "class",
       "note": "Recipe matched 0 classes",
@@ -2105,6 +2407,30 @@
       "note": "Recipe needs presence.onlineIndicatorUtils.shouldShowOnlineIndicator, which was not found",
       "status": "unresolved",
       "value": "",
+      "via": "recipe"
+    },
+    "presence.onlineUntilCheck": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "zyc",
+      "via": "recipe"
+    },
+    "presence.onlineUntilCheck.isOnline": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "w",
+      "via": "recipe"
+    },
+    "presence.onlineUntilCheck.isOnline.onlineUntil": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "recipe"
+    },
+    "presence.onlineUntilCheck.isOnline.profileId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
       "via": "recipe"
     },
     "presence.profileUtilsV2": {
@@ -2705,16 +3031,14 @@
     },
     "update.appUpgradeManager": {
       "kind": "class",
-      "note": "Recipe matched 0 classes",
-      "status": "unresolved",
-      "value": "",
+      "status": "resolved",
+      "value": "j42",
       "via": "recipe"
     },
     "update.appUpgradeManager.showDeprecatedVersionDialog": {
       "kind": "method",
-      "note": "Recipe needs update.appUpgradeManager, which was not found",
-      "status": "unresolved",
-      "value": "",
+      "status": "resolved",
+      "value": "a",
       "via": "recipe"
     },
     "upsell.inserts": {
@@ -2870,15 +3194,12 @@
       "network.serverNotification.typeValue"
     ],
     "Assignments interceptor": [
-      "lib.okhttp.chain",
       "lib.okhttp.clientBuilder",
-      "lib.okhttp.interceptor",
-      "lib.okhttp.mediaType",
-      "lib.okhttp.mediaTypeCompanion",
+      "lib.okhttp.realCall",
+      "lib.okhttp.realCall.runChain",
       "lib.okhttp.request",
       "lib.okhttp.response",
-      "lib.okhttp.responseBody",
-      "network.webSocketClientImpl"
+      "lib.okhttp.responseBody"
     ],
     "Ban management": [
       "auth.loginEmailRequest",
@@ -2908,58 +3229,24 @@
       "retrofit.result.success"
     ],
     "Chat terminal": [
-      "chat.chatMessage.content",
-      "chat.messageContent.body",
-      "chat.messageContent.recipient",
-      "chat.messageContent.sender",
-      "chat.messageHandler",
-      "chat.messageHandler.sendMessage",
-      "chat.messageHandler.sendMessage.metaData",
-      "chat.messageMetaData.chatMessage"
+      "chat.outgoingMessage.content",
+      "chat.outgoingMessage.recipientId",
+      "chat.outgoingMessage.senderId",
+      "chat.outgoingMessageBody.text",
+      "chat.outgoingMessageContent.body",
+      "chat.outgoingMessageSender",
+      "chat.outgoingMessageSender.send",
+      "chat.outgoingMessageSender.send.message"
     ],
     "Disable analytics": [
       "thirdParty.fyberNetwork",
       "thirdParty.fyberNetwork.send"
     ],
     "Disable boosting": [
-      "boost.drawerProfileUiState",
-      "boost.drawerProfileUiState.boostButtonState",
-      "boost.drawerProfileUiState.isRightNowAvailable",
-      "boost.drawerProfileUiState.roamButtonState",
-      "boost.drawerProfileUiState.showBoostMeButton",
-      "boost.drawerProfileUiState.showDayPassItem",
-      "boost.drawerProfileUiState.showMegaBoost",
-      "boost.drawerProfileUiState.showRNBoostCard",
-      "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
       "boost.fabUiModel",
       "boost.fabUiModel.isVisible",
-      "boost.microsDrawerItemStateUnavailable",
-      "boost.radarUiModel",
-      "boost.radarUiModel.boostButton",
-      "boost.radarUiModel.roamButton",
       "boost.rightNowMicrosFabUiModel",
-      "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
-      "boost.rightNowMicrosFabUiModel.isClickEnabled",
-      "boost.rightNowMicrosFabUiModel.isFabVisible",
-      "ctor.homeScreenBottomNavigationUiModel.routes",
-      "home.bottomNavigationRouteStore",
-      "home.bottomNavigationUiModel",
-      "home.tooltipLambda"
-    ],
-    "Disable shuffle": [
-      "browse.shuffleUiState",
-      "browse.shuffleUiState.isDisabledByFavorites",
-      "browse.shuffleUiState.isDisabledByRightNow",
-      "browse.shuffleUiState.isShuffleTopBarVisible",
-      "browse.shuffleUiState.isShuffled",
-      "browse.shuffleUiState.isShuffling",
-      "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
-      "browse.shuffleUiState.showShuffleTooltip",
-      "browse.shuffleUiState.showShuffleUpsell",
-      "browse.shuffleUiState.shuffleEnabled",
-      "browse.viewState",
-      "browse.viewState.isRightNowUpsellBannerVisible",
-      "browse.viewState.shouldShowFloatingRatingBanner"
+      "boost.rightNowMicrosFabUiModel.isFabVisible"
     ],
     "Disable updates": [
       "config.appConfiguration",
@@ -2984,22 +3271,22 @@
     ],
     "Expiring media": [
       "chat.expiringImageBody",
-      "chat.expiringImageBody.getDuration",
-      "chat.expiringImageBody.getUrl",
-      "chat.expiringImageBody.getViewsRemaining",
       "chat.expiringImageBody.mediaId",
       "chat.expiringImageBody.url",
-      "chat.expiringImageBodyUiData",
-      "chat.expiringImageBodyUiData.hasViewsRemaining",
+      "chat.expiringImageBubbleMapper",
+      "chat.expiringImageBubbleMapper.map",
       "chat.expiringPhotoStatusResponse",
       "chat.expiringPhotoStatusResponse.getAvailable",
       "chat.expiringPhotoStatusResponse.getTotal",
-      "chat.expiringVideoBody",
-      "chat.expiringVideoBody.getMaxViews",
-      "chat.expiringVideoBody.getUrl",
-      "chat.expiringVideoBody.getViewsRemaining",
-      "chat.expiringVideoBody.mediaId",
-      "chat.expiringVideoBody.url"
+      "chat.expiringVideoBubbleMapper",
+      "chat.expiringVideoBubbleMapper.map",
+      "chat.messageBody.viewsRemaining",
+      "chat.messageWithBody.body",
+      "chat.videoPlaybackMetadata",
+      "ctor.expiringImageMetadata.signedUrl",
+      "ctor.expiringImageMetadata.viewingDuration",
+      "ctor.videoPlaybackMetadata.mediaId",
+      "ctor.videoPlaybackMetadata.signedUrl"
     ],
     "Favorites and blocks import": [
       "home.homeActivity"
@@ -3063,16 +3350,13 @@
       "browse.browseExploreMapActivity"
     ],
     "Notification Alerts": [
-      "notifications.reminderManager",
-      "notifications.reminderManager.showWarning"
+      "notifications.rePromptCheck",
+      "notifications.rePromptCheck.shouldAsk"
     ],
     "Online indicator": [
-      "presence.onlineIndicatorUtils",
-      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
-      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
-      "presence.profileUtilsV2",
-      "presence.profileUtilsV2.onlineText",
-      "presence.profileUtilsV2.onlineText.onlineUntilThreshold"
+      "presence.onlineUntilCheck",
+      "presence.onlineUntilCheck.isOnline",
+      "presence.onlineUntilCheck.isOnline.onlineUntil"
     ],
     "Profile command": [
       "chat.chatActivityV2Companion",
@@ -3233,8 +3517,8 @@
       "profile.profileViewState.getShouldLockQuickbar"
     ],
     "Video calls": [
-      "chat.individualChatNavViewModel",
-      "chat.individualChatNavViewModel.isTalkBefore"
+      "chat.videoCallChatCheck",
+      "chat.videoCallChatCheck.hasChatted"
     ],
     "core": [
       "device.deviceInfo",
@@ -3253,7 +3537,7 @@
     "versionCode": 201109,
     "versionName": "26.28.0"
   },
-  "revision": 2,
+  "revision": 3,
   "scanner": "0.1.0",
   "schema": 2
 }

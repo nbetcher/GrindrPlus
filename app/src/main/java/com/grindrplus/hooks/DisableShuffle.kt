@@ -2,6 +2,7 @@ package com.grindrplus.hooks
 
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
+import com.grindrplus.core.logi
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hookConstructor
@@ -15,6 +16,12 @@ class DisableShuffle : Hook(
     private val shuffleUiState get() = GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE) // search for 'ShuffleUiState(isShuffleEnabled='
 
     override fun init() {
+        // Newer Grindr removed shuffle (and the two grid banners below), so there is nothing to switch off.
+        if (!GrindrNames.has(K.BROWSE_SHUFFLE_UI_STATE)) {
+            logi("This Grindr version has no shuffle; nothing to switch off")
+            return
+        }
+
         findClass(shuffleUiState).hookConstructor(HookStage.AFTER) { param ->
             setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_SHUFFLE_ENABLED), false) // shuffleEnabled
             setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_IS_SHUFFLED), false) // isShuffled
@@ -27,9 +34,11 @@ class DisableShuffle : Hook(
             setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_RESHOW_TOP_BAR_AFTER_TURNING_OFF_BLOCKING_FILTERS), false) // reshowTopBarAfterTurningOffBlockingFilters
         }
 
-        findClass(viewState).hookConstructor(HookStage.AFTER) { param ->
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_VIEW_STATE_IS_RIGHT_NOW_UPSELL_BANNER_VISIBLE), false) // isRightNowUpsellBannerVisible
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_VIEW_STATE_SHOULD_SHOW_FLOATING_RATING_BANNER), false) // shouldShowFloatingRatingBanner
+        if (GrindrNames.has(K.BROWSE_VIEW_STATE)) {
+            findClass(viewState).hookConstructor(HookStage.AFTER) { param ->
+                setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_VIEW_STATE_IS_RIGHT_NOW_UPSELL_BANNER_VISIBLE), false) // isRightNowUpsellBannerVisible
+                setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_VIEW_STATE_SHOULD_SHOW_FLOATING_RATING_BANNER), false) // shouldShowFloatingRatingBanner
+            }
         }
     }
 }

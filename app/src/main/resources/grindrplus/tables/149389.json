@@ -726,6 +726,34 @@
       "value": "com.grindrapp.android.ui.drawer.model.MicrosDrawerItemState$Unavailable",
       "via": "manual"
     },
+    "boost.onDemandRowsState": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "boost.onDemandRowsState.boost": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "boost.onDemandRowsState.rightNow": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "boost.onDemandRowsState.roam": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
     "boost.radarUiModel": {
       "kind": "class",
       "status": "resolved",
@@ -748,6 +776,13 @@
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.rightnow.presentation.model.RightNowMicrosFabUiModel",
+      "via": "manual"
+    },
+    "boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "boost.rightNowMicrosFabUiModel.isBoostFabVisible": {
@@ -1093,6 +1128,52 @@
       "value": "hasViewsRemaining",
       "via": "manual"
     },
+    "chat.expiringImageBubbleMapper": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.expiringImageBubbleMapper.map": {
+      "kind": "method",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.expiringImageBubbleMapper.map.message": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.expiringImageMetadata": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.expiringMessageRefresher": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "uo.c",
+      "via": "manual"
+    },
+    "chat.expiringMessageRefresher.refresh": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "chat.expiringMessageRefresher.refresh.messageId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
     "chat.expiringPhotoStatusResponse": {
       "kind": "readable",
       "status": "resolved",
@@ -1147,6 +1228,27 @@
       "value": "url",
       "via": "manual"
     },
+    "chat.expiringVideoBubbleMapper": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.expiringVideoBubbleMapper.map": {
+      "kind": "method",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.expiringVideoBubbleMapper.map.message": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
     "chat.inboxDeleteConversations": {
       "kind": "class",
       "status": "resolved",
@@ -1175,6 +1277,34 @@
       "kind": "method",
       "status": "resolved",
       "value": "P",
+      "via": "manual"
+    },
+    "chat.messageBody.mediaId": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.messageBody.messageId": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.messageBody.url": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.messageBody.viewsRemaining": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "chat.messageContent.body": {
@@ -1219,6 +1349,69 @@
       "value": "chatMessage",
       "via": "manual"
     },
+    "chat.messageWithBody.body": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessage.content": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessage.recipientId": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessage.senderId": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessageBody.text": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessageContent.body": {
+      "kind": "field",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessageSender": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessageSender.send": {
+      "kind": "method",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "chat.outgoingMessageSender.send.message": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
     "chat.restService": {
       "kind": "class",
       "status": "resolved",
@@ -1241,6 +1434,37 @@
       "kind": "arg",
       "status": "resolved",
       "value": "0",
+      "via": "manual"
+    },
+    "chat.videoCallChatCheck": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "to.p1",
+      "via": "manual"
+    },
+    "chat.videoCallChatCheck.hasChatted": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "P",
+      "via": "manual"
+    },
+    "chat.videoCallLauncher": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "no.v",
+      "via": "manual"
+    },
+    "chat.videoCallLauncher.start": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "invokeSuspend",
+      "via": "manual"
+    },
+    "chat.videoPlaybackMetadata": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "config.appConfiguration": {
@@ -1309,10 +1533,50 @@
       "value": "1",
       "via": "manual"
     },
+    "ctor.expiringImageMetadata.signedUrl": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "ctor.expiringImageMetadata.viewingDuration": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "ctor.expiringPhotoStatusResponse.available": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
+    "ctor.expiringPhotoStatusResponse.total": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
     "ctor.homeScreenBottomNavigationUiModel.routes": {
       "kind": "arg",
       "status": "resolved",
       "value": "2",
+      "via": "manual"
+    },
+    "ctor.videoPlaybackMetadata.mediaId": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "ctor.videoPlaybackMetadata.signedUrl": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "db.bundledSqlite.connectionNatives": {
@@ -1515,6 +1779,24 @@
       "value": "mapLatest",
       "via": "manual"
     },
+    "lib.okhttp.call": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "okhttp3.Call",
+      "via": "manual"
+    },
+    "lib.okhttp.call.execute": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "execute",
+      "via": "manual"
+    },
+    "lib.okhttp.call.isCanceled": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "isCanceled",
+      "via": "manual"
+    },
     "lib.okhttp.certificatePinner": {
       "kind": "class",
       "status": "resolved",
@@ -1527,6 +1809,12 @@
       "value": "okhttp3.Interceptor$Chain",
       "via": "manual"
     },
+    "lib.okhttp.chain.call": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "call",
+      "via": "manual"
+    },
     "lib.okhttp.chain.proceed": {
       "kind": "method",
       "status": "resolved",
@@ -1537,6 +1825,18 @@
       "kind": "method",
       "status": "resolved",
       "value": "request",
+      "via": "manual"
+    },
+    "lib.okhttp.client": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "okhttp3.OkHttpClient",
+      "via": "manual"
+    },
+    "lib.okhttp.client.newCall": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "newCall",
       "via": "manual"
     },
     "lib.okhttp.clientBuilder": {
@@ -1603,6 +1903,18 @@
       "kind": "method",
       "status": "resolved",
       "value": "get",
+      "via": "manual"
+    },
+    "lib.okhttp.realCall": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "okhttp3.internal.connection.RealCall",
+      "via": "manual"
+    },
+    "lib.okhttp.realCall.runChain": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getResponseWithInterceptorChain$okhttp",
       "via": "manual"
     },
     "lib.okhttp.request": {
@@ -1857,6 +2169,27 @@
       "value": "0",
       "via": "manual"
     },
+    "notifications.permissionPrefs": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "notifications.rePromptCheck": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "notifications.rePromptCheck.shouldAsk": {
+      "kind": "method",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
     "notifications.reminderManager": {
       "kind": "class",
       "status": "resolved",
@@ -1945,6 +2278,34 @@
       "kind": "arg",
       "status": "resolved",
       "value": "0",
+      "via": "manual"
+    },
+    "presence.onlineUntilCheck": {
+      "kind": "class",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "presence.onlineUntilCheck.isOnline": {
+      "kind": "method",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "presence.onlineUntilCheck.isOnline.onlineUntil": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "presence.onlineUntilCheck.isOnline.profileId": {
+      "kind": "arg",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "presence.profileUtilsV2": {
@@ -2644,12 +3005,9 @@
       "lib.okhttp.chain",
       "lib.okhttp.clientBuilder",
       "lib.okhttp.interceptor",
-      "lib.okhttp.mediaType",
-      "lib.okhttp.mediaTypeCompanion",
       "lib.okhttp.request",
       "lib.okhttp.response",
-      "lib.okhttp.responseBody",
-      "network.webSocketClientImpl"
+      "lib.okhttp.responseBody"
     ],
     "Ban management": [
       "auth.loginEmailRequest",
@@ -2693,44 +3051,10 @@
       "thirdParty.fyberNetwork.send"
     ],
     "Disable boosting": [
-      "boost.drawerProfileUiState",
-      "boost.drawerProfileUiState.boostButtonState",
-      "boost.drawerProfileUiState.isRightNowAvailable",
-      "boost.drawerProfileUiState.roamButtonState",
-      "boost.drawerProfileUiState.showBoostMeButton",
-      "boost.drawerProfileUiState.showDayPassItem",
-      "boost.drawerProfileUiState.showMegaBoost",
-      "boost.drawerProfileUiState.showRNBoostCard",
-      "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
       "boost.fabUiModel",
       "boost.fabUiModel.isVisible",
-      "boost.microsDrawerItemStateUnavailable",
-      "boost.radarUiModel",
-      "boost.radarUiModel.boostButton",
-      "boost.radarUiModel.roamButton",
       "boost.rightNowMicrosFabUiModel",
-      "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
-      "boost.rightNowMicrosFabUiModel.isClickEnabled",
-      "boost.rightNowMicrosFabUiModel.isFabVisible",
-      "ctor.homeScreenBottomNavigationUiModel.routes",
-      "home.bottomNavigationRouteStore",
-      "home.bottomNavigationUiModel",
-      "home.tooltipLambda"
-    ],
-    "Disable shuffle": [
-      "browse.shuffleUiState",
-      "browse.shuffleUiState.isDisabledByFavorites",
-      "browse.shuffleUiState.isDisabledByRightNow",
-      "browse.shuffleUiState.isShuffleTopBarVisible",
-      "browse.shuffleUiState.isShuffled",
-      "browse.shuffleUiState.isShuffling",
-      "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
-      "browse.shuffleUiState.showShuffleTooltip",
-      "browse.shuffleUiState.showShuffleUpsell",
-      "browse.shuffleUiState.shuffleEnabled",
-      "browse.viewState",
-      "browse.viewState.isRightNowUpsellBannerVisible",
-      "browse.viewState.shouldShowFloatingRatingBanner"
+      "boost.rightNowMicrosFabUiModel.isFabVisible"
     ],
     "Disable updates": [
       "config.appConfiguration",
@@ -2840,10 +3164,7 @@
     "Online indicator": [
       "presence.onlineIndicatorUtils",
       "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
-      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
-      "presence.profileUtilsV2",
-      "presence.profileUtilsV2.onlineText",
-      "presence.profileUtilsV2.onlineText.onlineUntilThreshold"
+      "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen"
     ],
     "Profile command": [
       "chat.chatActivityV2Companion",
@@ -3024,7 +3345,7 @@
     "versionCode": 149389,
     "versionName": "26.0.1"
   },
-  "revision": 4,
+  "revision": 5,
   "scanner": "baseline",
   "schema": 1
 }

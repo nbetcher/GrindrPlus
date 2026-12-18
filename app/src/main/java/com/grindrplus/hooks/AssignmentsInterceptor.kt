@@ -10,6 +10,7 @@ import com.grindrplus.core.logd
 import com.grindrplus.manager.settings.FeatureState
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
+import com.grindrplus.hooks.okhttp.ChainHook
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
@@ -63,6 +64,23 @@ class AssignmentsInterceptor : Hook(
     override fun init() {
         if (okhttpReady()) {
             injectHttpInterceptor()
+        } else if (GrindrNames.has(K.LIB_OKHTTP_REAL_CALL) && GrindrNames.has(K.LIB_OKHTTP_REAL_CALL_RUN_CHAIN) &&
+            GrindrNames.has(K.LIB_OKHTTP_RESPONSE) && GrindrNames.has(K.LIB_OKHTTP_RESPONSE_BODY)
+        ) {
+            // Newer Grindr (26.28.0): okhttp's interceptor names are gone, so hook its call step instead.
+            ChainHook.install(
+                GrindrPlus.classLoader,
+                ChainHook.Tools(
+                    noteGrindrAnswer = ::noteGrindrAnswer,
+                    markAppSettledOnce = ::markAppSettledOnce,
+                    rewriteCascade = ::rewriteCascade,
+                    modifyAssignments = ::modifyAssignments,
+                    isDumpMode = ::isDumpMode,
+                    assignmentPaths = assignmentPaths,
+                    dumpPaths = dumpPaths,
+                    dumpKeywords = dumpKeywords,
+                ),
+            )
         } else {
             logi("Assignments interceptor is off: this Grindr version's network library names weren't found")
         }

@@ -45,7 +45,7 @@ class DisableUpdates : Hook(
                 param.setResult(false)
             }
 
-        // The "old version" dialog was redesigned in newer Grindr builds; it is left for a later round there.
+        // The "old version" dialog: hooked only when both names are known; a missing name never switches off the rest.
         if (GrindrNames.has(K.UPDATE_APP_UPGRADE_MANAGER) &&
             GrindrNames.has(K.UPDATE_APP_UPGRADE_MANAGER_SHOW_DEPRECATED_VERSION_DIALOG)) {
             findClass(appUpgradeManager) // showDeprecatedVersionDialog()

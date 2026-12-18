@@ -31,6 +31,59 @@
           "returns": "java.lang.Object"
         }
       ]
+    },
+    {
+      "key": "chat.videoCallChatCheck",
+      "kind": "class",
+      "where": [
+        {
+          "calledBy": {
+            "method": "chat.videoCallLauncher.start",
+            "paramCount": 3,
+            "returns": "java.lang.Object"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.videoCallChatCheck.hasChatted",
+      "kind": "method",
+      "owner": "chat.videoCallChatCheck",
+      "where": [
+        {
+          "calledBy": {
+            "method": "chat.videoCallLauncher.start"
+          }
+        },
+        {
+          "paramCount": 3
+        },
+        {
+          "returns": "java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "chat.videoCallLauncher",
+      "kind": "class",
+      "where": [
+        {
+          "hasFieldType": "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment"
+        },
+        {
+          "calls": "com.grindrapp.android.exception.VideoCallHasNotChattedException#<init>()void"
+        }
+      ]
+    },
+    {
+      "key": "chat.videoCallLauncher.start",
+      "kind": "method",
+      "owner": "chat.videoCallLauncher",
+      "where": [
+        {
+          "calls": "com.grindrapp.android.exception.VideoCallHasNotChattedException#<init>()void"
+        }
+      ]
     }
   ],
   "schema": 1

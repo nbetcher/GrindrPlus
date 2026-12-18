@@ -1,6 +1,37 @@
 {
   "recipes": [
     {
+      "key": "anchor.ok.realChain",
+      "kind": "class",
+      "where": [
+        {
+          "string": " must call proceed() exactly once"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              {
+                "key": "lib.okhttp.request"
+              }
+            ],
+            "returns": {
+              "key": "lib.okhttp.response"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.ok.realChainInit",
+      "kind": "method",
+      "owner": "anchor.ok.realChain",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
       "key": "lib.okhttp.call",
       "kind": "class",
       "where": [
@@ -262,6 +293,41 @@
       "where": [
         {
           "name": "get"
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.realCall",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Already Executed"
+        },
+        {
+          "hasFieldType": {
+            "key": "lib.okhttp.request"
+          }
+        },
+        {
+          "calls": "anchor.ok.realChainInit"
+        }
+      ]
+    },
+    {
+      "key": "lib.okhttp.realCall.runChain",
+      "kind": "method",
+      "owner": "lib.okhttp.realCall",
+      "where": [
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": {
+            "key": "lib.okhttp.response"
+          }
+        },
+        {
+          "calls": "anchor.ok.realChainInit"
         }
       ]
     },

@@ -1,6 +1,54 @@
 {
   "recipes": [
     {
+      "key": "notifications.permissionPrefs",
+      "kind": "class",
+      "where": [
+        {
+          "string": "suppression_date_ms_"
+        },
+        {
+          "string": "permissions_prefs"
+        }
+      ]
+    },
+    {
+      "key": "notifications.rePromptCheck",
+      "kind": "class",
+      "where": [
+        {
+          "hasFieldType": {
+            "key": "notifications.permissionPrefs"
+          }
+        },
+        {
+          "calls": "java.lang.System#currentTimeMillis()long"
+        },
+        {
+          "calls": "java.lang.Enum#name()java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "notifications.rePromptCheck.shouldAsk",
+      "kind": "method",
+      "owner": "notifications.rePromptCheck",
+      "where": [
+        {
+          "paramCount": 2
+        },
+        {
+          "returns": "java.lang.Object"
+        },
+        {
+          "calls": "java.lang.System#currentTimeMillis()long"
+        },
+        {
+          "calls": "java.lang.Enum#name()java.lang.String"
+        }
+      ]
+    },
+    {
       "key": "notifications.reminderManager",
       "kind": "class",
       "where": [
@@ -36,13 +84,23 @@
       "kind": "class",
       "where": [
         {
-          "implements": "com.google.android.play.core.install.InstallStateUpdatedListener"
-        },
-        {
           "string": "market://details?id=com.grindrapp.android"
         },
         {
-          "hasFieldType": "com.google.android.play.core.appupdate.AppUpdateManager"
+          "hasFieldType": "com.google.android.gms.tasks.Task"
+        },
+        {
+          "hasFieldType": {
+            "key": "config.appConfiguration"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "androidx.appcompat.app.AppCompatActivity"
+            ],
+            "returns": "void"
+          }
         }
       ]
     },
@@ -60,7 +118,7 @@
           "returns": "void"
         },
         {
-          "string": "setMessage(...)"
+          "calls": "android.app.Activity#isFinishing()boolean"
         }
       ]
     }

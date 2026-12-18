@@ -1,6 +1,128 @@
 {
   "recipes": [
     {
+      "key": "anchor.ct.entityWrapperInput",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ChatMessageEntityWrapperInput(message="
+        },
+        {
+          "hasFieldType": {
+            "key": "anchor.ct.outgoingMessage"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.ct.entityWrapperInputInit",
+      "kind": "method",
+      "owner": "anchor.ct.entityWrapperInput",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.ct.outgoingMessage",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ChatOutgoingMessage(referenceId="
+        }
+      ]
+    },
+    {
+      "key": "anchor.ct.outgoingMessageBody",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ChatOutgoingMessageBody(contentType="
+        }
+      ]
+    },
+    {
+      "key": "anchor.ct.outgoingMessageContent",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ChatOutgoingMessageContent(body="
+        }
+      ]
+    },
+    {
+      "key": "anchor.em.expiringImageBubble",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ExpiringImage(text="
+        }
+      ]
+    },
+    {
+      "key": "anchor.em.expiringImageBubbleInit",
+      "kind": "method",
+      "owner": "anchor.em.expiringImageBubble",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.em.expiringVideoBubble",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "Video(text="
+        }
+      ]
+    },
+    {
+      "key": "anchor.em.expiringVideoBubbleInit",
+      "kind": "method",
+      "owner": "anchor.em.expiringVideoBubble",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.em.getSingleMessage",
+      "kind": "method",
+      "owner": "chat.restService",
+      "where": [
+        {
+          "annotation": {
+            "type": {
+              "key": "lib.retrofit.get"
+            },
+            "value": "/v4/chat/conversation/{conversationId}/message/{messageId}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.em.messageBody",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ChatMessageBody(messageId="
+        }
+      ]
+    },
+    {
+      "key": "anchor.em.messageWithBody",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ChatMessageWithBody(message="
+        }
+      ]
+    },
+    {
       "key": "anchor.g1.chatMessage",
       "kind": "class",
       "where": [
@@ -235,6 +357,81 @@
       ]
     },
     {
+      "key": "chat.expiringImageBubbleMapper",
+      "kind": "class",
+      "where": [
+        {
+          "calls": "anchor.em.expiringImageBubbleInit"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBubbleMapper.map",
+      "kind": "method",
+      "owner": "chat.expiringImageBubbleMapper",
+      "where": [
+        {
+          "calls": "anchor.em.expiringImageBubbleInit"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBubbleMapper.map.message",
+      "kind": "arg",
+      "method": "chat.expiringImageBubbleMapper.map",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.em.messageWithBody"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageMetadata",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ExpiringImageMetadata(ownProfileIsSender="
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringMessageRefresher",
+      "kind": "class",
+      "where": [
+        {
+          "calls": "anchor.em.getSingleMessage"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringMessageRefresher.refresh",
+      "kind": "method",
+      "owner": "chat.expiringMessageRefresher",
+      "where": [
+        {
+          "calls": "anchor.em.getSingleMessage"
+        },
+        {
+          "paramCount": 3
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringMessageRefresher.refresh.messageId",
+      "kind": "arg",
+      "method": "chat.expiringMessageRefresher.refresh",
+      "where": [
+        {
+          "position": 1
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
       "key": "chat.expiringPhotoStatusResponse",
       "kind": "readable",
       "where": [
@@ -354,6 +551,89 @@
       ]
     },
     {
+      "key": "chat.expiringVideoBubbleMapper",
+      "kind": "class",
+      "where": [
+        {
+          "calls": "anchor.em.expiringVideoBubbleInit"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBubbleMapper.map",
+      "kind": "method",
+      "owner": "chat.expiringVideoBubbleMapper",
+      "where": [
+        {
+          "calls": "anchor.em.expiringVideoBubbleInit"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBubbleMapper.map.message",
+      "kind": "arg",
+      "method": "chat.expiringVideoBubbleMapper.map",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.em.messageWithBody"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.messageBody.mediaId",
+      "kind": "field",
+      "owner": "anchor.em.messageBody",
+      "where": [
+        {
+          "toStringLabel": "mediaId="
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageBody.messageId",
+      "kind": "field",
+      "owner": "anchor.em.messageBody",
+      "where": [
+        {
+          "toStringLabel": "messageId="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageBody.url",
+      "kind": "field",
+      "owner": "anchor.em.messageBody",
+      "where": [
+        {
+          "toStringLabel": "url="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageBody.viewsRemaining",
+      "kind": "field",
+      "owner": "anchor.em.messageBody",
+      "where": [
+        {
+          "toStringLabel": "viewsRemaining="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
       "key": "chat.messageContent.body",
       "kind": "field",
       "owner": "anchor.g1.chatMessageContent",
@@ -458,6 +738,220 @@
           "type": {
             "key": "anchor.g1.chatMessage"
           }
+        }
+      ]
+    },
+    {
+      "key": "chat.messageWithBody.body",
+      "kind": "field",
+      "owner": "anchor.em.messageWithBody",
+      "where": [
+        {
+          "toStringLabel": "body="
+        },
+        {
+          "type": {
+            "key": "anchor.em.messageBody"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessage.content",
+      "kind": "field",
+      "owner": "anchor.ct.outgoingMessage",
+      "where": [
+        {
+          "toStringLabel": "content="
+        },
+        {
+          "type": {
+            "key": "anchor.ct.outgoingMessageContent"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessage.recipientId",
+      "kind": "field",
+      "owner": "anchor.ct.outgoingMessage",
+      "where": [
+        {
+          "toStringLabel": "recipientId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessage.senderId",
+      "kind": "field",
+      "owner": "anchor.ct.outgoingMessage",
+      "where": [
+        {
+          "toStringLabel": "senderId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessageBody.text",
+      "kind": "field",
+      "owner": "anchor.ct.outgoingMessageBody",
+      "where": [
+        {
+          "toStringLabel": "text="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessageContent.body",
+      "kind": "field",
+      "owner": "anchor.ct.outgoingMessageContent",
+      "where": [
+        {
+          "toStringLabel": "body="
+        },
+        {
+          "type": {
+            "key": "anchor.ct.outgoingMessageBody"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessageSender",
+      "kind": "class",
+      "where": [
+        {
+          "calls": "anchor.ct.entityWrapperInputInit"
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessageSender.send",
+      "kind": "method",
+      "owner": "chat.outgoingMessageSender",
+      "where": [
+        {
+          "calls": "anchor.ct.entityWrapperInputInit"
+        },
+        {
+          "paramCount": 4
+        },
+        {
+          "returns": "java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "chat.outgoingMessageSender.send.message",
+      "kind": "arg",
+      "method": "chat.outgoingMessageSender.send",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.ct.outgoingMessage"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.videoPlaybackMetadata",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "VideoPlaybackMetadata(isLooping="
+        }
+      ]
+    },
+    {
+      "key": "ctor.expiringImageMetadata.signedUrl",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.expiringImageMetadata",
+      "where": [
+        {
+          "toStringLabel": "signedUrl="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.expiringImageMetadata.viewingDuration",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.expiringImageMetadata",
+      "where": [
+        {
+          "toStringLabel": "viewingDuration="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "ctor.expiringPhotoStatusResponse.available",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "toStringLabel": "available="
+        },
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "ctor.expiringPhotoStatusResponse.total",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "toStringLabel": "total="
+        },
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "ctor.videoPlaybackMetadata.mediaId",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.videoPlaybackMetadata",
+      "where": [
+        {
+          "toStringLabel": "mediaId="
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "ctor.videoPlaybackMetadata.signedUrl",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.videoPlaybackMetadata",
+      "where": [
+        {
+          "toStringLabel": "signedUrl="
+        },
+        {
+          "type": "java.lang.String"
         }
       ]
     }

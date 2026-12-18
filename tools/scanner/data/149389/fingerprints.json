@@ -1630,6 +1630,93 @@
       ],
       "superShape": ""
     },
+    "anchor.em.expiringImageBubble": {
+      "calleeShapes": [
+        "*#*(int,int,boolean)int",
+        "*#*(java.lang.String,java.lang.String,java.lang.StringBuilder,boolean,boolean)java.lang.String",
+        "*#*(java.lang.String,java.lang.String,java.lang.StringBuilder,boolean,boolean)void",
+        "com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$ExpiringImage#<init>(com.grindrapp.android.platform.ui.UiText,boolean,boolean,boolean,boolean,boolean)void",
+        "com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$ExpiringImage#copy(com.grindrapp.android.platform.ui.UiText,boolean,boolean,boolean,boolean,boolean)com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$ExpiringImage",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "com.grindrapp.android.platform.ui.UiText",
+        "int"
+      ],
+      "shape": "com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$ExpiringImage",
+      "strings": [
+        "1a52c697ac1514eb",
+        "2254084fd08e53fd",
+        "371c50d74e9e831f",
+        "87d92c37fd01696c",
+        "982d9e3eb996f559",
+        "9d16148094e621f1",
+        "a6dc4544878f2ee9",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "java.lang.Object + com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel"
+    },
+    "anchor.em.expiringVideoBubble": {
+      "calleeShapes": [
+        "*#*(int,int,boolean)int",
+        "*#*(java.lang.String,java.lang.String,java.lang.StringBuilder,boolean,boolean)java.lang.String",
+        "*#*(java.lang.String,java.lang.String,java.lang.StringBuilder,boolean,boolean)void",
+        "com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$Video#<init>(com.grindrapp.android.platform.ui.UiText,boolean,boolean,boolean,boolean,boolean)void",
+        "com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$Video#copy(com.grindrapp.android.platform.ui.UiText,boolean,boolean,boolean,boolean,boolean)com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$Video",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(boolean)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "com.grindrapp.android.platform.ui.UiText",
+        "int"
+      ],
+      "shape": "com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel$Video",
+      "strings": [
+        "1a52c697ac1514eb",
+        "2254084fd08e53fd",
+        "2a324c71b37d2605",
+        "371c50d74e9e831f",
+        "982d9e3eb996f559",
+        "9d16148094e621f1",
+        "a6dc4544878f2ee9",
+        "ba5ec51d07a4ac0e"
+      ],
+      "superShape": "java.lang.Object + com.grindrapp.android.chat.ui.model.chatmessage.body.ChatMessageBodyUiModel"
+    },
+    "anchor.em.getSingleMessage": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "*(java.lang.String,java.lang.String,kotlin.coroutines.Continuation)java.lang.Object",
+      "strings": [
+        "f8a40e184d3d22ee"
+      ],
+      "superShape": ""
+    },
     "anchor.g1.authLoginEmail": {
       "calleeShapes": [],
       "fieldTypes": [],
@@ -2586,6 +2673,69 @@
       "shape": "*()java.lang.String",
       "strings": [
         "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "anchor.ok.realChain": {
+      "calleeShapes": [
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.NullPointerException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#toString()java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.util.List#get(int)java.lang.Object",
+        "java.util.List#size()int",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.Interceptor#intercept(okhttp3.Interceptor$Chain)okhttp3.Response",
+        "okhttp3.Request#url()okhttp3.HttpUrl",
+        "okhttp3.Response#body()okhttp3.ResponseBody",
+        "okhttp3.internal.connection.Exchange#getConnection$okhttp()okhttp3.internal.connection.RealConnection",
+        "okhttp3.internal.connection.Exchange#getFinder$okhttp()okhttp3.internal.connection.ExchangeFinder",
+        "okhttp3.internal.connection.ExchangeFinder#sameHostAndPort(okhttp3.HttpUrl)boolean",
+        "okhttp3.internal.http.RealInterceptorChain#<init>(okhttp3.internal.connection.RealCall,java.util.List,int,okhttp3.internal.connection.Exchange,okhttp3.Request,int,int,int)void",
+        "okhttp3.internal.http.RealInterceptorChain#copy$okhttp$default(okhttp3.internal.http.RealInterceptorChain,int,okhttp3.internal.connection.Exchange,okhttp3.Request,int,int,int,int,java.lang.Object)okhttp3.internal.http.RealInterceptorChain",
+        "okhttp3.internal.http.RealInterceptorChain#copy$okhttp(int,okhttp3.internal.connection.Exchange,okhttp3.Request,int,int,int)okhttp3.internal.http.RealInterceptorChain"
+      ],
+      "fieldTypes": [
+        "int",
+        "int",
+        "int",
+        "int",
+        "int",
+        "java.util.List",
+        "okhttp3.Request",
+        "okhttp3.internal.connection.Exchange",
+        "okhttp3.internal.connection.RealCall"
+      ],
+      "shape": "okhttp3.internal.http.RealInterceptorChain",
+      "strings": [
+        "1f58b9145b24d108",
+        "332b5fa5fa64c7a4",
+        "3d04c156b81f4e45",
+        "61499f6fa502356e",
+        "74f379eca464b5e2",
+        "7edb360f06acaef2",
+        "b286807e22e8d9ae",
+        "bb2b293bcd847146",
+        "d8d11bf9ca284657",
+        "dcbf160a44ab3b07"
+      ],
+      "superShape": "java.lang.Object + okhttp3.Interceptor$Chain"
+    },
+    "anchor.ok.realChainInit": {
+      "calleeShapes": [
+        "java.lang.Object#<init>()void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [],
+      "shape": "<init>(okhttp3.internal.connection.RealCall,java.util.List,int,okhttp3.internal.connection.Exchange,okhttp3.Request,int,int,int)void",
+      "strings": [
+        "1f58b9145b24d108",
+        "3d04c156b81f4e45",
+        "7edb360f06acaef2"
       ],
       "superShape": ""
     },
@@ -4941,6 +5091,55 @@
       "strings": [],
       "superShape": ""
     },
+    "chat.expiringMessageRefresher": {
+      "calleeShapes": [
+        "*#*(java.lang.Integer,com.grindrapp.android.chat.data.datasource.api.model.InboxFilterRequest$InboxFilterV3Request,kotlin.coroutines.Continuation)java.lang.Object",
+        "*#*(java.lang.Integer,kotlin.coroutines.Continuation)java.lang.Object",
+        "*#*(java.lang.String,com.grindrapp.android.chat.data.datasource.api.model.RefreshMessagesRequest,kotlin.coroutines.Continuation)java.lang.Object",
+        "*#*(java.lang.String,java.lang.String,java.lang.Boolean,kotlin.coroutines.Continuation)java.lang.Object",
+        "*#*(java.lang.String,java.lang.String,kotlin.coroutines.Continuation)java.lang.Object",
+        "*#<init>(*,kotlin.coroutines.jvm.internal.ContinuationImpl)void",
+        "*#<init>(java.lang.Object)void",
+        "com.grindrapp.android.chat.data.datasource.api.model.MessagesResponse#<init>(java.util.List,long,com.grindrapp.android.chat.data.datasource.api.model.ConversationMetaData,com.grindrapp.android.chat.data.datasource.api.model.AIProfileData,int,kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "com.grindrapp.android.chat.data.datasource.api.model.RefreshMessagesRequest#<init>(java.util.List)void",
+        "com.grindrapp.android.featureflags.IsFeatureFlagEnabled#*(com.grindrapp.android.featureflags.model.Assignment$*)boolean",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.util.List#isEmpty()boolean",
+        "kotlin.ResultKt#throwOnFailure(java.lang.Object)void",
+        "kotlin.coroutines.intrinsics.IntrinsicsKt#getCOROUTINE_SUSPENDED()java.lang.Object",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [
+        "*",
+        "com.grindrapp.android.chat.data.datasource.database.ChatMessageDao",
+        "com.grindrapp.android.featureflags.IsFeatureFlagEnabled"
+      ],
+      "shape": "*",
+      "strings": [
+        "631678f771e866e6",
+        "9df9465ac85e5450",
+        "b1e92bffa2cf9c22",
+        "ec4fe1d50cd7ff45"
+      ],
+      "superShape": "java.lang.Object + * + com.grindrapp.android.persistence.database.AppRepo"
+    },
+    "chat.expiringMessageRefresher.refresh": {
+      "calleeShapes": [
+        "*#*(java.lang.String,java.lang.String,kotlin.coroutines.Continuation)java.lang.Object"
+      ],
+      "fieldTypes": [],
+      "shape": "*(java.lang.String,java.lang.String,*)java.lang.Object",
+      "strings": [],
+      "superShape": ""
+    },
+    "chat.expiringMessageRefresher.refresh.messageId": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "java.lang.String",
+      "strings": [],
+      "superShape": "*(java.lang.String,java.lang.String,*)java.lang.Object"
+    },
     "chat.expiringPhotoStatusResponse": {
       "calleeShapes": [
         "*#*(int,int,java.lang.String,java.lang.String,java.lang.String)java.lang.String",
@@ -5460,6 +5659,138 @@
       "strings": [],
       "superShape": "*(java.lang.String,kotlin.coroutines.Continuation)java.lang.Object"
     },
+    "chat.videoCallChatCheck": {
+      "calleeShapes": [
+        "*#*(java.lang.String,java.lang.String,kotlin.coroutines.jvm.internal.ContinuationImpl)java.lang.Object",
+        "*#*(java.lang.String,kotlin.coroutines.jvm.internal.ContinuationImpl)java.lang.Object",
+        "*#<init>(*,kotlin.coroutines.jvm.internal.ContinuationImpl)void",
+        "androidx.lifecycle.ViewModel#<init>()void",
+        "com.grindrapp.android.chat.model.TypingLiveData#<init>(boolean,java.util.concurrent.atomic.AtomicBoolean,androidx.lifecycle.MutableLiveData,com.grindrapp.android.analytics.GrindrAnalyticsV2)void",
+        "com.grindrapp.android.usersession.UserSession#*()long",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "java.util.concurrent.atomic.AtomicBoolean#<init>(boolean)void",
+        "kotlin.*#getValue()java.lang.Object",
+        "kotlin.ResultKt#throwOnFailure(java.lang.Object)void",
+        "kotlin.coroutines.intrinsics.IntrinsicsKt#getCOROUTINE_SUSPENDED()java.lang.Object",
+        "kotlin.coroutines.jvm.internal.Boxing#boxBoolean(boolean)java.lang.Boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void"
+      ],
+      "fieldTypes": [
+        "*",
+        "*",
+        "*",
+        "com.grindrapp.android.chat.model.TypingLiveData",
+        "com.grindrapp.android.usersession.UserSession"
+      ],
+      "shape": "*",
+      "strings": [
+        "14f7e9006d6299ed",
+        "1ebcd6bd5cad9f11",
+        "38738f62bdb1d9f4",
+        "631678f771e866e6",
+        "81fba724234a3c10",
+        "87fac4d225e95a03",
+        "bce66746b886eccf",
+        "bfda3e7c186afbd2"
+      ],
+      "superShape": "androidx.lifecycle.ViewModel"
+    },
+    "chat.videoCallChatCheck.hasChatted": {
+      "calleeShapes": [
+        "*#*(java.lang.String,java.lang.String,kotlin.coroutines.jvm.internal.ContinuationImpl)java.lang.Object",
+        "*#*(java.lang.String,kotlin.coroutines.jvm.internal.ContinuationImpl)java.lang.Object",
+        "*#<init>(*,kotlin.coroutines.jvm.internal.ContinuationImpl)void",
+        "com.grindrapp.android.usersession.UserSession#*()long",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "kotlin.ResultKt#throwOnFailure(java.lang.Object)void",
+        "kotlin.coroutines.intrinsics.IntrinsicsKt#getCOROUTINE_SUSPENDED()java.lang.Object",
+        "kotlin.coroutines.jvm.internal.Boxing#boxBoolean(boolean)java.lang.Boolean"
+      ],
+      "fieldTypes": [],
+      "shape": "*(java.lang.String,java.lang.String,kotlin.coroutines.jvm.internal.ContinuationImpl)java.lang.Object",
+      "strings": [
+        "631678f771e866e6"
+      ],
+      "superShape": ""
+    },
+    "chat.videoCallLauncher": {
+      "calleeShapes": [
+        "*#*()void",
+        "*#*(java.lang.String,java.lang.String,kotlin.coroutines.jvm.internal.ContinuationImpl)java.lang.Object",
+        "*#*(java.lang.Throwable,*)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,androidx.fragment.app.FragmentActivity)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,kotlin.coroutines.Continuation)void",
+        "*#create(java.lang.Object,kotlin.coroutines.Continuation)kotlin.coroutines.Continuation",
+        "*#invokeSuspend(java.lang.Object)java.lang.Object",
+        "androidx.fragment.app.Fragment#getActivity()androidx.fragment.app.FragmentActivity",
+        "com.grindrapp.android.analytics.GrindrAnalyticsV2#*(java.lang.String)void",
+        "com.grindrapp.android.chat.model.ConversationMetaData#getConversationId()java.lang.String",
+        "com.grindrapp.android.chat.model.ConversationMetaData#getDirectRecipientProfileIdString()java.lang.String",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()com.grindrapp.android.analytics.GrindrAnalyticsV2",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()com.grindrapp.android.args.ChatArgs",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*()*",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*(int,int)void",
+        "com.grindrapp.android.exception.VideoCallHasNotChattedException#<init>()void",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "kotlin.ResultKt#throwOnFailure(java.lang.Object)void",
+        "kotlin.coroutines.intrinsics.IntrinsicsKt#getCOROUTINE_SUSPENDED()java.lang.Object",
+        "kotlin.coroutines.jvm.internal.SuspendLambda#<init>(int,kotlin.coroutines.Continuation)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "timber.log.Timber#*(java.lang.Throwable,java.lang.String,java.lang.Object[])void",
+        "timber.log.Timber#treeCount()int"
+      ],
+      "fieldTypes": [
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment",
+        "int"
+      ],
+      "shape": "*",
+      "strings": [
+        "2889caaebf080788",
+        "631678f771e866e6",
+        "ac40318ccd7054b5",
+        "e8e4ed8325886900"
+      ],
+      "superShape": "kotlin.coroutines.jvm.internal.SuspendLambda + kotlin.jvm.functions.Function2"
+    },
+    "chat.videoCallLauncher.start": {
+      "calleeShapes": [
+        "*#*()void",
+        "*#*(java.lang.String,java.lang.String,kotlin.coroutines.jvm.internal.ContinuationImpl)java.lang.Object",
+        "*#*(java.lang.Throwable,*)void",
+        "*#<init>(com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment,androidx.fragment.app.FragmentActivity)void",
+        "androidx.fragment.app.Fragment#getActivity()androidx.fragment.app.FragmentActivity",
+        "com.grindrapp.android.analytics.GrindrAnalyticsV2#*(java.lang.String)void",
+        "com.grindrapp.android.chat.model.ConversationMetaData#getConversationId()java.lang.String",
+        "com.grindrapp.android.chat.model.ConversationMetaData#getDirectRecipientProfileIdString()java.lang.String",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()com.grindrapp.android.analytics.GrindrAnalyticsV2",
+        "com.grindrapp.android.chat.presentation.ui.ChatBaseFragmentV2#*()com.grindrapp.android.args.ChatArgs",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*()*",
+        "com.grindrapp.android.chat.presentation.ui.individual.ChatIndividualFragment#*(int,int)void",
+        "com.grindrapp.android.exception.VideoCallHasNotChattedException#<init>()void",
+        "java.lang.Boolean#booleanValue()boolean",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#getClass()java.lang.Class",
+        "kotlin.ResultKt#throwOnFailure(java.lang.Object)void",
+        "kotlin.coroutines.intrinsics.IntrinsicsKt#getCOROUTINE_SUSPENDED()java.lang.Object",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "timber.log.Timber#*(java.lang.Throwable,java.lang.String,java.lang.Object[])void",
+        "timber.log.Timber#treeCount()int"
+      ],
+      "fieldTypes": [],
+      "shape": "invokeSuspend(java.lang.Object)java.lang.Object",
+      "strings": [
+        "2889caaebf080788",
+        "631678f771e866e6",
+        "ac40318ccd7054b5",
+        "e8e4ed8325886900"
+      ],
+      "superShape": ""
+    },
     "config.appConfiguration": {
       "calleeShapes": [
         "*#*(int,int,boolean)int",
@@ -5633,6 +5964,28 @@
         "7250767ce9306e90"
       ],
       "superShape": "<init>(int,boolean,java.util.Set)void"
+    },
+    "ctor.expiringPhotoStatusResponse.available": {
+      "calleeShapes": [
+        "stored:available"
+      ],
+      "fieldTypes": [],
+      "shape": "int",
+      "strings": [
+        "479c237cbc8a24c9"
+      ],
+      "superShape": "<init>(int,int)void"
+    },
+    "ctor.expiringPhotoStatusResponse.total": {
+      "calleeShapes": [
+        "stored:total"
+      ],
+      "fieldTypes": [],
+      "shape": "int",
+      "strings": [
+        "24206dd8dfc57bcb"
+      ],
+      "superShape": "<init>(int,int)void"
     },
     "ctor.homeScreenBottomNavigationUiModel.routes": {
       "calleeShapes": [
@@ -6704,6 +7057,29 @@
       ],
       "superShape": ""
     },
+    "lib.okhttp.call": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "okhttp3.*",
+      "strings": [],
+      "superShape": "java.lang.Object + java.lang.Cloneable"
+    },
+    "lib.okhttp.call.execute": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "execute()okhttp3.Response",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.call.isCanceled": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "isCanceled()boolean",
+      "strings": [],
+      "superShape": ""
+    },
     "lib.okhttp.certificatePinner": {
       "calleeShapes": [
         "*#*(java.util.Set,int,int)int",
@@ -6778,6 +7154,15 @@
       "strings": [],
       "superShape": "java.lang.Object"
     },
+    "lib.okhttp.chain.call": {
+      "calleeShapes": [],
+      "fieldTypes": [],
+      "shape": "call()okhttp3.*",
+      "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
     "lib.okhttp.chain.proceed": {
       "calleeShapes": [],
       "fieldTypes": [],
@@ -6792,6 +7177,138 @@
       "fieldTypes": [],
       "shape": "request()okhttp3.Request",
       "strings": [
+        "4b35780a2290d404"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.client": {
+      "calleeShapes": [
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Iterable#iterator()java.util.Iterator",
+        "java.lang.Object#<init>()void",
+        "java.lang.Object#clone()java.lang.Object",
+        "java.lang.Object#toString()java.lang.String",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.net.ProxySelector#getDefault()java.net.ProxySelector",
+        "java.util.Collection#isEmpty()boolean",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.List#contains(java.lang.Object)boolean",
+        "java.util.Random#<init>()void",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.CertificatePinner#withCertificateChainCleaner$okhttp(okhttp3.internal.tls.CertificateChainCleaner)okhttp3.CertificatePinner",
+        "okhttp3.ConnectionSpec#isTls()boolean",
+        "okhttp3.OkHttpClient#<init>(okhttp3.OkHttpClient$Builder)void",
+        "okhttp3.OkHttpClient#verifyClientState()void",
+        "okhttp3.OkHttpClient$Builder#<init>()void",
+        "okhttp3.OkHttpClient$Builder#<init>(okhttp3.OkHttpClient)void",
+        "okhttp3.OkHttpClient$Builder#getAuthenticator$okhttp()okhttp3.Authenticator",
+        "okhttp3.OkHttpClient$Builder#getCache$okhttp()okhttp3.Cache",
+        "okhttp3.OkHttpClient$Builder#getCallTimeout$okhttp()int",
+        "okhttp3.OkHttpClient$Builder#getCertificateChainCleaner$okhttp()okhttp3.internal.tls.CertificateChainCleaner",
+        "okhttp3.OkHttpClient$Builder#getCertificatePinner$okhttp()okhttp3.CertificatePinner",
+        "okhttp3.OkHttpClient$Builder#getConnectTimeout$okhttp()int",
+        "okhttp3.OkHttpClient$Builder#getConnectionPool$okhttp()okhttp3.ConnectionPool",
+        "okhttp3.OkHttpClient$Builder#getConnectionSpecs$okhttp()java.util.List",
+        "okhttp3.OkHttpClient$Builder#getCookieJar$okhttp()okhttp3.CookieJar",
+        "okhttp3.OkHttpClient$Builder#getDispatcher$okhttp()okhttp3.Dispatcher",
+        "okhttp3.OkHttpClient$Builder#getDns$okhttp()okhttp3.*",
+        "okhttp3.OkHttpClient$Builder#getEventListenerFactory$okhttp()okhttp3.EventListener$Factory",
+        "okhttp3.OkHttpClient$Builder#getFollowRedirects$okhttp()boolean",
+        "okhttp3.OkHttpClient$Builder#getFollowSslRedirects$okhttp()boolean",
+        "okhttp3.OkHttpClient$Builder#getHostnameVerifier$okhttp()javax.net.ssl.HostnameVerifier",
+        "okhttp3.OkHttpClient$Builder#getInterceptors$okhttp()java.util.List",
+        "okhttp3.OkHttpClient$Builder#getMinWebSocketMessageToCompress$okhttp()long",
+        "okhttp3.OkHttpClient$Builder#getNetworkInterceptors$okhttp()java.util.List",
+        "okhttp3.OkHttpClient$Builder#getPingInterval$okhttp()int",
+        "okhttp3.OkHttpClient$Builder#getProtocols$okhttp()java.util.List",
+        "okhttp3.OkHttpClient$Builder#getProxy$okhttp()java.net.Proxy",
+        "okhttp3.OkHttpClient$Builder#getProxyAuthenticator$okhttp()okhttp3.Authenticator",
+        "okhttp3.OkHttpClient$Builder#getProxySelector$okhttp()java.net.ProxySelector",
+        "okhttp3.OkHttpClient$Builder#getReadTimeout$okhttp()int",
+        "okhttp3.OkHttpClient$Builder#getRetryOnConnectionFailure$okhttp()boolean",
+        "okhttp3.OkHttpClient$Builder#getRouteDatabase$okhttp()okhttp3.internal.connection.RouteDatabase",
+        "okhttp3.OkHttpClient$Builder#getSocketFactory$okhttp()javax.net.SocketFactory",
+        "okhttp3.OkHttpClient$Builder#getSslSocketFactoryOrNull$okhttp()javax.net.ssl.SSLSocketFactory",
+        "okhttp3.OkHttpClient$Builder#getWriteTimeout$okhttp()int",
+        "okhttp3.OkHttpClient$Builder#getX509TrustManagerOrNull$okhttp()javax.net.ssl.X509TrustManager",
+        "okhttp3.OkHttpClient$Companion#<init>(kotlin.jvm.internal.DefaultConstructorMarker)void",
+        "okhttp3.internal.*#immutableListOf(java.lang.Object[])java.util.List",
+        "okhttp3.internal.*#toImmutableList(java.util.List)java.util.List",
+        "okhttp3.internal.connection.RealCall#<init>(okhttp3.OkHttpClient,okhttp3.Request,boolean)void",
+        "okhttp3.internal.connection.RouteDatabase#<init>()void",
+        "okhttp3.internal.platform.Platform#newSslSocketFactory(javax.net.ssl.X509TrustManager)javax.net.ssl.SSLSocketFactory",
+        "okhttp3.internal.platform.Platform#platformTrustManager()javax.net.ssl.X509TrustManager",
+        "okhttp3.internal.platform.Platform$Companion#get()okhttp3.internal.platform.Platform",
+        "okhttp3.internal.tls.CertificateChainCleaner$Companion#get(javax.net.ssl.X509TrustManager)okhttp3.internal.tls.CertificateChainCleaner",
+        "okhttp3.internal.ws.RealWebSocket#<init>(okhttp3.internal.concurrent.TaskRunner,okhttp3.Request,okhttp3.WebSocketListener,java.util.Random,long,okhttp3.internal.ws.WebSocketExtensions,long)void",
+        "okhttp3.internal.ws.RealWebSocket#connect(okhttp3.OkHttpClient)void"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "boolean",
+        "boolean",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int",
+        "java.net.Proxy",
+        "java.net.ProxySelector",
+        "java.util.List",
+        "java.util.List",
+        "java.util.List",
+        "java.util.List",
+        "java.util.List",
+        "java.util.List",
+        "javax.net.SocketFactory",
+        "javax.net.ssl.HostnameVerifier",
+        "javax.net.ssl.SSLSocketFactory",
+        "javax.net.ssl.X509TrustManager",
+        "long",
+        "okhttp3.*",
+        "okhttp3.Authenticator",
+        "okhttp3.Authenticator",
+        "okhttp3.Cache",
+        "okhttp3.CertificatePinner",
+        "okhttp3.ConnectionPool",
+        "okhttp3.CookieJar",
+        "okhttp3.Dispatcher",
+        "okhttp3.EventListener$Factory",
+        "okhttp3.OkHttpClient$Companion",
+        "okhttp3.internal.connection.RouteDatabase",
+        "okhttp3.internal.tls.CertificateChainCleaner"
+      ],
+      "shape": "okhttp3.OkHttpClient",
+      "strings": [
+        "1f58b9145b24d108",
+        "3aac516670cd172f",
+        "61499f6fa502356e",
+        "6920268b8315dfe6",
+        "b0349829a02ec193",
+        "c4c05d40a8c3ebc0",
+        "d5cc14d4ee72f28a",
+        "d92e2b60df062755",
+        "df6b07176a9b17cc",
+        "fad92744e19a7c55",
+        "fe862d75f8fd7f52"
+      ],
+      "superShape": "java.lang.Object + java.lang.Cloneable + okhttp3.*$Factory + okhttp3.WebSocket$Factory"
+    },
+    "lib.okhttp.client.newCall": {
+      "calleeShapes": [
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.internal.connection.RealCall#<init>(okhttp3.OkHttpClient,okhttp3.Request,boolean)void"
+      ],
+      "fieldTypes": [],
+      "shape": "newCall(okhttp3.Request)okhttp3.*",
+      "strings": [
+        "1f58b9145b24d108",
         "4b35780a2290d404"
       ],
       "superShape": ""
@@ -7196,6 +7713,198 @@
         "d3d9e15e0c1bc012",
         "e97c9e61fa5c3775",
         "f1773276ba9c2aac"
+      ],
+      "superShape": ""
+    },
+    "lib.okhttp.realCall": {
+      "calleeShapes": [
+        "java.io.IOException#<init>(java.lang.String)void",
+        "java.io.InterruptedIOException#<init>(java.lang.String)void",
+        "java.lang.AssertionError#<init>(java.lang.Object)void",
+        "java.lang.IllegalStateException#<init>(java.lang.String)void",
+        "java.lang.Object#<init>()void",
+        "java.lang.StringBuilder#<init>()void",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.Object)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "java.lang.System#nanoTime()long",
+        "java.lang.Thread#currentThread()java.lang.Thread",
+        "java.lang.Thread#getName()java.lang.String",
+        "java.lang.Thread#holdsLock(java.lang.Object)boolean",
+        "java.lang.Throwable#initCause(java.lang.Throwable)java.lang.Throwable",
+        "java.lang.ref.Reference#get()java.lang.Object",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "java.util.Iterator#hasNext()boolean",
+        "java.util.Iterator#next()java.lang.Object",
+        "java.util.List#add(java.lang.Object)boolean",
+        "java.util.List#isEmpty()boolean",
+        "java.util.List#iterator()java.util.Iterator",
+        "java.util.List#remove(int)java.lang.Object",
+        "java.util.concurrent.atomic.AtomicBoolean#<init>()void",
+        "java.util.concurrent.atomic.AtomicBoolean#compareAndSet(boolean,boolean)boolean",
+        "kotlin.collections.CollectionsKt#*(java.util.Collection,java.lang.Iterable)void",
+        "kotlin.jvm.internal.Intrinsics#areEqual(java.lang.Object,java.lang.Object)boolean",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object,java.lang.String)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNullParameter(java.lang.Object,java.lang.String)void",
+        "okhttp3.Address#<init>(java.lang.String,int,okhttp3.*,javax.net.SocketFactory,javax.net.ssl.SSLSocketFactory,javax.net.ssl.HostnameVerifier,okhttp3.CertificatePinner,okhttp3.Authenticator,java.net.Proxy,java.util.List,java.util.List,java.net.ProxySelector)void",
+        "okhttp3.ConnectionPool#getDelegate$okhttp()okhttp3.internal.connection.RealConnectionPool",
+        "okhttp3.Dispatcher#enqueue$okhttp(okhttp3.internal.connection.RealCall$AsyncCall)void",
+        "okhttp3.Dispatcher#executed$okhttp(okhttp3.internal.connection.RealCall)void",
+        "okhttp3.Dispatcher#finished$okhttp(okhttp3.internal.connection.RealCall)void",
+        "okhttp3.EventListener#callEnd(okhttp3.*)void",
+        "okhttp3.EventListener#callFailed(okhttp3.*,java.io.IOException)void",
+        "okhttp3.EventListener#callStart(okhttp3.*)void",
+        "okhttp3.EventListener#canceled(okhttp3.*)void",
+        "okhttp3.EventListener#connectionReleased(okhttp3.*,okhttp3.Connection)void",
+        "okhttp3.EventListener$Factory#create(okhttp3.*)okhttp3.EventListener",
+        "okhttp3.HttpUrl#host()java.lang.String",
+        "okhttp3.HttpUrl#isHttps()boolean",
+        "okhttp3.HttpUrl#port()int",
+        "okhttp3.HttpUrl#redact()java.lang.String",
+        "okhttp3.OkHttpClient#cache()okhttp3.Cache",
+        "okhttp3.OkHttpClient#callTimeoutMillis()int",
+        "okhttp3.OkHttpClient#certificatePinner()okhttp3.CertificatePinner",
+        "okhttp3.OkHttpClient#connectTimeoutMillis()int",
+        "okhttp3.OkHttpClient#connectionPool()okhttp3.ConnectionPool",
+        "okhttp3.OkHttpClient#connectionSpecs()java.util.List",
+        "okhttp3.OkHttpClient#cookieJar()okhttp3.CookieJar",
+        "okhttp3.OkHttpClient#dispatcher()okhttp3.Dispatcher",
+        "okhttp3.OkHttpClient#dns()okhttp3.*",
+        "okhttp3.OkHttpClient#eventListenerFactory()okhttp3.EventListener$Factory",
+        "okhttp3.OkHttpClient#hostnameVerifier()javax.net.ssl.HostnameVerifier",
+        "okhttp3.OkHttpClient#interceptors()java.util.List",
+        "okhttp3.OkHttpClient#networkInterceptors()java.util.List",
+        "okhttp3.OkHttpClient#protocols()java.util.List",
+        "okhttp3.OkHttpClient#proxy()java.net.Proxy",
+        "okhttp3.OkHttpClient#proxyAuthenticator()okhttp3.Authenticator",
+        "okhttp3.OkHttpClient#proxySelector()java.net.ProxySelector",
+        "okhttp3.OkHttpClient#readTimeoutMillis()int",
+        "okhttp3.OkHttpClient#socketFactory()javax.net.SocketFactory",
+        "okhttp3.OkHttpClient#sslSocketFactory()javax.net.ssl.SSLSocketFactory",
+        "okhttp3.OkHttpClient#writeTimeoutMillis()int",
+        "okhttp3.Request#url()okhttp3.HttpUrl",
+        "okhttp3.internal.*#closeQuietly(java.io.Closeable)void",
+        "okhttp3.internal.*#closeQuietly(java.net.Socket)void",
+        "okhttp3.internal.cache.CacheInterceptor#<init>(okhttp3.Cache)void",
+        "okhttp3.internal.connection.Exchange#<init>(okhttp3.internal.connection.RealCall,okhttp3.EventListener,okhttp3.internal.connection.ExchangeFinder,okhttp3.internal.http.ExchangeCodec)void",
+        "okhttp3.internal.connection.Exchange#cancel()void",
+        "okhttp3.internal.connection.Exchange#detachWithViolence()void",
+        "okhttp3.internal.connection.ExchangeFinder#<init>(okhttp3.internal.connection.RealConnectionPool,okhttp3.Address,okhttp3.internal.connection.RealCall,okhttp3.EventListener)void",
+        "okhttp3.internal.connection.ExchangeFinder#find(okhttp3.OkHttpClient,okhttp3.internal.http.RealInterceptorChain)okhttp3.internal.http.ExchangeCodec",
+        "okhttp3.internal.connection.ExchangeFinder#retryAfterFailure()boolean",
+        "okhttp3.internal.connection.RealCall#<init>(okhttp3.OkHttpClient,okhttp3.Request,boolean)void",
+        "okhttp3.internal.connection.RealCall#callDone(java.io.IOException)java.io.IOException",
+        "okhttp3.internal.connection.RealCall#callStart()void",
+        "okhttp3.internal.connection.RealCall#clone()okhttp3.internal.connection.RealCall",
+        "okhttp3.internal.connection.RealCall#createAddress(okhttp3.HttpUrl)okhttp3.Address",
+        "okhttp3.internal.connection.RealCall#getResponseWithInterceptorChain$okhttp()okhttp3.Response",
+        "okhttp3.internal.connection.RealCall#isCanceled()boolean",
+        "okhttp3.internal.connection.RealCall#noMoreExchanges$okhttp(java.io.IOException)java.io.IOException",
+        "okhttp3.internal.connection.RealCall#redactedUrl$okhttp()java.lang.String",
+        "okhttp3.internal.connection.RealCall#releaseConnectionNoEvents$okhttp()java.net.Socket",
+        "okhttp3.internal.connection.RealCall#timeoutExit(java.io.IOException)java.io.IOException",
+        "okhttp3.internal.connection.RealCall#toLoggableString()java.lang.String",
+        "okhttp3.internal.connection.RealCall$AsyncCall#<init>(okhttp3.internal.connection.RealCall,okhttp3.Callback)void",
+        "okhttp3.internal.connection.RealCall$CallReference#<init>(okhttp3.internal.connection.RealCall,java.lang.Object)void",
+        "okhttp3.internal.connection.RealCall$timeout$*#<init>(okhttp3.internal.connection.RealCall)void",
+        "okhttp3.internal.connection.RealConnection#cancel()void",
+        "okhttp3.internal.connection.RealConnection#getCalls()java.util.List",
+        "okhttp3.internal.connection.RealConnection#incrementSuccessCount$okhttp()void",
+        "okhttp3.internal.connection.RealConnection#setIdleAtNs$okhttp(long)void",
+        "okhttp3.internal.connection.RealConnection#socket()java.net.Socket",
+        "okhttp3.internal.connection.RealConnectionPool#connectionBecameIdle(okhttp3.internal.connection.RealConnection)boolean",
+        "okhttp3.internal.http.BridgeInterceptor#<init>(okhttp3.CookieJar)void",
+        "okhttp3.internal.http.CallServerInterceptor#<init>(boolean)void",
+        "okhttp3.internal.http.RealInterceptorChain#<init>(okhttp3.internal.connection.RealCall,java.util.List,int,okhttp3.internal.connection.Exchange,okhttp3.Request,int,int,int)void",
+        "okhttp3.internal.http.RealInterceptorChain#proceed(okhttp3.Request)okhttp3.Response",
+        "okhttp3.internal.http.RetryAndFollowUpInterceptor#<init>(okhttp3.OkHttpClient)void",
+        "okhttp3.internal.platform.Platform#getStackTraceForCloseable(java.lang.String)java.lang.Object",
+        "okhttp3.internal.platform.Platform$Companion#get()okhttp3.internal.platform.Platform",
+        "okio.AsyncTimeout#enter()void",
+        "okio.AsyncTimeout#exit()boolean",
+        "okio.Timeout#timeout(long,java.util.concurrent.TimeUnit)okio.Timeout"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "boolean",
+        "java.lang.Object",
+        "java.util.concurrent.atomic.AtomicBoolean",
+        "okhttp3.EventListener",
+        "okhttp3.OkHttpClient",
+        "okhttp3.Request",
+        "okhttp3.internal.connection.Exchange",
+        "okhttp3.internal.connection.Exchange",
+        "okhttp3.internal.connection.ExchangeFinder",
+        "okhttp3.internal.connection.RealCall$timeout$*",
+        "okhttp3.internal.connection.RealConnection",
+        "okhttp3.internal.connection.RealConnection",
+        "okhttp3.internal.connection.RealConnectionPool"
+      ],
+      "shape": "okhttp3.internal.connection.RealCall",
+      "strings": [
+        "019ab3634e3d7ca5",
+        "13ca2ee2499310d9",
+        "1a4bbd69bbd7c194",
+        "1f58b9145b24d108",
+        "241798455dc0d9b0",
+        "29019624c4777ed4",
+        "2f99976af5edafb0",
+        "4cfe6d6948d9ab02",
+        "61499f6fa502356e",
+        "6428653067cce936",
+        "667843c0baea66e0",
+        "681daaebc751878f",
+        "7edb360f06acaef2",
+        "87721689ee42f441",
+        "9414886b1ebf025d",
+        "948fe603f61dc036",
+        "ab27b729d9cc4cb1",
+        "b38d9d168c3aedf1",
+        "bbfad7943850cefe",
+        "d06f01761fc32594",
+        "d29eae1372c39624",
+        "e3b0c44298fc1c14",
+        "f77d1bb58da886e3"
+      ],
+      "superShape": "java.lang.Object + okhttp3.*"
+    },
+    "lib.okhttp.realCall.runChain": {
+      "calleeShapes": [
+        "java.io.IOException#<init>(java.lang.String)void",
+        "java.util.ArrayList#<init>()void",
+        "java.util.ArrayList#add(java.lang.Object)boolean",
+        "kotlin.collections.CollectionsKt#*(java.util.Collection,java.lang.Iterable)void",
+        "kotlin.jvm.internal.Intrinsics#checkNotNull(java.lang.Object,java.lang.String)void",
+        "okhttp3.OkHttpClient#cache()okhttp3.Cache",
+        "okhttp3.OkHttpClient#connectTimeoutMillis()int",
+        "okhttp3.OkHttpClient#cookieJar()okhttp3.CookieJar",
+        "okhttp3.OkHttpClient#interceptors()java.util.List",
+        "okhttp3.OkHttpClient#networkInterceptors()java.util.List",
+        "okhttp3.OkHttpClient#readTimeoutMillis()int",
+        "okhttp3.OkHttpClient#writeTimeoutMillis()int",
+        "okhttp3.internal.*#closeQuietly(java.io.Closeable)void",
+        "okhttp3.internal.cache.CacheInterceptor#<init>(okhttp3.Cache)void",
+        "okhttp3.internal.connection.RealCall#isCanceled()boolean",
+        "okhttp3.internal.connection.RealCall#noMoreExchanges$okhttp(java.io.IOException)java.io.IOException",
+        "okhttp3.internal.http.BridgeInterceptor#<init>(okhttp3.CookieJar)void",
+        "okhttp3.internal.http.CallServerInterceptor#<init>(boolean)void",
+        "okhttp3.internal.http.RealInterceptorChain#<init>(okhttp3.internal.connection.RealCall,java.util.List,int,okhttp3.internal.connection.Exchange,okhttp3.Request,int,int,int)void",
+        "okhttp3.internal.http.RealInterceptorChain#proceed(okhttp3.Request)okhttp3.Response",
+        "okhttp3.internal.http.RetryAndFollowUpInterceptor#<init>(okhttp3.OkHttpClient)void"
+      ],
+      "fieldTypes": [],
+      "shape": "getResponseWithInterceptorChain$okhttp()okhttp3.Response",
+      "strings": [
+        "13ca2ee2499310d9",
+        "4b35780a2290d404",
+        "d06f01761fc32594"
       ],
       "superShape": ""
     },

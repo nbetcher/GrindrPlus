@@ -1088,6 +1088,24 @@
     },
     {
       "by": "baseline",
+      "key": "chat.expiringMessageRefresher",
+      "reason": "26.0.1 baseline: the class that calls the single-message GET",
+      "value": "uo.c"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringMessageRefresher.refresh",
+      "reason": "26.0.1 baseline: the class that calls the single-message GET",
+      "value": "a"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.expiringMessageRefresher.refresh.messageId",
+      "reason": "26.0.1 baseline: the class that calls the single-message GET",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
       "key": "chat.expiringPhotoStatusResponse",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoStatusResponse"
@@ -1238,6 +1256,30 @@
     },
     {
       "by": "baseline",
+      "key": "chat.videoCallChatCheck",
+      "reason": "26.0.1 baseline: same class/method as chat.individualChatNavViewModel(.isTalkBefore)",
+      "value": "to.p1"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.videoCallChatCheck.hasChatted",
+      "reason": "26.0.1 baseline: same class/method as chat.individualChatNavViewModel(.isTalkBefore)",
+      "value": "P"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.videoCallLauncher",
+      "reason": "26.0.1 baseline: the chat screen's video-call job (it builds VideoCallHasNotChattedException)",
+      "value": "no.v"
+    },
+    {
+      "by": "baseline",
+      "key": "chat.videoCallLauncher.start",
+      "reason": "26.0.1 baseline: the chat screen's video-call job (it builds VideoCallHasNotChattedException)",
+      "value": "invokeSuspend"
+    },
+    {
+      "by": "baseline",
       "key": "config.appConfiguration",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.platform.config.AppConfiguration"
@@ -1300,6 +1342,18 @@
       "by": "Nick (decision 2026-12-17)",
       "key": "ctor.distanceUiState.hidePreciseDistance",
       "reason": "corrected: 26.0.1 has 1, see recipes review",
+      "value": "1"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.expiringPhotoStatusResponse.available",
+      "reason": "26.0.1 baseline: constructor (int available, int total)",
+      "value": "0"
+    },
+    {
+      "by": "baseline",
+      "key": "ctor.expiringPhotoStatusResponse.total",
+      "reason": "26.0.1 baseline: constructor (int available, int total)",
       "value": "1"
     },
     {
@@ -1577,6 +1631,18 @@
       "key": "lib.okhttp.mediaTypeCompanion.get",
       "reason": "26.0.1 baseline from code",
       "value": "get"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.realCall",
+      "reason": "26.0.1 baseline: okhttp's call class (calls the chain's constructor, holds Already Executed)",
+      "value": "okhttp3.internal.connection.RealCall"
+    },
+    {
+      "by": "baseline",
+      "key": "lib.okhttp.realCall.runChain",
+      "reason": "26.0.1 baseline: its method that runs the interceptor chain",
+      "value": "getResponseWithInterceptorChain$okhttp"
     },
     {
       "by": "baseline",
