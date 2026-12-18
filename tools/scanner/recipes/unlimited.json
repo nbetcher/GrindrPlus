@@ -389,6 +389,28 @@
       ]
     },
     {
+      "key": "lib.androidx.alertDialogBuilder",
+      "kind": "class",
+      "where": [
+        {
+          "name": "androidx.appcompat.app.AlertDialog$Builder"
+        }
+      ]
+    },
+    {
+      "key": "lib.androidx.alertDialogBuilder.show",
+      "kind": "method",
+      "owner": "lib.androidx.alertDialogBuilder",
+      "where": [
+        {
+          "name": "show"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
       "key": "paywall.utils",
       "kind": "class",
       "where": [
@@ -660,7 +682,13 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.taps.model.Tap"
+          "string": "Tap(profileId="
+        },
+        {
+          "string": ", isViewable="
+        },
+        {
+          "string": ", tapType="
         }
       ]
     },
@@ -684,7 +712,13 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.taps.data.model.TapsInboxEntity"
+          "string": "TapsInboxEntity(profileId="
+        },
+        {
+          "string": ", isViewable="
+        },
+        {
+          "string": ", tapType="
         }
       ]
     },
@@ -743,6 +777,32 @@
       ]
     },
     {
+      "key": "upsell.inserts.mpuFree",
+      "kind": "field",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "toStringLabel": "mpuFree="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "upsell.inserts.mpuXtra",
+      "kind": "field",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "toStringLabel": "mpuXtra="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
       "key": "upsell.upsellsV8",
       "kind": "readable",
       "where": [
@@ -782,11 +842,46 @@
       ]
     },
     {
+      "key": "upsell.upsellsV8.mpuFree",
+      "kind": "field",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "toStringLabel": "mpuFree="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "upsell.upsellsV8.mpuXtra",
+      "kind": "field",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "toStringLabel": "mpuXtra="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
       "key": "usersession.feature",
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.usersession.model.Feature"
+          "extends": "java.lang.Enum"
+        },
+        {
+          "string": "DisableScreenshot"
+        },
+        {
+          "string": "Incognito"
+        },
+        {
+          "string": "HideFullScreenAds"
         }
       ]
     },
@@ -796,10 +891,15 @@
       "owner": "usersession.feature",
       "where": [
         {
-          "name": "isGranted"
+          "returns": "boolean"
         },
         {
-          "returns": "boolean"
+          "paramCount": 1
+        },
+        {
+          "not": {
+            "name": "equals"
+          }
         }
       ]
     },
@@ -809,18 +909,15 @@
       "owner": "usersession.userSession",
       "where": [
         {
-          "string": "roles"
-        },
-        {
-          "string": "grantedFeatures"
-        },
-        {
           "params": [
             "java.util.List"
           ]
         },
         {
-          "returns": "com.grindrapp.android.usersession.model.ChangedRoles"
+          "string": "[]"
+        },
+        {
+          "string": ","
         }
       ]
     },

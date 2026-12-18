@@ -1,6 +1,151 @@
 {
   "recipes": [
     {
+      "key": "lib.gms.cameraUpdateFactory",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.google.android.gms.maps.CameraUpdateFactory"
+        }
+      ]
+    },
+    {
+      "key": "lib.gms.mapView",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.google.android.gms.maps.MapView"
+        }
+      ]
+    },
+    {
+      "key": "lib.gms.onMapClickListener",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.google.android.gms.maps.GoogleMap$OnMapClickListener"
+        }
+      ]
+    },
+    {
+      "key": "lib.gms.onMapReadyCallback",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.google.android.gms.maps.OnMapReadyCallback"
+        }
+      ]
+    },
+    {
+      "key": "lib.retrofit.delete",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "java.lang.annotation.Annotation"
+        },
+        {
+          "hasMethod": {
+            "returns": "java.lang.String"
+          }
+        },
+        {
+          "usedAsMethodAnnotationValue": "v3/me/prefs/phrases/{id}"
+        }
+      ]
+    },
+    {
+      "key": "lib.retrofit.get",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "java.lang.annotation.Annotation"
+        },
+        {
+          "hasMethod": {
+            "returns": "java.lang.String"
+          }
+        },
+        {
+          "usedAsMethodAnnotationValue": "v1/albums"
+        }
+      ]
+    },
+    {
+      "key": "lib.retrofit.post",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "java.lang.annotation.Annotation"
+        },
+        {
+          "hasMethod": {
+            "returns": "java.lang.String"
+          }
+        },
+        {
+          "usedAsMethodAnnotationValue": "v3/me/prefs/phrases"
+        }
+      ]
+    },
+    {
+      "key": "lib.retrofit.put",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "java.lang.annotation.Annotation"
+        },
+        {
+          "hasMethod": {
+            "returns": "java.lang.String"
+          }
+        },
+        {
+          "usedAsMethodAnnotationValue": "v1/albums/{albumId}/shares/remove"
+        }
+      ]
+    },
+    {
+      "key": "lib.retrofit.response",
+      "kind": "class",
+      "where": [
+        {
+          "name": "retrofit2.Response"
+        }
+      ]
+    },
+    {
+      "key": "lib.retrofit.retrofit",
+      "kind": "class",
+      "where": [
+        {
+          "string": "API declarations must be interfaces."
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.Class"
+            ],
+            "returns": "java.lang.Object"
+          }
+        }
+      ]
+    },
+    {
+      "key": "lib.retrofit.retrofit.create",
+      "kind": "method",
+      "owner": "lib.retrofit.retrofit",
+      "where": [
+        {
+          "returns": "java.lang.Object"
+        },
+        {
+          "params": [
+            "java.lang.Class"
+          ]
+        }
+      ]
+    },
+    {
       "key": "retrofit.result.fail",
       "kind": "class",
       "where": [

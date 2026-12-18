@@ -2,7 +2,9 @@ package com.grindrplus.hooks
 
 import android.content.ContextWrapper
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
+import com.grindrplus.utils.Guard
 import de.robv.android.xposed.XC_MethodHook
+import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.callbacks.XC_LoadPackage
@@ -17,32 +19,40 @@ private const val configFetchHttpClient =
 
 @OptIn(ExperimentalStdlibApi::class)
 fun spoofSignatures(param: XC_LoadPackage.LoadPackageParam) {
+    // This runs before the mod attaches, so the mod's own logger isn't up yet; log through the Xposed log.
+    // Each hook is wrapped on its own: a class or method that a newer Grindr no longer ships by that name is
+    // logged and skipped, and the remaining hooks still run. The skipped parts are a phone check for Nick.
+    val log = { message: String -> XposedBridge.log("GrindrPlus: $message") }
 
     listOf(
         firebaseInstallationServiceClient,
         configRealtimeHttpClient,
         configFetchHttpClient
     ).forEach { className ->
+        Guard.step("$className#getFingerprintHashForPackage", log) {
+            findAndHookMethod(
+                className,
+                param.classLoader,
+                "getFingerprintHashForPackage",
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam<*>) {
+                        param.result = packageSignature
+                    }
+                })
+        }
+    }
+
+    Guard.step("ly.img.android.c#d", log) {
         findAndHookMethod(
-            className,
+            "ly.img.android.c",
             param.classLoader,
-            "getFingerprintHashForPackage",
+            "d", // getPackageName
             object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam<*>) {
-                    param.result = packageSignature
+                    param.result = GRINDR_PACKAGE_NAME
                 }
             })
     }
-
-    findAndHookMethod(
-        "ly.img.android.c",
-        param.classLoader,
-        "d", // getPackageName
-        object : XC_MethodHook() {
-            override fun beforeHookedMethod(param: MethodHookParam<*>) {
-                param.result = GRINDR_PACKAGE_NAME
-            }
-        })
 
     // The Facebook SDK tries to handle the login using the Facebook app in case it is installed.
     // However, the Facebook app does signature checks with the app that is requesting the authentication,
@@ -53,47 +63,53 @@ fun spoofSignatures(param: XC_LoadPackage.LoadPackageParam) {
     // Always return 0 (no Intent was launched) as the result of trying to authorize with the Facebook app to
     // make the login fallback to a web browser window.
     //
-    findAndHookMethod(
-        "com.facebook.login.KatanaProxyLoginMethodHandler",
-        param.classLoader,
-        "tryAuthorize",
-        XposedHelpers.findClass("com.facebook.login.LoginClient\$Request", param.classLoader),
-        object : XC_MethodHook() {
-            override fun afterHookedMethod(param: MethodHookParam<*>) {
-                param.result = 0
+    Guard.step("com.facebook.login.KatanaProxyLoginMethodHandler#tryAuthorize", log) {
+        findAndHookMethod(
+            "com.facebook.login.KatanaProxyLoginMethodHandler",
+            param.classLoader,
+            "tryAuthorize",
+            XposedHelpers.findClass("com.facebook.login.LoginClient\$Request", param.classLoader),
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam<*>) {
+                    param.result = 0
+                }
             }
-        }
-    )
+        )
+    }
 
     if (param.packageName != GRINDR_PACKAGE_NAME) {
         fun isFirebaseInstallationServiceClient() = Thread.currentThread().stackTrace.any {
             it.className.startsWith("com.google.firebase.installations.remote.FirebaseInstallationServiceClient")
         }
 
-        findAndHookMethod(
-            ContextWrapper::class.java,
-            "getPackageName",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam<*>) {
-                    if (isFirebaseInstallationServiceClient()) {
-                        param.result = GRINDR_PACKAGE_NAME
+        Guard.step("ContextWrapper#getPackageName", log) {
+            findAndHookMethod(
+                ContextWrapper::class.java,
+                "getPackageName",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam<*>) {
+                        if (isFirebaseInstallationServiceClient()) {
+                            param.result = GRINDR_PACKAGE_NAME
+                        }
                     }
                 }
-            }
-        )
+            )
+        }
 
-        findAndHookMethod(
-            "com.google.firebase.messaging.Metadata",
-            param.classLoader,
-            "getPackageInfo",
-            String::class.java,  // packageName
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam<*>) {
-                    if ((param.args[0] as String).contains("grindr")) {
-                        param.args[0] = GRINDR_PACKAGE_NAME
+        Guard.step("com.google.firebase.messaging.Metadata#getPackageInfo", log) {
+            findAndHookMethod(
+                "com.google.firebase.messaging.Metadata",
+                param.classLoader,
+                "getPackageInfo",
+                String::class.java,  // packageName
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam<*>) {
+                        if ((param.args[0] as String).contains("grindr")) {
+                            param.args[0] = GRINDR_PACKAGE_NAME
+                        }
                     }
                 }
-            }
-        )
+            )
+        }
     }
 }

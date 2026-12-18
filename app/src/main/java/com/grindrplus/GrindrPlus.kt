@@ -31,6 +31,7 @@ import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.HookGate
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.grindr.NameTableLoader
+import com.grindrplus.utils.GrindrValues
 import com.grindrplus.utils.TaskManager
 import com.grindrplus.core.Utils.handleImports
 import com.grindrplus.core.http.Client
@@ -345,16 +346,22 @@ object GrindrPlus {
     }
 
     private fun setupServerNotificationHook() {
-        // Only block alerts read these events; without all six names there is nothing to hook.
+        // Only block alerts read these events; without these names there is nothing to hook.
         val notificationKeys = listOf(
             K.NETWORK_SERVER_NOTIFICATION,
-            K.NETWORK_SERVER_NOTIFICATION_GET_TYPE_VALUE,
             K.NETWORK_SERVER_NOTIFICATION_GET_NOTIFICATION_ID,
             K.NETWORK_SERVER_NOTIFICATION_GET_PAYLOAD,
-            K.NETWORK_SERVER_NOTIFICATION_GET_STATUS,
-            K.NETWORK_SERVER_NOTIFICATION_GET_REF_VALUE
+            K.NETWORK_SERVER_NOTIFICATION_GET_STATUS
         )
-        if (!notificationKeys.all { GrindrNames.has(it) }) {
+        // Newer Grindr keeps the type and ref values only in fields (no getter), so each comes
+        // from its getter where there is one, else from its field.
+        val getterOrField = listOf(
+            K.NETWORK_SERVER_NOTIFICATION_GET_TYPE_VALUE to K.NETWORK_SERVER_NOTIFICATION_TYPE_VALUE,
+            K.NETWORK_SERVER_NOTIFICATION_GET_REF_VALUE to K.NETWORK_SERVER_NOTIFICATION_REF_VALUE
+        )
+        if (!notificationKeys.all { GrindrNames.has(it) } ||
+            getterOrField.any { (getter, field) -> GrindrNames.firstResolved(getter, field) == null }
+        ) {
             Logger.w("Server notification names are not available on this Grindr version, skipping", LogSource.MODULE)
             return
         }
@@ -362,11 +369,19 @@ object GrindrPlus {
             classLoader.loadClass(GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION)).hookConstructor(HookStage.AFTER) { param ->
                 try {
                     val serverNotification = param.thisObject()
-                    val typeValue = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_TYPE_VALUE)) as String
+                    val typeValue = GrindrValues.read(
+                        serverNotification,
+                        K.NETWORK_SERVER_NOTIFICATION_GET_TYPE_VALUE,
+                        K.NETWORK_SERVER_NOTIFICATION_TYPE_VALUE
+                    ) as String
                     val notificationId = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_NOTIFICATION_ID)) as String?
                     val payload = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_PAYLOAD)) as JSONObject?
                     val status = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_STATUS)) as Int?
-                    val refValue = callMethod(serverNotification, GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION_GET_REF_VALUE)) as String?
+                    val refValue = GrindrValues.read(
+                        serverNotification,
+                        K.NETWORK_SERVER_NOTIFICATION_GET_REF_VALUE,
+                        K.NETWORK_SERVER_NOTIFICATION_REF_VALUE
+                    ) as String?
 
                     EventManager.emitServerNotification(typeValue, notificationId, payload, status, refValue)
                     Logger.d("ServerNotification hooked and event emitted: $typeValue", LogSource.MODULE)

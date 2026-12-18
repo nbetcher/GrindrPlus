@@ -56,6 +56,17 @@ class LocationSpoofer : Hook(
     var gpsLocationLatitude: Double = 0.0
     var gpsLocationLongitude: Double = 0.0
 
+    /**
+     * Whether the Google Maps "Pick on map" picker can be built. Its classes are present on 26.0.1 but gone
+     * from newer Grindr's code; when any is missing the Add-location dialog just leaves the picker out and the
+     * user types coordinates instead.
+     */
+    private fun mapPickerAvailable(): Boolean =
+        GrindrNames.has(K.LIB_GMS_MAP_VIEW) &&
+            GrindrNames.has(K.LIB_GMS_ON_MAP_CLICK_LISTENER) &&
+            GrindrNames.has(K.LIB_GMS_ON_MAP_READY_CALLBACK) &&
+            GrindrNames.has(K.LIB_GMS_CAMERA_UPDATE_FACTORY)
+
     override fun init() {
         val locationClass = findClass(location)
 
@@ -536,7 +547,9 @@ class LocationSpoofer : Hook(
         container.addView(inputLongitude)
         container.addView(buttonLoadGps)
         container.addView(buttonLoadSpoofed)
-        container.addView(buttonPickOnMap)
+        if (mapPickerAvailable()) {
+            container.addView(buttonPickOnMap)
+        }
 
         suspend fun saveLocation(): Boolean {
             val lat = inputLatitude.text.toString().toDoubleOrNull()
@@ -606,7 +619,7 @@ class LocationSpoofer : Hook(
         }
 
         // create google maps mapView
-        val mapViewConstructor = findClass("com.google.android.gms.maps.MapView").getConstructor(Context::class.java)
+        val mapViewConstructor = findClass(GrindrNames.name(K.LIB_GMS_MAP_VIEW)).getConstructor(Context::class.java)
         val mapView = mapViewConstructor.newInstance(context) as View
         callMethod(mapView, "onCreate", arrayOf(Bundle::class.java), null)
         callMethod(mapView, "onResume")
@@ -633,7 +646,7 @@ class LocationSpoofer : Hook(
         // implement OnMapClickListener via proxy
         val onMapClickListener = Proxy.newProxyInstance(
             context.classLoader,
-            arrayOf(findClass("com.google.android.gms.maps.GoogleMap\$OnMapClickListener"))
+            arrayOf(findClass(GrindrNames.name(K.LIB_GMS_ON_MAP_CLICK_LISTENER)))
         ) { _, method, args ->
 
             if (method.name == "onMapClick") {
@@ -646,7 +659,7 @@ class LocationSpoofer : Hook(
         }
 
         // create camera update to zoom the map to initial location
-        val cameraUpdateFactoryClass = findClass("com.google.android.gms.maps.CameraUpdateFactory")
+        val cameraUpdateFactoryClass = findClass(GrindrNames.name(K.LIB_GMS_CAMERA_UPDATE_FACTORY))
         val cameraUpdate = XposedHelpers.callStaticMethod(
             cameraUpdateFactoryClass,
             "newLatLngZoom",
@@ -657,7 +670,7 @@ class LocationSpoofer : Hook(
         // implement OnMapReadyCallback via proxy
         val onMapReadyListener = Proxy.newProxyInstance(
             context.classLoader,
-            arrayOf(findClass("com.google.android.gms.maps.OnMapReadyCallback"))
+            arrayOf(findClass(GrindrNames.name(K.LIB_GMS_ON_MAP_READY_CALLBACK)))
         ) { _, method, args ->
 
             if (method.name == "onMapReady") {

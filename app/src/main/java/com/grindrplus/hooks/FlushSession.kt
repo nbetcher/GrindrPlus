@@ -24,6 +24,24 @@ class FlushSession : Hook("Flush session", "Allows instant session refresh after
         private val CLASS_JOIN_PREVIOUS_OR_RUN get() = GrindrNames.name(K.SESSION_REFRESH_SESSION_PARAM_JOIN_PREVIOUS_OR_RUN)
         private val METHOD_EXECUTE get() = GrindrNames.name(K.SESSION_REFRESH_SESSION_USE_CASES_EXECUTE)
 
+        /** Grindr's own "every optional input at its default" marker for the (name, int) constructor. */
+        private const val ALL_DEFAULTS = 6
+
+        /**
+         * Builds the "join previous or run" refresh request with just a name, as Grindr itself does.
+         * 26.0.1 has a constructor that takes only the name; that one is used whenever it exists, so 26.0.1 is
+         * unchanged. Newer builds (26.28.0) have only (name, int), where the int is the compiler's "inputs left at
+         * their default" marker; every one of Grindr's own calls passes 6 there (all optional inputs at their defaults).
+         */
+        private fun newJoinPreviousOrRun(paramClass: Class<*>, name: String): Any {
+            paramClass.constructors.firstOrNull { it.parameterTypes.contentEquals(arrayOf(String::class.java)) }
+                ?.let { return it.newInstance(name) }
+            val withDefaults = paramClass.constructors.firstOrNull {
+                it.parameterTypes.contentEquals(arrayOf(String::class.java, Int::class.javaPrimitiveType))
+            } ?: throw NoSuchMethodException("no refresh request constructor that takes a name")
+            return withDefaults.newInstance(name, ALL_DEFAULTS)
+        }
+
         fun refresh() {
             val useCases = refreshSessionUseCases
             if (useCases == null) {
@@ -34,9 +52,7 @@ class FlushSession : Hook("Flush session", "Allows instant session refresh after
             GrindrPlus.executeAsync {
                 try {
                     val paramClass = GrindrPlus.classLoader.loadClass(CLASS_JOIN_PREVIOUS_OR_RUN)
-                    val paramInstance = paramClass
-                        .getConstructor(String::class.java)
-                        .newInstance("TeleportRefresh")
+                    val paramInstance = newJoinPreviousOrRun(paramClass, "TeleportRefresh")
 
                     val result = XposedHelpers.callMethod(
                         useCases, METHOD_EXECUTE, paramInstance

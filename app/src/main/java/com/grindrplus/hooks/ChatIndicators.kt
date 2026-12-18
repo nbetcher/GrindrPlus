@@ -4,11 +4,8 @@ import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
-import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.RetrofitUtils
-import com.grindrplus.utils.RetrofitUtils.RETROFIT_NAME
 import com.grindrplus.utils.RetrofitUtils.createServiceProxy
-import com.grindrplus.utils.hook
 
 class ChatIndicators : Hook(
     "Chat indicators",
@@ -31,16 +28,15 @@ class ChatIndicators : Hook(
             return
         }
 
-        findClass(RETROFIT_NAME)
-            .hook("create", HookStage.AFTER) { param ->
-                val service = param.getResult()
-                if (service != null && chatRestServiceClass.isAssignableFrom(service.javaClass)) {
-                    param.setResult(createServiceProxy(
-                        service,
-                        chatRestServiceClass,
-                        blockedMethods
-                    ))
-                }
+        RetrofitUtils.hookCreate { param ->
+            val service = param.getResult()
+            if (service != null && chatRestServiceClass.isAssignableFrom(service.javaClass)) {
+                param.setResult(createServiceProxy(
+                    service,
+                    chatRestServiceClass,
+                    blockedMethods
+                ))
             }
+        }
     }
 }

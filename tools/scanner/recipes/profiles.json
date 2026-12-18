@@ -77,7 +77,10 @@
       "owner": "browse.profileTagCascadeFragment",
       "where": [
         {
-          "string": "cascadeClickEvent/position="
+          "string": "unlimited_profiles"
+        },
+        {
+          "string": "xtra_profiles"
         },
         {
           "params": [
@@ -196,9 +199,6 @@
       "kind": "class",
       "where": [
         {
-          "string": "launch chat activity with entry method: "
-        },
-        {
           "hasMethod": {
             "params": [
               "android.content.Context",
@@ -216,7 +216,10 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.args.ChatArgs"
+          "string": "ChatArgs(conversationMetaData="
+        },
+        {
+          "implements": "android.os.Parcelable"
         }
       ]
     },
@@ -235,6 +238,31 @@
       "where": [
         {
           "name": "com.grindrapp.android.ui.home.HomeActivity"
+        }
+      ]
+    },
+    {
+      "key": "lib.kotlinx.flowKt",
+      "kind": "class",
+      "where": [
+        {
+          "name": "kotlinx.coroutines.flow.FlowKt"
+        }
+      ]
+    },
+    {
+      "key": "lib.kotlinx.flowKt.mapLatest",
+      "kind": "method",
+      "owner": "lib.kotlinx.flowKt",
+      "where": [
+        {
+          "name": "mapLatest"
+        },
+        {
+          "params": [
+            "kotlinx.coroutines.flow.Flow",
+            "kotlin.jvm.functions.Function2"
+          ]
         }
       ]
     },
@@ -259,6 +287,32 @@
           "not": {
             "name": "component1"
           }
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.localUpdatedTime",
+      "kind": "field",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "toStringLabel": "localUpdatedTime="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.remoteUpdatedTime",
+      "kind": "field",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "toStringLabel": "remoteUpdatedTime="
+        },
+        {
+          "type": "long"
         }
       ]
     },
@@ -370,7 +424,12 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.persistence.pojo.ProfileWithPhoto"
+          "string": "ProfileWithPhoto(profile="
+        },
+        {
+          "hasFieldType": {
+            "key": "profile.profile"
+          }
         }
       ]
     },
@@ -421,7 +480,10 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.profile.domain.ReferrerType"
+          "string": "unified_cascade"
+        },
+        {
+          "string": "profile_multi_screen"
         }
       ]
     },

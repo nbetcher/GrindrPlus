@@ -170,7 +170,7 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.chat.presentation.model.BodyUiData$AlbumBodyUiData"
+          "stringPrefix": "AlbumBodyUiData("
         }
       ]
     },
@@ -180,12 +180,25 @@
       "owner": "albums.albumBodyUiData",
       "where": [
         {
-          "returnsField": "anchor.g3.albumBodyUiData.isViewable"
+          "returnsField": "albums.albumBodyUiData.isViewableField"
         },
         {
           "not": {
             "name": "component10"
           }
+        }
+      ]
+    },
+    {
+      "key": "albums.albumBodyUiData.isViewableField",
+      "kind": "field",
+      "owner": "albums.albumBodyUiData",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
         }
       ]
     },
@@ -244,7 +257,7 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.chat.ui.model.AlbumClickEvent"
+          "stringPrefix": "AlbumClickEvent("
         }
       ]
     },
@@ -254,12 +267,25 @@
       "owner": "albums.albumClickEvent",
       "where": [
         {
-          "returnsField": "anchor.g3.albumClickEvent.isViewable"
+          "returnsField": "albums.albumClickEvent.isViewableField"
         },
         {
           "not": {
             "name": "component7"
           }
+        }
+      ]
+    },
+    {
+      "key": "albums.albumClickEvent.isViewableField",
+      "kind": "field",
+      "owner": "albums.albumClickEvent",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
         }
       ]
     },
@@ -443,7 +469,7 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.albums.domain.model.FreshData"
+          "stringPrefix": "FreshData("
         }
       ]
     },
@@ -454,11 +480,6 @@
       "where": [
         {
           "toStringLabel": "paywallStatus="
-        },
-        {
-          "type": {
-            "key": "albums.freshPaywallStatusDomain"
-          }
         }
       ]
     },
@@ -478,11 +499,6 @@
       "where": [
         {
           "toStringLabel": "paywallStatus="
-        },
-        {
-          "type": {
-            "key": "albums.freshPaywallStatusData"
-          }
         }
       ]
     },
@@ -539,7 +555,17 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.albums.spankbank.domain.model.FullScreenUiState"
+          "stringPrefix": "FullScreenUiState("
+        }
+      ]
+    },
+    {
+      "key": "albums.fullScreenUiState.contentToPaywall",
+      "kind": "field",
+      "owner": "albums.fullScreenUiState",
+      "where": [
+        {
+          "toStringLabel": "contentToPaywall="
         }
       ]
     },
@@ -549,7 +575,7 @@
       "owner": "albums.fullScreenUiState",
       "where": [
         {
-          "returnsField": "anchor.g3.fullScreenUiState.contentToPaywall"
+          "returnsField": "albums.fullScreenUiState.contentToPaywall"
         },
         {
           "not": {
@@ -563,7 +589,7 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.albums.presentation.model.fresh.FreshCarouselEvent$OnFreshItemClicked"
+          "stringPrefix": "OnFreshItemClicked("
         }
       ]
     },
@@ -581,12 +607,25 @@
       ]
     },
     {
+      "key": "albums.paywalledAlbum.albumId",
+      "kind": "field",
+      "owner": "anchor.g3.spankBankPaywallContent",
+      "where": [
+        {
+          "toStringLabel": "albumId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
       "key": "albums.paywalledAlbum.getAlbumId",
       "kind": "method",
       "owner": "anchor.g3.spankBankPaywallContent",
       "where": [
         {
-          "returnsField": "anchor.g3.spankBankPaywallContent.albumId"
+          "returnsField": "albums.paywalledAlbum.albumId"
         },
         {
           "not": {
@@ -601,12 +640,25 @@
       "owner": "anchor.g3.spankBankPaywallContent",
       "where": [
         {
-          "returnsField": "anchor.g3.spankBankPaywallContent.paywallUrls"
+          "returnsField": "albums.paywalledAlbum.paywallUrls"
         },
         {
           "not": {
             "name": "component4"
           }
+        }
+      ]
+    },
+    {
+      "key": "albums.paywalledAlbum.paywallUrls",
+      "kind": "field",
+      "owner": "anchor.g3.spankBankPaywallContent",
+      "where": [
+        {
+          "toStringLabel": "paywallUrls="
+        },
+        {
+          "type": "java.util.List"
         }
       ]
     },
@@ -694,7 +746,10 @@
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankAlbumContentType"
+          "string": "AlbumMp4Video"
+        },
+        {
+          "string": "AlbumWebpVideo"
         }
       ]
     },
@@ -764,42 +819,6 @@
       ]
     },
     {
-      "key": "anchor.g3.albumBodyUiData.isViewable",
-      "kind": "field",
-      "owner": "albums.albumBodyUiData",
-      "where": [
-        {
-          "toStringLabel": "isViewable="
-        },
-        {
-          "type": "boolean"
-        }
-      ]
-    },
-    {
-      "key": "anchor.g3.albumClickEvent.isViewable",
-      "kind": "field",
-      "owner": "albums.albumClickEvent",
-      "where": [
-        {
-          "toStringLabel": "isViewable="
-        },
-        {
-          "type": "boolean"
-        }
-      ]
-    },
-    {
-      "key": "anchor.g3.fullScreenUiState.contentToPaywall",
-      "kind": "field",
-      "owner": "albums.fullScreenUiState",
-      "where": [
-        {
-          "toStringLabel": "contentToPaywall="
-        }
-      ]
-    },
-    {
       "key": "anchor.g3.spankBankPaywallContent",
       "kind": "class",
       "where": [
@@ -814,32 +833,6 @@
         },
         {
           "hasFieldType": "com.grindrapp.android.albums.spankbank.domain.model.SpankBankProfile"
-        }
-      ]
-    },
-    {
-      "key": "anchor.g3.spankBankPaywallContent.albumId",
-      "kind": "field",
-      "owner": "anchor.g3.spankBankPaywallContent",
-      "where": [
-        {
-          "toStringLabel": "albumId="
-        },
-        {
-          "type": "long"
-        }
-      ]
-    },
-    {
-      "key": "anchor.g3.spankBankPaywallContent.paywallUrls",
-      "kind": "field",
-      "owner": "anchor.g3.spankBankPaywallContent",
-      "where": [
-        {
-          "toStringLabel": "paywallUrls="
-        },
-        {
-          "type": "java.util.List"
         }
       ]
     }

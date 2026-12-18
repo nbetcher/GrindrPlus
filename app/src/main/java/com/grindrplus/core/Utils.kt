@@ -26,6 +26,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.lang.reflect.Modifier
 import kotlin.math.pow
 
 object Utils {
@@ -37,6 +38,11 @@ object Utils {
     }
 
     fun openChat(id: String) {
+        // Older Grindr versions (26.0.1) build the chat arguments with a profile type; newer ones dropped it.
+        if (GrindrNames.has(K.PROFILE_PROFILE_TYPE)) openChatWithProfileType(id) else openChatWithoutProfileType(id)
+    }
+
+    private fun openChatWithProfileType(id: String) {
         if (!available(
                 K.CHAT_CHAT_ACTIVITY_V2_COMPANION,
                 K.CHAT_CHAT_ARGS,
@@ -95,6 +101,97 @@ object Utils {
         intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         context.startActivity(intent)
+    }
+
+    /**
+     * Opens a chat on Grindr versions whose chat arguments have no profile type (26.28.0 and later). Only the
+     * conversation, the entry text and the referrer are filled in; every other input is left empty.
+     */
+    private fun openChatWithoutProfileType(id: String) {
+        if (!available(
+                K.CHAT_CHAT_ACTIVITY_V2_COMPANION,
+                K.CHAT_CHAT_ARGS,
+                K.PROFILE_REFERRER_TYPE,
+                K.PROFILE_REFERRER_TYPE_UNIFIED_CASCADE,
+                K.CHAT_DIRECT_CONVERSATION_META_DATA
+            )
+        ) {
+            showNotAvailable()
+            return
+        }
+
+        try {
+            val chatActivityInnerClass =
+                GrindrPlus.loadClass(GrindrNames.name(K.CHAT_CHAT_ACTIVITY_V2_COMPANION))
+            val chatArgsClass =
+                GrindrPlus.loadClass(GrindrNames.name(K.CHAT_CHAT_ARGS))
+            val referrerTypeClass =
+                GrindrPlus.loadClass(GrindrNames.name(K.PROFILE_REFERRER_TYPE))
+            val conversationMetadataClass =
+                GrindrPlus.loadClass(GrindrNames.name(K.CHAT_DIRECT_CONVERSATION_META_DATA))
+
+            val conversationMetadataInstance = conversationMetadataClass
+                .getConstructor(String::class.java, String::class.java, String::class.java)
+                .newInstance(id, id.substringBefore(":"), id.substringAfter(":"))
+            val refererType =
+                referrerTypeClass.getField(GrindrNames.name(K.PROFILE_REFERRER_TYPE_UNIFIED_CASCADE)).get(null)
+
+            val chatArgsInstance =
+                newChatArgs(chatArgsClass, conversationMetadataInstance, referrerTypeClass, refererType)
+            val method = chatActivityInnerClass.declaredMethods.find {
+                Modifier.isStatic(it.modifiers) && it.parameterTypes.size == 2 &&
+                    it.parameterTypes[0] == Context::class.java && it.parameterTypes[1] == chatArgsClass
+            }
+            if (chatArgsInstance == null || method == null) {
+                Logger.e("Couldn't find how to open a chat on this Grindr version")
+                showNotAvailable()
+                return
+            }
+
+            val intent = method.invoke(null, context, chatArgsInstance) as? Intent
+            if (intent == null) {
+                Logger.e("Grindr gave no screen to open the chat")
+                showNotAvailable()
+                return
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        } catch (t: Throwable) {
+            Logger.e("Opening the chat failed: ${t.message}")
+            GrindrPlus.showToast(Toast.LENGTH_LONG, "Couldn't open the chat")
+        }
+    }
+
+    /**
+     * Builds Grindr's chat arguments through the constructor that takes every input: the conversation first, then
+     * the entry text, and exactly one referrer. Every other input is an object Grindr accepts empty, so it is left
+     * empty. Null when no constructor has that shape (Grindr's own short-form constructor is skipped: it is made by
+     * the compiler and takes a number that says which inputs to fill in).
+     */
+    private fun newChatArgs(
+        chatArgsClass: Class<*>,
+        conversationMetadata: Any,
+        referrerTypeClass: Class<*>,
+        referrer: Any?
+    ): Any? {
+        if (referrer == null) return null
+        val constructor = chatArgsClass.constructors.firstOrNull { candidate ->
+            val types = candidate.parameterTypes
+            !candidate.isSynthetic && types.size >= 3 &&
+                types[0].isInstance(conversationMetadata) &&
+                types[1] == String::class.java &&
+                types.count { it == referrerTypeClass } == 1 &&
+                types.none { it.isPrimitive }
+        } ?: return null
+        val inputs = constructor.parameterTypes.mapIndexed { index, type ->
+            when {
+                index == 0 -> conversationMetadata
+                index == 1 -> "notification_chat_message"
+                type == referrerTypeClass -> referrer
+                else -> null
+            }
+        }
+        return constructor.newInstance(*inputs.toTypedArray())
     }
 
     fun openProfile(id: String) {

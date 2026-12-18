@@ -21,6 +21,7 @@ import com.grindrplus.persistence.model.AlbumContentEntity
 import com.grindrplus.persistence.model.AlbumEntity
 import com.grindrplus.hooks.albums.AlbumBackup
 import com.grindrplus.hooks.albums.AlbumFailureKind
+import com.grindrplus.utils.GrindrValues
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.RetrofitUtils
@@ -34,7 +35,6 @@ import com.grindrplus.utils.RetrofitUtils.isSuccess
 import com.grindrplus.utils.hook
 import com.grindrplus.utils.hookConstructor
 import com.grindrplus.utils.withSuspendResult
-import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
 import de.robv.android.xposed.XposedHelpers.setObjectField
 import java.io.Closeable
@@ -90,49 +90,88 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             }
         }
 
-        findClass(albumModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_GET_ALBUM_VIEWABLE), HookStage.BEFORE) { param ->
-            param.setResult(true)
-        }
-
-        val albumBodyUiData = GrindrNames.name(K.ALBUMS_ALBUM_BODY_UI_DATA)
-        findClass(albumBodyUiData).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_UI_DATA_IS_VIEWABLE), HookStage.BEFORE) { param ->
-            param.setResult(true)
-        }
-
-        findClass(GrindrNames.name(K.ALBUMS_ALBUM_CLICK_EVENT)).hook(GrindrNames.name(K.ALBUMS_ALBUM_CLICK_EVENT_IS_VIEWABLE), HookStage.BEFORE) { param ->
-            param.setResult(true)
-        }
-
-        val albumBodyModel = GrindrNames.name(K.ALBUMS_ALBUM_BODY)
-        findClass(albumBodyModel).hookConstructor(HookStage.AFTER) { param ->
-            try {
-                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_ALBUM_BODY_IS_VIEWABLE_FIELD), true)
-            } catch (e: Exception) {
-                loge("Error making AlbumBody viewable: ${e.message}")
-                Logger.writeRaw(e.stackTraceToString())
-            }
-        }
-
-        findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_IS_VIEWABLE), HookStage.BEFORE) { param ->
-            param.setResult(true)
-        }
-
-        if (GrindrNames.has(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE)) {
-            findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE), HookStage.BEFORE) { param ->
+        // The album viewable getter is gone on newer Grindr versions; there the field set by the
+        // constructor hook above is enough, so the getter hook is simply skipped.
+        if (GrindrNames.has(K.ALBUMS_ALBUM_GET_ALBUM_VIEWABLE)) {
+            findClass(albumModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_GET_ALBUM_VIEWABLE), HookStage.BEFORE) { param ->
                 param.setResult(true)
             }
         } else {
-            logi("Skipping AlbumBody getIsViewable: not in this Grindr version")
+            logi("Skipping Album getAlbumViewable: not in this Grindr version")
         }
 
-        findClass(spankBankAlbumModel).hookConstructor(HookStage.AFTER) { param ->
-            try {
-                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_ALBUM_VIEWABLE), true)
-                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_EXPIRES_AT), Long.MAX_VALUE)
-            } catch (e: Exception) {
-                loge("Error making album viewable: ${e.message}")
-                Logger.writeRaw(e.stackTraceToString())
+        val albumBodyUiData = GrindrNames.name(K.ALBUMS_ALBUM_BODY_UI_DATA)
+        if (GrindrNames.has(K.ALBUMS_ALBUM_BODY_UI_DATA_IS_VIEWABLE)) {
+            findClass(albumBodyUiData).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_UI_DATA_IS_VIEWABLE), HookStage.BEFORE) { param ->
+                param.setResult(true)
             }
+        } else {
+            // No getter on this version: set the viewable field right after the object is built.
+            findClass(albumBodyUiData).hookConstructor(HookStage.AFTER) { param ->
+                try {
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_ALBUM_BODY_UI_DATA_IS_VIEWABLE_FIELD), true)
+                } catch (e: Exception) {
+                    loge("Error making album body UI viewable: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
+            }
+        }
+
+        val albumClickEvent = GrindrNames.name(K.ALBUMS_ALBUM_CLICK_EVENT)
+        if (GrindrNames.has(K.ALBUMS_ALBUM_CLICK_EVENT_IS_VIEWABLE)) {
+            findClass(albumClickEvent).hook(GrindrNames.name(K.ALBUMS_ALBUM_CLICK_EVENT_IS_VIEWABLE), HookStage.BEFORE) { param ->
+                param.setResult(true)
+            }
+        } else {
+            findClass(albumClickEvent).hookConstructor(HookStage.AFTER) { param ->
+                try {
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_ALBUM_CLICK_EVENT_IS_VIEWABLE_FIELD), true)
+                } catch (e: Exception) {
+                    loge("Error making album click event viewable: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
+            }
+        }
+
+        // AlbumBody (a chat message body) is redesigned on newer versions: skip the whole block there.
+        if (GrindrNames.has(K.ALBUMS_ALBUM_BODY)) {
+            val albumBodyModel = GrindrNames.name(K.ALBUMS_ALBUM_BODY)
+            findClass(albumBodyModel).hookConstructor(HookStage.AFTER) { param ->
+                try {
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_ALBUM_BODY_IS_VIEWABLE_FIELD), true)
+                } catch (e: Exception) {
+                    loge("Error making AlbumBody viewable: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
+            }
+
+            findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_IS_VIEWABLE), HookStage.BEFORE) { param ->
+                param.setResult(true)
+            }
+
+            if (GrindrNames.has(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE)) {
+                findClass(albumBodyModel).hook(GrindrNames.name(K.ALBUMS_ALBUM_BODY_GET_IS_VIEWABLE), HookStage.BEFORE) { param ->
+                    param.setResult(true)
+                }
+            } else {
+                logi("Skipping AlbumBody getIsViewable: not in this Grindr version")
+            }
+        } else {
+            logi("Skipping AlbumBody: not in this Grindr version")
+        }
+
+        if (GrindrNames.has(K.ALBUMS_SPANK_BANK_ALBUM)) {
+            findClass(spankBankAlbumModel).hookConstructor(HookStage.AFTER) { param ->
+                try {
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_ALBUM_VIEWABLE), true)
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_SPANK_BANK_ALBUM_EXPIRES_AT), Long.MAX_VALUE)
+                } catch (e: Exception) {
+                    loge("Error making album viewable: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
+            }
+        } else {
+            logi("Skipping SpankBankAlbum: not in this Grindr version")
         }
 
         listOf(
@@ -176,8 +215,8 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
 
                     paywalledAlbums.values.forEach { paywallContent ->
                         if (paywallContent == null) return@forEach
-                        val albumId = callMethod(paywallContent, GrindrNames.name(K.ALBUMS_PAYWALLED_ALBUM_GET_ALBUM_ID)) as Long
-                        val urls = callMethod(paywallContent, GrindrNames.name(K.ALBUMS_PAYWALLED_ALBUM_GET_PAYWALL_URLS)) as List<*>
+                        val albumId = GrindrValues.read(paywallContent, K.ALBUMS_PAYWALLED_ALBUM_GET_ALBUM_ID, K.ALBUMS_PAYWALLED_ALBUM_ALBUM_ID) as Long
+                        val urls = GrindrValues.read(paywallContent, K.ALBUMS_PAYWALLED_ALBUM_GET_PAYWALL_URLS, K.ALBUMS_PAYWALLED_ALBUM_PAYWALL_URLS) as List<*>
 
                         urls.forEachIndexed { index, urlObj ->
                             val url = urlObj?.toString() ?: return@forEachIndexed
@@ -208,33 +247,45 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
             }
         }
 
-        findClass(GrindrNames.name(K.ALBUMS_FRESH_CONTENT)).hookConstructor(HookStage.AFTER) { param ->
-            try {
-                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_CONTENT_ALBUM_VIEWABLE), true)
-            } catch (e: Exception) {
-                loge("Error making fresh album content viewable: ${e.message}")
-                Logger.writeRaw(e.stackTraceToString())
+        if (GrindrNames.has(K.ALBUMS_FRESH_CONTENT)) {
+            findClass(GrindrNames.name(K.ALBUMS_FRESH_CONTENT)).hookConstructor(HookStage.AFTER) { param ->
+                try {
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_CONTENT_ALBUM_VIEWABLE), true)
+                } catch (e: Exception) {
+                    loge("Error making fresh album content viewable: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
             }
+        } else {
+            logi("Skipping FreshContent: not in this Grindr version")
         }
 
-        findClass(GrindrNames.name(K.ALBUMS_FRESH_FEED_CONTENT)).hookConstructor(HookStage.AFTER) { param ->
-            try {
-                val allowStatus = findClass(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA)).getField(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA_ALLOW)).get(null)
-                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_FEED_CONTENT_PAYWALL_STATUS), allowStatus)
-            } catch (e: Exception) {
-                loge("Error marking fresh feed content allowed: ${e.message}")
-                Logger.writeRaw(e.stackTraceToString())
+        if (GrindrNames.has(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA) && GrindrNames.has(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA_ALLOW)) {
+            findClass(GrindrNames.name(K.ALBUMS_FRESH_FEED_CONTENT)).hookConstructor(HookStage.AFTER) { param ->
+                try {
+                    val allowStatus = findClass(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA)).getField(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DATA_ALLOW)).get(null)
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_FEED_CONTENT_PAYWALL_STATUS), allowStatus)
+                } catch (e: Exception) {
+                    loge("Error marking fresh feed content allowed: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
             }
+        } else {
+            logi("Skipping fresh feed paywall bypass: names not in this Grindr version")
         }
 
-        findClass(GrindrNames.name(K.ALBUMS_FRESH_DATA)).hookConstructor(HookStage.AFTER) { param ->
-            try {
-                val unlockedStatus = findClass(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN)).getField(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN_UNLOCKED)).get(null)
-                setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_DATA_PAYWALL_STATUS), unlockedStatus)
-            } catch (e: Exception) {
-                loge("Error marking fresh data unlocked: ${e.message}")
-                Logger.writeRaw(e.stackTraceToString())
+        if (GrindrNames.has(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN) && GrindrNames.has(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN_UNLOCKED)) {
+            findClass(GrindrNames.name(K.ALBUMS_FRESH_DATA)).hookConstructor(HookStage.AFTER) { param ->
+                try {
+                    val unlockedStatus = findClass(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN)).getField(GrindrNames.name(K.ALBUMS_FRESH_PAYWALL_STATUS_DOMAIN_UNLOCKED)).get(null)
+                    setObjectField(param.thisObject(), GrindrNames.name(K.ALBUMS_FRESH_DATA_PAYWALL_STATUS), unlockedStatus)
+                } catch (e: Exception) {
+                    loge("Error marking fresh data unlocked: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
             }
+        } else {
+            logi("Skipping fresh data paywall bypass: names not in this Grindr version")
         }
         
         // suppress client's paywall to allow navigation in the albums feed
@@ -250,16 +301,21 @@ class UnlimitedAlbums : Hook("Unlimited albums", "Allow to be able to view unlim
 
         // suppress "Unlock this album" banner in the client with an empty map
         // needs checking; i believe it is stable and also makes the UI cleaner...
-        val fullScreenUiState = GrindrNames.name(K.ALBUMS_FULL_SCREEN_UI_STATE)
-        findClass(fullScreenUiState).hook(GrindrNames.name(K.ALBUMS_FULL_SCREEN_UI_STATE_GET_CONTENT_TO_PAYWALL), HookStage.BEFORE) { param ->
-            try {
-                val extensionsClass = findClass("kotlinx.collections.immutable.ExtensionsKt")
-                val emptyMap = extensionsClass.getMethod("persistentMapOf").invoke(null)
-                param.setResult(emptyMap)
-            } catch (e: Throwable) {
-                loge("Error suppressing album paywall button: ${e.message}")
-                Logger.writeRaw(e.stackTraceToString())
+        // Cosmetic "Unlock this album" banner: the getter is gone on newer versions, so this is skipped there.
+        if (GrindrNames.has(K.ALBUMS_FULL_SCREEN_UI_STATE_GET_CONTENT_TO_PAYWALL)) {
+            val fullScreenUiState = GrindrNames.name(K.ALBUMS_FULL_SCREEN_UI_STATE)
+            findClass(fullScreenUiState).hook(GrindrNames.name(K.ALBUMS_FULL_SCREEN_UI_STATE_GET_CONTENT_TO_PAYWALL), HookStage.BEFORE) { param ->
+                try {
+                    val extensionsClass = findClass("kotlinx.collections.immutable.ExtensionsKt")
+                    val emptyMap = extensionsClass.getMethod("persistentMapOf").invoke(null)
+                    param.setResult(emptyMap)
+                } catch (e: Throwable) {
+                    loge("Error suppressing album paywall button: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                }
             }
+        } else {
+            logi("Skipping album paywall banner suppression: not in this Grindr version")
         }
 
         if (GrindrNames.has(K.ALBUMS_ALBUM_IS_VALID)) {

@@ -4,11 +4,9 @@ import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
-import com.grindrplus.utils.HookStage
-import com.grindrplus.utils.RetrofitUtils.RETROFIT_NAME
+import com.grindrplus.utils.RetrofitUtils
 import com.grindrplus.utils.RetrofitUtils.createServiceProxy
 import com.grindrplus.utils.RetrofitUtils.findPOSTMethod
-import com.grindrplus.utils.hook
 
 class ProfileViews : Hook(
 	"Profile views",
@@ -30,7 +28,7 @@ class ProfileViews : Hook(
             return
         }
 
-        findClass(RETROFIT_NAME).hook("create", HookStage.AFTER) { param ->
+        RetrofitUtils.hookCreate { param ->
             val service = param.getResult()
             if (service != null && profileRestServiceClass.isAssignableFrom(service.javaClass)) {
                 param.setResult(

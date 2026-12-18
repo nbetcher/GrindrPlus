@@ -33,9 +33,42 @@ class AssignmentsInterceptor : Hook(
     @Volatile
     private var appSettledMarked = false
 
+    /**
+     * Every Grindr okhttp name this interceptor drives by reflection. On 26.0.1 they all resolve to the
+     * okhttp3 names, so the interceptor runs exactly as before. On a Grindr version where okhttp was rebuilt
+     * and these are gone (26.28.0: the request/response accessor methods became fields and the builder lost
+     * them), one or more stay unresolved, so the interceptor stays off — the safe outcome, not a failure.
+     */
+    private val requiredOkhttpKeys = listOf(
+        K.LIB_OKHTTP_CLIENT_BUILDER,
+        K.LIB_OKHTTP_INTERCEPTOR,
+        K.LIB_OKHTTP_CLIENT_BUILDER_ADD_INTERCEPTOR,
+        K.LIB_OKHTTP_CLIENT_BUILDER_INTERCEPTORS,
+        K.LIB_OKHTTP_CHAIN_REQUEST,
+        K.LIB_OKHTTP_CHAIN_PROCEED,
+        K.LIB_OKHTTP_REQUEST_URL,
+        K.LIB_OKHTTP_HTTP_URL_ENCODED_PATH,
+        K.LIB_OKHTTP_HTTP_URL_HOST,
+        K.LIB_OKHTTP_RESPONSE_CODE,
+        K.LIB_OKHTTP_RESPONSE_BODY_METHOD,
+        K.LIB_OKHTTP_RESPONSE_NEW_BUILDER,
+        K.LIB_OKHTTP_MEDIA_TYPE,
+        K.LIB_OKHTTP_MEDIA_TYPE_COMPANION,
+        K.LIB_OKHTTP_MEDIA_TYPE_COMPANION_GET,
+        K.LIB_OKHTTP_RESPONSE_BODY,
+    )
+
+    private fun okhttpReady(): Boolean = requiredOkhttpKeys.all { GrindrNames.has(it) }
+
     override fun init() {
-        injectHttpInterceptor()
-        hookWebSocket403()
+        if (okhttpReady()) {
+            injectHttpInterceptor()
+        } else {
+            logi("Assignments interceptor is off: this Grindr version's network library names weren't found")
+        }
+        if (GrindrNames.has(K.NETWORK_WEB_SOCKET_CLIENT_IMPL)) {
+            hookWebSocket403()
+        }
     }
 
     /**
@@ -63,13 +96,13 @@ class AssignmentsInterceptor : Hook(
             Proxy.getInvocationHandler(interceptor) is ProxyHandler
 
     private fun injectHttpInterceptor() {
-        findClass("okhttp3.OkHttpClient\$Builder")
+        findClass(GrindrNames.name(K.LIB_OKHTTP_CLIENT_BUILDER))
             .hookConstructor(HookStage.AFTER) { param ->
                 try {
                     val builder = param.thisObject()
                     @Suppress("UNCHECKED_CAST")
                     val existing = try {
-                        callMethod(builder, "interceptors") as? MutableList<Any?>
+                        callMethod(builder, GrindrNames.name(K.LIB_OKHTTP_CLIENT_BUILDER_INTERCEPTORS)) as? MutableList<Any?>
                     } catch (t: Throwable) {
                         null
                     }
@@ -89,14 +122,14 @@ class AssignmentsInterceptor : Hook(
                     }
 
                     val classLoader = builder.javaClass.classLoader!!
-                    val interceptorClass = classLoader.loadClass("okhttp3.Interceptor")
+                    val interceptorClass = classLoader.loadClass(GrindrNames.name(K.LIB_OKHTTP_INTERCEPTOR))
                     val proxy = Proxy.newProxyInstance(
                         classLoader,
                         arrayOf(interceptorClass),
                         ProxyHandler()
                     )
 
-                    callMethod(builder, "addInterceptor", proxy)
+                    callMethod(builder, GrindrNames.name(K.LIB_OKHTTP_CLIENT_BUILDER_ADD_INTERCEPTOR), proxy)
                     logd("Injected assignments response interceptor via Proxy")
                 } catch (t: Throwable) {
                     loge("Failed to inject assignments interceptor: ${t.message}")
@@ -111,7 +144,7 @@ class AssignmentsInterceptor : Hook(
             .hook("onFailure", HookStage.BEFORE) { param ->
                 try {
                     val response = param.args().getOrNull(2) ?: return@hook
-                    val code = callMethod(response, "code") as? Int ?: return@hook
+                    val code = callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_CODE)) as? Int ?: return@hook
 
                     if (code == 403) {
                         logd("WebSocket got 403, leaving reconnect timing to Grindr")
@@ -188,9 +221,9 @@ class AssignmentsInterceptor : Hook(
      */
     private fun interceptResponse(chainObj: Any): Any {
         val (request, response) = try {
-            val request: Any = callMethod(chainObj, "request")
+            val request: Any = callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_REQUEST))
                 ?: throw IOException("No request in chain")
-            val response: Any = callMethod(chainObj, "proceed", request)
+            val response: Any = callMethod(chainObj, GrindrNames.name(K.LIB_OKHTTP_CHAIN_PROCEED), request)
                 ?: throw IOException("No response from chain")
             request to response
         } catch (t: Throwable) {
@@ -203,10 +236,10 @@ class AssignmentsInterceptor : Hook(
         var bodyTouched = false
         var path = "?"
         try {
-            val url = callMethod(request, "url")
-            path = callMethod(url, "encodedPath") as? String ?: return response
-            val host = callMethod(url, "host") as? String
-            val code = callMethod(response, "code") as? Int ?: return response
+            val url = callMethod(request, GrindrNames.name(K.LIB_OKHTTP_REQUEST_URL))
+            path = callMethod(url, GrindrNames.name(K.LIB_OKHTTP_HTTP_URL_ENCODED_PATH)) as? String ?: return response
+            val host = callMethod(url, GrindrNames.name(K.LIB_OKHTTP_HTTP_URL_HOST)) as? String
+            val code = callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_CODE)) as? Int ?: return response
 
             noteGrindrAnswer(host, code)
 
@@ -222,7 +255,7 @@ class AssignmentsInterceptor : Hook(
             // Only successful answers with a body are rewritten.
             if (!isInterestingPath || code !in 200..299) return response
 
-            val body = callMethod(response, "body") ?: return response
+            val body = callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_BODY_METHOD)) ?: return response
             val contentLength = callMethod(body, "contentLength") as? Long ?: -1L
             if (contentLength == 0L) return response
             val contentType = callMethod(body, "contentType")
@@ -272,13 +305,14 @@ class AssignmentsInterceptor : Hook(
      */
     private fun rebuildResponse(response: Any, body: Any, json: String, contentType: Any?): Any {
         val mediaType = contentType ?: run {
-            val mediaTypeClass = body.javaClass.classLoader!!.loadClass("okhttp3.MediaType")
-            val companionClass = body.javaClass.classLoader!!.loadClass("okhttp3.MediaType\$Companion")
+            val mediaTypeClass = body.javaClass.classLoader!!.loadClass(GrindrNames.name(K.LIB_OKHTTP_MEDIA_TYPE))
+            // Kotlin companion holder; the field name "Companion" is a language convention, kept on 26.0.1
+            // (this whole path runs only where the okhttp names resolved, i.e. 26.0.1).
             val companion = mediaTypeClass.getDeclaredField("Companion").get(null)
-            callMethod(companion, "get", "application/json; charset=utf-8")
+            callMethod(companion, GrindrNames.name(K.LIB_OKHTTP_MEDIA_TYPE_COMPANION_GET), "application/json; charset=utf-8")
         }
 
-        val responseBodyClass = body.javaClass.classLoader!!.loadClass("okhttp3.ResponseBody")
+        val responseBodyClass = body.javaClass.classLoader!!.loadClass(GrindrNames.name(K.LIB_OKHTTP_RESPONSE_BODY))
         val companionField = responseBodyClass.getDeclaredField("Companion")
         val companion = companionField.get(null)
 
@@ -288,7 +322,7 @@ class AssignmentsInterceptor : Hook(
         }
         val newBody = createMethod.invoke(companion, json, mediaType)
 
-        val builder = callMethod(response, "newBuilder")
+        val builder = callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_NEW_BUILDER))
         callMethod(builder, "body", newBody)
         return callMethod(builder, "build")
     }

@@ -57,19 +57,24 @@
     },
     {
       "key": "browse.browseExploreMapActivity",
-      "kind": "readable",
+      "kind": "class",
+      "note": "The explore-map screen: holds its args label and a WeakReference field (the map fragment holds the label too, but no WeakReference)",
       "where": [
         {
-          "name": "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
+          "string": "getArgs()Lcom/grindrapp/android/args/ExploreMapArgs;"
+        },
+        {
+          "hasFieldType": "java.lang.ref.WeakReference"
         }
       ]
     },
     {
       "key": "config.appConfiguration",
-      "kind": "readable",
+      "kind": "class",
+      "note": "The class whose toString starts with AppConfiguration(applicationId=",
       "where": [
         {
-          "name": "com.grindrapp.android.platform.config.AppConfiguration"
+          "stringPrefix": "AppConfiguration(applicationId="
         }
       ]
     },
@@ -194,18 +199,73 @@
     {
       "key": "device.utility.androidId",
       "kind": "method",
+      "note": "The method of device.utility that reads the Android ID and returns it",
       "owner": "device.utility",
       "where": [
         {
           "string": "android_id"
         },
         {
-          "params": [
-            "android.content.Context"
-          ]
+          "calls": "android.provider.Settings$Secure#getString(android.content.ContentResolver,java.lang.String)java.lang.String"
         },
         {
           "returns": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "lib.playCore.appUpdateInfo",
+      "kind": "class",
+      "note": "Play Core's update info: holds PendingIntent fields, a (int) -> boolean method and a method returning a PendingIntent",
+      "where": [
+        {
+          "hasFieldType": "android.app.PendingIntent"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "int"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "hasMethod": {
+            "returns": "android.app.PendingIntent"
+          }
+        }
+      ]
+    },
+    {
+      "key": "lib.playCore.appUpdateInfo.isUpdateTypeAllowed",
+      "kind": "method",
+      "note": "The only (int) -> boolean method (isUpdateTypeAllowed on 26.0.1)",
+      "owner": "lib.playCore.appUpdateInfo",
+      "where": [
+        {
+          "params": [
+            "int"
+          ]
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "lib.playCore.appUpdateInfo.updateAvailability",
+      "kind": "method",
+      "note": "Found by its real name only; newer builds read the value straight from a field, so it stays unresolved there",
+      "owner": "lib.playCore.appUpdateInfo",
+      "where": [
+        {
+          "name": "updateAvailability"
+        },
+        {
+          "params": []
+        },
+        {
+          "returns": "int"
         }
       ]
     },
@@ -224,37 +284,27 @@
     {
       "key": "session.refreshSessionUseCases",
       "kind": "class",
+      "note": "The only class holding the session_refresh text",
       "where": [
         {
-          "string": "refreshSessionByEmailUseCase"
-        },
-        {
-          "string": "refreshSessionByPhoneUseCase"
-        },
-        {
-          "string": "refreshSessionByThirdPartyUseCase"
-        },
-        {
-          "string": "execute("
+          "string": "session_refresh"
         }
       ]
     },
     {
       "key": "session.refreshSessionUseCases.execute",
       "kind": "method",
+      "note": "execute(param): one input, returns boolean, takes the read lock (the other one-input boolean method takes the write lock)",
       "owner": "session.refreshSessionUseCases",
       "where": [
         {
-          "string": "execute("
-        },
-        {
-          "string": ") concurrency issue"
+          "paramCount": 1
         },
         {
           "returns": "boolean"
         },
         {
-          "paramCount": 1
+          "calls": "java.util.concurrent.locks.ReentrantReadWriteLock#readLock()java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock"
         }
       ]
     },
@@ -266,7 +316,7 @@
           "inPackage": "com.fyber.inneractive.sdk.network"
         },
         {
-          "string": "failed executing network request"
+          "stringPrefix": "failed executing network request"
         },
         {
           "string": "server returned error %d"
@@ -279,7 +329,7 @@
       "owner": "thirdParty.fyberNetwork",
       "where": [
         {
-          "string": "failed executing network request"
+          "stringPrefix": "failed executing network request"
         },
         {
           "paramCount": 5
@@ -289,11 +339,8 @@
     {
       "key": "thirdParty.playCoreAppUpdateService",
       "kind": "class",
-      "note": "The play-core task that asks for update info (its no-input method logs requestUpdateInfo(%s))",
+      "note": "The play-core task that asks for update info (its no-input method logs requestUpdateInfo(%s)); on 26.28.0 the class is renamed out of its package",
       "where": [
-        {
-          "inPackage": "com.google.android.play.core.appupdate"
-        },
         {
           "string": "requestUpdateInfo(%s)"
         },

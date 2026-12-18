@@ -5,6 +5,7 @@ import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
+import com.grindrplus.core.logi
 import com.grindrplus.ui.Utils
 import com.grindrplus.utils.Feature
 import com.grindrplus.utils.FeatureManager
@@ -15,6 +16,7 @@ import com.grindrplus.utils.hookConstructor
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
+import de.robv.android.xposed.XposedHelpers.setObjectField
 
 class FeatureGranting : Hook(
     "Feature granting",
@@ -31,51 +33,88 @@ class FeatureGranting : Hook(
     override fun init() {
         initFeatures()
 
-		// search for 'Assignment.Flag'
-        findClass(isFeatureFlagEnabled).hook(GrindrNames.name(K.FEATURE_FLAGS_IS_ENABLED_CHECK), HookStage.BEFORE) { param ->
-            val flag = param.args()[GrindrNames.arg(K.FEATURE_FLAGS_IS_ENABLED_CHECK_FLAG)]
-            val key = runCatching { callMethod(flag, GrindrNames.name(K.FEATURE_FLAGS_FLAG_GET_KEY)) as String }.getOrNull()
-            val label = runCatching { callMethod(flag, "toString") as String }.getOrNull()
-            val managed = listOfNotNull(key, label).firstOrNull { featureManager.isManaged(it) }
+        // search for 'Assignment.Flag'
+        if (GrindrNames.has(K.FEATURE_FLAGS_IS_ENABLED) && GrindrNames.has(K.FEATURE_FLAGS_IS_ENABLED_CHECK)
+            && GrindrNames.has(K.FEATURE_FLAGS_IS_ENABLED_CHECK_FLAG) && GrindrNames.has(K.FEATURE_FLAGS_FLAG_GET_KEY)) {
+            findClass(isFeatureFlagEnabled).hook(GrindrNames.name(K.FEATURE_FLAGS_IS_ENABLED_CHECK), HookStage.BEFORE) { param ->
+                val flag = param.args()[GrindrNames.arg(K.FEATURE_FLAGS_IS_ENABLED_CHECK_FLAG)]
+                val key = runCatching { callMethod(flag, GrindrNames.name(K.FEATURE_FLAGS_FLAG_GET_KEY)) as String }.getOrNull()
+                val label = runCatching { callMethod(flag, "toString") as String }.getOrNull()
+                val managed = listOfNotNull(key, label).firstOrNull { featureManager.isManaged(it) }
 
-            if (managed != null) {
-                param.setResult(featureManager.getForcedValue(managed))
-            }
-        }
-
-        findClass(featureModel).hook(GrindrNames.name(K.USERSESSION_FEATURE_IS_GRANTED), HookStage.BEFORE) { param ->
-            val disallowedFeatures = setOf("DisableScreenshot")
-            val feature = callMethod(param.thisObject(), "toString") as String
-            param.setResult(feature !in disallowedFeatures)
-        }
-
-        findClass(settingDistanceVisibilityViewModel)
-            .hookConstructor(HookStage.BEFORE) { param ->
-                param.setArg(GrindrNames.arg(K.CTOR_DISTANCE_UI_STATE_HIDE_PRECISE_DISTANCE), false) // hidePreciseDistance
-            }
-
-        listOf(
-            Triple(K.UPSELL_UPSELLS_V8, K.UPSELL_UPSELLS_V8_GET_MPU_FREE, K.UPSELL_UPSELLS_V8_GET_MPU_XTRA),
-            Triple(K.UPSELL_INSERTS, K.UPSELL_INSERTS_GET_MPU_FREE, K.UPSELL_INSERTS_GET_MPU_XTRA)
-        ).forEach { (modelKey, mpuFreeKey, mpuXtraKey) ->
-            findClass(GrindrNames.name(modelKey))
-                .hook(GrindrNames.name(mpuFreeKey), HookStage.BEFORE) { param ->
-                    param.setResult(0)
+                if (managed != null) {
+                    param.setResult(featureManager.getForcedValue(managed))
                 }
+            }
+        } else {
+            logi("Skipping feature-flag forcing: the feature-flag check was redesigned on this Grindr version")
+        }
 
-            findClass(GrindrNames.name(modelKey))
-                .hook(GrindrNames.name(mpuXtraKey), HookStage.BEFORE) { param ->
-                    param.setResult(0)
+        if (GrindrNames.has(K.USERSESSION_FEATURE) && GrindrNames.has(K.USERSESSION_FEATURE_IS_GRANTED)) {
+            findClass(featureModel).hook(GrindrNames.name(K.USERSESSION_FEATURE_IS_GRANTED), HookStage.BEFORE) { param ->
+                val disallowedFeatures = setOf("DisableScreenshot")
+                val feature = callMethod(param.thisObject(), "toString") as String
+                param.setResult(feature !in disallowedFeatures)
+            }
+        } else {
+            logi("Skipping feature isGranted override: not in this Grindr version")
+        }
+
+        if (GrindrNames.has(K.SETTINGS_DISTANCE_UI_STATE) && GrindrNames.has(K.CTOR_DISTANCE_UI_STATE_HIDE_PRECISE_DISTANCE)) {
+            findClass(settingDistanceVisibilityViewModel)
+                .hookConstructor(HookStage.BEFORE) { param ->
+                    param.setArg(GrindrNames.arg(K.CTOR_DISTANCE_UI_STATE_HIDE_PRECISE_DISTANCE), false) // hidePreciseDistance
                 }
         }
 
+        // MPU slots to zero. Older Grindr has getters to hook; newer Grindr dropped them and reads the field, so the
+        // field is overwritten after the model is built (the model is a data class built through its constructor).
         listOf(
-            K.TAPS_TAP to K.TAPS_TAP_IS_VIEWABLE,
-            K.TAPS_TAPS_INBOX_ENTITY to K.TAPS_TAPS_INBOX_ENTITY_IS_VIEWABLE
-        ).forEach { (modelKey, isViewableKey) ->
-            findClass(GrindrNames.name(modelKey)).hook(GrindrNames.name(isViewableKey), HookStage.BEFORE) { param ->
+            MpuModel(K.UPSELL_UPSELLS_V8, K.UPSELL_UPSELLS_V8_GET_MPU_FREE, K.UPSELL_UPSELLS_V8_GET_MPU_XTRA, K.UPSELL_UPSELLS_V8_MPU_FREE, K.UPSELL_UPSELLS_V8_MPU_XTRA),
+            MpuModel(K.UPSELL_INSERTS, K.UPSELL_INSERTS_GET_MPU_FREE, K.UPSELL_INSERTS_GET_MPU_XTRA, K.UPSELL_INSERTS_MPU_FREE, K.UPSELL_INSERTS_MPU_XTRA)
+        ).forEach { m ->
+            if (!GrindrNames.has(m.model)) return@forEach
+            val cls = findClass(GrindrNames.name(m.model))
+            zeroMpu(cls, m.getFree, m.fieldFree)
+            zeroMpu(cls, m.getXtra, m.fieldXtra)
+        }
+
+        if (GrindrNames.has(K.TAPS_TAPS_INBOX_ENTITY) && GrindrNames.has(K.TAPS_TAPS_INBOX_ENTITY_IS_VIEWABLE)) {
+            findClass(GrindrNames.name(K.TAPS_TAPS_INBOX_ENTITY)).hook(GrindrNames.name(K.TAPS_TAPS_INBOX_ENTITY_IS_VIEWABLE), HookStage.BEFORE) { param ->
                 param.setResult(true)
             }
+        }
+        // Tap's own "viewable" getter is gone on newer Grindr and Tap is a stored model, so overwriting the field is
+        // avoided there; the hook runs only where the getter still exists.
+        if (GrindrNames.has(K.TAPS_TAP) && GrindrNames.has(K.TAPS_TAP_IS_VIEWABLE)) {
+            findClass(GrindrNames.name(K.TAPS_TAP)).hook(GrindrNames.name(K.TAPS_TAP_IS_VIEWABLE), HookStage.BEFORE) { param ->
+                param.setResult(true)
+            }
+        } else {
+            logi("Skipping Tap viewable override: no viewable getter on this Grindr version")
+        }
+
+        hookBoostConflictDialog()
+    }
+
+    private fun zeroMpu(cls: Class<*>, getterKey: String, fieldKey: String) {
+        when {
+            GrindrNames.has(getterKey) -> // older Grindr: hook the getter (unchanged behaviour)
+                cls.hook(GrindrNames.name(getterKey), HookStage.BEFORE) { param -> param.setResult(0) }
+            GrindrNames.has(fieldKey) -> // newer Grindr: set the field after the model is constructed
+                cls.hookConstructor(HookStage.AFTER) { param ->
+                    runCatching { setObjectField(param.thisObject(), GrindrNames.name(fieldKey), 0) }
+                }
+        }
+    }
+
+    /** Auto-confirms Grindr's "incognito while boosting" warning. Needs the renamed AlertDialog builder/params. */
+    private fun hookBoostConflictDialog() {
+        if (!GrindrNames.has(K.LIB_ANDROIDX_ALERT_DIALOG_BUILDER)
+            || !GrindrNames.has(K.LIB_ANDROIDX_ALERT_DIALOG_BUILDER_SHOW)
+            || !GrindrNames.has(K.ANDROIDX_ALERT_DIALOG_BUILDER_PARAMS)) {
+            logi("Skipping boost-conflict dialog auto-confirm: the AlertDialog builder was renamed on this Grindr version")
+            return
         }
 
         val boostAlertStringId = Utils.getId(
@@ -83,18 +122,17 @@ class FeatureGranting : Hook(
             "string",
             GrindrPlus.context
         )
-
         val boostAlertString = GrindrPlus.context.resources.getString(boostAlertStringId)
 
-        findClass("androidx.appcompat.app.AlertDialog\$Builder")
-            .hook("show", HookStage.BEFORE) { param ->
+        findClass(GrindrNames.name(K.LIB_ANDROIDX_ALERT_DIALOG_BUILDER))
+            .hook(GrindrNames.name(K.LIB_ANDROIDX_ALERT_DIALOG_BUILDER_SHOW), HookStage.BEFORE) { param ->
                 val builder = param.thisObject()
-                val alertParams = getObjectField(builder, this@FeatureGranting.alertParams)
-                val messageString = getObjectField(alertParams, "mMessage")
+                val alertParamsObj = getObjectField(builder, this@FeatureGranting.alertParams)
+                val messageString = getObjectField(alertParamsObj, "mMessage")
 
                 if (messageString.equals(boostAlertString)) {
                     val dialog = callMethod(builder, "create")
-                    val positiveButtonListener = getObjectField(alertParams, "mPositiveButtonListener")
+                    val positiveButtonListener = getObjectField(alertParamsObj, "mPositiveButtonListener")
 
                     val positiveButtonId = XposedHelpers.getStaticIntField(
                         findClass("android.content.DialogInterface"),
@@ -105,7 +143,7 @@ class FeatureGranting : Hook(
 
                     param.setResult(dialog)
                 }
-        }
+            }
     }
 
     private fun initFeatures() {
@@ -115,4 +153,12 @@ class FeatureGranting : Hook(
         featureManager.add(Feature("enable-mutual-taps-no-paywall", !(Config.get("enable_interest_section", true, true) as Boolean)))
         featureManager.add(Feature("side-profile-link", Config.get("side_profile_link", false, true) as Boolean))
     }
+
+    private data class MpuModel(
+        val model: String,
+        val getFree: String,
+        val getXtra: String,
+        val fieldFree: String,
+        val fieldXtra: String,
+    )
 }

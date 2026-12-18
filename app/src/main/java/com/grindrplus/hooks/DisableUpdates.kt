@@ -5,6 +5,7 @@ import com.grindrplus.core.Logger
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
+import com.grindrplus.core.logi
 import com.grindrplus.core.loge
 import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
@@ -19,7 +20,8 @@ class DisableUpdates : Hook(
     "Disable forced updates"
 ) {
 
-    private val appUpdateInfo = "com.google.android.play.core.appupdate.AppUpdateInfo"
+    // Play Core's update info (com.google.android.play.core.appupdate.AppUpdateInfo on 26.0.1, renamed on newer builds)
+    private val appUpdateInfo get() = GrindrNames.name(K.LIB_PLAY_CORE_APP_UPDATE_INFO)
     private val appUpdateZzm get() = GrindrNames.name(K.THIRD_PARTY_PLAY_CORE_APP_UPDATE_SERVICE) // search for 'requestUpdateInfo(%s)'
 	private val appUpgradeManager get() = GrindrNames.name(K.UPDATE_APP_UPGRADE_MANAGER) // search for 'Uri.parse("market://details?id=com.grindrapp.android");'
     private val appConfiguration get() = GrindrNames.name(K.CONFIG_APP_CONFIGURATION)
@@ -27,21 +29,33 @@ class DisableUpdates : Hook(
     private var versionName: String = ""
 
     override fun init() {
-        findClass(appUpdateInfo)
-            .hook("updateAvailability", HookStage.BEFORE) { param ->
-                param.setResult(1)
-            }
+        // Newer builds read this value straight from a field, so there is no method to hook there. Blocking the
+        // update-info request below already keeps the update screen away, so that part is simply skipped.
+        if (GrindrNames.has(K.LIB_PLAY_CORE_APP_UPDATE_INFO_UPDATE_AVAILABILITY)) {
+            findClass(appUpdateInfo)
+                .hook(GrindrNames.name(K.LIB_PLAY_CORE_APP_UPDATE_INFO_UPDATE_AVAILABILITY), HookStage.BEFORE) { param ->
+                    param.setResult(1)
+                }
+        } else {
+            logi("Update check value not found in this Grindr version, skipping that part")
+        }
 
         findClass(appUpdateInfo)
-            .hook("isUpdateTypeAllowed", HookStage.BEFORE) { param ->
+            .hook(GrindrNames.name(K.LIB_PLAY_CORE_APP_UPDATE_INFO_IS_UPDATE_TYPE_ALLOWED), HookStage.BEFORE) { param ->
                 param.setResult(false)
             }
 
-        findClass(appUpgradeManager) // showDeprecatedVersionDialog()
-			// search for '.setMessage(R.string.deprecation_message);'
-            .hook(GrindrNames.name(K.UPDATE_APP_UPGRADE_MANAGER_SHOW_DEPRECATED_VERSION_DIALOG), HookStage.BEFORE) { param ->
-                param.setResult(null)
-            }
+        // The "old version" dialog was redesigned in newer Grindr builds; it is left for a later round there.
+        if (GrindrNames.has(K.UPDATE_APP_UPGRADE_MANAGER) &&
+            GrindrNames.has(K.UPDATE_APP_UPGRADE_MANAGER_SHOW_DEPRECATED_VERSION_DIALOG)) {
+            findClass(appUpgradeManager) // showDeprecatedVersionDialog()
+                // search for '.setMessage(R.string.deprecation_message);'
+                .hook(GrindrNames.name(K.UPDATE_APP_UPGRADE_MANAGER_SHOW_DEPRECATED_VERSION_DIALOG), HookStage.BEFORE) { param ->
+                    param.setResult(null)
+                }
+        } else {
+            logi("Old version dialog not found in this Grindr version, skipping that part")
+        }
 
         findClass(appUpdateZzm) // requestUpdateInfo()
             .hook(GrindrNames.name(K.THIRD_PARTY_PLAY_CORE_APP_UPDATE_SERVICE_REQUEST_UPDATE_INFO), HookStage.BEFORE) { param ->

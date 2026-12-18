@@ -15,44 +15,29 @@ object RetrofitUtils {
     val SUCCESS_CLASS_NAME get() = GrindrNames.name(K.RETROFIT_RESULT_SUCCESS) // search for '"Success(successValue="'
     val SUCCESS_VALUE_NAME get() = GrindrNames.name(K.RETROFIT_RESULT_SUCCESS_VALUE) // probably the only field in the success class
     val FAIL_VALUE_NAME get() = GrindrNames.name(K.RETROFIT_RESULT_FAIL_VALUE) // probably the only field in the fail class
-    const val RETROFIT_NAME = "retrofit2.Retrofit"
 
     fun findPOSTMethod(clazz: Class<*>, value: String): Method? {
-        return clazz.declaredMethods.find { method ->
-            method.annotations.any {
-                it.annotationClass.java.name == "retrofit2.http.POST"
-                        && callMethod(it, "value") == value
-            }
-        }
+        return clazz.declaredMethods.find { it.isPOST(value) }
     }
 
-    fun Method.isPOST(value: String): Boolean {
-        return this.annotations.any {
-            it.annotationClass.java.name == "retrofit2.http.POST"
-                    && callMethod(it, "value") == value
-        }
-    }
+    fun Method.isPOST(value: String): Boolean = hasVerb("POST", value)
 
-    fun Method.isDELETE(value: String): Boolean {
-        return this.annotations.any {
-            it.annotationClass.java.name == "retrofit2.http.DELETE"
-                    && callMethod(it, "value") == value
-        }
-    }
+    fun Method.isDELETE(value: String): Boolean = hasVerb("DELETE", value)
 
-    fun Method.isGET(value: String): Boolean {
-        return this.annotations.any {
-            it.annotationClass.java.name == "retrofit2.http.GET"
-                    && callMethod(it, "value") == value
-        }
-    }
+    fun Method.isGET(value: String): Boolean = hasVerb("GET", value)
 
-    fun Method.isPUT(value: String): Boolean {
-        return this.annotations.any {
-            it.annotationClass.java.name == "retrofit2.http.PUT"
-                    && callMethod(it, "value") == value
+    fun Method.isPUT(value: String): Boolean = hasVerb("PUT", value)
+
+    /**
+     * True when this method carries a Retrofit web-address annotation of [verb] with exactly [value].
+     * The verb comes from the name table ([RetrofitNames]) rather than a hardcoded `retrofit2.http.*`
+     * name, so it works on versions where those annotation classes are renamed. Never throws, so it is
+     * safe to call from inside a service proxy.
+     */
+    private fun Method.hasVerb(verb: String, value: String): Boolean =
+        this.annotations.any {
+            RetrofitNames.verbOf(it.annotationClass.java.name) == verb && callMethod(it, "value") == value
         }
-    }
 
     fun Any.isFail(): Boolean {
         return javaClass.name == FAIL_CLASS_NAME
@@ -109,6 +94,20 @@ object RetrofitUtils {
     }
 
     /**
+     * Hooks Retrofit's `create` (the method that turns a service interface into a working object), reading
+     * both the class and the method name from the table. Only the single `(java.lang.Class)` overload is
+     * bound, never every method that happens to share the name, so an unrelated look-alike is untouched.
+     */
+    fun hookCreate(stage: HookStage = HookStage.AFTER, callback: (HookAdapter<Any>) -> Unit) {
+        val retrofitClass = GrindrPlus.loadClass(GrindrNames.name(K.LIB_RETROFIT_RETROFIT))
+        val createMethod = retrofitClass.getDeclaredMethod(
+            GrindrNames.name(K.LIB_RETROFIT_RETROFIT_CREATE),
+            Class::class.java
+        )
+        createMethod.hook(stage, callback)
+    }
+
+    /**
      * The retrofit methods are suspend funs (use continuations) and therefore will sometimes
      * return COROUTINE_SUSPENDED constant instead of the actual result. The coroutine
      * case is handled by [withSuspendResult], so don't add isResult() early-return
@@ -122,8 +121,7 @@ object RetrofitUtils {
         serviceClass: Class<*>,
         invoke: (originalHandler: InvocationHandler, proxy: Any, method: Method, args: Array<Any?>) -> Any?
     ) {
-        GrindrPlus.loadClass(RETROFIT_NAME)
-            .hook("create", HookStage.AFTER) { param ->
+        hookCreate { param ->
                 val serviceInstance = param.getResult()
                 if (serviceInstance != null && serviceClass.isAssignableFrom(serviceInstance.javaClass)) {
                     val invocationHandler = Proxy.getInvocationHandler(serviceInstance)

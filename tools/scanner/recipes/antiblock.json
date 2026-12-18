@@ -37,19 +37,6 @@
       ]
     },
     {
-      "key": "anchor.g3.serverNotification.refValue",
-      "kind": "field",
-      "owner": "network.serverNotification",
-      "where": [
-        {
-          "toStringLabel": "refValue="
-        },
-        {
-          "type": "java.lang.String"
-        }
-      ]
-    },
-    {
       "key": "anchor.g3.serverNotification.status",
       "kind": "field",
       "owner": "network.serverNotification",
@@ -63,15 +50,12 @@
       ]
     },
     {
-      "key": "anchor.g3.serverNotification.typeValue",
-      "kind": "field",
-      "owner": "network.serverNotification",
+      "key": "anchor.p6.appConfiguration",
+      "kind": "class",
+      "note": "Grindr's app settings class, by the fixed text its toString prints",
       "where": [
         {
-          "toStringLabel": "typeValue="
-        },
-        {
-          "type": "java.lang.String"
+          "stringPrefix": "AppConfiguration(applicationId="
         }
       ]
     },
@@ -80,19 +64,20 @@
       "kind": "class",
       "where": [
         {
-          "extends": "androidx.lifecycle.ViewModel"
+          "hasFieldType": {
+            "key": "anchor.p6.appConfiguration"
+          }
         },
         {
-          "string": "blockInteractor"
+          "hasFieldType": "java.util.ArrayList"
         },
         {
-          "string": "appConfiguration"
-        },
-        {
-          "hasFieldType": "com.grindrapp.android.persistence.repository.ProfileRepo"
-        },
-        {
-          "hasFieldType": "com.grindrapp.android.platform.config.AppConfiguration"
+          "hasMethod": {
+            "params": [
+              "java.lang.String"
+            ],
+            "returns": "void"
+          }
         }
       ]
     },
@@ -101,9 +86,6 @@
       "kind": "method",
       "owner": "block.individualUnblockViewModel",
       "where": [
-        {
-          "string": "profileId"
-        },
         {
           "params": [
             "java.lang.String"
@@ -129,9 +111,6 @@
       "where": [
         {
           "string": "Deleting conversations "
-        },
-        {
-          "string": "conversationDeletedHelper"
         }
       ]
     },
@@ -144,10 +123,7 @@
           "string": "Deleting conversations "
         },
         {
-          "params": [
-            "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification",
-            "kotlin.coroutines.Continuation"
-          ]
+          "paramCount": 2
         }
       ]
     },
@@ -159,10 +135,12 @@
           "string": "chat_read_receipt"
         },
         {
-          "string": "deleteConversationUseCase"
+          "calls": "usersession.feature.isGranted"
         },
         {
-          "string": "read_receipts_temp_prefs"
+          "hasMethod": {
+            "returns": "java.lang.Object"
+          }
         }
       ]
     },
@@ -173,9 +151,6 @@
       "where": [
         {
           "string": "chat_read_receipt"
-        },
-        {
-          "string": "read_receipts_temp_prefs"
         },
         {
           "paramCount": 2
@@ -251,7 +226,7 @@
       "owner": "network.serverNotification",
       "where": [
         {
-          "returnsField": "anchor.g3.serverNotification.refValue"
+          "returnsField": "network.serverNotification.refValue"
         },
         {
           "not": {
@@ -281,12 +256,38 @@
       "owner": "network.serverNotification",
       "where": [
         {
-          "returnsField": "anchor.g3.serverNotification.typeValue"
+          "returnsField": "network.serverNotification.typeValue"
         },
         {
           "not": {
             "name": "component1"
           }
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.refValue",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "refValue="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.typeValue",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "typeValue="
+        },
+        {
+          "type": "java.lang.String"
         }
       ]
     }

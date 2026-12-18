@@ -414,7 +414,10 @@ object BlockAlerts {
     /** conversation_id to chat name. Null when the database can't be read. */
     private fun readChats(): Map<String, String?>? {
         return try {
-            DatabaseHelper.query("SELECT conversation_id, name FROM chat_conversations")
+            DatabaseHelper.query(
+                "SELECT conversation_id, name FROM chat_conversations",
+                place = DatabaseHelper.Place.CHATS
+            )
                 .mapNotNull { row ->
                     val conversationId = row["conversation_id"] as? String ?: return@mapNotNull null
                     conversationId to cleanName(row["name"] as? String)
@@ -431,7 +434,8 @@ object BlockAlerts {
             cleanName(
                 DatabaseHelper.query(
                     "SELECT name FROM chat_conversations WHERE conversation_id = ?",
-                    arrayOf(conversationId)
+                    arrayOf(conversationId),
+                    DatabaseHelper.Place.CHATS
                 ).firstOrNull()?.get("name") as? String
             )
         } catch (e: Exception) {

@@ -276,28 +276,32 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
         if (ok) {
             withContext(Dispatchers.IO) {
                 try {
+                    val notesTable = DatabaseHelper.notesTable()
                     val existingNote = DatabaseHelper.query(
-                        "SELECT * FROM profile_note WHERE profile_id = ?",
-                        arrayOf(profileId)
+                        "SELECT * FROM $notesTable WHERE profile_id = ?",
+                        arrayOf(profileId),
+                        DatabaseHelper.Place.NOTES
                     ).firstOrNull()
                     if (existingNote != null) {
                         DatabaseHelper.update(
-                            "profile_note",
+                            notesTable,
                             ContentValues().apply {
                                 put("note", notes)
                                 put("phone_number", phoneNumber)
                             },
                             "profile_id = ?",
-                            arrayOf(profileId)
+                            arrayOf(profileId),
+                            DatabaseHelper.Place.NOTES
                         )
                     } else {
                         DatabaseHelper.insert(
-                            "profile_note",
+                            notesTable,
                             ContentValues().apply {
                                 put("profile_id", profileId)
                                 put("note", notes)
                                 put("phone_number", phoneNumber)
-                            }
+                            },
+                            DatabaseHelper.Place.NOTES
                         )
                     }
                 } catch (e: Exception) {
@@ -385,8 +389,9 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
 
                     val note = try {
                         DatabaseHelper.query(
-                            "SELECT note FROM profile_note WHERE profile_id = ?",
-                            arrayOf(profileId)
+                            "SELECT note FROM ${DatabaseHelper.notesTable()} WHERE profile_id = ?",
+                            arrayOf(profileId),
+                            DatabaseHelper.Place.NOTES
                         ).firstOrNull()?.get("note") as? String ?: ""
                     } catch (e: Exception) {
                         Logger.apply {
@@ -398,8 +403,9 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
 
                     val phoneNumber = try {
                         DatabaseHelper.query(
-                            "SELECT phone_number FROM profile_note WHERE profile_id = ?",
-                            arrayOf(profileId)
+                            "SELECT phone_number FROM ${DatabaseHelper.notesTable()} WHERE profile_id = ?",
+                            arrayOf(profileId),
+                            DatabaseHelper.Place.NOTES
                         ).firstOrNull()?.get("phone_number") as? String ?: ""
                     } catch (e: Exception) {
                         Logger.apply {

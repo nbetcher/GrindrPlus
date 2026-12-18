@@ -15,9 +15,13 @@ class Database(
 ) : CommandModule("Database", recipient, sender) {
     @Command("list_tables", aliases = ["lts"], help = "List all tables in the database")
     fun listTables(args: List<String>) {
+        DatabaseHelper.runAwayFromMainThread { showTables() }
+    }
+
+    private fun showTables() {
         try {
-            val query = "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;"
-            val tables = DatabaseHelper.query(query).map { it["name"].toString() }
+            // Only the database files this Grindr version's names point to are opened.
+            val tablesByFile = DatabaseHelper.tablesByFile()
 
             GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
                 val dialogView = LinearLayout(activity).apply {
@@ -29,8 +33,16 @@ class Database(
                     )
                 }
 
-                val tableList = if (tables.isEmpty()) "No tables found."
-                    else tables.joinToString("\n")
+                // One file (older Grindr versions): the same plain list as always. Several: a heading per file.
+                val tableList = if (tablesByFile.size <= 1) {
+                    val tables = tablesByFile.values.firstOrNull().orEmpty()
+                    if (tables.isEmpty()) "No tables found." else tables.joinToString("\n")
+                } else {
+                    tablesByFile.entries.joinToString("\n\n") { (file, tables) ->
+                        val list = if (tables.isEmpty()) "No tables found." else tables.joinToString("\n")
+                        "$file:\n$list"
+                    }
+                }
 
                 val textView = AppCompatTextView(activity).apply {
                     text = tableList
@@ -72,9 +84,14 @@ class Database(
         }
 
         val tableName = args[0]
+        DatabaseHelper.runAwayFromMainThread { showTable(tableName) }
+    }
+
+    private fun showTable(tableName: String) {
         try {
             val query = "SELECT * FROM $tableName;"
-            val rows = DatabaseHelper.query(query)
+            // Read from the database file that holds this table (only the files this version's names point to).
+            val rows = DatabaseHelper.queryWhereTableIs(tableName, query)
 
             GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
                 val dialogView = LinearLayout(activity).apply {

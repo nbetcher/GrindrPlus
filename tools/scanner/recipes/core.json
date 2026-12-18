@@ -61,6 +61,28 @@
       ]
     },
     {
+      "key": "http.authHeaderInterceptor",
+      "kind": "class",
+      "where": [
+        {
+          "string": "L-Grindr-Roles"
+        },
+        {
+          "string": "L-Device-Info"
+        }
+      ]
+    },
+    {
+      "key": "http.authHeaderInterceptor.addHeaders",
+      "kind": "method",
+      "owner": "http.authHeaderInterceptor",
+      "where": [
+        {
+          "string": "L-Grindr-Roles"
+        }
+      ]
+    },
+    {
       "key": "http.userAgent",
       "kind": "class",
       "where": [
@@ -126,6 +148,34 @@
       ]
     },
     {
+      "key": "usersession.userSession.authTokenFlow",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "paramCount": 0
+        },
+        {
+          "returnsField": "usersession.userSession.authTokenFlowField"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.authTokenFlowField",
+      "kind": "field",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "readBy": "http.authHeaderInterceptor.addHeaders"
+        },
+        {
+          "not": {
+            "type": "java.lang.String"
+          }
+        }
+      ]
+    },
+    {
       "key": "usersession.userSession.isLoggedIn",
       "kind": "method",
       "owner": "usersession.userSession",
@@ -153,14 +203,20 @@
           "paramCount": 0
         },
         {
-          "not": {
-            "calls": "com.grindrapp.android.usersession.domain.model.UserSessionState#getProfileId()long"
-          }
+          "returnsField": "usersession.userSession.rolesStringField"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.rolesStringField",
+      "kind": "field",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "readBy": "http.authHeaderInterceptor.addHeaders"
         },
         {
-          "not": {
-            "calls": "kotlinx.coroutines.BuildersKt#runBlocking(kotlin.coroutines.CoroutineContext,kotlin.jvm.functions.Function2)java.lang.Object"
-          }
+          "type": "java.lang.String"
         }
       ]
     }

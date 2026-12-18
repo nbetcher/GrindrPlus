@@ -3,22 +3,14 @@
     {
       "key": "albums.service",
       "kind": "class",
+      "note": "The Retrofit albums API: the only service with the PUT v1/albums/red-dot web address",
       "where": [
         {
-          "hasMethod": {
-            "params": [
-              "long",
-              "com.grindrapp.android.model.ShareOrUnshareAlbumRequest",
-              "kotlin.coroutines.Continuation"
-            ]
-          }
-        },
-        {
-          "hasMethod": {
-            "params": [
-              "com.grindrapp.android.model.albums.ProfileAlbumsStatusRequest",
-              "kotlin.coroutines.Continuation"
-            ]
+          "hasMethodAnnotation": {
+            "type": {
+              "key": "lib.retrofit.put"
+            },
+            "value": "v1/albums/red-dot"
           }
         }
       ]
@@ -93,7 +85,9 @@
       "where": [
         {
           "annotation": {
-            "type": "retrofit2.http.POST",
+            "type": {
+              "key": "lib.retrofit.post"
+            },
             "value": "v3/me/prefs/phrases"
           }
         }
@@ -106,7 +100,9 @@
       "where": [
         {
           "annotation": {
-            "type": "retrofit2.http.DELETE",
+            "type": {
+              "key": "lib.retrofit.delete"
+            },
             "value": "v3/me/prefs/phrases/{id}"
           }
         }
@@ -119,7 +115,9 @@
       "where": [
         {
           "annotation": {
-            "type": "retrofit2.http.POST",
+            "type": {
+              "key": "lib.retrofit.post"
+            },
             "value": "v4/phrases/frequency/{id}"
           }
         }
@@ -132,7 +130,9 @@
       "where": [
         {
           "annotation": {
-            "type": "retrofit2.http.GET",
+            "type": {
+              "key": "lib.retrofit.get"
+            },
             "value": "v2/albums/{albumId}"
           }
         }
@@ -145,7 +145,9 @@
       "where": [
         {
           "annotation": {
-            "type": "retrofit2.http.GET",
+            "type": {
+              "key": "lib.retrofit.get"
+            },
             "value": "v2/albums/shares/{profileId}"
           }
         }
@@ -158,7 +160,9 @@
       "where": [
         {
           "annotation": {
-            "type": "retrofit2.http.PUT",
+            "type": {
+              "key": "lib.retrofit.put"
+            },
             "value": "v1/albums/{albumId}/shares/remove"
           }
         }
@@ -171,7 +175,9 @@
       "where": [
         {
           "annotation": {
-            "type": "retrofit2.http.GET",
+            "type": {
+              "key": "lib.retrofit.get"
+            },
             "value": "v3/albums/{albumId}/view"
           }
         }
@@ -180,34 +186,22 @@
     {
       "key": "auth.service",
       "kind": "class",
-      "note": "The Retrofit auth API (v3/users/password-validation, v3/users/forgot-password, login)",
+      "note": "The Retrofit auth API: the only service with the POST v3/users/password-validation web address",
       "where": [
         {
-          "hasMethod": {
-            "params": [
-              "com.grindrapp.android.model.ValidatePasswordComplexityRequest",
-              "kotlin.coroutines.Continuation"
-            ],
-            "returns": "java.lang.Object"
+          "hasMethodAnnotation": {
+            "type": {
+              "key": "lib.retrofit.post"
+            },
+            "value": "v3/users/password-validation"
           }
         },
         {
-          "hasMethod": {
-            "params": [
-              "java.lang.String",
-              "com.grindrapp.android.model.LoginEmailRequest",
-              "kotlin.coroutines.Continuation"
-            ],
-            "returns": "java.lang.Object"
-          }
-        },
-        {
-          "hasMethod": {
-            "params": [
-              "com.grindrapp.android.model.ForgotPwdEmailRequest",
-              "kotlin.coroutines.Continuation"
-            ],
-            "returns": "java.lang.Object"
+          "hasMethodAnnotation": {
+            "type": {
+              "key": "lib.retrofit.post"
+            },
+            "value": "v3/users/forgot-password"
           }
         }
       ]
@@ -247,42 +241,22 @@
     {
       "key": "chat.restService",
       "kind": "class",
-      "note": "The Retrofit chat API (v4/chat/..., v3/me/prefs/phrases, /v1/wingman/feedback)",
+      "note": "The Retrofit chat API: the only service with the POST v4/chatstatus/typing and POST v3/me/prefs/phrases web addresses",
       "where": [
         {
-          "hasMethod": {
-            "params": [
-              "com.grindrapp.android.chat.data.datasource.api.model.MessageRateResponseRequest",
-              "kotlin.coroutines.Continuation"
-            ],
-            "returns": "java.lang.Object"
+          "hasMethodAnnotation": {
+            "type": {
+              "key": "lib.retrofit.post"
+            },
+            "value": "v4/chatstatus/typing"
           }
         },
         {
-          "hasMethod": {
-            "params": [
-              "com.grindrapp.android.chat.data.datasource.api.model.ChatUnsendRequest",
-              "kotlin.coroutines.Continuation"
-            ],
-            "returns": "java.lang.Object"
-          }
-        },
-        {
-          "hasMethod": {
-            "params": [
-              "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseRequest",
-              "kotlin.coroutines.Continuation"
-            ],
-            "returns": "java.lang.Object"
-          }
-        },
-        {
-          "hasMethod": {
-            "params": [
-              "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoReportSentRequest",
-              "kotlin.coroutines.Continuation"
-            ],
-            "returns": "java.lang.Object"
+          "hasMethodAnnotation": {
+            "type": {
+              "key": "lib.retrofit.post"
+            },
+            "value": "v3/me/prefs/phrases"
           }
         }
       ]
@@ -343,7 +317,9 @@
       "where": [
         {
           "hasMethodAnnotation": {
-            "type": "retrofit2.http.GET",
+            "type": {
+              "key": "lib.retrofit.get"
+            },
             "value": "v3/me/prefs"
           }
         }
@@ -351,10 +327,16 @@
     },
     {
       "key": "profile.restService",
-      "kind": "readable",
+      "kind": "class",
+      "note": "The Retrofit service holding the POST v5/views/{profileId} web address (ProfileRestService on 26.0.1)",
       "where": [
         {
-          "name": "com.grindrapp.android.api.ProfileRestService"
+          "hasMethodAnnotation": {
+            "type": {
+              "key": "lib.retrofit.post"
+            },
+            "value": "v5/views/{profileId}"
+          }
         }
       ]
     }

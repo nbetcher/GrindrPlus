@@ -5,12 +5,10 @@ import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.persistence.model.SavedPhraseEntity
 import com.grindrplus.utils.Hook
-import com.grindrplus.utils.HookStage
-import com.grindrplus.utils.RetrofitUtils.RETROFIT_NAME
+import com.grindrplus.utils.RetrofitUtils
 import com.grindrplus.utils.RetrofitUtils.isDELETE
 import com.grindrplus.utils.RetrofitUtils.isGET
 import com.grindrplus.utils.RetrofitUtils.isPOST
-import com.grindrplus.utils.hook
 import com.grindrplus.core.*
 import de.robv.android.xposed.XposedHelpers.getObjectField
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +39,7 @@ class LocalSavedPhrases : Hook(
         }
         val phrasesRestServiceClass = findClass(phrasesRestService)
 
-        findClass(RETROFIT_NAME).hook("create", HookStage.AFTER) { param ->
+        RetrofitUtils.hookCreate { param ->
             val service = param.getResult()
             if (service != null) {
                 param.setResult(when {

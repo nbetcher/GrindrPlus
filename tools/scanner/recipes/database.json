@@ -1,0 +1,107 @@
+{
+  "recipes": [
+    {
+      "key": "db.bundledSqlite.connectionNatives",
+      "kind": "class",
+      "note": "Native connection calls of Grindr's own SQLite build; the name is fixed by its native library",
+      "where": [
+        {
+          "name": "androidx.sqlite.driver.bundled.BundledSQLiteConnectionKt"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "long",
+              "java.lang.String"
+            ],
+            "returns": "long"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "long"
+            ],
+            "returns": "void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "db.bundledSqlite.driverNatives",
+      "kind": "class",
+      "note": "Native open calls of Grindr's own SQLite build; the name is fixed by its native library",
+      "where": [
+        {
+          "name": "androidx.sqlite.driver.bundled.BundledSQLiteDriverKt"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.String",
+              "int"
+            ],
+            "returns": "long"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [],
+            "returns": "int"
+          }
+        }
+      ]
+    },
+    {
+      "key": "db.bundledSqlite.libraryLoader",
+      "kind": "class",
+      "note": "Loads Grindr's own SQLite library when first used (static start-up code)",
+      "where": [
+        {
+          "string": "sqliteJni"
+        },
+        {
+          "string": "androidx.sqlite.driver.bundled.path"
+        }
+      ]
+    },
+    {
+      "key": "db.bundledSqlite.statementNatives",
+      "kind": "class",
+      "note": "Native statement calls of Grindr's own SQLite build; the name is fixed by its native library",
+      "where": [
+        {
+          "name": "androidx.sqlite.driver.bundled.BundledSQLiteStatementKt"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "long"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "long",
+              "int"
+            ],
+            "returns": "java.lang.String"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "long",
+              "int",
+              "java.lang.String"
+            ],
+            "returns": "void"
+          }
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

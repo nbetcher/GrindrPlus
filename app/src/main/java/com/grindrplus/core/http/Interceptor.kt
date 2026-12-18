@@ -25,16 +25,14 @@ class Interceptor(
         val builder: Builder = originalRequest.newBuilder()
 
         if (isLoggedIn) {
-            // search for a one line method that returns a StateFlow<String> in userSession
-            val authTokenFlow = invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW))
+            val authTokenFlow = authTokenFlow()
             val authToken = if (authTokenFlow != null) {
                 invokeMethodSafe(authTokenFlow, "getValue") as? String ?: ""
             } else {
                 ""
             }
 
-            // search for path_segment_encode_set_uri in userSession
-            val roles = invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING)) as? String ?: ""
+            val roles = rolesString()
 
             if (authToken.isNotEmpty()) {
                 builder.header("Authorization", "Grindr3 $authToken")
@@ -70,6 +68,30 @@ class Interceptor(
 
         return builder.build()
     }
+
+    /**
+     * The login-token flow: through its getter on older Grindr, straight from the field where newer
+     * Grindr removed the getter. On 26.0.1 the getter key is resolved, so this calls it exactly as before.
+     */
+    private fun authTokenFlow(): Any? = when {
+        GrindrNames.has(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW) ->
+            invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW))
+        GrindrNames.has(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW_FIELD) ->
+            getFieldSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW_FIELD))
+        else -> null
+    }
+
+    /**
+     * The roles text, the same way: getter first, then the field where the getter is gone. On 26.0.1 the
+     * Enable-unlimited hook on the getter already makes this return the empty list, so 26.0.1 is unchanged.
+     */
+    private fun rolesString(): String = when {
+        GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING) ->
+            invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING))
+        GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING_FIELD) ->
+            getFieldSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_ROLES_STRING_FIELD))
+        else -> null
+    } as? String ?: ""
 
     private fun invokeMethodSafe(obj: Any?, methodName: String): Any? {
         return try {

@@ -299,8 +299,13 @@ object AlbumBackup {
                 if (AlbumBackupRules.isConnectionError(obj)) connectionError = true
             }
             if (isHttpResponse(obj)) {
-                responseCode = responseCode ?: codeOf(obj)
-                return
+                val code = codeOf(obj)
+                if (code != null) {
+                    responseCode = responseCode ?: code
+                    return
+                }
+                // The response-code member isn't known on this version: treat the code as unknown
+                // and keep scanning, rather than returning and losing a nested connection error.
             }
 
             // Plain numbers only count on the failure object itself or on an exception:
@@ -342,22 +347,38 @@ object AlbumBackup {
         }
 
         private fun isHttpResponse(obj: Any): Boolean {
+            // The okhttp/Retrofit response class names come from the name table (they are renamed on
+            // newer Grindr builds). With neither name known, nothing here can be an HTTP response.
+            val names = responseClassNames
+            if (names.isEmpty()) return false
             var type: Class<*>? = obj.javaClass
             while (type != null) {
-                if (type.name == "okhttp3.Response" || type.name == "retrofit2.Response") return true
+                if (type.name in names) return true
                 type = type.superclass
             }
             return false
         }
 
-        private fun codeOf(response: Any): Int? = try {
-            (callMethod(response, "code") as? Number)?.toInt()?.takeIf { it in 100..599 }
-        } catch (_: Throwable) {
-            null
+        /** Reads the status through the response's code member from the name table, or null when that member
+         *  isn't known on this version (then the code is treated as unknown). */
+        private fun codeOf(response: Any): Int? {
+            if (!GrindrNames.has(K.LIB_OKHTTP_RESPONSE_CODE)) return null
+            return try {
+                (callMethod(response, GrindrNames.name(K.LIB_OKHTTP_RESPONSE_CODE)) as? Number)?.toInt()?.takeIf { it in 100..599 }
+            } catch (_: Throwable) {
+                null
+            }
         }
 
         companion object {
             private val NAMED_CODES = listOf("code", "statusCode", "httpCode", "responseCode")
+
+            /** The okhttp and Retrofit response class names known on this version (from the name table). */
+            private val responseClassNames: List<String>
+                get() = listOfNotNull(
+                    K.LIB_OKHTTP_RESPONSE.takeIf { GrindrNames.has(it) }?.let { GrindrNames.name(it) },
+                    K.LIB_RETROFIT_RESPONSE.takeIf { GrindrNames.has(it) }?.let { GrindrNames.name(it) },
+                )
         }
     }
 

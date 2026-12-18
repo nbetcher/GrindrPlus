@@ -45,7 +45,10 @@ class BanManagement : Hook(
     @SuppressLint("DiscouragedApi")
     override fun init() {
         val authService = findClass(authServiceClass)
-        val loginRequestIndex = GrindrNames.arg(K.AUTH_SERVICE_LOGIN_EMAIL_REQUEST)
+        // 26.0.1: the login request's input number comes from the table. Newer builds (26.28.0) have no safe way to
+        // find that number, so there the input whose class name holds the login-request name is used instead.
+        val loginRequestIndex: Int? =
+            if (GrindrNames.has(K.AUTH_SERVICE_LOGIN_EMAIL_REQUEST)) GrindrNames.arg(K.AUTH_SERVICE_LOGIN_EMAIL_REQUEST) else null
 
         RetrofitUtils.hookService(
             authService,
@@ -53,8 +56,13 @@ class BanManagement : Hook(
             val result = originalHandler.invoke(proxy, method, args)
 
             try {
-                val isLogin = args.size > loginRequestIndex && args[loginRequestIndex] != null &&
-                        args[loginRequestIndex]!!::class.java.name.contains(GrindrNames.name(K.AUTH_LOGIN_EMAIL_REQUEST))
+                val loginRequestName = GrindrNames.name(K.AUTH_LOGIN_EMAIL_REQUEST)
+                val isLogin = if (loginRequestIndex != null) {
+                    args.size > loginRequestIndex && args[loginRequestIndex] != null &&
+                            args[loginRequestIndex]!!::class.java.name.contains(loginRequestName)
+                } else {
+                    args.any { it != null && it::class.java.name.contains(loginRequestName) }
+                }
                 if (isLogin && result != null) {
                     withSuspendResult(args, result) { _, result ->
                         try {

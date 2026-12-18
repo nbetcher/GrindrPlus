@@ -52,12 +52,23 @@ class ProfileDetails : Hook(
             logi("Profile details will leave out \"Teleporting\": not in this Grindr version")
         }
 
-        findClass(serverDrivenCascadeCachedState).hook(GrindrNames.name(K.CASCADE_CACHE_STATE_GET_ITEMS), HookStage.AFTER) { param ->
-            val items = param.getResult() as? List<*> ?: return@hook
-            boostedProfiles = items
-                .filter { (it?.javaClass?.name ?: "") == serverDrivenCascadeCachedProfile }
-                .filter { getObjectField(it, GrindrNames.name(K.CASCADE_CACHED_PROFILE_IS_BOOSTING)) as? Boolean == true }
-                .mapNotNullTo(HashSet()) { callMethod(it, GrindrNames.name(K.CASCADE_CACHED_PROFILE_GET_PROFILE_ID)) as? String }
+        if (listOf(
+                K.CASCADE_CACHE_STATE,
+                K.CASCADE_CACHE_STATE_GET_ITEMS,
+                K.CASCADE_CACHED_PROFILE,
+                K.CASCADE_CACHED_PROFILE_IS_BOOSTING,
+                K.CASCADE_CACHED_PROFILE_GET_PROFILE_ID,
+            ).all { GrindrNames.has(it) }
+        ) {
+            findClass(serverDrivenCascadeCachedState).hook(GrindrNames.name(K.CASCADE_CACHE_STATE_GET_ITEMS), HookStage.AFTER) { param ->
+                val items = param.getResult() as? List<*> ?: return@hook
+                boostedProfiles = items
+                    .filter { (it?.javaClass?.name ?: "") == serverDrivenCascadeCachedProfile }
+                    .filter { getObjectField(it, GrindrNames.name(K.CASCADE_CACHED_PROFILE_IS_BOOSTING)) as? Boolean == true }
+                    .mapNotNullTo(HashSet()) { callMethod(it, GrindrNames.name(K.CASCADE_CACHED_PROFILE_GET_PROFILE_ID)) as? String }
+            }
+        } else {
+            logi("Profile details will leave out \"(Boosting)\": not in this Grindr version")
         }
 
         findClass(blockedProfilesObserver).hook("onChanged", HookStage.AFTER) { param ->
