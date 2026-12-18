@@ -147,18 +147,9 @@
       ]
     },
     {
-      "key": "anchor.g2.profile",
-      "kind": "class",
-      "where": [
-        {
-          "name": "com.grindrapp.android.persistence.model.Profile"
-        }
-      ]
-    },
-    {
       "key": "anchor.g2.profile.profileId",
       "kind": "field",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "toStringLabel": "profileId="
@@ -211,18 +202,9 @@
       ]
     },
     {
-      "key": "anchor.g2.profileViewState",
-      "kind": "class",
-      "where": [
-        {
-          "name": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
-        }
-      ]
-    },
-    {
       "key": "anchor.g2.profileViewState.height",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "height="
@@ -235,7 +217,7 @@
     {
       "key": "anchor.g2.profileViewState.shouldLockQuickbar",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "shouldLockQuickbar="
@@ -248,7 +230,7 @@
     {
       "key": "anchor.g2.profileViewState.weight",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "weight="
@@ -321,15 +303,6 @@
       ]
     },
     {
-      "key": "anchor.g2.webSocketClientImpl",
-      "kind": "class",
-      "where": [
-        {
-          "name": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
-        }
-      ]
-    },
-    {
       "key": "androidx.alertDialogBuilder.params",
       "kind": "field",
       "owner": "anchor.g2.alertDialogBuilder",
@@ -370,7 +343,7 @@
     {
       "key": "block.blockedProfile.displayName",
       "kind": "field",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "toStringLabel": "displayName="
@@ -383,7 +356,7 @@
     {
       "key": "block.blockedProfile.getDisplayName",
       "kind": "method",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "returnsField": "block.blockedProfile.displayName"
@@ -398,7 +371,7 @@
     {
       "key": "block.blockedProfile.getProfileId",
       "kind": "method",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "returnsField": "anchor.g2.profile.profileId"
@@ -718,7 +691,7 @@
     {
       "key": "network.webSocketClientImpl.authToken",
       "kind": "field",
-      "owner": "anchor.g2.webSocketClientImpl",
+      "owner": "network.webSocketClientImpl",
       "where": [
         {
           "type": "java.lang.String"
@@ -728,7 +701,7 @@
     {
       "key": "network.webSocketClientImpl.close",
       "kind": "method",
-      "owner": "anchor.g2.webSocketClientImpl",
+      "owner": "network.webSocketClientImpl",
       "where": [
         {
           "string": "Releasing websocket resources"
@@ -764,7 +737,7 @@
     {
       "key": "network.webSocketClientImpl.connect",
       "kind": "method",
-      "owner": "anchor.g2.webSocketClientImpl",
+      "owner": "network.webSocketClientImpl",
       "where": [
         {
           "string": "Creating websocket"
@@ -779,7 +752,7 @@
     {
       "key": "network.webSocketClientImpl.disconnect",
       "kind": "method",
-      "owner": "anchor.g2.webSocketClientImpl",
+      "owner": "network.webSocketClientImpl",
       "where": [
         {
           "name": "disconnect"
@@ -802,7 +775,7 @@
               "java.lang.String",
               "java.lang.String",
               {
-                "key": "anchor.g2.webSocketClientImpl"
+                "key": "network.webSocketClientImpl"
               }
             ],
             "returns": "okhttp3.WebSocket"
@@ -820,7 +793,7 @@
             "java.lang.String",
             "java.lang.String",
             {
-              "key": "anchor.g2.webSocketClientImpl"
+              "key": "network.webSocketClientImpl"
             }
           ]
         },
@@ -1009,7 +982,7 @@
     {
       "key": "profile.barProfile.approximateDistance",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "approximateDistance="
@@ -1022,7 +995,7 @@
     {
       "key": "profile.barProfile.displayName",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "displayName="
@@ -1035,7 +1008,7 @@
     {
       "key": "profile.barProfile.distance",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "distance="
@@ -1048,7 +1021,7 @@
     {
       "key": "profile.barProfile.foundViaRoam",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "foundViaRoam="
@@ -1061,7 +1034,7 @@
     {
       "key": "profile.barProfile.getDisplayName",
       "kind": "method",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "returnsField": "profile.barProfile.displayName"
@@ -1076,7 +1049,7 @@
     {
       "key": "profile.barProfile.getDistance",
       "kind": "method",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "returnsField": "profile.barProfile.distance"
@@ -1091,7 +1064,7 @@
     {
       "key": "profile.barProfile.getLastSeenText",
       "kind": "method",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "returnsField": "profile.barProfile.lastSeenText"
@@ -1106,7 +1079,7 @@
     {
       "key": "profile.barProfile.isFavorite",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "isFavorite="
@@ -1119,7 +1092,7 @@
     {
       "key": "profile.barProfile.isFromViewedMe",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "isFromViewedMe="
@@ -1132,7 +1105,7 @@
     {
       "key": "profile.barProfile.isJwtBoosting",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "isJwtBoosting="
@@ -1145,7 +1118,7 @@
     {
       "key": "profile.barProfile.isNew",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "isNew="
@@ -1158,7 +1131,7 @@
     {
       "key": "profile.barProfile.isRoaming",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "isRoaming="
@@ -1171,7 +1144,7 @@
     {
       "key": "profile.barProfile.isTopPick",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "isTopPick="
@@ -1184,7 +1157,7 @@
     {
       "key": "profile.barProfile.isVisiting",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "isVisiting="
@@ -1197,7 +1170,7 @@
     {
       "key": "profile.barProfile.lastSeenText",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "lastSeenText="
@@ -1210,7 +1183,7 @@
     {
       "key": "profile.barProfile.onlineNow",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "onlineNow="
@@ -1223,7 +1196,7 @@
     {
       "key": "profile.barProfile.profileId",
       "kind": "field",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "toStringLabel": "profileId="
@@ -1301,7 +1274,7 @@
     {
       "key": "profile.profile.getProfileId",
       "kind": "method",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "returnsField": "anchor.g2.profile.profileId"
@@ -1316,7 +1289,7 @@
     {
       "key": "profile.profile.setLocalUpdatedTime",
       "kind": "method",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "name": "setLocalUpdatedTime"
@@ -1331,7 +1304,7 @@
     {
       "key": "profile.profile.setProfileId",
       "kind": "method",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "name": "setProfileId"
@@ -1346,7 +1319,7 @@
     {
       "key": "profile.profile.setRemoteUpdatedTime",
       "kind": "method",
-      "owner": "anchor.g2.profile",
+      "owner": "profile.profile",
       "where": [
         {
           "name": "setRemoteUpdatedTime"
@@ -1355,42 +1328,6 @@
           "params": [
             "long"
           ]
-        }
-      ]
-    },
-    {
-      "key": "profile.profileBarBinding.displayName",
-      "kind": "field",
-      "owner": "anchor.g2.profileBarBinding",
-      "where": [
-        {
-          "storedFromParam": {
-            "index": 2,
-            "params": [
-              {
-                "key": "profile.profileBarView"
-              },
-              "android.widget.TextView",
-              "android.widget.TextView",
-              "android.widget.TextView",
-              "android.widget.LinearLayout",
-              "android.widget.ImageView",
-              "android.widget.TextView",
-              "androidx.constraintlayout.widget.ConstraintLayout",
-              "android.widget.ImageView",
-              "android.widget.TextView",
-              "android.widget.TextView",
-              "android.widget.LinearLayout",
-              "android.widget.ImageView",
-              "android.widget.TextView",
-              "android.widget.LinearLayout",
-              "android.widget.TextView",
-              "android.widget.TextView"
-            ]
-          }
-        },
-        {
-          "type": "android.widget.TextView"
         }
       ]
     },
@@ -1555,7 +1492,7 @@
     {
       "key": "profile.profileViewState.getHeight",
       "kind": "method",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "returnsField": "anchor.g2.profileViewState.height"
@@ -1570,7 +1507,7 @@
     {
       "key": "profile.profileViewState.getShouldLockQuickbar",
       "kind": "method",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "returnsField": "anchor.g2.profileViewState.shouldLockQuickbar"
@@ -1585,7 +1522,7 @@
     {
       "key": "profile.profileViewState.getWeight",
       "kind": "method",
-      "owner": "anchor.g2.profileViewState",
+      "owner": "profile.profileViewState",
       "where": [
         {
           "returnsField": "anchor.g2.profileViewState.weight"
@@ -1718,16 +1655,15 @@
       "owner": "store.upsellBottomBarView",
       "where": [
         {
-          "params": [
-            {
-              "key": "store.upsellBottomBarView"
-            },
-            "com.grindrapp.android.ui.storeV2.UpsellBottomBarView$a",
-            "java.lang.Integer"
-          ]
+          "paramCount": 3
         },
         {
           "returns": "void"
+        },
+        {
+          "not": {
+            "name": "<init>"
+          }
         }
       ]
     },
