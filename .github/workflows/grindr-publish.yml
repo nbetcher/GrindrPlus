@@ -119,7 +119,12 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon -q :tools:bundler:installDist
+          # One retry: a passing download hiccup while Gradle fetches its plugins must not stop a publish.
+          ./gradlew --no-daemon -q :tools:bundler:installDist || {
+            echo "::warning::Building the tools failed once; trying again in 30 seconds"
+            sleep 30
+            ./gradlew --no-daemon -q :tools:bundler:installDist
+          }
 
       - name: Install apkeep
         if: steps.pick.outputs.any == 'true'
@@ -239,7 +244,12 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon -q :tools:bundler:installDist
+          # One retry: a passing download hiccup while Gradle fetches its plugins must not stop a publish.
+          ./gradlew --no-daemon -q :tools:bundler:installDist || {
+            echo "::warning::Building the tools failed once; trying again in 30 seconds"
+            sleep 30
+            ./gradlew --no-daemon -q :tools:bundler:installDist
+          }
 
       - name: Get the current version list from the server
         id: current
@@ -345,7 +355,12 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon -q :tools:bundler:installDist
+          # One retry: a passing download hiccup while Gradle fetches its plugins must not stop a publish.
+          ./gradlew --no-daemon -q :tools:bundler:installDist || {
+            echo "::warning::Building the tools failed once; trying again in 30 seconds"
+            sleep 30
+            ./gradlew --no-daemon -q :tools:bundler:installDist
+          }
 
       - name: Get the downloads
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
