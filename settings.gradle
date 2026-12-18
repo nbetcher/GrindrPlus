@@ -5,6 +5,9 @@ pluginManagement {
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("com\\.google.*")
                 includeGroupByRegex("androidx.*")
+                // KSP is only on Maven Central. Asking Google's server first made fresh builds (CI) fail whenever
+                // that server answered with an error instead of "not found".
+                excludeGroupByRegex("com\\.google\\.devtools\\.ksp.*")
             }
         }
         mavenCentral()
@@ -14,7 +17,12 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
+        google {
+            content {
+                // KSP is only on Maven Central (see pluginManagement above).
+                excludeGroupByRegex("com\\.google\\.devtools\\.ksp.*")
+            }
+        }
         mavenCentral()
         maven { url 'https://jitpack.io' }
     }
