@@ -1,0 +1,574 @@
+{
+  "recipes": [
+    {
+      "key": "anchor.g1.homeRestartCollector",
+      "kind": "class",
+      "note": "Collector inside the HomeActivity coroutine the mod switches off",
+      "where": [
+        {
+          "implements": "kotlinx.coroutines.flow.FlowCollector"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "string": "postRestartAnimationHandler"
+        },
+        {
+          "not": {
+            "calls": "androidx.compose.ui.platform.ComposeView#setContent(kotlin.jvm.functions.Function2)void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.homeRestartCollectorInit",
+      "kind": "method",
+      "owner": "anchor.g1.homeRestartCollector",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.homeRestartLambdaInner",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "calls": "anchor.g1.homeRestartCollectorInit"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.homeRestartLambdaInnerInit",
+      "kind": "method",
+      "owner": "anchor.g1.homeRestartLambdaInner",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState",
+      "kind": "class",
+      "where": [
+        {
+          "string": "DrawerProfileUiState(showBoostMeButton="
+        },
+        {
+          "toStringLabel": "showBoostMeButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.boostButtonState",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "boostButtonState="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.isRightNowAvailable",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "isRightNowAvailable="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.roamButtonState",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "roamButtonState="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showBoostMeButton",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showBoostMeButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showDayPassItem",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showDayPassItem="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showMegaBoost",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showMegaBoost="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.showRNBoostCard",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "showRNBoostCard="
+        }
+      ]
+    },
+    {
+      "key": "boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem",
+      "kind": "field",
+      "owner": "boost.drawerProfileUiState",
+      "where": [
+        {
+          "toStringLabel": "unlimitedWeeklySubscriptionItem="
+        }
+      ]
+    },
+    {
+      "key": "boost.fabUiModel",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.boost2.presentation.model.FabUiModel"
+        }
+      ]
+    },
+    {
+      "key": "boost.fabUiModel.isVisible",
+      "kind": "field",
+      "owner": "boost.fabUiModel",
+      "where": [
+        {
+          "toStringLabel": "isVisible="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "boost.microsDrawerItemStateUnavailable",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.drawer.model.MicrosDrawerItemState$Unavailable"
+        }
+      ]
+    },
+    {
+      "key": "boost.radarUiModel",
+      "kind": "class",
+      "where": [
+        {
+          "string": "RadarUiModel(boostButton="
+        },
+        {
+          "toStringLabel": "roamButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.radarUiModel.boostButton",
+      "kind": "field",
+      "owner": "boost.radarUiModel",
+      "where": [
+        {
+          "toStringLabel": "boostButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.radarUiModel.roamButton",
+      "kind": "field",
+      "owner": "boost.radarUiModel",
+      "where": [
+        {
+          "toStringLabel": "roamButton="
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.rightnow.presentation.model.RightNowMicrosFabUiModel"
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel.isBoostFabVisible",
+      "kind": "field",
+      "owner": "boost.rightNowMicrosFabUiModel",
+      "where": [
+        {
+          "toStringLabel": "isBoostFabVisible="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel.isClickEnabled",
+      "kind": "field",
+      "owner": "boost.rightNowMicrosFabUiModel",
+      "where": [
+        {
+          "toStringLabel": "isClickEnabled="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "boost.rightNowMicrosFabUiModel.isFabVisible",
+      "kind": "field",
+      "owner": "boost.rightNowMicrosFabUiModel",
+      "where": [
+        {
+          "toStringLabel": "isFabVisible="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState",
+      "kind": "class",
+      "where": [
+        {
+          "string": "ShuffleUiState(isShuffleEnabled="
+        },
+        {
+          "toStringLabel": "isDisabledByRightNow="
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isDisabledByFavorites",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isDisabledByFavorites="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isDisabledByRightNow",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isDisabledByRightNow="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isShuffleTopBarVisible",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffleTopBarVisible="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isShuffled",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffled="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.isShuffling",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffling="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "reshowTopBarAfterTurningOffBlockingFilters="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.showShuffleTooltip",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "showShuffleTooltip="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.showShuffleUpsell",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "showShuffleUpsell="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.shuffleUiState.shuffleEnabled",
+      "kind": "field",
+      "owner": "browse.shuffleUiState",
+      "where": [
+        {
+          "toStringLabel": "isShuffleEnabled="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.viewState",
+      "kind": "class",
+      "where": [
+        {
+          "string": "ViewState(isRefreshing="
+        },
+        {
+          "toStringLabel": "isRightNowUpsellBannerVisible="
+        },
+        {
+          "hasFieldType": {
+            "key": "browse.shuffleUiState"
+          }
+        }
+      ]
+    },
+    {
+      "key": "browse.viewState.isRightNowUpsellBannerVisible",
+      "kind": "field",
+      "owner": "browse.viewState",
+      "where": [
+        {
+          "toStringLabel": "isRightNowUpsellBannerVisible="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "browse.viewState.shouldShowFloatingRatingBanner",
+      "kind": "field",
+      "owner": "browse.viewState",
+      "where": [
+        {
+          "toStringLabel": "shouldShowFloatingRatingBanner="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "chat.individualChatNavViewModel",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.lifecycle.ViewModel"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.model.TypingLiveData"
+        },
+        {
+          "string": "videoCallUseCase"
+        }
+      ]
+    },
+    {
+      "key": "chat.individualChatNavViewModel.isTalkBefore",
+      "kind": "method",
+      "owner": "chat.individualChatNavViewModel",
+      "where": [
+        {
+          "params": [
+            "java.lang.String",
+            "java.lang.String",
+            "kotlin.coroutines.jvm.internal.ContinuationImpl"
+          ]
+        },
+        {
+          "returns": "java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "ctor.homeScreenBottomNavigationUiModel.routes",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "home.bottomNavigationUiModel",
+      "where": [
+        {
+          "toStringLabel": "routes="
+        },
+        {
+          "type": "kotlinx.collections.immutable.ImmutableList"
+        }
+      ]
+    },
+    {
+      "key": "home.bottomNavigationUiModel",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.home.presentation.model.HomeScreenBottomNavigationUiModel"
+        }
+      ]
+    },
+    {
+      "key": "home.tooltipLambda",
+      "kind": "class",
+      "note": "The HomeActivity coroutine (started in onCreate) that runs the after-restart animation",
+      "where": [
+        {
+          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "calls": "anchor.g1.homeRestartLambdaInnerInit"
+        },
+        {
+          "calls": "androidx.lifecycle.RepeatOnLifecycleKt#repeatOnLifecycle(androidx.lifecycle.Lifecycle,androidx.lifecycle.Lifecycle$State,kotlin.jvm.functions.Function2,kotlin.coroutines.Continuation)java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "notifications.reminderManager",
+      "kind": "class",
+      "where": [
+        {
+          "string": "notification_reminder_time"
+        },
+        {
+          "string": "notification_reminder_trigger"
+        },
+        {
+          "string": "android.permission.POST_NOTIFICATIONS"
+        }
+      ]
+    },
+    {
+      "key": "notifications.reminderManager.showWarning",
+      "kind": "method",
+      "owner": "notifications.reminderManager",
+      "where": [
+        {
+          "string": "notification_reminder_time"
+        },
+        {
+          "params": [
+            "androidx.fragment.app.FragmentManager",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "update.appUpgradeManager",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "com.google.android.play.core.install.InstallStateUpdatedListener"
+        },
+        {
+          "string": "market://details?id=com.grindrapp.android"
+        },
+        {
+          "hasFieldType": "com.google.android.play.core.appupdate.AppUpdateManager"
+        }
+      ]
+    },
+    {
+      "key": "update.appUpgradeManager.showDeprecatedVersionDialog",
+      "kind": "method",
+      "owner": "update.appUpgradeManager",
+      "where": [
+        {
+          "params": [
+            "androidx.appcompat.app.AppCompatActivity"
+          ]
+        },
+        {
+          "returns": "void"
+        },
+        {
+          "string": "setMessage(...)"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

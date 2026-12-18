@@ -35,6 +35,7 @@ object Scan {
     ) {
         // every small input first, so a mistake there shows before the slow read of the app code
         val keys = Catalog.load(catalog)
+        val either = Catalog.loadEither(catalog, keys)
         val recipes = Recipes.loadDir(recipesDir)
         val pinList = Pins.load(pins)
         val earlier = previous?.let(::readPrevious)
@@ -44,9 +45,9 @@ object Scan {
         val index = readCode(bundle)
         val result = RecipeEngine(index, recipes, pinList, earlier).run(keys, onlyKeys)
 
-        val table = TableWriter.write(facts, revision, SCANNER_VERSION, result.entries, keys)
+        val table = TableWriter.write(facts, revision, SCANNER_VERSION, result.entries, keys, either)
         val fingerprints = result.fingerprints.toJson()
-        val report = ReportWriter.write(facts, revision, SCANNER_VERSION, keys, result)
+        val report = ReportWriter.write(facts, revision, SCANNER_VERSION, keys, either, result)
         Files.createDirectories(out)
         Files.write(out.resolve("table.json"), table.toByteArray(Charsets.UTF_8))
         Files.write(out.resolve("fingerprints.json"), fingerprints.toByteArray(Charsets.UTF_8))

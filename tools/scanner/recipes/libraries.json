@@ -1,0 +1,46 @@
+{
+  "recipes": [
+    {
+      "key": "retrofit.result.fail",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Fail(failValue="
+        }
+      ]
+    },
+    {
+      "key": "retrofit.result.fail.value",
+      "kind": "field",
+      "owner": "retrofit.result.fail",
+      "where": [
+        {
+          "toStringLabel": "failValue="
+        }
+      ]
+    },
+    {
+      "key": "retrofit.result.success",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Success(successValue="
+        },
+        {
+          "toStringLabel": "successValue="
+        }
+      ]
+    },
+    {
+      "key": "retrofit.result.success.value",
+      "kind": "field",
+      "owner": "retrofit.result.success",
+      "where": [
+        {
+          "toStringLabel": "successValue="
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

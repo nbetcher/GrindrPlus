@@ -1,0 +1,499 @@
+{
+  "recipes": [
+    {
+      "key": "anchor.g2.cacheState.items",
+      "kind": "field",
+      "owner": "cascade.cacheState",
+      "where": [
+        {
+          "toStringLabel": "items="
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.cachedProfile.isPartialProfile",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "toStringLabel": "isPartialProfile="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.cachedProfile.upsellType",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "toStringLabel": "upsellType="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profile.profileId",
+      "kind": "field",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "toStringLabel": "profileId="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileWithPhoto.profile",
+      "kind": "field",
+      "owner": "profile.profileWithPhoto",
+      "where": [
+        {
+          "toStringLabel": "profile="
+        }
+      ]
+    },
+    {
+      "key": "browse.profileTagCascadeFragment",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment"
+        }
+      ]
+    },
+    {
+      "key": "browse.profileTagCascadeFragment.isProfileClickAllowed",
+      "kind": "method",
+      "owner": "browse.profileTagCascadeFragment",
+      "where": [
+        {
+          "string": "cascadeClickEvent/position="
+        },
+        {
+          "params": [
+            "int"
+          ]
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cacheState",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCacheState"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cacheState.getItems",
+      "kind": "method",
+      "owner": "cascade.cacheState",
+      "where": [
+        {
+          "returnsField": "anchor.g2.cacheState.items"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.getProfileId",
+      "kind": "method",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "name": "getProfileId"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.getUpsellType",
+      "kind": "method",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "returnsField": "anchor.g2.cachedProfile.upsellType"
+        },
+        {
+          "not": {
+            "name": "component29"
+          }
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.isBoosting",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "toStringLabel": "isBoosting="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.isPartialProfile",
+      "kind": "method",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "returnsField": "anchor.g2.cachedProfile.isPartialProfile"
+        },
+        {
+          "not": {
+            "name": "component2"
+          }
+        }
+      ]
+    },
+    {
+      "key": "cascade.cachedProfile.profileIdLong",
+      "kind": "field",
+      "owner": "cascade.cachedProfile",
+      "where": [
+        {
+          "toStringLabel": "profileIdLong="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "chat.chatActivityV2Companion",
+      "kind": "class",
+      "where": [
+        {
+          "string": "launch chat activity with entry method: "
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "android.content.Context",
+              {
+                "key": "chat.chatArgs"
+              }
+            ],
+            "returns": "android.content.Intent"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.chatArgs",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.args.ChatArgs"
+        }
+      ]
+    },
+    {
+      "key": "chat.directConversationMetaData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.model.DirectConversationMetaData"
+        }
+      ]
+    },
+    {
+      "key": "home.homeActivity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.home.HomeActivity"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.Profile"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.getProfileId",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "returnsField": "anchor.g2.profile.profileId"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.setLocalUpdatedTime",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "name": "setLocalUpdatedTime"
+        },
+        {
+          "params": [
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.setProfileId",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "name": "setProfileId"
+        },
+        {
+          "params": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.setRemoteUpdatedTime",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "name": "setRemoteUpdatedTime"
+        },
+        {
+          "params": [
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileRepo",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.repository.ProfileRepo"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow",
+      "kind": "method",
+      "owner": "profile.profileRepo",
+      "where": [
+        {
+          "name": "getProfilesWithPhotosFlow"
+        },
+        {
+          "params": [
+            "java.util.List"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileRepo.getProfilesWithPhotosFlow.profileIds",
+      "kind": "arg",
+      "method": "profile.profileRepo.getProfilesWithPhotosFlow",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileType",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.model.ProfileType"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileType.favorites",
+      "kind": "field",
+      "owner": "profile.profileType",
+      "where": [
+        {
+          "name": "FAVORITES"
+        },
+        {
+          "type": {
+            "key": "profile.profileType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileWithPhoto",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.pojo.ProfileWithPhoto"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileWithPhoto.getProfile",
+      "kind": "method",
+      "owner": "profile.profileWithPhoto",
+      "where": [
+        {
+          "returnsField": "anchor.g2.profileWithPhoto.profile"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profilesActivityCompanion",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "android.content.Context",
+              "java.lang.String",
+              {
+                "key": "profile.referrerType"
+              },
+              {
+                "key": "profile.referrerType"
+              }
+            ],
+            "returns": "android.content.Intent"
+          }
+        },
+        {
+          "string": "referrer"
+        },
+        {
+          "string": "profileId"
+        }
+      ]
+    },
+    {
+      "key": "profile.referrerType",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.profile.domain.ReferrerType"
+        }
+      ]
+    },
+    {
+      "key": "profile.referrerType.notification",
+      "kind": "field",
+      "owner": "profile.referrerType",
+      "where": [
+        {
+          "name": "NOTIFICATION"
+        },
+        {
+          "type": {
+            "key": "profile.referrerType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.referrerType.unifiedCascade",
+      "kind": "field",
+      "owner": "profile.referrerType",
+      "where": [
+        {
+          "name": "UNIFIED_CASCADE"
+        },
+        {
+          "type": {
+            "key": "profile.referrerType"
+          }
+        }
+      ]
+    },
+    {
+      "key": "store.upsellBottomBarView",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.storeV2.UpsellBottomBarView"
+        }
+      ]
+    },
+    {
+      "key": "store.upsellBottomBarView.show",
+      "kind": "method",
+      "owner": "store.upsellBottomBarView",
+      "where": [
+        {
+          "paramCount": 3
+        },
+        {
+          "returns": "void"
+        },
+        {
+          "not": {
+            "name": "<init>"
+          }
+        }
+      ]
+    },
+    {
+      "key": "store.upsellBottomBarView.show.view",
+      "kind": "arg",
+      "method": "store.upsellBottomBarView.show",
+      "where": [
+        {
+          "type": {
+            "key": "store.upsellBottomBarView"
+          }
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

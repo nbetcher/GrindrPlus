@@ -1,0 +1,466 @@
+{
+  "recipes": [
+    {
+      "key": "anchor.g1.chatMessage",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.model.ChatMessage"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatMessageContent",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.model.ChatMessageContent"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatMessageMetaData",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.model.ChatMessageMetaData"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringImageBody.duration",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "toStringLabel": "duration="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringImageBody.viewsRemaining",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "toStringLabel": "viewsRemaining="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringPhotoStatusResponse.available",
+      "kind": "field",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "toStringLabel": "available="
+        },
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringPhotoStatusResponse.total",
+      "kind": "field",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "toStringLabel": "total="
+        },
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringVideoBody.maxViews",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "toStringLabel": "maxViews="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.expiringVideoBody.viewsRemaining",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "toStringLabel": "viewsRemaining="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "chat.chatBottomToolbar",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.presentation.ui.view.ChatBottomToolbar"
+        }
+      ]
+    },
+    {
+      "key": "chat.chatMessage.content",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessage",
+      "where": [
+        {
+          "toStringLabel": "content="
+        },
+        {
+          "type": {
+            "key": "anchor.g1.chatMessageContent"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.model.messagebody.ExpiringImageBody"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.getDuration",
+      "kind": "method",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "returnsField": "anchor.g1.expiringImageBody.duration"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.getUrl",
+      "kind": "method",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "returnsField": "chat.expiringImageBody.url"
+        },
+        {
+          "not": {
+            "name": "component5"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.getViewsRemaining",
+      "kind": "method",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "returnsField": "anchor.g1.expiringImageBody.viewsRemaining"
+        },
+        {
+          "not": {
+            "name": "component7"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.mediaId",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "toStringLabel": "mediaId="
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBody.url",
+      "kind": "field",
+      "owner": "chat.expiringImageBody",
+      "where": [
+        {
+          "toStringLabel": "url="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBodyUiData",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.presentation.model.BodyUiData$ExpiringImageBodyUiData"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringImageBodyUiData.hasViewsRemaining",
+      "kind": "method",
+      "owner": "chat.expiringImageBodyUiData",
+      "where": [
+        {
+          "name": "hasViewsRemaining"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringPhotoStatusResponse",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoStatusResponse"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringPhotoStatusResponse.getAvailable",
+      "kind": "method",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "returnsField": "anchor.g1.expiringPhotoStatusResponse.available"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringPhotoStatusResponse.getTotal",
+      "kind": "method",
+      "owner": "chat.expiringPhotoStatusResponse",
+      "where": [
+        {
+          "returnsField": "anchor.g1.expiringPhotoStatusResponse.total"
+        },
+        {
+          "not": {
+            "name": "component2"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.model.messagebody.ExpiringVideoBody"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.getMaxViews",
+      "kind": "method",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "returnsField": "anchor.g1.expiringVideoBody.maxViews"
+        },
+        {
+          "not": {
+            "name": "component5"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.getUrl",
+      "kind": "method",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "returnsField": "chat.expiringVideoBody.url"
+        },
+        {
+          "not": {
+            "name": "component2"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.getViewsRemaining",
+      "kind": "method",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "returnsField": "anchor.g1.expiringVideoBody.viewsRemaining"
+        },
+        {
+          "not": {
+            "name": "component6"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.mediaId",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "toStringLabel": "mediaId="
+        },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "chat.expiringVideoBody.url",
+      "kind": "field",
+      "owner": "chat.expiringVideoBody",
+      "where": [
+        {
+          "toStringLabel": "url="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageContent.body",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageContent",
+      "where": [
+        {
+          "toStringLabel": "body="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageContent.recipient",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageContent",
+      "where": [
+        {
+          "toStringLabel": "recipient="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageContent.sender",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageContent",
+      "where": [
+        {
+          "toStringLabel": "sender="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.messageHandler",
+      "kind": "class",
+      "where": [
+        {
+          "string": "chatMessageMetaData"
+        },
+        {
+          "string": "createOutboundChatMessage"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              {
+                "key": "anchor.g1.chatMessageMetaData"
+              }
+            ],
+            "returns": "void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.messageHandler.sendMessage",
+      "kind": "method",
+      "owner": "chat.messageHandler",
+      "where": [
+        {
+          "string": "chatMessageMetaData"
+        },
+        {
+          "returns": "void"
+        },
+        {
+          "params": [
+            {
+              "key": "anchor.g1.chatMessageMetaData"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "chat.messageHandler.sendMessage.metaData",
+      "kind": "arg",
+      "method": "chat.messageHandler.sendMessage",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g1.chatMessageMetaData"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.messageMetaData.chatMessage",
+      "kind": "field",
+      "owner": "anchor.g1.chatMessageMetaData",
+      "where": [
+        {
+          "toStringLabel": "chatMessage="
+        },
+        {
+          "type": {
+            "key": "anchor.g1.chatMessage"
+          }
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,295 @@
+{
+  "recipes": [
+    {
+      "key": "anchor.g1.conversationDeleteNotificationIds",
+      "kind": "field",
+      "owner": "chat.conversationDeleteNotification",
+      "where": [
+        {
+          "toStringLabel": "conversationIds="
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.notificationId",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "notificationId="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.payload",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "payload="
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.refValue",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "refValue="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.status",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "status="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.serverNotification.typeValue",
+      "kind": "field",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "toStringLabel": "typeValue="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "block.individualUnblockViewModel",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.lifecycle.ViewModel"
+        },
+        {
+          "string": "blockInteractor"
+        },
+        {
+          "string": "appConfiguration"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.persistence.repository.ProfileRepo"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.platform.config.AppConfiguration"
+        }
+      ]
+    },
+    {
+      "key": "block.individualUnblockViewModel.unblock",
+      "kind": "method",
+      "owner": "block.individualUnblockViewModel",
+      "where": [
+        {
+          "string": "profileId"
+        },
+        {
+          "params": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "key": "chat.conversationDeleteNotification",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.model.ConversationDeleteNotification"
+        }
+      ]
+    },
+    {
+      "key": "chat.deleteConversationPlugin",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Deleting conversations "
+        },
+        {
+          "string": "conversationDeletedHelper"
+        }
+      ]
+    },
+    {
+      "key": "chat.deleteConversationPlugin.deleteConversations",
+      "kind": "method",
+      "owner": "chat.deleteConversationPlugin",
+      "where": [
+        {
+          "string": "Deleting conversations "
+        },
+        {
+          "params": [
+            "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification",
+            "kotlin.coroutines.Continuation"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "chat.inboxDeleteConversations",
+      "kind": "class",
+      "where": [
+        {
+          "string": "chat_read_receipt"
+        },
+        {
+          "string": "deleteConversationUseCase"
+        },
+        {
+          "string": "read_receipts_temp_prefs"
+        }
+      ]
+    },
+    {
+      "key": "chat.inboxDeleteConversations.deleteConversations",
+      "kind": "method",
+      "owner": "chat.inboxDeleteConversations",
+      "where": [
+        {
+          "string": "chat_read_receipt"
+        },
+        {
+          "string": "read_receipts_temp_prefs"
+        },
+        {
+          "paramCount": 2
+        }
+      ]
+    },
+    {
+      "key": "chat.inboxDeleteConversations.deleteConversations.conversationIds",
+      "kind": "arg",
+      "method": "chat.inboxDeleteConversations.deleteConversations",
+      "where": [
+        {
+          "type": "java.util.ArrayList"
+        }
+      ]
+    },
+    {
+      "key": "ctor.conversationDeleteNotification.conversationIds",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "chat.conversationDeleteNotification",
+      "where": [
+        {
+          "storedToField": "anchor.g1.conversationDeleteNotificationIds"
+        },
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.websocket.model.WebSocketNotification$ServerNotification"
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getNotificationId",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "returnsField": "anchor.g3.serverNotification.notificationId"
+        },
+        {
+          "not": {
+            "name": "component2"
+          }
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getPayload",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "returnsField": "anchor.g3.serverNotification.payload"
+        },
+        {
+          "not": {
+            "name": "component5"
+          }
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getRefValue",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "returnsField": "anchor.g3.serverNotification.refValue"
+        },
+        {
+          "not": {
+            "name": "component3"
+          }
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getStatus",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "returnsField": "anchor.g3.serverNotification.status"
+        },
+        {
+          "not": {
+            "name": "component4"
+          }
+        }
+      ]
+    },
+    {
+      "key": "network.serverNotification.getTypeValue",
+      "kind": "method",
+      "owner": "network.serverNotification",
+      "where": [
+        {
+          "returnsField": "anchor.g3.serverNotification.typeValue"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

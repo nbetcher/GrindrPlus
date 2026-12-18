@@ -3,6 +3,7 @@ package com.grindrplus.tools.scanner
 import com.grindrplus.tools.common.ApkFacts
 import com.grindrplus.tools.scanner.fingerprint.Fingerprints
 import com.grindrplus.tools.scanner.io.CatalogKey
+import com.grindrplus.tools.scanner.io.EitherGroup
 import com.grindrplus.tools.scanner.io.ResolvedEntry
 import com.grindrplus.tools.scanner.recipe.EngineResult
 import com.grindrplus.tools.scanner.report.ReportWriter
@@ -26,10 +27,15 @@ class ReportWriterTest {
     private fun found() = ResolvedEntry("class", "a.b", "resolved", "recipe")
 
     private fun write(catalog: List<CatalogKey>, vararg entries: Pair<String, ResolvedEntry>): String =
+        writeWith(catalog, emptyList(), *entries)
+
+    private fun writeWith(catalog: List<CatalogKey>, either: List<EitherGroup>, vararg entries: Pair<String, ResolvedEntry>): String =
         ReportWriter.write(
-            facts, 1, "0.1.0", catalog,
+            facts, 1, "0.1.0", catalog, either,
             EngineResult(TreeMap(mapOf(*entries)), Fingerprints(TreeMap()), emptyList()),
         )
+
+    private val notNeededHeading = "## Not needed here (another name stands in)"
 
     /** The non-empty lines under [heading], up to the next heading. */
     private fun section(report: String, heading: String): List<String> {
@@ -94,5 +100,64 @@ class ReportWriterTest {
             section(report, switchedOff),
         )
         assertFalse(report, report.contains(optionalHeading))
+    }
+
+    /** Token getter/field (core) and roles getter/field (core and Enable unlimited), with a group for each. */
+    private val eitherCatalog = listOf(
+        CatalogKey("s.roles", "method", listOf("Enable unlimited", "core"), ""),
+        CatalogKey("s.rolesField", "field", listOf("Enable unlimited", "core"), ""),
+        CatalogKey("s.token", "method", listOf("core"), ""),
+        CatalogKey("s.tokenField", "field", listOf("core"), ""),
+    )
+    private val groups = listOf(
+        EitherGroup(listOf("core"), listOf("s.token", "s.tokenField")),
+        EitherGroup(listOf("Enable unlimited", "core"), listOf("s.roles", "s.rolesField")),
+    )
+
+    @Test
+    fun switchedOffUsesEitherRule() {
+        // the getters are gone, the fields are found: nothing is switched off
+        val fine = writeWith(
+            eitherCatalog, groups,
+            "s.roles" to notFound(), "s.rolesField" to found(), "s.token" to notFound(), "s.tokenField" to found(),
+        )
+        assertEquals(listOf("Nothing is switched off."), section(fine, switchedOff))
+        assertFalse(fine, fine.contains("A core name is missing"))
+
+        // neither token name is found: core lists both, as the table does
+        val off = writeWith(
+            eitherCatalog, groups,
+            "s.roles" to found(), "s.rolesField" to found(), "s.token" to notFound(), "s.tokenField" to notFound(),
+        )
+        assertEquals(
+            listOf(
+                "A core name is missing, so the mod will not run on this version.",
+                "- core (the whole mod): `s.token`, `s.tokenField`",
+            ),
+            section(off, switchedOff),
+        )
+        assertFalse(off, off.contains(notNeededHeading))
+    }
+
+    @Test
+    fun notNeededListShowsStandIns() {
+        val report = writeWith(
+            eitherCatalog, groups,
+            "s.roles" to notFound(), "s.rolesField" to found(), "s.token" to notFound(), "s.tokenField" to found(),
+        )
+        assertEquals(
+            listOf(
+                "- Enable unlimited: `s.roles` (`s.rolesField` stands in)",
+                "- core: `s.roles` (`s.rolesField` stands in), `s.token` (`s.tokenField` stands in)",
+            ),
+            section(report, notNeededHeading),
+        )
+
+        // when every name is found, nothing is listed
+        val older = writeWith(
+            eitherCatalog, groups,
+            "s.roles" to found(), "s.rolesField" to found(), "s.token" to found(), "s.tokenField" to found(),
+        )
+        assertFalse(older, older.contains(notNeededHeading))
     }
 }

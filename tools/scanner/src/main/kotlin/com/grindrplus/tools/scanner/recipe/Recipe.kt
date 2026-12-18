@@ -26,7 +26,10 @@ object Recipes {
     /** Recipe keys starting with this are helper anchors: not in the catalog and never written to a table. */
     const val ANCHOR_PREFIX = "anchor."
 
-    /** `readable` is accepted as another word for `class` (both find one class). */
+    /**
+     * `readable` is accepted as another word for `class` (both find one class). The catalog kind `text` is left out on
+     * purpose: a text name is only ever set by a person, so a `text` recipe is an error.
+     */
     val KINDS = setOf("class", "method", "field", "arg", "readable")
 
     private val ROOT_FIELDS = setOf("schema", "recipes")

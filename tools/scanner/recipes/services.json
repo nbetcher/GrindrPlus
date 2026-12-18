@@ -1,0 +1,363 @@
+{
+  "recipes": [
+    {
+      "key": "albums.service",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "long",
+              "com.grindrapp.android.model.ShareOrUnshareAlbumRequest",
+              "kotlin.coroutines.Continuation"
+            ]
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.model.albums.ProfileAlbumsStatusRequest",
+              "kotlin.coroutines.Continuation"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "albums.service.getAlbum.albumId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.getAlbum",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.service.getAlbumsShares.profileId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.getAlbumsShares",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.service.removeAlbumShares.albumId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.removeAlbumShares",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "albums.service.viewAlbum.albumId",
+      "kind": "arg",
+      "method": "anchor.g3.albumsService.viewAlbum",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.authLoginEmail",
+      "kind": "method",
+      "owner": "auth.service",
+      "where": [
+        {
+          "params": [
+            "java.lang.String",
+            "com.grindrapp.android.model.LoginEmailRequest",
+            "kotlin.coroutines.Continuation"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.addSavedPhraseRequest",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseRequest"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.chatRestService.addSavedPhrase",
+      "kind": "method",
+      "owner": "chat.restService",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.POST",
+            "value": "v3/me/prefs/phrases"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.chatRestService.deleteSavedPhrase",
+      "kind": "method",
+      "owner": "chat.restService",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.DELETE",
+            "value": "v3/me/prefs/phrases/{id}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.chatRestService.incrementPhraseFrequency",
+      "kind": "method",
+      "owner": "chat.restService",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.POST",
+            "value": "v4/phrases/frequency/{id}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.getAlbum",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v2/albums/{albumId}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.getAlbumsShares",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v2/albums/shares/{profileId}"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.removeAlbumShares",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.PUT",
+            "value": "v1/albums/{albumId}/shares/remove"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g3.albumsService.viewAlbum",
+      "kind": "method",
+      "owner": "albums.service",
+      "where": [
+        {
+          "annotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v3/albums/{albumId}/view"
+          }
+        }
+      ]
+    },
+    {
+      "key": "auth.service",
+      "kind": "class",
+      "note": "The Retrofit auth API (v3/users/password-validation, v3/users/forgot-password, login)",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.model.ValidatePasswordComplexityRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.String",
+              "com.grindrapp.android.model.LoginEmailRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.model.ForgotPwdEmailRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        }
+      ]
+    },
+    {
+      "key": "auth.service.loginEmail.request",
+      "kind": "arg",
+      "method": "anchor.g1.authLoginEmail",
+      "where": [
+        {
+          "type": "com.grindrapp.android.model.LoginEmailRequest"
+        }
+      ]
+    },
+    {
+      "key": "chat.addSavedPhraseRequest.phrase",
+      "kind": "field",
+      "owner": "anchor.g2.addSavedPhraseRequest",
+      "where": [
+        {
+          "toStringLabel": "phrase="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.addSavedPhraseResponse",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseResponse"
+        }
+      ]
+    },
+    {
+      "key": "chat.restService",
+      "kind": "class",
+      "note": "The Retrofit chat API (v4/chat/..., v3/me/prefs/phrases, /v1/wingman/feedback)",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.MessageRateResponseRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.ChatUnsendRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.AddSavedPhraseRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.chat.data.datasource.api.model.ExpiringPhotoReportSentRequest",
+              "kotlin.coroutines.Continuation"
+            ],
+            "returns": "java.lang.Object"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.restService.addSavedPhrase.request",
+      "kind": "arg",
+      "method": "anchor.g2.chatRestService.addSavedPhrase",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.addSavedPhraseRequest"
+          }
+        }
+      ]
+    },
+    {
+      "key": "chat.restService.deleteSavedPhrase.id",
+      "kind": "arg",
+      "method": "anchor.g2.chatRestService.deleteSavedPhrase",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "chat.restService.incrementPhraseFrequency.id",
+      "kind": "arg",
+      "method": "anchor.g2.chatRestService.incrementPhraseFrequency",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "phrases.phrase",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.persistence.model.Phrase"
+        }
+      ]
+    },
+    {
+      "key": "phrases.phrasesResponse",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.PhrasesResponse"
+        }
+      ]
+    },
+    {
+      "key": "phrases.restService",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethodAnnotation": {
+            "type": "retrofit2.http.GET",
+            "value": "v3/me/prefs"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.restService",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.api.ProfileRestService"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

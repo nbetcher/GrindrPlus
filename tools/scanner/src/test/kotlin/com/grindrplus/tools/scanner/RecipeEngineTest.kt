@@ -318,4 +318,36 @@ class RecipeEngineTest {
         assertTrue(e.message, e.message!!.contains("albums.service"))
         assertTrue(e.message, e.message!!.contains("strng"))
     }
+
+    /** A hand-set text name, as the catalog allows it: kind `text`, hint starting with "pin-only: ". */
+    private val textCatalog = listOf(CatalogKey("db.userFile", "text", listOf("Test feature"), "pin-only: a file name", optional = true))
+
+    @Test
+    fun textPinMustBeInCode() {
+        // only part of a text the code holds ("v1/albums/red-dot") is not enough: it must be exactly that text
+        val result = EngineFixtures.run(albumIndex, textCatalog, emptyList(), listOf(EngineFixtures.pin("db.userFile", "v1/albums")))
+        assertEquals(
+            ResolvedEntry("text", "", "unresolved", "manual", "A person set this name, but it failed a check: the app's code holds no text \"v1/albums\""),
+            result.entries["db.userFile"],
+        )
+        // with no pin a text name is simply not set
+        assertEquals(
+            ResolvedEntry("text", "", "unresolved", "manual", "A person must set this name"),
+            EngineFixtures.run(albumIndex, textCatalog, emptyList()).entries["db.userFile"],
+        )
+        // and it can never have a recipe
+        val e = assertThrows(IllegalArgumentException::class.java) {
+            EngineFixtures.recipes("""{"key": "db.userFile", "kind": "text", "where": [{"string": "v1/albums/red-dot"}]}""")
+        }
+        assertTrue(e.message, e.message!!.contains("unknown kind \"text\""))
+    }
+
+    @Test
+    fun textPinFoundResolves() {
+        val result = EngineFixtures.run(albumIndex, textCatalog, emptyList(), listOf(EngineFixtures.pin("db.userFile", "v1/albums/red-dot")))
+        assertEquals(ResolvedEntry("text", "v1/albums/red-dot", "resolved", "manual"), result.entries["db.userFile"])
+        assertTrue(result.events.isEmpty())
+        // a text has no place in the code to compare later versions with
+        assertFalse(result.fingerprints.byKey.containsKey("db.userFile"))
+    }
 }

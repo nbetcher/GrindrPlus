@@ -1,0 +1,329 @@
+{
+  "recipes": [
+    {
+      "key": "ageVerification.ageVerificationActivity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ageverification.presentation.ui.AgeVerificationActivity"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.httpExceptionResponse",
+      "kind": "class",
+      "where": [
+        {
+          "string": "HttpExceptionResponse(httpCallException="
+        },
+        {
+          "toStringLabel": "httpRawErrorBody="
+        }
+      ]
+    },
+    {
+      "key": "auth.loginFailValue.errorBody",
+      "kind": "field",
+      "owner": "anchor.g1.httpExceptionResponse",
+      "where": [
+        {
+          "toStringLabel": "httpRawErrorBody="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ban.bannedArgs",
+      "kind": "class",
+      "where": [
+        {
+          "string": "BannedArgs(bannedType="
+        },
+        {
+          "toStringLabel": "bannedType="
+        }
+      ]
+    },
+    {
+      "key": "ban.bannedFragment",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.account.banned.BannedFragment"
+        }
+      ]
+    },
+    {
+      "key": "browse.browseExploreMapActivity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
+        }
+      ]
+    },
+    {
+      "key": "config.appConfiguration",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.platform.config.AppConfiguration"
+        }
+      ]
+    },
+    {
+      "key": "config.appConfiguration.appVersion",
+      "kind": "field",
+      "note": "The only String field (the version name)",
+      "owner": "config.appConfiguration",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.code",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "bannedType="
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.dialCode",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "dialCode="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.isBanAutomated",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "isBanAutomated="
+        },
+        {
+          "type": "java.lang.Boolean"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.mail",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "email="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.message",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "bannedReason="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.phoneNumber",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "phoneNumber="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "ctor.bannedArgs.subReason",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "ban.bannedArgs",
+      "where": [
+        {
+          "toStringLabel": "bannedSubReason="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "device.utility",
+      "kind": "class",
+      "where": [
+        {
+          "string": "android_id"
+        },
+        {
+          "string": "profile_tag_search_history"
+        }
+      ]
+    },
+    {
+      "key": "device.utility.androidId",
+      "kind": "method",
+      "owner": "device.utility",
+      "where": [
+        {
+          "string": "android_id"
+        },
+        {
+          "params": [
+            "android.content.Context"
+          ]
+        },
+        {
+          "returns": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "session.refreshSessionParamJoinPreviousOrRun",
+      "kind": "class",
+      "where": [
+        {
+          "string": "JoinPreviousOrRun(name="
+        },
+        {
+          "toStringLabel": "name="
+        }
+      ]
+    },
+    {
+      "key": "session.refreshSessionUseCases",
+      "kind": "class",
+      "where": [
+        {
+          "string": "refreshSessionByEmailUseCase"
+        },
+        {
+          "string": "refreshSessionByPhoneUseCase"
+        },
+        {
+          "string": "refreshSessionByThirdPartyUseCase"
+        },
+        {
+          "string": "execute("
+        }
+      ]
+    },
+    {
+      "key": "session.refreshSessionUseCases.execute",
+      "kind": "method",
+      "owner": "session.refreshSessionUseCases",
+      "where": [
+        {
+          "string": "execute("
+        },
+        {
+          "string": ") concurrency issue"
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 1
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.fyberNetwork",
+      "kind": "class",
+      "where": [
+        {
+          "inPackage": "com.fyber.inneractive.sdk.network"
+        },
+        {
+          "string": "failed executing network request"
+        },
+        {
+          "string": "server returned error %d"
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.fyberNetwork.send",
+      "kind": "method",
+      "owner": "thirdParty.fyberNetwork",
+      "where": [
+        {
+          "string": "failed executing network request"
+        },
+        {
+          "paramCount": 5
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.playCoreAppUpdateService",
+      "kind": "class",
+      "note": "The play-core task that asks for update info (its no-input method logs requestUpdateInfo(%s))",
+      "where": [
+        {
+          "inPackage": "com.google.android.play.core.appupdate"
+        },
+        {
+          "string": "requestUpdateInfo(%s)"
+        },
+        {
+          "hasFieldType": "com.google.android.gms.tasks.TaskCompletionSource"
+        },
+        {
+          "hasMethod": {
+            "params": [],
+            "returns": "void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "thirdParty.playCoreAppUpdateService.requestUpdateInfo",
+      "kind": "method",
+      "owner": "thirdParty.playCoreAppUpdateService",
+      "where": [
+        {
+          "string": "requestUpdateInfo(%s)"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": "void"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

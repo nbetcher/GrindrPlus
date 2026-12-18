@@ -323,4 +323,177 @@ class ConditionsTest {
         assertTrue(error("""{"hasMethodAnnotation": {"value": "v3/me/prefs"}}""", kind = "class").contains("needs a \"type\""))
         assertTrue(error("""{"paramName": ""}""", kind = "arg").contains("needs text"))
     }
+
+    // ---- readBy ----
+
+    /**
+     * Session class `r.s` (lists interface `r.i`) with fields of different types: `a` String (read directly by the
+     * header code), `b` Integer (read through the getter `getB`, called on `r.s`), `c` Long (read through the getter
+     * `getC`, called on the interface `r.i`), `d` Double (read only by `describeD`, which does more than return it),
+     * and `e` String (never read by the header code). Header class `r.h` has the one reading method `add`.
+     */
+    private val session = """
+        .class public Lr/s;
+        .super Ljava/lang/Object;
+        .implements Lr/i;
+
+        .field public a:Ljava/lang/String;
+        .field public b:Ljava/lang/Integer;
+        .field public c:Ljava/lang/Long;
+        .field public d:Ljava/lang/Double;
+        .field public e:Ljava/lang/String;
+
+        .method public getB()Ljava/lang/Integer;
+            .registers 2
+            iget-object v0, p0, Lr/s;->b:Ljava/lang/Integer;
+            return-object v0
+        .end method
+
+        .method public getC()Ljava/lang/Long;
+            .registers 2
+            iget-object v0, p0, Lr/s;->c:Ljava/lang/Long;
+            return-object v0
+        .end method
+
+        .method public describeD()Ljava/lang/Double;
+            .registers 2
+            iget-object v0, p0, Lr/s;->d:Ljava/lang/Double;
+            invoke-static {v0}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
+            return-object v0
+        .end method
+    """.trimIndent()
+
+    private val sessionInterface = """
+        .class public interface abstract Lr/i;
+        .super Ljava/lang/Object;
+
+        .method public abstract getC()Ljava/lang/Long;
+        .end method
+
+        .method public abstract describeD()Ljava/lang/Double;
+        .end method
+    """.trimIndent()
+
+    private val header = """
+        .class public Lr/h;
+        .super Ljava/lang/Object;
+
+        .method public add(Lr/s;Lr/i;)V
+            .registers 4
+            iget-object v0, p1, Lr/s;->a:Ljava/lang/String;
+            invoke-virtual {p1}, Lr/s;->getB()Ljava/lang/Integer;
+            invoke-interface {p2}, Lr/i;->getC()Ljava/lang/Long;
+            invoke-interface {p2}, Lr/i;->describeD()Ljava/lang/Double;
+            return-void
+        .end method
+    """.trimIndent()
+
+    private val readIndex = EngineFixtures.index(session, sessionInterface, header)
+
+    /** Resolves field key `k.s.x` with `readBy` the header's `add` plus [more] conditions. */
+    private fun readBy(vararg more: String): ResolvedEntry? {
+        val where = (listOf("""{"readBy": "k.h.add"}""") + more).joinToString(", ")
+        return EngineFixtures.run(
+            readIndex,
+            EngineFixtures.catalog("k.s" to "class", "k.h" to "class", "k.h.add" to "method", "k.s.x" to "field"),
+            EngineFixtures.recipes(
+                """{"key": "k.s", "kind": "class", "where": [{"name": "r.s"}]}""",
+                """{"key": "k.h", "kind": "class", "where": [{"name": "r.h"}]}""",
+                """{"key": "k.h.add", "kind": "method", "owner": "k.h", "where": [{"name": "add"}]}""",
+                """{"key": "k.s.x", "kind": "field", "owner": "k.s", "where": [$where]}""",
+            ),
+        ).entries["k.s.x"]
+    }
+
+    @Test
+    fun readByDirectFieldRead() {
+        // a and e are both Strings, but only a is read by the header code
+        assertEquals(found("field", "a"), readBy("""{"type": "java.lang.String"}"""))
+        // a, b and c are read (directly or through a plain getter); d and e are not
+        assertEquals(ResolvedEntry("field", "", "unresolved", "recipe", "Recipe matched 3 fields"), readBy())
+    }
+
+    @Test
+    fun readByThroughGetterOnClass() {
+        assertEquals(found("field", "b"), readBy("""{"type": "java.lang.Integer"}"""))
+    }
+
+    @Test
+    fun readByThroughGetterOnInterface() {
+        assertEquals(found("field", "c"), readBy("""{"type": "java.lang.Long"}"""))
+    }
+
+    @Test
+    fun readByIgnoresNonPureGetter() {
+        assertEquals(ResolvedEntry("field", "", "unresolved", "recipe", "Recipe matched 0 fields"), readBy("""{"type": "java.lang.Double"}"""))
+    }
+
+    @Test
+    fun readByIsForFieldsOnly() {
+        val e = assertThrows(IllegalArgumentException::class.java) {
+            EngineFixtures.recipes("""{"key": "k.t.x", "kind": "method", "owner": "k.t", "where": [{"readBy": "k.h.add"}]}""")
+        }
+        assertTrue(e.message, e.message!!.contains("a method recipe can't use \"readBy\""))
+    }
+
+    // ---- usedAsMethodAnnotationValue ----
+
+    /**
+     * Two annotation classes that look the same (`n.get`, `n.post`), told apart only by use: `n.get` is on a method
+     * with "v1/albums", `n.post` on one with "v3/me/prefs/phrases". `n.post` is also on the class `n.api` itself
+     * with "v1/albums", which must not count (only method annotations do).
+     */
+    private fun annotationClass(name: String) = """
+        .class public interface abstract annotation Ln/$name;
+        .super Ljava/lang/Object;
+        .implements Ljava/lang/annotation/Annotation;
+
+        .method public abstract value()Ljava/lang/String;
+        .end method
+    """.trimIndent()
+
+    private val annotatedApi = """
+        .class public interface abstract Ln/api;
+        .super Ljava/lang/Object;
+
+        .annotation runtime Ln/post;
+            value = "v1/albums"
+        .end annotation
+
+        .method public abstract albums()Ljava/lang/Object;
+            .annotation runtime Ln/get;
+                value = "v1/albums"
+            .end annotation
+        .end method
+
+        .method public abstract phrases()Ljava/lang/Object;
+            .annotation runtime Ln/post;
+                value = "v3/me/prefs/phrases"
+            .end annotation
+        .end method
+    """.trimIndent()
+
+    @Test
+    fun usedAsMethodAnnotationValueMatchesOnlyThatType() {
+        val index = EngineFixtures.index(annotationClass("get"), annotationClass("post"), annotatedApi)
+        fun recipe(key: String, path: String) =
+            """{"key": "$key", "kind": "class", "where": [{"implements": "java.lang.annotation.Annotation"}, {"usedAsMethodAnnotationValue": "$path"}]}"""
+        val result = EngineFixtures.run(
+            index,
+            EngineFixtures.catalog("k.get" to "class", "k.post" to "class", "k.none" to "class"),
+            EngineFixtures.recipes(
+                recipe("k.get", "v1/albums"),
+                recipe("k.post", "v3/me/prefs/phrases"),
+                recipe("k.none", "v9/nothing"),
+            ),
+        ).entries
+        assertEquals(found("class", "n.get"), result["k.get"])
+        assertEquals(found("class", "n.post"), result["k.post"])
+        assertEquals(ResolvedEntry("class", "", "unresolved", "recipe", "Recipe matched 0 classes"), result["k.none"])
+
+        val e = assertThrows(IllegalArgumentException::class.java) {
+            EngineFixtures.recipes("""{"key": "k.t.x", "kind": "field", "owner": "k.t", "where": [{"usedAsMethodAnnotationValue": "v1/albums"}]}""")
+        }
+        assertTrue(e.message, e.message!!.contains("a field recipe can't use \"usedAsMethodAnnotationValue\""))
+    }
 }

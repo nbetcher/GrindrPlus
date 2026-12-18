@@ -3,8 +3,8 @@
  *
  * A recipe's "where" list holds conditions; every one must hold. Each condition is an object with exactly one
  * field. T is a type: a Java name as the scanner writes it ("java.lang.String", "int", "byte[]", "a.b$c") or
- * {"key": "<class key>"} for the class found for that key. A name in "returnsField", "readsField", "calls" and
- * "storedToField" is the key of a field or method recipe. Kinds: C = class (and readable), M = method,
+ * {"key": "<class key>"} for the class found for that key. A name in "returnsField", "readsField", "readBy", "calls"
+ * and "storedToField" is the key of a field or method recipe. Kinds: C = class (and readable), M = method,
  * F = field, A = arg (a method input).
  *
  *   {"string": "text"}                       C M  the code holds exactly this text
@@ -20,6 +20,9 @@
  *                                            C    some method of the class carries annotation T ("value" is
  *                                                 optional; when given, the annotation's value must be exactly it,
  *                                                 e.g. a Retrofit {"type": "retrofit2.http.GET", "value": "v3/me/prefs"})
+ *   {"usedAsMethodAnnotationValue": "text"}  C    some method anywhere in the app carries an annotation whose type
+ *                                                 is this class and whose value is exactly the text (finds an
+ *                                                 annotation class by use, e.g. Retrofit's GET by "v1/albums")
  *   {"annotation": {"type": T, "value": "text"}}
  *                                            C M  the class or method itself carries annotation T ("value" optional)
  *   {"calls": "<method key>"}                C M  calls the method found for that key; a text holding "#" is a
@@ -30,6 +33,9 @@
  *   {"returnsField": "<field key>"}          M    getter shape: the whole body reads that field of this class from
  *                                                 `this` and returns it (nothing else)
  *   {"readsField": "<field key>"}            M    reads that field somewhere in its code
+ *   {"readBy": "<method key>"}               F    the method found for that key reads this field: directly, or by
+ *                                                 calling a one-line getter of this field's class that returns it
+ *                                                 (the call may name the class or an interface the class lists)
  *   {"toStringLabel": "label="}              C F A  C: toString() prints this label; F: the field printed right
  *                                                 after it; A: the constructor input stored into that field (*)
  *   {"type": T}                              F A  the field's or the input's type is T
@@ -64,6 +70,7 @@ package com.grindrplus.tools.scanner.recipe
 import com.grindrplus.tools.scanner.dex.ClassInfo
 import com.grindrplus.tools.scanner.dex.FieldInfo
 import com.grindrplus.tools.scanner.dex.MethodInfo
+import com.grindrplus.tools.scanner.dex.callKey
 import com.grindrplus.tools.scanner.dex.fieldKey
 import com.grindrplus.tools.scanner.dex.toStringLabels
 import org.json.JSONArray
@@ -166,6 +173,19 @@ data class ReturnsField(val field: String) : Condition
 /** `{"readsField": fieldKey}`: the method reads that field. */
 data class ReadsField(val field: String) : Condition
 
+/**
+ * `{"readBy": methodKey}`: the method found for that key reads this field, either directly or by calling a plain
+ * getter of the field's class that returns it ([MethodInfo.returnsOwnField]); the call may name the class itself or
+ * an interface the class lists.
+ */
+data class ReadBy(val method: String) : Condition
+
+/**
+ * `{"usedAsMethodAnnotationValue": s}`: some method anywhere in the app carries an annotation whose type is this
+ * class and whose value is exactly s. Tells annotation classes that look the same apart by how they are used.
+ */
+data class UsedAsMethodAnnotationValue(val value: String) : Condition
+
 /** `{"position": n}`: the input is input n (0-based). */
 data class Position(val index: Int) : Condition
 
@@ -192,6 +212,12 @@ internal interface KeyLookup {
 
     /** The class name and field name found for a field key. */
     fun fieldOf(key: String): Pair<String, String>?
+
+    /** The method(s) found for a method key. */
+    fun methodInfos(key: String): List<MethodInfo>?
+
+    /** Every value some method annotation of type [className] carries, anywhere in the app (empty when none). */
+    fun methodAnnotationValues(className: String): Set<String>
 }
 
 /** Keys a recipe reads, by what it needs from them. */
@@ -233,6 +259,8 @@ internal val Condition.jsonName: String
         is Position -> "position"
         is ParamName -> "paramName"
         is HasMethodAnnotation -> "hasMethodAnnotation"
+        is ReadBy -> "readBy"
+        is UsedAsMethodAnnotationValue -> "usedAsMethodAnnotationValue"
     }
 
 private val CLASS_KINDS = setOf("class", "readable")
@@ -251,7 +279,8 @@ private fun Condition.allowedIn(kind: String): Boolean = when (this) {
     is StoredToField, is Position, is ParamName -> kind == "arg"
     is StoredFromParam, is StoredByConstructor -> kind == "field"
     is ReturnsField, is ReadsField -> kind == "method"
-    is HasMethodAnnotation -> kind in CLASS_KINDS
+    is HasMethodAnnotation, is UsedAsMethodAnnotationValue -> kind in CLASS_KINDS
+    is ReadBy -> kind == "field"
     is Not -> condition.allowedIn(kind)
 }
 
@@ -276,8 +305,9 @@ internal fun Condition.addRefs(into: KeyRefs) {
         is ReturnsField -> into.fields += field
         is ReadsField -> into.fields += field
         is HasMethodAnnotation -> type.addRef(into)
+        is ReadBy -> into.methods += method
         is HasString, is HasStringPrefix, is NameIs, is InPackage, is ParamCount, is HasToStringLabel,
-        is StoredByConstructor, is Position, is ParamName -> Unit
+        is StoredByConstructor, is Position, is ParamName, is UsedAsMethodAnnotationValue -> Unit
     }
 }
 
@@ -340,6 +370,21 @@ internal fun Condition.holds(s: Subject, keys: KeyLookup): Boolean = when (this)
     is HasMethodAnnotation -> s is ClassSubject && type.resolve(keys).let { t ->
         t != null && s.cls.methods.any { m -> m.annotations.any { it.type == t && (value == null || it.value == value) } }
     }
+    is ReadBy -> s is FieldSubject && matches(s, keys)
+    is UsedAsMethodAnnotationValue -> s is ClassSubject && value in keys.methodAnnotationValues(s.cls.name)
+}
+
+/**
+ * The method(s) found for [ReadBy.method] read the field directly, or call a plain getter of the field's class
+ * that returns it, named on the class or on an interface the class lists.
+ */
+private fun ReadBy.matches(s: FieldSubject, keys: KeyLookup): Boolean {
+    val readers = keys.methodInfos(method) ?: return false
+    val direct = fieldKey(s.cls.name, s.field.name)
+    val owners = listOf(s.cls.name) + s.cls.interfaces
+    val getterCalls = s.cls.methods.filter { it.returnsOwnField == s.field.name }
+        .flatMap { g -> owners.map { o -> callKey(o, g.name, g.params, g.returns) } }
+    return readers.any { m -> direct in m.fieldReads || getterCalls.any { it in m.invokes } }
 }
 
 /** The inputs of constructor [ctor] that it stores into [field] (by [MethodInfo.paramStores]). */
@@ -444,6 +489,8 @@ internal fun parseCondition(value: Any?, at: String): Condition {
         "position" -> Position(count(v, what))
         "paramName" -> ParamName(text(v, what))
         "hasMethodAnnotation" -> annotation(v, what).let { HasMethodAnnotation(it.type, it.value) }
+        "readBy" -> ReadBy(text(v, what))
+        "usedAsMethodAnnotationValue" -> UsedAsMethodAnnotationValue(text(v, what))
         else -> throw IllegalArgumentException("$at has an unknown condition \"$name\"")
     }
 }

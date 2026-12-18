@@ -1,0 +1,839 @@
+{
+  "recipes": [
+    {
+      "key": "ads.chatInterstitialsCollector",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.presentation.ui.ChatActivityV2"
+        },
+        {
+          "calls": "anchor.g1.chatInterstitialEmitterInit"
+        },
+        {
+          "calls": "kotlinx.coroutines.flow.SharedFlow#collect(kotlinx.coroutines.flow.FlowCollector,kotlin.coroutines.Continuation)java.lang.Object"
+        }
+      ]
+    },
+    {
+      "key": "ads.persistentBannerContainer",
+      "kind": "class",
+      "note": "View binding of the persistent ad banner (a ConstraintLayout holding one ComposeView)",
+      "where": [
+        {
+          "implements": "androidx.viewbinding.ViewBinding"
+        },
+        {
+          "hasFieldType": "androidx.constraintlayout.widget.ConstraintLayout"
+        },
+        {
+          "hasFieldType": "androidx.compose.ui.platform.ComposeView"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "android.view.View"
+            ]
+          }
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "ads.persistentBannerContainer.bind",
+      "kind": "method",
+      "owner": "ads.persistentBannerContainer",
+      "where": [
+        {
+          "params": [
+            "android.view.View"
+          ]
+        },
+        {
+          "returns": {
+            "key": "ads.persistentBannerContainer"
+          }
+        }
+      ]
+    },
+    {
+      "key": "ads.persistentBannerContainer.bind.rootView",
+      "kind": "arg",
+      "method": "ads.persistentBannerContainer.bind",
+      "where": [
+        {
+          "type": "android.view.View"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatInterstitialEmitter",
+      "kind": "class",
+      "note": "Shows a ready interstitial ad inside ChatActivityV2",
+      "where": [
+        {
+          "implements": "kotlinx.coroutines.flow.FlowCollector"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.presentation.ui.ChatActivityV2"
+        },
+        {
+          "string": "GrindrAdsInt"
+        },
+        {
+          "calls": "com.grindrapp.android.ads.feature.interstitial.domain.model.InterstitialAdWrapper#show()void"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.chatInterstitialEmitterInit",
+      "kind": "method",
+      "owner": "anchor.g1.chatInterstitialEmitter",
+      "where": [
+        {
+          "name": "<init>"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.profile.isBlockable",
+      "kind": "field",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "toStringLabel": "isBlockable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g1.profileViewState.isChatPaywalled",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isChatPaywalled="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.alertDialogBuilder",
+      "kind": "class",
+      "where": [
+        {
+          "name": "androidx.appcompat.app.AlertDialog$Builder"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.assignment",
+      "kind": "class",
+      "where": [
+        {
+          "name": "com.grindrapp.android.featureflags.model.Assignment"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.inserts.mpuFree",
+      "kind": "field",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "toStringLabel": "mpuFree="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.inserts.mpuXtra",
+      "kind": "field",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "toStringLabel": "mpuXtra="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewState.shouldLockQuickbar",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "shouldLockQuickbar="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.tap.isViewable",
+      "kind": "field",
+      "owner": "taps.tap",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.tapsInboxEntity.isViewable",
+      "kind": "field",
+      "owner": "taps.tapsInboxEntity",
+      "where": [
+        {
+          "toStringLabel": "isViewable="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.upsellsV8.mpuFree",
+      "kind": "field",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "toStringLabel": "mpuFree="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.upsellsV8.mpuXtra",
+      "kind": "field",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "toStringLabel": "mpuXtra="
+        },
+        {
+          "type": "java.lang.Integer"
+        }
+      ]
+    },
+    {
+      "key": "androidx.alertDialogBuilder.params",
+      "kind": "field",
+      "owner": "anchor.g2.alertDialogBuilder",
+      "where": [
+        {
+          "type": "androidx.appcompat.app.AlertController$AlertParams"
+        }
+      ]
+    },
+    {
+      "key": "binding.cascadeFragment",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "kotlin.jvm.functions.Function1"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentBrowseCascadeBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "binding.drawerProfileFragment",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "kotlin.jvm.functions.Function1"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/DrawerProfileBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "binding.homeActivity",
+      "kind": "class",
+      "note": "Lazy view binding of HomeActivity; it binds the persistent ad banner inside",
+      "where": [
+        {
+          "implements": "kotlin.jvm.functions.Function0"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
+        },
+        {
+          "calls": "ads.persistentBannerContainer.bind"
+        },
+        {
+          "calls": "android.view.LayoutInflater#inflate(int,android.view.ViewGroup,boolean)android.view.View"
+        }
+      ]
+    },
+    {
+      "key": "binding.profileTagCascadeFragment",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "kotlin.jvm.functions.Function1"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/ProfileTagCascadeFragmentBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "binding.radarFragment",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "kotlin.jvm.functions.Function1"
+        },
+        {
+          "string": "bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/FragmentRadarBinding;"
+        },
+        {
+          "string": "Missing required view with ID: "
+        }
+      ]
+    },
+    {
+      "key": "ctor.distanceUiState.hidePreciseDistance",
+      "kind": "arg",
+      "method": "<init>",
+      "owner": "settings.distanceUiState",
+      "where": [
+        {
+          "toStringLabel": "hidePreciseDistance="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.flag.getKey",
+      "kind": "method",
+      "owner": "anchor.g2.assignment",
+      "where": [
+        {
+          "name": "getKey"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "returns": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.isEnabled",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "com.grindrapp.android.featureflags.IsFeatureFlagEnabled"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.isEnabled.check",
+      "kind": "method",
+      "owner": "featureFlags.isEnabled",
+      "where": [
+        {
+          "params": [
+            "com.grindrapp.android.featureflags.model.Assignment$Flag"
+          ]
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "featureFlags.isEnabled.check.flag",
+      "kind": "arg",
+      "method": "featureFlags.isEnabled.check",
+      "where": [
+        {
+          "type": "com.grindrapp.android.featureflags.model.Assignment$Flag"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils",
+      "kind": "class",
+      "where": [
+        {
+          "string": "startStoreActivity: Store is already displaying, ignoring duplicate launch request"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "android.content.Context",
+              "com.grindrapp.android.store.domain.model.StoreEventParams",
+              "com.grindrapp.android.store.domain.model.UpsellType",
+              "boolean",
+              "com.grindrapp.android.chat.presentation.model.StoreToChatRedirectArgs"
+            ],
+            "returns": "void"
+          }
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startGlobalChatStore",
+      "kind": "method",
+      "owner": "paywall.utils",
+      "where": [
+        {
+          "string": "global_chat"
+        },
+        {
+          "params": [
+            "androidx.fragment.app.FragmentActivity",
+            "com.grindrapp.android.store.presentation.model.StartGlobalChatType$RemoteProfile",
+            "com.grindrapp.android.store.domain.model.UpsellType"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startGlobalChatStore.startType",
+      "kind": "arg",
+      "method": "paywall.utils.startGlobalChatStore",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.presentation.model.StartGlobalChatType$RemoteProfile"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startGlobalChatStore.upsellType",
+      "kind": "arg",
+      "method": "paywall.utils.startGlobalChatStore",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.domain.model.UpsellType"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startStoreActivity",
+      "kind": "method",
+      "owner": "paywall.utils",
+      "where": [
+        {
+          "string": "startStoreActivity: Store is already displaying, ignoring duplicate launch request"
+        },
+        {
+          "params": [
+            "android.content.Context",
+            "com.grindrapp.android.store.domain.model.StoreEventParams",
+            "com.grindrapp.android.store.domain.model.UpsellType",
+            "boolean",
+            "com.grindrapp.android.chat.presentation.model.StoreToChatRedirectArgs"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startStoreActivity.storeParams",
+      "kind": "arg",
+      "method": "paywall.utils.startStoreActivity",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.domain.model.StoreEventParams"
+        }
+      ]
+    },
+    {
+      "key": "paywall.utils.startStoreActivity.upsellType",
+      "kind": "arg",
+      "method": "paywall.utils.startStoreActivity",
+      "where": [
+        {
+          "type": "com.grindrapp.android.store.domain.model.UpsellType"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineIndicatorUtils",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.persistence.model.Profile",
+              "java.lang.String",
+              "boolean",
+              "boolean"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "long"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "com.grindrapp.android.persistence.model.Profile",
+              "boolean"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "string": "ownProfileId"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "kind": "method",
+      "owner": "presence.onlineIndicatorUtils",
+      "where": [
+        {
+          "params": [
+            "long"
+          ]
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
+      "kind": "arg",
+      "method": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator",
+      "where": [
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "presence.profileUtilsV2",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.utils.ProfileUtilsV2"
+        }
+      ]
+    },
+    {
+      "key": "presence.profileUtilsV2.onlineText",
+      "kind": "method",
+      "owner": "presence.profileUtilsV2",
+      "where": [
+        {
+          "params": [
+            "long",
+            "long"
+          ]
+        },
+        {
+          "returns": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "presence.profileUtilsV2.onlineText.onlineUntilThreshold",
+      "kind": "arg",
+      "method": "presence.profileUtilsV2.onlineText",
+      "where": [
+        {
+          "position": 1
+        },
+        {
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.component60",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "name": "component62"
+        },
+        {
+          "returnsField": "anchor.g1.profile.isBlockable"
+        }
+      ]
+    },
+    {
+      "key": "profile.profile.isBlockable",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "returnsField": "anchor.g1.profile.isBlockable"
+        },
+        {
+          "not": {
+            "name": "component62"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.getShouldLockQuickbar",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "returnsField": "anchor.g2.profileViewState.shouldLockQuickbar"
+        },
+        {
+          "not": {
+            "name": "component57"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.isChatPaywalled",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "returnsField": "anchor.g1.profileViewState.isChatPaywalled"
+        },
+        {
+          "not": {
+            "name": "component75"
+          }
+        }
+      ]
+    },
+    {
+      "key": "settings.distanceUiState",
+      "kind": "class",
+      "where": [
+        {
+          "toStringLabel": "distanceVisibility="
+        },
+        {
+          "toStringLabel": "hidePreciseDistance="
+        }
+      ]
+    },
+    {
+      "key": "taps.tap",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.taps.model.Tap"
+        }
+      ]
+    },
+    {
+      "key": "taps.tap.isViewable",
+      "kind": "method",
+      "owner": "taps.tap",
+      "where": [
+        {
+          "returnsField": "anchor.g2.tap.isViewable"
+        },
+        {
+          "not": {
+            "name": "component8"
+          }
+        }
+      ]
+    },
+    {
+      "key": "taps.tapsInboxEntity",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.taps.data.model.TapsInboxEntity"
+        }
+      ]
+    },
+    {
+      "key": "taps.tapsInboxEntity.isViewable",
+      "kind": "method",
+      "owner": "taps.tapsInboxEntity",
+      "where": [
+        {
+          "returnsField": "anchor.g2.tapsInboxEntity.isViewable"
+        },
+        {
+          "not": {
+            "name": "component9"
+          }
+        }
+      ]
+    },
+    {
+      "key": "upsell.inserts",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.Inserts"
+        }
+      ]
+    },
+    {
+      "key": "upsell.inserts.getMpuFree",
+      "kind": "method",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "returnsField": "anchor.g2.inserts.mpuFree"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "upsell.inserts.getMpuXtra",
+      "kind": "method",
+      "owner": "upsell.inserts",
+      "where": [
+        {
+          "returnsField": "anchor.g2.inserts.mpuXtra"
+        },
+        {
+          "not": {
+            "name": "component2"
+          }
+        }
+      ]
+    },
+    {
+      "key": "upsell.upsellsV8",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.UpsellsV8"
+        }
+      ]
+    },
+    {
+      "key": "upsell.upsellsV8.getMpuFree",
+      "kind": "method",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "returnsField": "anchor.g2.upsellsV8.mpuFree"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "upsell.upsellsV8.getMpuXtra",
+      "kind": "method",
+      "owner": "upsell.upsellsV8",
+      "where": [
+        {
+          "returnsField": "anchor.g2.upsellsV8.mpuXtra"
+        },
+        {
+          "not": {
+            "name": "component2"
+          }
+        }
+      ]
+    },
+    {
+      "key": "usersession.feature",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.usersession.model.Feature"
+        }
+      ]
+    },
+    {
+      "key": "usersession.feature.isGranted",
+      "kind": "method",
+      "owner": "usersession.feature",
+      "where": [
+        {
+          "name": "isGranted"
+        },
+        {
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.rolesUpdated",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "string": "roles"
+        },
+        {
+          "string": "grantedFeatures"
+        },
+        {
+          "params": [
+            "java.util.List"
+          ]
+        },
+        {
+          "returns": "com.grindrapp.android.usersession.model.ChangedRoles"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.rolesUpdated.roles",
+      "kind": "arg",
+      "method": "usersession.userSession.rolesUpdated",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

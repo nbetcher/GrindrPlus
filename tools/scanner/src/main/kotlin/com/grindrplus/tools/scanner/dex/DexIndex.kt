@@ -32,6 +32,9 @@ class DexIndex(dexFiles: List<ByteArray>) {
 
     private val byName: Map<String, ClassInfo>
 
+    /** Annotation type → every value a method annotation of that type carries, over all classes. */
+    private val methodAnnotationValues: Map<String, Set<String>>
+
     init {
         val dexes = dexFiles.map { DexBackedDexFile(Opcodes.getDefault(), it) }
         // first pass: shared-append helpers, so toString() can follow calls into other classes
@@ -48,9 +51,21 @@ class DexIndex(dexFiles: List<ByteArray>) {
         }
         byName = map
         classes = map.values.toList()
+        val values = HashMap<String, MutableSet<String>>()
+        for (c in classes) for (m in c.methods) for (a in m.annotations) {
+            val v = a.value ?: continue
+            values.getOrPut(a.type) { TreeSet() } += v
+        }
+        methodAnnotationValues = values
     }
 
     fun byName(name: String): ClassInfo? = byName[name]
+
+    /**
+     * Every value that a method annotation of type [type] carries, anywhere in the app (empty when none). Values are
+     * as [AnnotationInfo.value] gives them; annotations without one are left out.
+     */
+    fun methodAnnotationValues(type: String): Set<String> = methodAnnotationValues[type] ?: emptySet()
 
     companion object {
         private val DEX_NAME = Regex("classes(\\d*)\\.dex")

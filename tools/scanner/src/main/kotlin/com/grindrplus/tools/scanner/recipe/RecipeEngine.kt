@@ -12,6 +12,7 @@ import com.grindrplus.tools.scanner.fingerprint.Score
 import com.grindrplus.tools.scanner.fingerprint.describeShapeChange
 import com.grindrplus.tools.scanner.fingerprint.items
 import com.grindrplus.tools.scanner.fingerprint.itemsWithoutShape
+import com.grindrplus.tools.scanner.io.Catalog
 import com.grindrplus.tools.scanner.io.CatalogKey
 import com.grindrplus.tools.scanner.io.Pin
 import com.grindrplus.tools.scanner.io.ResolvedEntry
@@ -67,7 +68,7 @@ class RecipeEngine(
 
     companion object {
         /** Catalog hints starting with this mark keys only a person can set (from pins). */
-        const val PIN_ONLY_PREFIX = "pin-only: "
+        const val PIN_ONLY_PREFIX = Catalog.PIN_ONLY_PREFIX
 
         /** A look-alike needs at least this similarity ... */
         const val ACCEPT_PERCENT = 80
@@ -114,6 +115,10 @@ class RecipeEngine(
 
         override fun fieldOf(key: String): Pair<String, String>? =
             (targets[key] as? FieldTarget)?.let { it.cls.name to it.field.name }
+
+        override fun methodInfos(key: String): List<MethodInfo>? = (targets[key] as? MethodTarget)?.methods
+
+        override fun methodAnnotationValues(className: String): Set<String> = index.methodAnnotationValues(className)
 
         fun result(): EngineResult {
             val entries = TreeMap<String, ResolvedEntry>()
@@ -176,6 +181,10 @@ class RecipeEngine(
 
         private fun checkPin(key: String, kind: String, recipe: Recipe?, value: String): PinOutcome {
             if (value.isEmpty()) return PinFailed("the name is empty")
+            if (kind == "text") {
+                // a hand-set text (for example a file name): it must be a text some class of the app holds exactly
+                return if (index.classes.any { value in it.strings }) PinOk(TextTarget(value)) else PinFailed("the app's code holds no text \"$value\"")
+            }
             if (kind == "readable" && space.isPinOnly(key)) {
                 // used by the mod as part of a class name, so it only has to appear in one
                 return if (index.classes.any { it.name.contains(value) }) PinOk(TextTarget(value)) else PinFailed("no class name contains \"$value\"")
@@ -624,7 +633,7 @@ private class MethodTarget(val cls: ClassInfo, val methods: List<MethodInfo>) : 
 private class FieldTarget(val cls: ClassInfo, val field: FieldInfo) : Target
 private class ArgTarget(val cls: ClassInfo, val methods: List<MethodInfo>, val index: Int) : Target
 
-/** A pin-only readable key: text the mod looks for inside class names. */
+/** A pin-only readable key (text the mod looks for inside class names), or a hand-set `text` key's value. */
 private class TextTarget(val text: String) : Target
 
 private sealed interface RecipeOutcome

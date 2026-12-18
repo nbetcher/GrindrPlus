@@ -92,4 +92,55 @@ class DexIndexTest {
         val m = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_M))).byName("a.m")!!
         assertEquals(emptyMap<String, String>(), m.toStringLabels())
     }
+
+    @Test
+    fun methodAnnotationValuesGroupsByType() {
+        val api = """
+            .class public interface abstract Lx/api;
+            .super Ljava/lang/Object;
+
+            .annotation runtime Lretrofit2/http/POST;
+                value = "class/level"
+            .end annotation
+
+            .method public abstract one()Ljava/lang/Object;
+                .annotation runtime Lretrofit2/http/GET;
+                    value = "v1/albums"
+                .end annotation
+            .end method
+
+            .method public abstract two()Ljava/lang/Object;
+                .annotation runtime Lretrofit2/http/GET;
+                    value = "v3/me/prefs"
+                .end annotation
+                .annotation runtime Lx/Mark;
+                .end annotation
+            .end method
+
+            .method public abstract three()Ljava/lang/Object;
+                .annotation runtime Lretrofit2/http/POST;
+                    value = "v3/me/prefs/phrases"
+                .end annotation
+            .end method
+        """.trimIndent()
+        val other = """
+            .class public interface abstract Lx/other;
+            .super Ljava/lang/Object;
+
+            .method public abstract four()Ljava/lang/Object;
+                .annotation runtime Lretrofit2/http/GET;
+                    value = "v1/albums"
+                .end annotation
+            .end method
+        """.trimIndent()
+        val index = DexIndex(listOf(TestDex.assemble(api, other)))
+
+        // values from every class, grouped by the annotation's type, each once
+        assertEquals(setOf("v1/albums", "v3/me/prefs"), index.methodAnnotationValues("retrofit2.http.GET"))
+        // a class's own annotation is not a method annotation
+        assertEquals(setOf("v3/me/prefs/phrases"), index.methodAnnotationValues("retrofit2.http.POST"))
+        // an annotation without a value, and a type no method uses, give nothing
+        assertEquals(emptySet<String>(), index.methodAnnotationValues("x.Mark"))
+        assertEquals(emptySet<String>(), index.methodAnnotationValues("retrofit2.http.PUT"))
+    }
 }

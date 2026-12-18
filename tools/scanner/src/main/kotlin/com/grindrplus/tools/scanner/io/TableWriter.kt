@@ -18,13 +18,17 @@ object TableWriter {
     val STATUSES = setOf("resolved", "unresolved", "changed")
     val VIAS = setOf("recipe", "fingerprint", "manual")
 
-    /** Throws [IllegalArgumentException] when an entry breaks the table format. */
+    /**
+     * Throws [IllegalArgumentException] when an entry breaks the table format. `features` comes from [Features.of]
+     * with the catalog's [either] groups; there is deliberately no default, so no caller can skip that rule.
+     */
     fun write(
         facts: ApkFacts,
         revision: Int,
         scannerVersion: String,
         entries: Map<String, ResolvedEntry>,
         catalog: List<CatalogKey>,
+        either: List<EitherGroup>,
     ): String {
         val outEntries = TreeMap<String, Any?>()
         for ((key, e) in entries) {
@@ -42,10 +46,8 @@ object TableWriter {
             outEntries[key] = m
         }
 
-        val features = TreeMap<String, MutableList<String>>()
         // optional keys still get an entry, but never gate a feature
-        for (k in catalog) if (!k.optional) for (owner in k.owners) features.getOrPut(owner) { mutableListOf() } += k.key
-        val outFeatures = features.mapValues { (_, keys) -> keys.distinct().sorted() }
+        val outFeatures = Features.of(catalog, either, entries)
 
         val cert = if (Grindr.CERT_SHA1 in facts.certSha1s) Grindr.CERT_SHA1 else facts.certSha1s.sorted().firstOrNull() ?: ""
 

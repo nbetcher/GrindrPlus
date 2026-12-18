@@ -1,0 +1,134 @@
+{
+  "recipes": [
+    {
+      "key": "network.webSocketClientImpl",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.close",
+      "kind": "method",
+      "owner": "network.webSocketClientImpl",
+      "where": [
+        {
+          "string": "Releasing websocket resources"
+        },
+        {
+          "params": [
+            "int",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.close.code",
+      "kind": "arg",
+      "method": "network.webSocketClientImpl.close",
+      "where": [
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.close.reason",
+      "kind": "arg",
+      "method": "network.webSocketClientImpl.close",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.connect",
+      "kind": "method",
+      "owner": "network.webSocketClientImpl",
+      "where": [
+        {
+          "string": "Creating websocket"
+        },
+        {
+          "params": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketClientImpl.disconnect",
+      "kind": "method",
+      "owner": "network.webSocketClientImpl",
+      "where": [
+        {
+          "name": "disconnect"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketFactory",
+      "kind": "class",
+      "where": [
+        {
+          "hasFieldType": "okhttp3.OkHttpClient"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.String",
+              "java.lang.String",
+              {
+                "key": "network.webSocketClientImpl"
+              }
+            ],
+            "returns": "okhttp3.WebSocket"
+          }
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketFactory.create",
+      "kind": "method",
+      "owner": "network.webSocketFactory",
+      "where": [
+        {
+          "params": [
+            "java.lang.String",
+            "java.lang.String",
+            {
+              "key": "network.webSocketClientImpl"
+            }
+          ]
+        },
+        {
+          "returns": "okhttp3.WebSocket"
+        },
+        {
+          "string": "webSocketUrl"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketFactory.create.url",
+      "kind": "arg",
+      "method": "network.webSocketFactory.create",
+      "where": [
+        {
+          "paramName": "webSocketUrl"
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

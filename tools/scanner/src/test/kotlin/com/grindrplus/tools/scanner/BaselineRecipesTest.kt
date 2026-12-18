@@ -11,9 +11,11 @@ import java.io.File
 
 /**
  * Every recipe, run against the 26.0.1 reference bundle with no pins, must find exactly
- * the name the mod uses on 26.0.1 (its baseline pin). Pin-only keys, and optional keys that
- * have no recipe, are skipped. Skipped when the reference bundle isn't on this machine
- * (it is never committed, so CI skips this).
+ * the name the mod uses on 26.0.1 (its baseline pin). An optional key with no baseline pin
+ * is a name 26.0.1 doesn't have: it must stay unresolved (a recipe that finds something
+ * there is wrong). Pin-only keys (every `text` key among them), and optional keys that have
+ * a baseline pin but no recipe, are skipped. Skipped when the reference bundle isn't on this
+ * machine (it is never committed, so CI skips this).
  */
 class BaselineRecipesTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -38,12 +40,16 @@ class BaselineRecipesTest {
             (0 until recipes.length()).map { recipes.getJSONObject(it).getString("key") }
         }.toSet()
         val keys = JSONObject(catalog.readText()).getJSONArray("keys")
-        // pin-only keys are set by a person; optional keys without a recipe are names 26.0.1 no longer has
-        val checked = (0 until keys.length())
+        // pin-only keys (text keys included) are set by a person
+        val candidates = (0 until keys.length())
             .map { keys.getJSONObject(it) }
             .filterNot { it.getString("hint").startsWith("pin-only: ") }
-            .filterNot { it.optBoolean("optional", false) && it.getString("key") !in recipeKeys }
-            .map { it.getString("key") }
+        val optional = candidates.filter { it.optBoolean("optional", false) }.map { it.getString("key") }.toSet()
+        // optional keys with no baseline pin: names that don't exist on 26.0.1
+        val notIn26 = optional.filter { it !in expected }.toSet()
+        // optional keys with a baseline pin but no recipe can't be found by a recipe: nothing to check
+        val checked = candidates.map { it.getString("key") }
+            .filterNot { it in optional && it in expected && it !in recipeKeys }
 
         val out = tmp.newFolder("out")
         val bundle = BundleFile.open(referenceBundle, tmp.newFolder("bundle"))
@@ -59,12 +65,15 @@ class BaselineRecipesTest {
 
         val entries = JSONObject(File(out, "table.json").readText()).getJSONObject("entries")
         val wrong = checked.sorted().mapNotNull { key ->
-            val want = expected[key] ?: return@mapNotNull "$key: no baseline pin"
             if (!entries.has(key)) return@mapNotNull "$key: missing from the table"
             val got = entries.getJSONObject(key)
             val status = got.getString("status")
             val via = got.getString("via")
             val value = got.getString("value")
+            if (key in notIn26) {
+                return@mapNotNull if (status == "resolved") "$key: not in 26.0.1, so it must stay unresolved, but got '$value' ($via)" else null
+            }
+            val want = expected[key] ?: return@mapNotNull "$key: no baseline pin"
             if (status == "resolved" && via == "recipe" && value == want) null
             else "$key: expected '$want' by recipe, got '$value' ($status, ${via}${got.optString("note").let { if (it.isEmpty()) "" else ": $it" }})"
         }

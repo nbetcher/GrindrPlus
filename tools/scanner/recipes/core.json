@@ -1,0 +1,169 @@
+{
+  "recipes": [
+    {
+      "key": "anchor.g3.userSession.profileIdText",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "calls": "java.lang.String#valueOf(long)java.lang.String"
+        },
+        {
+          "not": {
+            "string": "anonymous"
+          }
+        },
+        {
+          "not": {
+            "calls": "java.lang.Long#valueOf(long)java.lang.Long"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device.deviceInfo",
+      "kind": "class",
+      "where": [
+        {
+          "string": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "hasFieldType": "com.google.android.gms.ads.identifier.AdvertisingIdClient$Info"
+        }
+      ]
+    },
+    {
+      "key": "device.deviceInfo.deviceInfoLazy",
+      "kind": "field",
+      "owner": "device.deviceInfo",
+      "where": [
+        {
+          "not": {
+            "type": "android.content.Context"
+          }
+        },
+        {
+          "not": {
+            "type": "com.google.android.gms.ads.identifier.AdvertisingIdClient$Info"
+          }
+        },
+        {
+          "not": {
+            "storedByConstructor": true
+          }
+        }
+      ]
+    },
+    {
+      "key": "http.userAgent",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "grindr3/"
+        },
+        {
+          "string": ";Android "
+        }
+      ]
+    },
+    {
+      "key": "http.userAgent.userAgentString",
+      "kind": "method",
+      "owner": "http.userAgent",
+      "where": [
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        }
+      ]
+    },
+    {
+      "key": "location.grindrLocationProvider",
+      "kind": "class",
+      "where": [
+        {
+          "string": "system settings insufficient for location request, attempting to resolve"
+        },
+        {
+          "string": "GrindrLocationProvider v2 : "
+        },
+        {
+          "hasFieldType": "android.location.Location"
+        }
+      ]
+    },
+    {
+      "key": "location.grindrLocationProvider.lastLocation",
+      "kind": "field",
+      "owner": "location.grindrLocationProvider",
+      "where": [
+        {
+          "type": "android.location.Location"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession",
+      "kind": "class",
+      "where": [
+        {
+          "string": "jwt_fallback_preferences"
+        },
+        {
+          "string": "session_roles_fallback"
+        },
+        {
+          "string": "jwt_exps"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.isLoggedIn",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "returns": "boolean"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "calls": "anchor.g3.userSession.profileIdText"
+        }
+      ]
+    },
+    {
+      "key": "usersession.userSession.rolesString",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "not": {
+            "calls": "com.grindrapp.android.usersession.domain.model.UserSessionState#getProfileId()long"
+          }
+        },
+        {
+          "not": {
+            "calls": "kotlinx.coroutines.BuildersKt#runBlocking(kotlin.coroutines.CoroutineContext,kotlin.jvm.functions.Function2)java.lang.Object"
+          }
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}

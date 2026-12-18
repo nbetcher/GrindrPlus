@@ -2,6 +2,9 @@ package com.grindrplus.tools.scanner.report
 
 import com.grindrplus.tools.common.ApkFacts
 import com.grindrplus.tools.scanner.io.CatalogKey
+import com.grindrplus.tools.scanner.io.EitherGroup
+import com.grindrplus.tools.scanner.io.Features
+import com.grindrplus.tools.scanner.io.ResolvedEntry
 import com.grindrplus.tools.scanner.recipe.EngineResult
 import java.util.TreeMap
 import java.util.TreeSet
@@ -9,7 +12,15 @@ import java.util.TreeSet
 /** Writes `report.md`: a plain-words summary of one scan for the person who approves the table. */
 object ReportWriter {
 
-    fun write(facts: ApkFacts, revision: Int, scannerVersion: String, catalog: List<CatalogKey>, result: EngineResult): String {
+    /** [either] is the catalog's "either" groups; "Switched off" follows the same [Features.of] rule as the table. */
+    fun write(
+        facts: ApkFacts,
+        revision: Int,
+        scannerVersion: String,
+        catalog: List<CatalogKey>,
+        either: List<EitherGroup>,
+        result: EngineResult,
+    ): String {
         val out = StringBuilder()
         fun line(text: String = "") {
             out.append(text).append('\n')
@@ -33,16 +44,35 @@ object ReportWriter {
         line("- Not found: ${entries.count { it.status == "unresolved" }}")
         line("- Changed: ${entries.count { it.status == "changed" }}")
 
-        // Optional names never switch a feature off (the table leaves them out of `features`), so they get their
-        // own list instead of the "Switched off" one.
+        // "Switched off" is built from the table's own `features` (the same rule, either groups included): for each
+        // owner, the names it needs that were not found. Optional names never switch a feature off (the table leaves
+        // them out of `features`), so they get their own list instead.
         val byKey = catalog.associateBy { it.key }
         val missing = TreeMap<String, TreeSet<String>>()
+        for ((owner, keys) in Features.of(catalog, either, result.entries)) {
+            for (key in keys) {
+                val entry = result.entries[key] ?: continue
+                if (isFound(entry)) continue
+                missing.getOrPut(owner) { TreeSet() } += key
+            }
+        }
         val optionalMissing = TreeMap<String, TreeSet<String>>()
         for ((key, entry) in result.entries) {
             if (entry.status == "resolved") continue
             val catalogKey = byKey[key] ?: continue
-            val into = if (catalogKey.optional) optionalMissing else missing
-            for (owner in catalogKey.owners) into.getOrPut(owner) { TreeSet() } += key
+            if (!catalogKey.optional) continue
+            for (owner in catalogKey.owners) optionalMissing.getOrPut(owner) { TreeSet() } += key
+        }
+        // An either-group member that was not found, where another member of its group was: owner -> key -> stand-in.
+        val notNeeded = TreeMap<String, TreeMap<String, String>>()
+        for (g in either) {
+            val found = Features.firstFound(g, result.entries) ?: continue
+            for (key in g.keys) {
+                if (key == found) continue
+                val entry = result.entries[key] ?: continue
+                if (isFound(entry)) continue
+                for (owner in g.owners) notNeeded.getOrPut(owner) { TreeMap() }[key] = found
+            }
         }
 
         line()
@@ -58,6 +88,15 @@ object ReportWriter {
             for ((owner, keys) in missing) {
                 val label = if (owner == CORE) "$CORE (the whole mod)" else owner
                 line("- $label: ${keys.joinToString(", ") { "`$it`" }}")
+            }
+        }
+
+        if (notNeeded.isNotEmpty()) {
+            line()
+            line("## Not needed here (another name stands in)")
+            line()
+            for ((owner, keys) in notNeeded) {
+                line("- $owner: ${keys.entries.joinToString(", ") { (key, standIn) -> "`$key` (`$standIn` stands in)" }}")
             }
         }
 
@@ -100,6 +139,9 @@ object ReportWriter {
     }
 
     private const val CORE = "core"
+
+    /** The mod's rule for a usable name: resolved, with a value. */
+    private fun isFound(entry: ResolvedEntry): Boolean = entry.status == "resolved" && entry.value.isNotEmpty()
 
     private fun source(via: String): String = when (via) {
         "recipe" -> "found by recipe"

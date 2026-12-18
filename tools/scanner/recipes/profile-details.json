@@ -1,0 +1,653 @@
+{
+  "recipes": [
+    {
+      "key": "anchor.g2.blockedProfilesAdapter",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.recyclerview.widget.RecyclerView$Adapter"
+        },
+        {
+          "string": "blockedProfiles"
+        },
+        {
+          "hasFieldType": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileBarBinding",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "androidx.viewbinding.ViewBinding"
+        },
+        {
+          "hasFieldType": {
+            "key": "profile.profileBarView"
+          }
+        },
+        {
+          "hasFieldType": "android.widget.TextView"
+        },
+        {
+          "not": {
+            "hasFieldType": "com.grindrapp.android.ui.profileV2.ProfileExpandedDetailsView"
+          }
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewBinding",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "androidx.viewbinding.ViewBinding"
+        },
+        {
+          "hasFieldType": {
+            "key": "profile.profileBarView"
+          }
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.profileV2.ProfileExpandedDetailsView"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.view.ProfileToolbar"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewState.height",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "height="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "anchor.g2.profileViewState.weight",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "weight="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "block.blockViewModel",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.lifecycle.ViewModel"
+        },
+        {
+          "string": "getBlockedProfileIdsFlow fail on null profile, stay at unblock state"
+        }
+      ]
+    },
+    {
+      "key": "block.blockViewModel.block",
+      "kind": "method",
+      "owner": "block.blockViewModel",
+      "where": [
+        {
+          "params": [
+            "android.content.Context",
+            "com.grindrapp.android.profile.domain.ReferrerType"
+          ]
+        },
+        {
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfile.displayName",
+      "kind": "field",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "toStringLabel": "displayName="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfile.getDisplayName",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "returnsField": "block.blockedProfile.displayName"
+        },
+        {
+          "not": {
+            "name": "component8"
+          }
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfile.getProfileId",
+      "kind": "method",
+      "owner": "profile.profile",
+      "where": [
+        {
+          "returnsField": "anchor.g2.profile.profileId"
+        },
+        {
+          "not": {
+            "name": "component1"
+          }
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfilesObserver",
+      "kind": "class",
+      "where": [
+        {
+          "implements": "androidx.lifecycle.Observer"
+        },
+        {
+          "hasFieldType": {
+            "key": "anchor.g2.blockedProfilesAdapter"
+          }
+        },
+        {
+          "string": "dataList"
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfilesObserver.target",
+      "kind": "field",
+      "owner": "block.blockedProfilesObserver",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.blockedProfilesAdapter"
+          }
+        }
+      ]
+    },
+    {
+      "key": "block.blockedProfilesTarget.profileList",
+      "kind": "field",
+      "owner": "anchor.g2.blockedProfilesAdapter",
+      "where": [
+        {
+          "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.approximateDistance",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "approximateDistance="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.displayName",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "displayName="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.distance",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "distance="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.foundViaRoam",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "foundViaRoam="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.getDisplayName",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "returnsField": "profile.barProfile.displayName"
+        },
+        {
+          "not": {
+            "name": "component5"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.getDistance",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "returnsField": "profile.barProfile.distance"
+        },
+        {
+          "not": {
+            "name": "component8"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.getLastSeenText",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "returnsField": "profile.barProfile.lastSeenText"
+        },
+        {
+          "not": {
+            "name": "component2"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isFavorite",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isFavorite="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isFromViewedMe",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isFromViewedMe="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isJwtBoosting",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isJwtBoosting="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isNew",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isNew="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isRoaming",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isRoaming="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isTopPick",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isTopPick="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.isVisiting",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "isVisiting="
+        },
+        {
+          "type": "java.lang.Boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.lastSeenText",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "lastSeenText="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.onlineNow",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "onlineNow="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.barProfile.profileId",
+      "kind": "field",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "toStringLabel": "profileId="
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.utils.DistanceUtils"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils.formatDistance",
+      "kind": "method",
+      "owner": "profile.distanceUtils",
+      "where": [
+        {
+          "params": [
+            "boolean",
+            "double",
+            "boolean"
+          ]
+        },
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "calls": "java.lang.Math#max(double,double)double"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils.formatDistance.distance",
+      "kind": "arg",
+      "method": "profile.distanceUtils.formatDistance",
+      "where": [
+        {
+          "type": "double"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils.formatDistance.isAbbreviated",
+      "kind": "arg",
+      "method": "profile.distanceUtils.formatDistance",
+      "where": [
+        {
+          "position": 0
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.distanceUtils.formatDistance.isFeet",
+      "kind": "arg",
+      "method": "profile.distanceUtils.formatDistance",
+      "where": [
+        {
+          "position": 2
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.ProfileBarView"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView.binding",
+      "kind": "field",
+      "owner": "profile.profileBarView",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.profileBarBinding"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView.setProfile",
+      "kind": "method",
+      "owner": "profile.profileBarView",
+      "where": [
+        {
+          "name": "setProfile"
+        },
+        {
+          "paramCount": 1
+        }
+      ]
+    },
+    {
+      "key": "profile.profileBarView.setProfile.profile",
+      "kind": "arg",
+      "method": "profile.profileBarView.setProfile",
+      "where": [
+        {
+          "type": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewBinding.toolbar",
+      "kind": "field",
+      "owner": "anchor.g2.profileViewBinding",
+      "where": [
+        {
+          "type": "com.grindrapp.android.view.ProfileToolbar"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolder.binding",
+      "kind": "field",
+      "owner": "profile.profileViewHolderBinder",
+      "where": [
+        {
+          "type": {
+            "key": "anchor.g2.profileViewBinding"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "androidx.recyclerview.widget.RecyclerView$ViewHolder"
+        },
+        {
+          "inPackage": "com.grindrapp.android.ui.profileV2"
+        },
+        {
+          "hasFieldType": {
+            "key": "anchor.g2.profileViewBinding"
+          }
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.ui.profileV2.ProfilesViewModel"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder.bind",
+      "kind": "method",
+      "owner": "profile.profileViewHolderBinder",
+      "where": [
+        {
+          "params": [
+            {
+              "key": "profile.profileViewHolderBinder"
+            },
+            "java.lang.String",
+            "kotlin.coroutines.jvm.internal.ContinuationImpl"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder.bind.holder",
+      "kind": "arg",
+      "method": "profile.profileViewHolderBinder.bind",
+      "where": [
+        {
+          "type": {
+            "key": "profile.profileViewHolderBinder"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder.bind.profileId",
+      "kind": "arg",
+      "method": "profile.profileViewHolderBinder.bind",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.getHeight",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "returnsField": "anchor.g2.profileViewState.height"
+        },
+        {
+          "not": {
+            "name": "component28"
+          }
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.getWeight",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "returnsField": "anchor.g2.profileViewState.weight"
+        },
+        {
+          "not": {
+            "name": "component27"
+          }
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}
