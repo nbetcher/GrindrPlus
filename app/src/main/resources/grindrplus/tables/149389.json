@@ -8,8 +8,9 @@
     },
     "ads.interstitialEventNoInterstitialCreated": {
       "kind": "readable",
-      "status": "resolved",
-      "value": "NoInterstitialCreated",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "ads.interstitialEventOnInterstitialDismissed": {
@@ -86,8 +87,9 @@
     },
     "albums.album.isValid": {
       "kind": "method",
-      "status": "resolved",
-      "value": "isValid",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "albums.album.profileId": {
@@ -116,8 +118,9 @@
     },
     "albums.albumBody.getIsViewable": {
       "kind": "method",
-      "status": "resolved",
-      "value": "getIsViewable",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "albums.albumBody.isViewable": {
@@ -164,8 +167,9 @@
     },
     "albums.albumBrief.albumName": {
       "kind": "field",
-      "status": "resolved",
-      "value": "albumName",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "albums.albumBrief.content": {
@@ -176,8 +180,9 @@
     },
     "albums.albumBrief.createdAt": {
       "kind": "field",
-      "status": "resolved",
-      "value": "createdAt",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "albums.albumBrief.profileId": {
@@ -188,8 +193,9 @@
     },
     "albums.albumBrief.updatedAt": {
       "kind": "field",
-      "status": "resolved",
-      "value": "updatedAt",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "albums.albumClickEvent": {
@@ -925,8 +931,9 @@
     },
     "cascade.cachedProfile.getIsPartialProfile": {
       "kind": "method",
-      "status": "resolved",
-      "value": "getIsPartialProfile",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "cascade.cachedProfile.getProfileId": {
@@ -2400,8 +2407,9 @@
     },
     "profile.barProfile.isTeleporting": {
       "kind": "field",
-      "status": "resolved",
-      "value": "isTeleporting",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "profile.barProfile.isTopPick": {
@@ -2809,38 +2817,44 @@
     },
     "thirdParty.safeDkBackgroundListener.onForeground": {
       "kind": "method",
-      "status": "resolved",
-      "value": "h",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "thirdParty.safeDkLifecycleManager": {
       "kind": "class",
-      "status": "resolved",
-      "value": "com.safedk.android.internal.b",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "thirdParty.safeDkLifecycleManager.identifyBackground": {
       "kind": "method",
-      "status": "resolved",
-      "value": "b",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "thirdParty.safeDkLifecycleManager.isBackgroundFlag": {
       "kind": "field",
-      "status": "resolved",
-      "value": "g",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "thirdParty.safeDkLifecycleManager.setBackground": {
       "kind": "method",
-      "status": "resolved",
-      "value": "a",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "thirdParty.safeDkLifecycleManager.setBackground.isBackground": {
       "kind": "arg",
-      "status": "resolved",
-      "value": "0",
+      "note": "Not in this Grindr version",
+      "status": "unresolved",
+      "value": "",
       "via": "manual"
     },
     "update.appUpgradeManager": {
@@ -3345,7 +3359,7 @@
     "versionCode": 149389,
     "versionName": "26.0.1"
   },
-  "revision": 5,
+  "revision": 6,
   "scanner": "baseline",
   "schema": 1
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.manager.installation.steps.ApplyMapsApiKeyStep
+import com.grindrplus.manager.utils.StorageUtils
 import com.grindrplus.manager.installation.steps.BakeDelaySeedStep
 import com.grindrplus.manager.installation.steps.BakeNameTableStep
 import com.grindrplus.manager.installation.steps.DelaySeedStore
@@ -46,8 +47,9 @@ class Installation(
     private val onBundleRefused: () -> Unit = {},
 ) {
     private val keyStoreUtils = KeyStoreUtils(context)
-    private val folder = context.getExternalFilesDir(null)
-        ?: throw IOException("External files directory not available")
+    // App-private and never backed up: no other app can read or swap the checked Grindr files before they are
+    // patched and signed (the shared app folder can be written by apps with storage access on older Android).
+    private val folder = StorageUtils.installFolder(context)
     private val unzipFolder = File(folder, "splitApks/").also { it.mkdirs() }
     private val outputDir = File(folder, "LSPatchOutput/").also { it.mkdirs() }
     private val modFile = File(folder, "mod-$version.zip")

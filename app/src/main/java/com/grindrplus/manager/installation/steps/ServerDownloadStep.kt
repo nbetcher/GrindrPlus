@@ -19,8 +19,8 @@ import java.io.IOException
 
 /**
  * Downloads [entry] from the Grindr server to [bundleFile] and checks it with [BundleVerifier].
- * The checked files are unpacked into their own folder under [workDir] (never the app's
- * private files folder, which holds the signing key); [onVerified] gets them.
+ * The checked files are unpacked into their own folder under [workDir], inside the install folder
+ * (never the private files folder root, which holds the signing key); [onVerified] gets them.
  * Any failure stops the install with a plain message and removes the unpacked folder.
  * [onRefused] runs when the check refuses the download (for example after the server
  * published a corrected copy), so the version list can be read again.

@@ -25,13 +25,41 @@ object StorageUtils {
         }
     }
 
+    /**
+     * Where installs keep their work files (the download, the checked Grindr files, the mod and the patched
+     * output): a folder in the manager's private storage that is never backed up. Not the shared app folder,
+     * which other apps with storage access can write to on older Android, and not the private files folder
+     * root, which holds the signing key.
+     */
+    fun installFolder(context: Context): File =
+        File(context.noBackupFilesDir, "install").also { it.mkdirs() }
+
+    /**
+     * Removes install files that older builds kept in the shared app folder. Nothing uses them any more; only
+     * the names installs made are removed (logs and other files there stay).
+     */
+    private fun removeSharedLeftovers(context: Context) {
+        val shared = context.getExternalFilesDir(null) ?: return
+        File(shared, "splitApks").deleteRecursively()
+        File(shared, "LSPatchOutput").deleteRecursively()
+        shared.listFiles()?.forEach { file ->
+            if (installFileVersion(file.name) != null) file.deleteRecursively()
+            if (file.name == "verify" && file.isDirectory) file.deleteRecursively()
+        }
+    }
+
     fun cleanupOldInstallationFiles(
         context: Context,
         keepLatestVersion: Boolean = true,
         latestVersion: String? = null
     ) {
         try {
-            val folder = context.getExternalFilesDir(null) ?: return
+            removeSharedLeftovers(context)
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "Error removing old shared install files")
+        }
+        try {
+            val folder = installFolder(context)
             val threeDaysAgo = System.currentTimeMillis() - (3 * 24 * 60 * 60 * 1000)
 
             val splitApksDir = File(folder, "splitApks/")

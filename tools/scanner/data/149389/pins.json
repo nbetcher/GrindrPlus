@@ -8,12 +8,6 @@
     },
     {
       "by": "baseline",
-      "key": "ads.interstitialEventNoInterstitialCreated",
-      "reason": "26.0.1 baseline from code",
-      "value": "NoInterstitialCreated"
-    },
-    {
-      "by": "baseline",
       "key": "ads.interstitialEventOnInterstitialDismissed",
       "reason": "26.0.1 baseline from code",
       "value": "OnInterstitialDismissed"
@@ -86,12 +80,6 @@
     },
     {
       "by": "baseline",
-      "key": "albums.album.isValid",
-      "reason": "26.0.1 baseline from code",
-      "value": "isValid"
-    },
-    {
-      "by": "baseline",
       "key": "albums.album.profileId",
       "reason": "26.0.1 baseline from code",
       "value": "profileId"
@@ -113,12 +101,6 @@
       "key": "albums.albumBody",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.chat.data.model.messagebody.AlbumBody"
-    },
-    {
-      "by": "baseline",
-      "key": "albums.albumBody.getIsViewable",
-      "reason": "26.0.1 baseline from code",
-      "value": "getIsViewable"
     },
     {
       "by": "baseline",
@@ -164,33 +146,15 @@
     },
     {
       "by": "baseline",
-      "key": "albums.albumBrief.albumName",
-      "reason": "26.0.1 baseline from code",
-      "value": "albumName"
-    },
-    {
-      "by": "baseline",
       "key": "albums.albumBrief.content",
       "reason": "26.0.1 baseline from code",
       "value": "content"
     },
     {
       "by": "baseline",
-      "key": "albums.albumBrief.createdAt",
-      "reason": "26.0.1 baseline from code",
-      "value": "createdAt"
-    },
-    {
-      "by": "baseline",
       "key": "albums.albumBrief.profileId",
       "reason": "26.0.1 baseline from code",
       "value": "profileId"
-    },
-    {
-      "by": "baseline",
-      "key": "albums.albumBrief.updatedAt",
-      "reason": "26.0.1 baseline from code",
-      "value": "updatedAt"
     },
     {
       "by": "baseline",
@@ -887,12 +851,6 @@
       "key": "cascade.cachedProfile",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile"
-    },
-    {
-      "by": "baseline",
-      "key": "cascade.cachedProfile.getIsPartialProfile",
-      "reason": "26.0.1 baseline from code",
-      "value": "getIsPartialProfile"
     },
     {
       "by": "baseline",
@@ -2078,12 +2036,6 @@
     },
     {
       "by": "baseline",
-      "key": "profile.barProfile.isTeleporting",
-      "reason": "26.0.1 baseline from code",
-      "value": "isTeleporting"
-    },
-    {
-      "by": "baseline",
       "key": "profile.barProfile.isTopPick",
       "reason": "26.0.1 baseline from code",
       "value": "isTopPick"
@@ -2477,42 +2429,6 @@
       "key": "thirdParty.playCoreAppUpdateService.requestUpdateInfo",
       "reason": "26.0.1 baseline from code",
       "value": "zza"
-    },
-    {
-      "by": "baseline",
-      "key": "thirdParty.safeDkBackgroundListener.onForeground",
-      "reason": "26.0.1 baseline from code",
-      "value": "h"
-    },
-    {
-      "by": "baseline",
-      "key": "thirdParty.safeDkLifecycleManager",
-      "reason": "26.0.1 baseline from code",
-      "value": "com.safedk.android.internal.b"
-    },
-    {
-      "by": "baseline",
-      "key": "thirdParty.safeDkLifecycleManager.identifyBackground",
-      "reason": "26.0.1 baseline from code",
-      "value": "b"
-    },
-    {
-      "by": "baseline",
-      "key": "thirdParty.safeDkLifecycleManager.isBackgroundFlag",
-      "reason": "26.0.1 baseline from code",
-      "value": "g"
-    },
-    {
-      "by": "baseline",
-      "key": "thirdParty.safeDkLifecycleManager.setBackground",
-      "reason": "26.0.1 baseline from code",
-      "value": "a"
-    },
-    {
-      "by": "baseline",
-      "key": "thirdParty.safeDkLifecycleManager.setBackground.isBackground",
-      "reason": "26.0.1 baseline from code",
-      "value": "0"
     },
     {
       "by": "baseline",

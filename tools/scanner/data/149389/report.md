@@ -1,13 +1,13 @@
 # Scan report for Grindr 26.0.1
 
-Version code 149389, table revision 5, scanner 0.1.0.
+Version code 149389, table revision 6, scanner 0.1.0.
 
 ## Counts
 
 - Found by recipe: 0
 - Found by similarity: 0
-- Set by a person: 428 (3 of them only partly checked, see Events)
-- Not found: 60
+- Set by a person: 427 (2 of them only partly checked, see Events)
+- Not found: 61
 - Changed: 0
 
 ## Switched off on this version
@@ -29,7 +29,7 @@ Nothing is switched off.
 - Expiring media: `chat.expiringImageBubbleMapper.map.message`, `chat.expiringImageMetadata`, `chat.expiringVideoBubbleMapper.map.message`, `chat.messageBody.mediaId`, `chat.messageBody.messageId`, `chat.messageBody.url`
 - Favorites and blocks import: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
 - Feature granting: `taps.tap.isViewableField`
-- Keep Alive WebSocket: `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
+- Keep Alive WebSocket: `thirdParty.safeDkBackgroundListener.onForeground`, `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
 - Notification Alerts: `notifications.permissionPrefs`
 - Online indicator: `presence.onlineUntilCheck.isOnline.profileId`
 - Profile command: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
@@ -41,13 +41,13 @@ Nothing is switched off.
 
 ## Not found by a recipe
 
-- `ads.interstitialEventNoInterstitialCreated`: No recipe; a person set this name, but it failed a check: no class name contains "NoInterstitialCreated"
+- `ads.interstitialEventNoInterstitialCreated`: A person must set this name
 - `ads.interstitialEventOnInterstitialDismissed`: No recipe; set by a person
-- `albums.album.isValid`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.chat.domain.model.Album has no method named isValid
-- `albums.albumBody.getIsViewable`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.chat.data.model.messagebody.AlbumBody has no method named getIsViewable
-- `albums.albumBrief.albumName`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.model.albums.AlbumBrief has no field named albumName
-- `albums.albumBrief.createdAt`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.model.albums.AlbumBrief has no field named createdAt
-- `albums.albumBrief.updatedAt`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.model.albums.AlbumBrief has no field named updatedAt
+- `albums.album.isValid`: No recipe
+- `albums.albumBody.getIsViewable`: No recipe
+- `albums.albumBrief.albumName`: No recipe
+- `albums.albumBrief.createdAt`: No recipe
+- `albums.albumBrief.updatedAt`: No recipe
 - `auth.loginEmailRequest`: No recipe; set by a person
 - `block.blockedProfileViewHolder`: No recipe; set by a person
 - `block.blockedProfileViewHolder.nameText`: No recipe; set by a person (only partly checked)
@@ -57,7 +57,7 @@ Nothing is switched off.
 - `boost.onDemandRowsState.roam`: Recipe needs boost.onDemandRowsState, which was not found
 - `boost.rightNowMicrosFabUiModel.isBoostFabClickEnabled`: Recipe matched 0 fields
 - `browse.onProfileClickedLambda`: No recipe; set by a person
-- `cascade.cachedProfile.getIsPartialProfile`: No recipe; a person set this name, but it failed a check: com.grindrapp.android.persistence.model.serverdrivencascade.ServerDrivenCascadeCachedProfile has no method named getIsPartialProfile
+- `cascade.cachedProfile.getIsPartialProfile`: No recipe
 - `cascade.cachedProfileSimpleName`: No recipe; set by a person
 - `cascade.profileData.distanceMeters`: Recipe matched 0 fields
 - `chat.expiringImageBubbleMapper`: Recipe needs anchor.em.expiringImageBubbleInit, which was not found
@@ -102,15 +102,15 @@ Nothing is switched off.
 - `presence.onlineUntilCheck.isOnline`: Recipe needs presence.onlineUntilCheck, which was not found
 - `presence.onlineUntilCheck.isOnline.onlineUntil`: Recipe needs presence.onlineUntilCheck.isOnline, which was not found
 - `presence.onlineUntilCheck.isOnline.profileId`: Recipe needs presence.onlineUntilCheck.isOnline, which was not found
-- `profile.barProfile.isTeleporting`: No recipe; a person set this name, but it failed a check: no class has a field named isTeleporting
+- `profile.barProfile.isTeleporting`: No recipe
 - `profile.profileBarBinding.displayName`: No recipe; set by a person (only partly checked)
 - `taps.tap.isViewableField`: No recipe
-- `thirdParty.safeDkBackgroundListener.onForeground`: No recipe; set by a person (only partly checked)
-- `thirdParty.safeDkLifecycleManager`: No recipe; a person set this name, but it failed a check: there is no class named com.safedk.android.internal.b
-- `thirdParty.safeDkLifecycleManager.identifyBackground`: No recipe; a person set this name, but it failed a check: its class (thirdParty.safeDkLifecycleManager) was not found
-- `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe; a person set this name, but it failed a check: its class (thirdParty.safeDkLifecycleManager) was not found
-- `thirdParty.safeDkLifecycleManager.setBackground`: No recipe; a person set this name, but it failed a check: its class (thirdParty.safeDkLifecycleManager) was not found
-- `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe; a person set this name, but it failed a check: its method (thirdParty.safeDkLifecycleManager.setBackground) was not found
+- `thirdParty.safeDkBackgroundListener.onForeground`: No recipe
+- `thirdParty.safeDkLifecycleManager`: No recipe
+- `thirdParty.safeDkLifecycleManager.identifyBackground`: No recipe
+- `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe
+- `thirdParty.safeDkLifecycleManager.setBackground`: No recipe
+- `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe
 
 ## Helper names (used by recipes, not in the table)
 
@@ -186,4 +186,3 @@ Nothing is switched off.
 
 - The name a person set for block.blockedProfileViewHolder.nameText was only partly checked: no class is linked to it, so it was only checked that some class has a field named b
 - The name a person set for profile.profileBarBinding.displayName was only partly checked: no class is linked to it, so it was only checked that some class has a field named c
-- The name a person set for thirdParty.safeDkBackgroundListener.onForeground was only partly checked: no class is linked to it, so it was only checked that some class has a method named h
