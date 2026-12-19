@@ -1,0 +1,89 @@
+# One-off, manual: builds JingMatrix/LSPatch with its native `core` bumped to the commit that fixes the
+# Android 17 launch crash (reads a jfieldID before using it as an ArtField; JingMatrix/LSPatch#134, PR #133).
+# The output artifact (the patcher jar, which carries liblspatch.so for every ABI) is dropped into the manager
+# by hand after a phone test. Nothing here touches the download server. This builds LSPatch, not GrindrPlus.
+name: Build patched LSPatch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LSPATCH_SHA: 4d573639e4192c33afb3f1b76b16fc248dbeb830
+  CORE_SHA: c4a701aadbf9b4c7a7a65046fe4b9be322a909da
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out LSPatch (recursive)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JingMatrix/LSPatch
+          ref: ${{ env.LSPATCH_SHA }}
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Bump the native core to the Android 17 fix
+        run: |
+          set -euo pipefail
+          cd core
+          git fetch --no-tags origin "$CORE_SHA"
+          git checkout --quiet "$CORE_SHA"
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          echo "core is now at: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$CORE_SHA"
+          grep -q "jfieldID" native/src/jni/hook_bridge.cpp
+          echo "The jfieldID decode fix is present in hook_bridge.cpp."
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Set up ninja
+        uses: seanmiddleditch/gha-setup-ninja@3b1f8f94a2f8254bd26914c4ab9474d4f0015f67 # v6
+        with:
+          version: 1.12.0
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
+      - name: Use a modern cmake (as LSPatch's own build does)
+        run: rm -rf "$ANDROID_HOME/cmake"
+
+      - name: Build LSPatch
+        run: |
+          set -euo pipefail
+          {
+            echo 'org.gradle.parallel=true'
+            echo 'org.gradle.jvmargs=-Xmx4g'
+            echo 'android.native.buildOutput=verbose'
+          } >> gradle.properties
+          ./gradlew --no-daemon buildAll
+
+      - name: Show the build outputs
+        run: |
+          set -euo pipefail
+          echo "out/debug:"
+          find out/debug -maxdepth 2 -type f -printf '%s  %p\n' | sort
+          jar="$(find out/debug -name '*.jar' | head -n 1)"
+          if [ -z "$jar" ]; then echo "::error::No patcher jar was produced"; exit 1; fi
+          echo "Native libs inside the jar:"
+          unzip -l "$jar" | grep 'assets/lspatch/so' || { echo "::error::The jar has no liblspatch.so"; exit 1; }
+
+      - name: Upload the patched LSPatch
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lspatch-android17-fix
+          path: out/debug/*
+          if-no-files-found: error
