@@ -60,16 +60,22 @@ jobs:
 
       # Pin cmake 3.22.x: the runner's newer system cmake attempts C++23 module dependency scanning, which pulls in
       # the host compiler's standard library and fails (stdbit.h not found) during the NDK cross-compile.
-      - name: Pin cmake 3.22.x (no C++23 module scanning)
+      # The project needs cmake >= 3.29.8; the runner's cmake 4.x forces the C++23 "import std" module build, which
+      # scans the host compiler's library and fails. cmake 3.30.x (what LSPatch's own green builds used) does not,
+      # because the native CMakeLists ask for an old minimum, so module scanning stays off.
+      - name: Pin cmake 3.30.x
         uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2
         with:
-          cmake-version: '3.22.6'
+          cmake-version: '3.30.5'
 
-      - name: Make AGP use the pinned cmake (drop the SDK's newer one)
+      - name: Point the build at that cmake (not the SDK's 4.x)
         run: |
           set -euo pipefail
           rm -rf "$ANDROID_HOME/cmake"
-          echo "cmake on PATH: $(command -v cmake) -> $(cmake --version | head -n 1)"
+          root="$(dirname "$(dirname "$(readlink -f "$(command -v cmake)")")")"
+          test -x "$root/bin/cmake"
+          printf 'cmake.dir=%s\n' "$root" >> local.properties
+          echo "Using cmake: $("$root/bin/cmake" --version | head -n 1) at $root"
 
       - name: Build LSPatch
         run: |
