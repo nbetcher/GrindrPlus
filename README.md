@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gustarmartins/GrindrPlus/actions/workflows/build_apk.yml?query=branch%3Amaster+event%3Apush+is%3Acompleted"><img src="https://img.shields.io/github/actions/workflow/status/gustarmartins/GrindrPlus/build_apk.yml?branch=master&logo=github&label=Build" alt="Build"></a>
-  <img src="https://shields.io/github/downloads/gustarmartins/GrindrPlus/total?logo=Bookmeter&label=Downloads&logoColor=Green&color=Green" alt="Total downloads">
+  <a href="https://github.com/nbetcher/GrindrPlus/actions/workflows/build_apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/nbetcher/GrindrPlus/build_apk.yml?branch=master&logo=github&label=Build" alt="Build"></a>
+  <img src="https://shields.io/github/downloads/nbetcher/GrindrPlus/total?logo=Bookmeter&label=Downloads&logoColor=Green&color=Green" alt="Total downloads">
   <a href="https://discord.gg/invite/SPb6Kc7S4C"><img src="https://img.shields.io/discord/1161706617729974352?label=Discord&logo=discord" alt="Discord"></a>
   <a href="https://t.me/GrindrPlus2"><img src="https://img.shields.io/badge/Telegram-2CA5E0?style=flat&logo=telegram&logoColor=white" alt="Telegram"></a>
 </p>
@@ -20,7 +20,7 @@ GrindrPlus is an actively maintained Xposed module that unlocks and extends the 
 
 As the title of the repo suggests, this mod is designed to enhance the user experience, but please note that it’s under active development, so stability is not always guaranteed.
 
-Neither I ([@gustarmartins](https://github.com/gustarmartins)) nor any contributors listed here are affiliated with Grindr LLC.
+Neither this fork’s maintainer nor any contributors listed here are affiliated with Grindr LLC.
 
 Use this mod at your own discretion, and be aware that future updates may introduce changes or require further adjustments.
 
@@ -30,7 +30,7 @@ This mod is provided for free with no warranty of any kind. Use at your own risk
 This mod does not collect any personal data nor does it display ads of any kind. No earnings are generated or collected from the use of this software. This project is open source so you can check all these facts by your own!
 
 ## Downloads
-* You can download the latest release by visiting the [releases page](https://github.com/gustarmartins/GrindrPlus/releases).
+* You can download the latest release by visiting the [releases page](https://github.com/nbetcher/GrindrPlus/releases).
 
 ## Features
 <details closed>
@@ -108,7 +108,7 @@ This mod does not collect any personal data nor does it display ads of any kind.
 - **LSPatch Limitations**: Users may experience more issues compared to LSPosed installations.
 
 > [!TIP]
-> Before reporting a new bug, please use the Issues tab and search; or access channels that are now archived on Telegram and/or Discord.
+> Before reporting a new bug, please search the [Issues tab](https://github.com/nbetcher/GrindrPlus/issues).
 
 ## Installation
 > <small>[!WARNING]
@@ -125,7 +125,7 @@ Each installation method is completely different and comes with its own challeng
 - No Grindr installed on device
 
 **Process:**
-1. Download & Install the GrindrPlus module APK (check the [downloads](https://github.com/gustarmartins/GrindrPlus?tab=readme-ov-file#downloads) section of this `README`).
+1. Download & Install the GrindrPlus module APK (check the [downloads](https://github.com/nbetcher/GrindrPlus?tab=readme-ov-file#downloads) section of this `README`).
 2. If the Grindr app is installed, uninstall it. **Make sure it's also gone from Secure Folder, Second Space or Private Space**.
 3. Open the new "Grindr Plus" app and click on the "Install" button (bottom left).
 4. Wait for the versions to load (if loading seems stuck, force close app & retry).
@@ -152,7 +152,7 @@ Each installation method is completely different and comes with its own challeng
 - `LSPosed` installed and fully functional
 
 **Process:**
-1. Install the GrindrPlus module APK (check the [downloads](https://github.com/gustarmartins/GrindrPlus?tab=readme-ov-file#downloads) section of this `README`)
+1. Install the GrindrPlus module APK (check the [downloads](https://github.com/nbetcher/GrindrPlus?tab=readme-ov-file#downloads) section of this `README`)
 2. Download the v26.0.1 or the related version of Grindr app [from Play Store](https://play.google.com/store/apps/details?id=com.grindrapp.android&hl=en) or use [SAI](https://github.com/Aefyr/SAI/releases) to install [bundles from APKMirror](https://www.apkmirror.com/apk/grindr-llc/grindr-gay-chat-meet-date/)
 3. Turn on the module in `LSPosed` and make sure Grindr is in scope
 4. Open Grindr and verify the installation is working
@@ -229,7 +229,7 @@ Read our [Development docs](docs/README.md)
 <details>
   <summary>Where can I download the latest stable build?</summary>
 
-- https://github.com/gustarmartins/GrindrPlus/releases
+- https://github.com/nbetcher/GrindrPlus/releases
 </details>
 <details>
   <summary>Can I suggest a new feature?</summary>
@@ -251,7 +251,7 @@ Read our [Development docs](docs/README.md)
 ## Acknowledgments
 Special thanks to [@Truffle2143](https://github.com/Truffle2143) (Voxei) for providing the obfuscation values that made the 26.1.0 update possible.
 
-This project relies on several third-party libraries, and we extend our gratitude to their authors for their valuable contributions. For a complete list of these dependencies, please refer to the [dependencies](https://github.com/gustarmartins/GrindrPlus/blob/master/app/build.gradle.kts) section of the `build.gradle.kts` file.
+This project relies on several third-party libraries, and we extend our gratitude to their authors for their valuable contributions. For a complete list of these dependencies, please refer to the [dependencies](https://github.com/nbetcher/GrindrPlus/blob/master/app/build.gradle.kts) section of the `build.gradle.kts` file.
 
 Parts of the manager were coded with the help of [Vendetta's Manager](https://github.com/vendetta-mod/VendettaManager).
 
@@ -260,12 +260,12 @@ Special recognition also goes to [@rhunk](https://github.com/rhunk) and the othe
 and of course, Roger for maintaining the module for years until now. Thanks.
 
 ## Contributing
-This project is open to any kind of contribution. Feel free to [open a pull request](https://github.com/gustarmartins/GrindrPlus/pulls) or [submit an issue](https://github.com/gustarmartins/GrindrPlus/issues)! [Discussions section](https://github.com/gustarmartins/GrindrPlus/discussions) also available!
+This project is open to any kind of contribution. Feel free to [open a pull request](https://github.com/nbetcher/GrindrPlus/pulls) or [submit an issue](https://github.com/nbetcher/GrindrPlus/issues)!
 
 ## Related resources
 - [Downloads for Grindr (APKMirror)](https://www.apkmirror.com/apk/grindr-llc/grindr-gay-chat-meet-date)
 
 ## License
-This project is distributed under the GPL-3.0 License. For more information, refer to the [LICENSE](https://github.com/gustarmartins/GrindrPlus/blob/master/LICENSE) file.
+This project is distributed under the GPL-3.0 License. For more information, refer to the [LICENSE](https://github.com/nbetcher/GrindrPlus/blob/master/LICENSE) file.
 
 As an open source project, you're free to inspire yourself from this code. However, please **DON'T copy it and release it as your own (kanging)**. Give the proper credit and reference to the [original project](https://github.com/gustarmartins/GrindrPlus) and its [contributors](https://github.com/gustarmartins/GrindrPlus/graphs/contributors).
