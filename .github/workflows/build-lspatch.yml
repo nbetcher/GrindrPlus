@@ -58,8 +58,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
-      - name: Use a modern cmake (as LSPatch's own build does)
-        run: rm -rf "$ANDROID_HOME/cmake"
+      # Pin cmake 3.22.x: the runner's newer system cmake attempts C++23 module dependency scanning, which pulls in
+      # the host compiler's standard library and fails (stdbit.h not found) during the NDK cross-compile.
+      - name: Pin cmake 3.22.x (no C++23 module scanning)
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2
+        with:
+          cmake-version: '3.22.6'
+
+      - name: Make AGP use the pinned cmake (drop the SDK's newer one)
+        run: |
+          set -euo pipefail
+          rm -rf "$ANDROID_HOME/cmake"
+          echo "cmake on PATH: $(command -v cmake) -> $(cmake --version | head -n 1)"
 
       - name: Build LSPatch
         run: |
