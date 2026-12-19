@@ -149,15 +149,15 @@ class DexIndex(dexFiles: List<ByteArray>) {
                 strings = strings,
                 annotations = readAnnotations(m.annotations),
                 invokes = invokes,
-                paramStores = if (m.name == "<init>" && flow != null && impl != null) {
+                paramStores = if (m.name == "<init>" && flow != null) {
                     paramStores(m, impl.registerCount, flow, ownerDescriptor)
                 } else {
                     emptyMap()
                 },
                 toStringPairs = toStringPairs,
                 fieldReads = fieldReads,
-                returnsOwnField = if (flow != null && impl != null) ownFieldReturned(m, impl.registerCount, flow, ownerDescriptor) else null,
-                paramNames = if (flow != null && impl != null) paramNames(m, impl.registerCount, flow) else emptyMap(),
+                returnsOwnField = if (flow != null) ownFieldReturned(m, impl.registerCount, flow, ownerDescriptor) else null,
+                paramNames = if (flow != null) paramNames(m, impl.registerCount, flow) else emptyMap(),
             )
         }
 

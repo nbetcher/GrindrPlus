@@ -222,6 +222,11 @@ android {
     }
 
     packaging {
+        jniLibs {
+            // Prebuilt libraries from AndroidX (graphics path, DataStore) and the zip library come already stripped;
+            // without this, builds on machines with no NDK (CI) warn that they can't strip them again.
+            keepDebugSymbols += setOf("**/libandroidx.graphics.path.so", "**/libdatastore_shared_counter.so", "**/libziprs.so")
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             // Build-tool leftovers nothing reads at run time (R8 would drop them too).
@@ -250,6 +255,7 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.coordinatorlayout)
     implementation(libs.material)
