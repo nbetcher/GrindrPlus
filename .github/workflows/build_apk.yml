@@ -64,8 +64,18 @@ jobs:
             echo "::error::The build made no APK."
             exit 1
           fi
-          tools="${ANDROID_HOME}/build-tools/$(ls "${ANDROID_HOME}/build-tools/" | sort -V | tail -n 1)"
-          "$tools/apksigner" verify --print-certs "$release" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          # The newest build-tools that has apksigner; it must say the release APK verifies, and who signed it.
+          apksigner="$(ls -d "${ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [[ -z "$apksigner" ]]; then
+            echo "::error::No apksigner was found under ${ANDROID_HOME}/build-tools."
+            exit 1
+          fi
+          if ! signer="$("$apksigner" verify --print-certs "$release" 2>&1)"; then
+            echo "::error::The release APK doesn't verify:"
+            printf '%s\n' "$signer"
+            exit 1
+          fi
+          printf '%s\n' "$signer" | grep -E '^Signer #1 certificate (DN|SHA-256)' || printf '%s\n' "$signer"
           echo "DEBUG_APK=$debug" >> "$GITHUB_ENV"
           echo "RELEASE_APK=$release" >> "$GITHUB_ENV"
 
