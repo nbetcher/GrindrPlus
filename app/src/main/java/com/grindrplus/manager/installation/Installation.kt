@@ -7,6 +7,7 @@ import com.grindrplus.manager.installation.steps.ApplyMapsApiKeyStep
 import com.grindrplus.manager.utils.StorageUtils
 import com.grindrplus.manager.installation.steps.BakeDelaySeedStep
 import com.grindrplus.manager.installation.steps.BakeNameTableStep
+import com.grindrplus.manager.installation.steps.CapTargetSdkStep
 import com.grindrplus.manager.installation.steps.DelaySeedStore
 import com.grindrplus.manager.installation.steps.CheckStorageSpaceStep
 import com.grindrplus.manager.installation.steps.CloneGrindrStep
@@ -89,6 +90,7 @@ class Installation(
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             BakeNameTableStep(unzipFolder, ::serverTable),
             BakeDelaySeedStep(unzipFolder, delaySeedStore),
+            CapTargetSdkStep(unzipFolder),
             PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
             installStep
         ),
@@ -115,6 +117,7 @@ class Installation(
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             BakeNameTableStep(unzipFolder, ::serverTable),
             BakeDelaySeedStep(unzipFolder, delaySeedStore),
+            CapTargetSdkStep(unzipFolder),
             SignClonedGrindrApk(keyStoreUtils, unzipFolder),
             PatchApkStep(unzipFolder, outputDir, modFile,
                 keyStoreUtils.keyStore, embedLSpatch),
@@ -137,9 +140,10 @@ class Installation(
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             BakeNameTableStep(unzipFolder) {
                 val code = ApkFacts.of(BakeNameTableStep.findBaseApk(unzipFolder)).versionCode
-                NameTableLoader.builtInJson(code, javaClass.classLoader, null)
+                NameTableLoader.builtInJson(code, requireNotNull(javaClass.classLoader), null)
             },
             BakeDelaySeedStep(unzipFolder, delaySeedStore),
+            CapTargetSdkStep(unzipFolder),
             PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
             InstallApkStep(outputDir)
         ),

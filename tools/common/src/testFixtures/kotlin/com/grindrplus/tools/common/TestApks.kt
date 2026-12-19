@@ -48,6 +48,7 @@ object TestApks {
         key: TestKey = TestKey.A,
         extraAssets: Map<String, ByteArray> = emptyMap(),
         dexFiles: List<ByteArray> = emptyList(),
+        targetSdk: Int? = null,
     ): File {
         dir.mkdirs()
         val manifest = AndroidManifestBlock().apply {
@@ -55,6 +56,7 @@ object TestApks {
             setVersionCode(versionCode.toInt())
             setVersionName(versionName)
             if (split != null) setSplit(split, true)
+            if (targetSdk != null) setTargetSdkVersion(targetSdk)
             refreshFull()
         }
         val unsigned = File(dir, "$name.unsigned")
@@ -70,7 +72,11 @@ object TestApks {
         }
         val out = File(dir, name)
         val s = signer(key)
-        ApkSigner.Builder(listOf(ApkSigner.SignerConfig.Builder("test", s.key, listOf(s.cert)).build()))
+        // The older constructor on purpose: the app's tests also see LSPatch's own, older copy of apksig, which has
+        // no KeyConfig (the newer constructor fails there with NoSuchMethodError).
+        @Suppress("DEPRECATION")
+        val config = ApkSigner.SignerConfig.Builder("test", s.key, listOf(s.cert)).build()
+        ApkSigner.Builder(listOf(config))
             .setInputApk(unsigned)
             .setOutputApk(out)
             .setMinSdkVersion(24)
