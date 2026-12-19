@@ -198,7 +198,12 @@ android {
 
     buildTypes {
         release {
+            // No R8: the mod's classes are found and called by reflection from inside Grindr (Xposed/LSPatch), so
+            // shrinking or renaming them would break it. The optimizations below are the ones that need no R8.
             isMinifyEnabled = false
+            isDebuggable = false
+            isJniDebuggable = false
+            isCrunchPngs = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -219,7 +224,18 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Build-tool leftovers nothing reads at run time (R8 would drop them too).
+            excludes += "/META-INF/*.version"
+            excludes += "/META-INF/*.kotlin_builtins"
+            excludes += "DebugProbesKt.bin"
+            excludes += "kotlin-tooling-metadata.json"
         }
+    }
+
+    // Not a Play Store app: leave out Google's encrypted dependency list.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     applicationVariants.configureEach {
@@ -346,5 +362,18 @@ tasks.register("printVersionInfo") {
     doLast {
         val versionName = android.defaultConfig.versionName
         println("VERSION_INFO: GrindrPlus v$versionName")
+    }
+}
+
+// Release only: drop Kotlin's run-time null checks on parameters, calls and receivers (smaller, faster code; the
+// checks only turn a null into an earlier error, and every hook already catches its errors). Debug builds and the
+// unit tests keep them.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    if (name.contains("Release")) {
+        compilerOptions.freeCompilerArgs.addAll(
+            "-Xno-param-assertions",
+            "-Xno-call-assertions",
+            "-Xno-receiver-assertions",
+        )
     }
 }
