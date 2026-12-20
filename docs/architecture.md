@@ -50,6 +50,8 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   Disable shuffle has nothing to switch off there (Grindr removed shuffle). On 26.28.0 the Assignments interceptor
   hooks the network library's "run the call" step instead of adding an interceptor (`hooks/okhttp/`).
   Design and plan: `docs/superpowers/specs|plans/2026-12-18-grindr-26-28-redesigned-features*`.
+  - **On-device, 26.28.0 is blocked by Grindr’s pairip (Play Integrity) protection, added in that version;**
+    the mod can’t launch there. The name/hook work is still validated statically. See `docs/grindr-26.28.0-pairip.md`.
 
 ## 3. The scanner (`tools/scanner`) — making tables
 - Reads a Grindr bundle's DEX directly (dexlib2) and resolves each catalog key (`tools/scanner/catalog/keys.json`)
