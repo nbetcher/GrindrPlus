@@ -29,6 +29,7 @@ class WebSocketAlive : Hook(
     companion object {
         const val KEEP_ALIVE_MINUTES_KEY = "websocket_keep_alive_minutes"
         const val DEFAULT_KEEP_ALIVE_MINUTES = 30
+        const val MAX_KEEP_ALIVE_MINUTES = 1440 // 24h: keeps the hold battery-bounded
         const val KEEP_ALIVE_MAX_FRACTION = 0.10
         const val KEEP_ALIVE_PLACE = "webSocket.keepAlive"
     }
@@ -100,7 +101,7 @@ class WebSocketAlive : Hook(
     private fun onBackground() {
         if (!isHookEnabled()) return
         val minutes = (Config.get(KEEP_ALIVE_MINUTES_KEY, DEFAULT_KEEP_ALIVE_MINUTES) as Number)
-            .toInt().coerceAtLeast(1)
+            .toInt().coerceIn(1, MAX_KEEP_ALIVE_MINUTES)
         // Jittered within ±10% of the chosen minutes, off the hidden install seed, fresh each time.
         val durationMs = HumanDelay.jitterWithin(KEEP_ALIVE_PLACE, minutes * 60_000L, KEEP_ALIVE_MAX_FRACTION)
         window.openFor(now(), durationMs)
@@ -127,8 +128,10 @@ class WebSocketAlive : Hook(
 
     /** Deadline reached while still backgrounded: release the window and let Grindr drop the socket. */
     private fun expire() {
-        window.close()
         expiryRunnable = null
+        // Defensive: only act while genuinely backgrounded (foreground return cancels this anyway).
+        if (startedActivities > 0) return
+        window.close()
         val c = client ?: return
         if (!GrindrNames.has(K.NETWORK_WEB_SOCKET_CLIENT_IMPL_DISCONNECT)) return
         try {

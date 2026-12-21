@@ -299,7 +299,11 @@ class SettingsViewModel(
                         keyboardType = KeyboardType.Number,
                         validator = { input ->
                             val value = input.toIntOrNull()
-                            if (value == null || value <= 0) "Duration must be a positive number" else null
+                            when {
+                                value == null || value <= 0 -> "Duration must be a positive number"
+                                value > WebSocketAlive.MAX_KEEP_ALIVE_MINUTES -> "Duration must be ${WebSocketAlive.MAX_KEEP_ALIVE_MINUTES} minutes (24h) or less"
+                                else -> null
+                            }
                         },
                         helpText = "Note: Actual value will differ by up to 10% for anti-block purposes."
                     ),
