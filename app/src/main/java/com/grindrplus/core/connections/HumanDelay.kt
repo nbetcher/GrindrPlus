@@ -82,6 +82,18 @@ object HumanDelay {
     fun jitter(seed: Long, place: String, baseMs: Long, random: Random): Long =
         waitMs(baseMs, placeFactor(seed, place), gaussian(random))
 
+    /**
+     * One jittered value for [place] within ±[maxFraction] of [baseMs], on this install. Fresh each
+     * call; a stable per-install lean plus a per-call Gaussian, hard-clamped to ±[maxFraction].
+     * Used for the WebSocket keep-alive window.
+     */
+    fun jitterWithin(place: String, baseMs: Long, maxFraction: Double, random: Random = Random.Default): Long =
+        jitterWithin(currentSeed(), place, baseMs, maxFraction, random)
+
+    /** [jitterWithin] with an explicit [seed]. No Android types; for tests. */
+    fun jitterWithin(seed: Long, place: String, baseMs: Long, maxFraction: Double, random: Random): Long =
+        withinMs(baseMs, leanFactor(seed, place, maxFraction), gaussian(random), maxFraction)
+
     /** Waits a human-like time for [place]: about `baseMs`, steady on this install. */
     suspend fun pause(place: String, baseMs: Long) {
         val ms = jitter(place, baseMs)
@@ -116,6 +128,36 @@ object HumanDelay {
         val upper = floor(placeBase * (1 + CALL_LIMIT)).toLong()
         val raw = (placeBase * (1 + gaussian * CALL_SIGMA)).roundToLong()
         if (lower > upper) return placeBase.roundToLong().coerceAtLeast(0)
+        return raw.coerceIn(lower, upper)
+    }
+
+    /**
+     * Stable per-install lean for [place], in [1 - maxFraction/2, 1 + maxFraction/2]: a hash of
+     * seed and place gives u in [0, 1), mapped onto that band. At most half the clamp, so the
+     * per-call Gaussian in [withinMs] rarely reaches the ±[maxFraction] edge.
+     */
+    fun leanFactor(seed: Long, place: String, maxFraction: Double): Double {
+        val bytes = MessageDigest.getInstance("SHA-256").run {
+            update(seed.toBytes())
+            update(place.toByteArray(Charsets.UTF_8))
+            update("lean".toByteArray(Charsets.UTF_8))
+            digest()
+        }
+        val u = (bytes.toLong(0) ushr 11).toDouble() / (1L shl 53).toDouble()
+        val half = maxFraction / 2.0
+        return (1.0 - half + u * maxFraction).coerceIn(1.0 - half, 1.0 + half)
+    }
+
+    /**
+     * One keep-alive value: `baseMs × lean`, then `× (1 + gaussian × maxFraction/4)`, hard-clamped
+     * to ±[maxFraction] of [baseMs] (bounds rounded inwards so the result never leaves them).
+     */
+    fun withinMs(baseMs: Long, lean: Double, gaussian: Double, maxFraction: Double): Long {
+        if (baseMs <= 0) return 0
+        val lower = ceil(baseMs * (1 - maxFraction)).toLong()
+        val upper = floor(baseMs * (1 + maxFraction)).toLong()
+        if (lower > upper) return baseMs.coerceAtLeast(0)
+        val raw = (baseMs * lean * (1 + gaussian * (maxFraction / 4.0))).roundToLong()
         return raw.coerceIn(lower, upper)
     }
 

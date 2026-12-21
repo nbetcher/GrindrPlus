@@ -110,4 +110,40 @@ class HumanDelayTest {
         // No seed could be read or written: the per-process seed is kept, and the disk isn't read on every wait.
         assertEquals(1, calls)
     }
+
+    @Test
+    fun within_alwaysInsideMaxFraction() {
+        repeat(200) {
+            val seed = random.nextLong()
+            repeat(200) {
+                val v = HumanDelay.jitterWithin(seed, "webSocket.keepAlive", 1_800_000, 0.10, random)
+                assertTrue("$v outside ±10%", v in 1_620_000L..1_980_000L) // 30 min ±10%
+            }
+        }
+    }
+
+    @Test
+    fun within_leanStablePerSeedAndPlace() {
+        val a = HumanDelay.leanFactor(seedA, "webSocket.keepAlive", 0.10)
+        repeat(10) {
+            assertEquals(a, HumanDelay.leanFactor(seedA, "webSocket.keepAlive", 0.10), 0.0)
+        }
+        assertTrue("lean $a not within ±maxFraction/2", a in 0.95..1.05)
+    }
+
+    @Test
+    fun within_notEdgePiled_andVaries() {
+        val base = 1_800_000L
+        val draws = List(10_000) { HumanDelay.jitterWithin(seedB, "webSocket.keepAlive", base, 0.10, random) }
+        val atEdge = draws.count { it <= base * 0.9 + 1 || it >= base * 1.1 - 1 }
+        assertTrue("too many at the clamp edge: $atEdge", atEdge < draws.size / 20) // < 5%
+        assertTrue("only ${draws.toSet().size} distinct values", draws.toSet().size >= 50)
+    }
+
+    @Test
+    fun within_clampsExtremeGaussian() {
+        assertEquals(900L, HumanDelay.withinMs(1_000, 1.0, -100.0, 0.10)) // floor at base-10%
+        assertEquals(1_100L, HumanDelay.withinMs(1_000, 1.0, 100.0, 0.10)) // ceil at base+10%
+        assertEquals(0L, HumanDelay.withinMs(0, 1.0, 1.0, 0.10))
+    }
 }
