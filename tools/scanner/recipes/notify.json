@@ -80,6 +80,46 @@
       ]
     },
     {
+      "key": "quickReply.pushPayload",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.pushmessaging.model.PushNotificationPayloadV2"
+        }
+      ]
+    },
+    {
+      "key": "quickReply.pushPayload.getUnsendNotificationId",
+      "kind": "method",
+      "owner": "quickReply.pushPayload",
+      "where": [
+        {
+          "string": "grindr://unsend?notificationId="
+        },
+        {
+          "returns": "int"
+        }
+      ]
+    },
+    {
+      "key": "quickReply.receiver",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.QuickReplyReceiver"
+        }
+      ]
+    },
+    {
+      "key": "quickReply.worker",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.QuickReplyWorker"
+        }
+      ]
+    },
+    {
       "key": "update.appUpgradeManager",
       "kind": "class",
       "where": [

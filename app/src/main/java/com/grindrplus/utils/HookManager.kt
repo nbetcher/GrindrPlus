@@ -27,6 +27,7 @@ import com.grindrplus.hooks.OnlineIndicator
 import com.grindrplus.hooks.ProfileDetails
 import com.grindrplus.hooks.ProfileViews
 import com.grindrplus.hooks.QuickBlock
+import com.grindrplus.hooks.QuickReply
 import com.grindrplus.hooks.StatusDialog
 import com.grindrplus.hooks.TimberLogging
 import com.grindrplus.hooks.UnlimitedAlbums
@@ -66,6 +67,7 @@ class HookManager {
                 ProfileDetails(),
                 ProfileViews(),
                 QuickBlock(),
+                QuickReply(),
                 TimberLogging(),
                 UnlimitedAlbums(),
                 UnlimitedProfiles(),

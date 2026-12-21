@@ -2317,6 +2317,30 @@
       "value": "com.grindrapp.android.api.ProfileRestService"
     },
     {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.pushPayload",
+      "reason": "Name kept by Grindr on 26.0.1",
+      "value": "com.grindrapp.android.pushmessaging.model.PushNotificationPayloadV2"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.pushPayload.getUnsendNotificationId",
+      "reason": "Name kept by Grindr on 26.0.1",
+      "value": "getUnsendNotificationId"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.receiver",
+      "reason": "Name kept by Grindr on 26.0.1",
+      "value": "com.grindrapp.android.chat.domain.QuickReplyReceiver"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.worker",
+      "reason": "Name kept by Grindr on 26.0.1",
+      "value": "com.grindrapp.android.chat.domain.QuickReplyWorker"
+    },
+    {
       "by": "baseline",
       "key": "retrofit.result.fail",
       "reason": "26.0.1 baseline from code",

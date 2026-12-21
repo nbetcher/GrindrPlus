@@ -1,5 +1,9 @@
 # Notification Quick Reply Implementation Plan
 
+> **CORRECTION 2026-12-21 - do not build from this as written.** The claim that push messages carry an empty
+> conversation id is false: the bytecode passes the real id, and the empty string was a decompiler artifact.
+> The real cause of the failed reply is not known yet. See "CORRECTION" in the repo-root `CLAUDE.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make reply-from-notification work for push-delivered messages, add Android Auto, and add tap-reply — reusing Grindr 26.0.1's existing native reply/MessagingStyle where it works and adding our own only where it doesn't.

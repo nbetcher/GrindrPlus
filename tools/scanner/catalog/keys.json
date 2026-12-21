@@ -4117,6 +4117,38 @@
       ]
     },
     {
+      "hint": "the newer (version 2) push message",
+      "key": "quickReply.pushPayload",
+      "kind": "readable",
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
+      "hint": "search for 'grindr://unsend?notificationId='",
+      "key": "quickReply.pushPayload.getUnsendNotificationId",
+      "kind": "method",
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
+      "hint": "gets the text typed into a notification's Reply",
+      "key": "quickReply.receiver",
+      "kind": "readable",
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
+      "hint": "sends the reply",
+      "key": "quickReply.worker",
+      "kind": "readable",
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
       "hint": "search for '\"Fail(failValue=\"'",
       "key": "retrofit.result.fail",
       "kind": "class",

@@ -2694,6 +2694,30 @@
       "value": "com.grindrapp.android.api.ProfileRestService",
       "via": "manual"
     },
+    "quickReply.pushPayload": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.pushmessaging.model.PushNotificationPayloadV2",
+      "via": "manual"
+    },
+    "quickReply.pushPayload.getUnsendNotificationId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getUnsendNotificationId",
+      "via": "manual"
+    },
+    "quickReply.receiver": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.QuickReplyReceiver",
+      "via": "manual"
+    },
+    "quickReply.worker": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.QuickReplyWorker",
+      "via": "manual"
+    },
     "retrofit.result.fail": {
       "kind": "class",
       "status": "resolved",
@@ -3243,6 +3267,12 @@
       "profile.profileViewHolderBinder.bind.holder",
       "profile.profileViewHolderBinder.bind.profileId"
     ],
+    "Quick reply from notifications": [
+      "quickReply.pushPayload",
+      "quickReply.pushPayload.getUnsendNotificationId",
+      "quickReply.receiver",
+      "quickReply.worker"
+    ],
     "Sort grid by distance": [
       "cascade.profileData",
       "cascade.profileItem",
@@ -3359,7 +3389,7 @@
     "versionCode": 149389,
     "versionName": "26.0.1"
   },
-  "revision": 6,
+  "revision": 7,
   "scanner": "baseline",
   "schema": 1
 }

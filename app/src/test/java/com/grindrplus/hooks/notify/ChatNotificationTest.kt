@@ -1,0 +1,144 @@
+package com.grindrplus.hooks.notify
+
+import com.grindrplus.hooks.notify.ChatNotification.Unsend
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ChatNotificationTest {
+    private fun conversation(category: String? = "msg", group: String? = "100:200", sender: String? = "200") =
+        ChatNotification.conversationId(category, group, sender)
+
+    @Test
+    fun chatWithKnownSenderIsRecognised() {
+        assertEquals("100:200", conversation())
+        assertEquals("100:200", conversation(sender = "100"))
+    }
+
+    @Test
+    fun unknownSenderStillCounts() {
+        assertEquals("100:200", conversation(sender = null))
+        assertEquals("100:200", conversation(sender = ""))
+        assertEquals("100:200", conversation(sender = "0"))
+    }
+
+    @Test
+    fun senderOutsideTheConversationIsRefused() {
+        assertNull(conversation(sender = "300"))
+        // Part of an id is not the id.
+        assertNull(conversation(sender = "20"))
+    }
+
+    @Test
+    fun otherNotificationsAreLeftAlone() {
+        assertNull(conversation(group = null))
+        assertNull(conversation(group = ""))
+        assertNull(conversation(category = "recommendation"))
+        assertNull(conversation(category = null))
+        assertNull(conversation(group = "promotions"))
+        assertNull(conversation(group = "100:"))
+        assertNull(conversation(group = "100:200:300"))
+    }
+
+    @Test
+    fun notificationIdMatchesGrindrs() {
+        assertEquals("100:200".hashCode(), ChatNotification.notificationId("100:200"))
+    }
+
+    @Test
+    fun sameMessageIsShownOnce() {
+        val history = listOf(ChatLine("hi", 10, 1), ChatLine("there", 20, null))
+        assertTrue(ChatNotification.alreadyShown(history, ChatLine("changed", 99, 1)))
+        assertTrue(ChatNotification.alreadyShown(history, ChatLine("there", 20, 7)))
+    }
+
+    @Test
+    fun repeatedTextIsANewMessage() {
+        val history = listOf(ChatLine("hi", 10, 1))
+        assertFalse(ChatNotification.alreadyShown(history, ChatLine("hi", 11, 2)))
+    }
+
+    @Test
+    fun myOwnReplyNeverHidesTheirMessage() {
+        val history = listOf(ChatLine("ok", 10, null, fromMe = true))
+        assertFalse(ChatNotification.alreadyShown(history, ChatLine("ok", 10, 2)))
+    }
+
+    @Test
+    fun unknownIdsAreNotTheSameMessage() {
+        val history = listOf(ChatLine("a", 10, null))
+        assertFalse(ChatNotification.alreadyShown(history, ChatLine("b", 11, null)))
+    }
+
+    @Test
+    fun unsendingTheOnlyMessageRemovesTheNotification() {
+        assertEquals(Unsend.RemoveAll, ChatNotification.unsend(listOf(ChatLine("a", 1, 5)), 5))
+        // My reply alone is no reason to keep it.
+        val replied = listOf(ChatLine("a", 1, 5), ChatLine("mine", 2, null, fromMe = true))
+        assertEquals(Unsend.RemoveAll, ChatNotification.unsend(replied, 5))
+    }
+
+    @Test
+    fun unsendingOneOfSeveralKeepsTheRest() {
+        val lines = listOf(ChatLine("a", 1, 5), ChatLine("mine", 2, null, fromMe = true), ChatLine("b", 3, 6))
+        assertEquals(Unsend.Keep(listOf(1, 2)), ChatNotification.unsend(lines, 5))
+    }
+
+    @Test
+    fun unsendingAnUnknownMessageChangesNothing() {
+        assertEquals(Unsend.NotHere, ChatNotification.unsend(listOf(ChatLine("a", 1, 5)), 9))
+        assertEquals(Unsend.NotHere, ChatNotification.unsend(emptyList(), 9))
+    }
+}
+
+class ReplyTrackerTest {
+    @Test
+    fun confirmedReplyWentThrough() {
+        val t = ReplyTracker()
+        t.begin("a")
+        t.confirm("a")
+        assertTrue(t.finish("a"))
+    }
+
+    @Test
+    fun unconfirmedReplyFailed() {
+        val t = ReplyTracker()
+        t.begin("a")
+        assertFalse(t.finish("a"))
+    }
+
+    @Test
+    fun conversationsDoNotMix() {
+        val t = ReplyTracker()
+        t.begin("a")
+        t.begin("b")
+        t.confirm("b")
+        assertFalse(t.finish("a"))
+        assertTrue(t.finish("b"))
+    }
+
+    @Test
+    fun eachConfirmationCountsOnce() {
+        val t = ReplyTracker()
+        t.begin("a")
+        t.begin("a")
+        t.confirm("a")
+        assertTrue(t.finish("a"))
+        assertFalse(t.finish("a"))
+    }
+
+    @Test
+    fun strayConfirmationDoesNotHideALaterFailure() {
+        val t = ReplyTracker()
+        t.confirm("a")
+        t.begin("a")
+        assertFalse(t.finish("a"))
+    }
+
+    @Test
+    fun finishingWithoutBeginningIsNotASuccess() {
+        assertFalse(ReplyTracker().finish("a"))
+    }
+}

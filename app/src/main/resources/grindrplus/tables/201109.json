@@ -2863,6 +2863,32 @@
       "value": "p5o",
       "via": "recipe"
     },
+    "quickReply.pushPayload": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "quickReply.pushPayload.getUnsendNotificationId": {
+      "kind": "method",
+      "note": "Recipe needs quickReply.pushPayload, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "quickReply.receiver": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.QuickReplyReceiver",
+      "via": "recipe"
+    },
+    "quickReply.worker": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.QuickReplyWorker",
+      "via": "recipe"
+    },
     "retrofit.result.fail": {
       "kind": "class",
       "status": "resolved",
@@ -3421,6 +3447,12 @@
       "profile.profileViewHolderBinder.bind.holder",
       "profile.profileViewHolderBinder.bind.profileId"
     ],
+    "Quick reply from notifications": [
+      "quickReply.pushPayload",
+      "quickReply.pushPayload.getUnsendNotificationId",
+      "quickReply.receiver",
+      "quickReply.worker"
+    ],
     "Sort grid by distance": [
       "cascade.profileData",
       "cascade.profileItem",
@@ -3537,7 +3569,7 @@
     "versionCode": 201109,
     "versionName": "26.28.0"
   },
-  "revision": 3,
+  "revision": 4,
   "scanner": "0.1.0",
   "schema": 2
 }

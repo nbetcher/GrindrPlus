@@ -1,13 +1,13 @@
 # Scan report for Grindr 26.28.0
 
-Version code 201109, table revision 3, scanner 0.1.0.
+Version code 201109, table revision 4, scanner 0.1.0.
 
 ## Counts
 
-- Found by recipe: 237
+- Found by recipe: 239
 - Found by similarity: 0
 - Set by a person: 12
-- Not found: 239
+- Not found: 241
 - Changed: 0
 
 ## Switched off on this version
@@ -15,6 +15,7 @@ Version code 201109, table revision 3, scanner 0.1.0.
 - Keep Alive WebSocket: `network.webSocketClientImpl`, `network.webSocketClientImpl.close`, `network.webSocketClientImpl.close.code`, `network.webSocketClientImpl.close.reason`, `network.webSocketClientImpl.connect`, `network.webSocketClientImpl.disconnect`, `network.webSocketFactory`, `network.webSocketFactory.create`, `network.webSocketFactory.create.url`
 - Profile details: `block.blockedProfileViewHolder`, `block.blockedProfileViewHolder.nameText`, `block.blockedProfilesObserver`, `block.blockedProfilesObserver.target`, `block.blockedProfilesTarget.profileList`, `profile.barProfile.approximateDistance`, `profile.barProfile.displayName`, `profile.barProfile.distance`, `profile.barProfile.foundViaRoam`, `profile.barProfile.getDisplayName`, `profile.barProfile.getDistance`, `profile.barProfile.getLastSeenText`, `profile.barProfile.isFavorite`, `profile.barProfile.isFromViewedMe`, `profile.barProfile.isJwtBoosting`, `profile.barProfile.isNew`, `profile.barProfile.isRoaming`, `profile.barProfile.isTopPick`, `profile.barProfile.isVisiting`, `profile.barProfile.lastSeenText`, `profile.barProfile.onlineNow`, `profile.barProfile.profileId`, `profile.distanceUtils`, `profile.distanceUtils.formatDistance`, `profile.distanceUtils.formatDistance.distance`, `profile.distanceUtils.formatDistance.isAbbreviated`, `profile.distanceUtils.formatDistance.isFeet`, `profile.profileBarBinding.displayName`, `profile.profileBarView`, `profile.profileBarView.binding`, `profile.profileBarView.setProfile`, `profile.profileBarView.setProfile.profile`, `profile.profileViewState.getHeight`, `profile.profileViewState.getWeight`
 - Quick block: `block.blockViewModel`, `block.blockViewModel.block`, `profile.profileViewBinding.toolbar`, `profile.profileViewHolder.binding`, `profile.profileViewHolderBinder`, `profile.profileViewHolderBinder.bind`, `profile.profileViewHolderBinder.bind.holder`, `profile.profileViewHolderBinder.bind.profileId`
+- Quick reply from notifications: `quickReply.pushPayload`, `quickReply.pushPayload.getUnsendNotificationId`
 - Unlock Explorer: `profile.profileViewState.getShouldLockQuickbar`
 
 ## Not needed here (another name stands in)
@@ -283,6 +284,8 @@ Version code 201109, table revision 3, scanner 0.1.0.
 - `profile.profilesActivityCompanion`: Recipe matched 0 classes
 - `profile.referrerType.notification`: Recipe matched 0 fields
 - `profile.referrerType.unifiedCascade`: Recipe matched 0 fields; set by a person
+- `quickReply.pushPayload`: Recipe matched 0 classes
+- `quickReply.pushPayload.getUnsendNotificationId`: Recipe needs quickReply.pushPayload, which was not found
 - `store.upsellBottomBarView.show`: Recipe matched 0 methods
 - `store.upsellBottomBarView.show.view`: Recipe needs store.upsellBottomBarView.show, which was not found
 - `taps.tap.isViewable`: Recipe matched 0 methods

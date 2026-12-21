@@ -1,5 +1,9 @@
 # Notification quick reply — push-path fix, Android Auto, and taps — design
 
+> **CORRECTION 2026-12-21 - do not build from this as written.** The claim that push messages carry an empty
+> conversation id is false: the bytecode passes the real id, and the empty string was a decompiler artifact.
+> The real cause of the failed reply is not known yet. See "CORRECTION" in the repo-root `CLAUDE.md`.
+
 Date: 2026-12-21. **Supersedes `2026-12-19-notification-quick-reply-design.md`**, which was written before the
 26.0.1 decompile and wrongly assumed we had to add inline reply + MessagingStyle from scratch.
 
