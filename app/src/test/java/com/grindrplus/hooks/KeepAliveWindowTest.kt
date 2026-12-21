@@ -26,10 +26,11 @@ class KeepAliveWindowTest {
     @Test
     fun reopenResetsDeadline() {
         val w = KeepAliveWindow()
-        w.openFor(0, 100)
-        w.openFor(1_000, 100)
+        w.openFor(0, 100)          // old deadline = 100
+        w.openFor(1_000, 100)      // reopen: new deadline = 1_100
+        assertTrue(w.isOpen(150))  // past the OLD deadline, but the reopen extended it
         assertTrue(w.isOpen(1_050))
-        assertFalse(w.isOpen(150))
+        assertFalse(w.isOpen(1_100))
     }
 
     @Test
