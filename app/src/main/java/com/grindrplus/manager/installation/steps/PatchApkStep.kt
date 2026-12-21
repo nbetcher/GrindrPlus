@@ -5,7 +5,9 @@ import com.grindrplus.manager.installation.BaseStep
 import com.grindrplus.manager.installation.Print
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.lsposed.patch.LSPatch
+import org.lsposed.patch.ApkPatcher
+import org.lsposed.patch.KeystoreSpec
+import org.lsposed.patch.PatchSpec
 import org.lsposed.patch.util.Logger
 import java.io.File
 import java.io.IOException
@@ -56,8 +58,6 @@ class PatchApkStep(
 
         print("Starting LSPatch process with ${apkFiles.size} APK files")
 
-        val apkFilePaths = apkFiles.map { it.absolutePath }.toTypedArray()
-
         val logger = object : Logger() {
             override fun d(message: String?) {
                 message?.let { print("DEBUG: $it") }
@@ -76,19 +76,18 @@ class PatchApkStep(
         print("Using keystore: ${keyStore.absolutePath}")
 
         withContext(Dispatchers.IO) {
-            LSPatch(
-                logger,
-                *apkFilePaths,
-                "-o", outputDir.absolutePath,
-                "-l", "2",
-                "-f",
-                "-v",
-                "-m", modFile.absolutePath,
-                "-k", keyStore.absolutePath,
-                "password",
-                "alias",
-                "password"
-            ).doCommandLine()
+            // New LSPatch API (JingMatrix fork): build a PatchSpec, then run ApkPatcher.
+            // Mirrors the old CLI: sigbypass level 2, force overwrite, verbose, embed the mod, custom keystore.
+            val spec = PatchSpec.builder()
+                .apks(apkFiles)
+                .outputDir(outputDir)
+                .modules(listOf(modFile))
+                .keystore(KeystoreSpec.of(keyStore, "password", "alias", "password"))
+                .sigBypassLevel(2)
+                .forceOverwrite(true)
+                .verbose(true)
+                .build()
+            ApkPatcher(logger, spec).patch()
         }
 
         val patchedFiles = outputDir.listFiles()
