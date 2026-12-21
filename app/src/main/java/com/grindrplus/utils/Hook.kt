@@ -6,6 +6,8 @@ import com.grindrplus.core.Config
 abstract class Hook(
     val hookName: String,
     val hookDesc: String = "",
+    /** The toggle's default when the hook has no saved setting yet. Off for opt-in, battery-costly hooks. */
+    val defaultOn: Boolean = true,
 ) {
     /**
      * Hook specific initialization.
