@@ -198,10 +198,9 @@ android {
 
     buildTypes {
         release {
-            // R8 shrinking ON, obfuscation OFF. The mod and LSPatch are found and called by reflection from inside
-            // Grindr, so names must stay (-dontobfuscate) and those packages are kept whole (see proguard-rules.pro);
-            // shrinking still trims unused library code.
-            isMinifyEnabled = true
+            // No R8: the mod's classes are found and called by reflection from inside Grindr (Xposed/LSPatch), so
+            // shrinking or renaming them would break it. The optimizations below are the ones that need no R8.
+            isMinifyEnabled = false
             isDebuggable = false
             isJniDebuggable = false
             isCrunchPngs = true
