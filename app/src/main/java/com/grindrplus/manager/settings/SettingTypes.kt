@@ -18,6 +18,8 @@ data class TextSetting(
     val onValueChange: (String) -> Unit,
     val keyboardType: KeyboardType = KeyboardType.Text,
     val validator: ((String) -> String?)? = null,
+    /** When set, a "?" button by the title shows this text in a small popup. */
+    val helpText: String? = null,
 ) : Setting(id, title)
 
 data class ButtonAction(

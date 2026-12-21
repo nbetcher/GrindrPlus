@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -780,6 +781,7 @@ fun ImprovedTextSetting(
     var isExpanded by remember { mutableStateOf(false) }
     var text by remember(setting.value) { mutableStateOf(setting.value) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showHelp by remember { mutableStateOf(false) }
     // Passwords are never shown: dots in the field, a fixed row of dots in the summary.
     val isPassword = setting.keyboardType == KeyboardType.Password
 
@@ -797,11 +799,40 @@ fun ImprovedTextSetting(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = setting.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = setting.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    setting.helpText?.let { help ->
+                        Box {
+                            IconButton(
+                                onClick = { showHelp = true },
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Info,
+                                    contentDescription = "Help",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showHelp,
+                                onDismissRequest = { showHelp = false }
+                            ) {
+                                Text(
+                                    text = help,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier
+                                        .widthIn(max = 260.dp)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
 
                 setting.description?.let {
                     Text(
