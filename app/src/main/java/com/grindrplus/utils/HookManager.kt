@@ -32,7 +32,7 @@ import com.grindrplus.hooks.TimberLogging
 import com.grindrplus.hooks.UnlimitedAlbums
 import com.grindrplus.hooks.UnlimitedProfiles
 import com.grindrplus.hooks.UnlockExplorer
-// import com.grindrplus.hooks.WebSocketAlive
+import com.grindrplus.hooks.WebSocketAlive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlin.reflect.KClass
@@ -71,7 +71,7 @@ class HookManager {
                 UnlimitedProfiles(),
                 UnlockExplorer(),
                 StatusDialog(),
-//                WebSocketAlive()
+                WebSocketAlive()
             )
 
             hookList.forEach { hook ->
