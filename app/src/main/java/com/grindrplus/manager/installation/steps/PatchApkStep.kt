@@ -58,6 +58,12 @@ class PatchApkStep(
 
         print("Starting LSPatch process with ${apkFiles.size} APK files")
 
+        // The new LSPatch silently skips a missing/invalid module (it only logs), producing a
+        // module-less patch that looks successful. Fail loud instead.
+        if (!modFile.exists() || modFile.length() == 0L) {
+            throw IOException("Mod file missing or empty, cannot embed it: ${modFile.absolutePath}")
+        }
+
         val logger = object : Logger() {
             override fun d(message: String?) {
                 message?.let { print("DEBUG: $it") }
