@@ -73,6 +73,32 @@ class ChatNotificationTest {
     }
 
     @Test
+    fun messageThatArrivedMeanwhileIsKept() {
+        // My reply was added to a copy made before "second" arrived.
+        val known = listOf(ChatLine("first", 1, 5), ChatLine("second", 2, 6))
+        val current = listOf(ChatLine("first", 1, 5), ChatLine("mine", 3, null, fromMe = true))
+        val missing = ChatNotification.missingFrom(current, known)
+        assertEquals(listOf(1), missing)
+        assertEquals(
+            listOf(true to 0, false to 1, true to 1),
+            ChatNotification.inOrder(current, known, missing)
+        )
+    }
+
+    @Test
+    fun nothingIsMissingFromAnUpToDateNotification() {
+        val known = listOf(ChatLine("first", 1, 5))
+        assertEquals(emptyList<Int>(), ChatNotification.missingFrom(known + ChatLine("next", 2, null), known))
+        assertEquals(emptyList<Int>(), ChatNotification.missingFrom(emptyList(), emptyList()))
+    }
+
+    @Test
+    fun theirTextDoesNotStandInForMyReply() {
+        val known = listOf(ChatLine("ok", 1, null, fromMe = true))
+        assertEquals(listOf(0), ChatNotification.missingFrom(listOf(ChatLine("ok", 1, 5)), known))
+    }
+
+    @Test
     fun unsendingTheOnlyMessageRemovesTheNotification() {
         assertEquals(Unsend.RemoveAll, ChatNotification.unsend(listOf(ChatLine("a", 1, 5)), 5))
         // My reply alone is no reason to keep it.

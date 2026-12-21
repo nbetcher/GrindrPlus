@@ -44,6 +44,22 @@ object ChatNotification {
             )
     }
 
+    private fun same(a: ChatLine, b: ChatLine): Boolean = a.fromMe == b.fromMe && (
+        (a.messageId != null && a.messageId == b.messageId) || (a.text == b.text && a.timestamp == b.timestamp)
+        )
+
+    /** Positions in [known] of the lines [current] doesn't have. */
+    fun missingFrom(current: List<ChatLine>, known: List<ChatLine>): List<Int> =
+        known.indices.filter { i -> current.none { same(it, known[i]) } }
+
+    /**
+     * [current] plus the [missing] lines of [known], oldest first, as (is from current, position) pairs. Lines at
+     * the same moment keep the order they had.
+     */
+    fun inOrder(current: List<ChatLine>, known: List<ChatLine>, missing: List<Int>): List<Pair<Boolean, Int>> =
+        (current.indices.map { true to it } + missing.map { false to it })
+            .sortedBy { (isCurrent, i) -> if (isCurrent) current[i].timestamp else known[i].timestamp }
+
     /** What to do with a conversation's notification when one of its messages is unsent. */
     sealed interface Unsend {
         /** The message isn't in this notification. */
