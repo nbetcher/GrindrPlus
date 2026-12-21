@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grindrplus.GrindrPlus
+import com.grindrplus.hooks.WebSocketAlive
 import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
 import com.grindrplus.core.FeatureDefinitions
@@ -285,6 +286,22 @@ class SettingsViewModel(
                             val value = input.toIntOrNull()
                             if (value == null || value <= 0) "Duration must be a positive number" else null
                         }
+                    ),
+                    TextSetting(
+                        id = WebSocketAlive.KEEP_ALIVE_MINUTES_KEY,
+                        title = "Keep Alive WebSocket duration (mins)",
+                        description = "How long to keep the connection alive after Grindr loses focus (default: ${WebSocketAlive.DEFAULT_KEEP_ALIVE_MINUTES})",
+                        value = (Config.get(WebSocketAlive.KEEP_ALIVE_MINUTES_KEY, WebSocketAlive.DEFAULT_KEEP_ALIVE_MINUTES) as Number).toString(),
+                        onValueChange = {
+                            val value = it.toIntOrNull() ?: WebSocketAlive.DEFAULT_KEEP_ALIVE_MINUTES
+                            viewModelScope.launch { Config.put(WebSocketAlive.KEEP_ALIVE_MINUTES_KEY, value) }
+                        },
+                        keyboardType = KeyboardType.Number,
+                        validator = { input ->
+                            val value = input.toIntOrNull()
+                            if (value == null || value <= 0) "Duration must be a positive number" else null
+                        },
+                        helpText = "Note: Actual value will differ by up to 10% for anti-block purposes."
                     ),
                     SwitchSetting(
                         id = "show_bmi_in_profile",
