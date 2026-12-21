@@ -2883,10 +2883,23 @@
       "value": "com.grindrapp.android.chat.domain.QuickReplyReceiver",
       "via": "recipe"
     },
+    "quickReply.tap": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.taps.model.TapsReceivedNotification",
+      "via": "recipe"
+    },
     "quickReply.worker": {
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.chat.domain.QuickReplyWorker",
+      "via": "recipe"
+    },
+    "quickReply.worker.findConversation": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods",
+      "status": "unresolved",
+      "value": "",
       "via": "recipe"
     },
     "retrofit.result.fail": {
@@ -3168,6 +3181,12 @@
       "value": "u",
       "via": "manual"
     },
+    "usersession.userSession.ownProfileId": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "m",
+      "via": "recipe"
+    },
     "usersession.userSession.rolesString": {
       "kind": "method",
       "note": "Recipe matched 0 methods",
@@ -3448,10 +3467,13 @@
       "profile.profileViewHolderBinder.bind.profileId"
     ],
     "Quick reply from notifications": [
+      "chat.directConversationMetaData",
       "quickReply.pushPayload",
       "quickReply.pushPayload.getUnsendNotificationId",
       "quickReply.receiver",
-      "quickReply.worker"
+      "quickReply.worker",
+      "usersession.userSession",
+      "usersession.userSession.ownProfileId"
     ],
     "Sort grid by distance": [
       "cascade.profileData",

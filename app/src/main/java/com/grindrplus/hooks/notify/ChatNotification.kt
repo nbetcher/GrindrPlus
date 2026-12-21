@@ -1,5 +1,7 @@
 package com.grindrplus.hooks.notify
 
+import kotlin.math.abs
+
 /** One line of a chat notification, without Android types so the rules below can be tested. */
 data class ChatLine(
     val text: String,
@@ -9,7 +11,7 @@ data class ChatLine(
     val fromMe: Boolean = false,
 )
 
-/** The rules for Grindr's chat notifications. */
+/** The rules for Grindr's chat and tap notifications. */
 object ChatNotification {
     /**
      * The tag Grindr's own chat notifications use. Grindr clears this tag when a chat or the inbox is
@@ -18,6 +20,8 @@ object ChatNotification {
     const val TAG = "notification_chat_message"
 
     private const val CATEGORY_MESSAGE = "msg"
+    private const val SAME_MESSAGE_MS = 10_000L
+    private val tapChannels = setOf("id_grindr_notifications_channel_tap_v2", "id_grindr_notifications_channel_tap")
     private val conversationPattern = Regex("^(\\d+):(\\d+)$")
 
     /**
@@ -27,26 +31,54 @@ object ChatNotification {
      */
     fun conversationId(category: String?, group: String?, senderId: String?): String? {
         if (category != CATEGORY_MESSAGE || group == null) return null
-        val ids = conversationPattern.matchEntire(group)?.destructured?.toList() ?: return null
+        val ids = people(group) ?: return null
         val sender = senderId?.trim().orEmpty()
         if (sender.isNotEmpty() && sender != "0" && sender !in ids) return null
         return group
     }
 
+    private fun people(conversationId: String): List<String>? =
+        conversationPattern.matchEntire(conversationId)?.destructured?.toList()
+
+    fun isTap(channelId: String?): Boolean = channelId in tapChannels
+
+    /** Grindr's id for the conversation between two people (smaller id first), or null when either is unknown. */
+    fun between(ownId: String?, otherId: String?): String? {
+        val own = ownId?.toLongOrNull()?.takeIf { it > 0 } ?: return null
+        val other = otherId?.toLongOrNull()?.takeIf { it > 0 && it != own } ?: return null
+        return "${minOf(own, other)}:${maxOf(own, other)}"
+    }
+
+    /** The other person in [conversationId], or null when [ownId] isn't in it. */
+    fun other(conversationId: String, ownId: String?): String? {
+        val ids = people(conversationId) ?: return null
+        return if (ownId in ids) ids.firstOrNull { it != ownId } else null
+    }
+
     /** The id Grindr uses for a conversation's notification. */
     fun notificationId(conversationId: String): Int = conversationId.hashCode()
 
-    /** True when [incoming] is already in [history] (the same message can arrive twice). */
-    fun alreadyShown(history: List<ChatLine>, incoming: ChatLine): Boolean = history.any {
-        !it.fromMe && (
-            (it.messageId != null && it.messageId == incoming.messageId) ||
-                (it.text == incoming.text && it.timestamp == incoming.timestamp)
-            )
+    /**
+     * Only the newer format gives a message an id, so the same message in both formats is one line with an id and
+     * one without, and their times can differ a little. Two with ids, or two without, are told apart as they are.
+     */
+    private fun same(a: ChatLine, b: ChatLine): Boolean {
+        if (a.fromMe != b.fromMe) return false
+        if (a.messageId != null && a.messageId == b.messageId) return true
+        if (a.text != b.text) return false
+        val acrossFormats = !a.fromMe && (a.messageId == null) != (b.messageId == null)
+        return a.timestamp == b.timestamp || (acrossFormats && abs(a.timestamp - b.timestamp) <= SAME_MESSAGE_MS)
     }
 
-    private fun same(a: ChatLine, b: ChatLine): Boolean = a.fromMe == b.fromMe && (
-        (a.messageId != null && a.messageId == b.messageId) || (a.text == b.text && a.timestamp == b.timestamp)
-        )
+    /** True when [incoming] is already in [history] (the same message can arrive twice). */
+    fun alreadyShown(history: List<ChatLine>, incoming: ChatLine): Boolean = history.any { same(it, incoming) }
+
+    /** Positions in [lines] to show: everything except a message that is already there. */
+    fun withoutRepeats(lines: List<ChatLine>): List<Int> {
+        val kept = ArrayList<Int>()
+        for (i in lines.indices) if (kept.none { same(lines[it], lines[i]) }) kept += i
+        return kept
+    }
 
     /** Positions in [known] of the lines [current] doesn't have. */
     fun missingFrom(current: List<ChatLine>, known: List<ChatLine>): List<Int> =
@@ -80,33 +112,35 @@ object ChatNotification {
 }
 
 /**
- * Works out whether a reply went through. Grindr reports a rejected reply only in its log, but it posts the updated
- * notification just before finishing one that was accepted; a reply that finishes without that update didn't
- * get through.
+ * Works out whether each reply went through. Grindr reports a rejected reply only in its log, but it posts the
+ * updated notification just before finishing one that was accepted; a reply that finishes without that update
+ * didn't get through.
  */
 class ReplyTracker {
-    private class State(var running: Int = 0, var confirmed: Int = 0)
-
-    private val states = HashMap<String, State>()
-
-    @Synchronized
-    fun begin(conversationId: String) {
-        states.getOrPut(conversationId) { State() }.running++
+    /** One reply being sent. */
+    class Reply internal constructor(val conversationId: String, val text: String) {
+        internal var confirmed = false
     }
 
-    /** Grindr posted the "you replied" update. Ignored when no reply is being sent. */
+    private val running = ArrayList<Reply>()
+
     @Synchronized
-    fun confirm(conversationId: String) {
-        states[conversationId]?.let { it.confirmed++ }
+    fun begin(conversationId: String, text: String): Reply = Reply(conversationId, text).also { running += it }
+
+    /**
+     * Grindr posted the "you replied" update showing [text]. Belongs to the oldest waiting reply with that text, or,
+     * when Grindr shows it differently, to the oldest one waiting. Ignored when no reply is being sent.
+     */
+    @Synchronized
+    fun confirm(conversationId: String, text: String) {
+        val waiting = running.filter { it.conversationId == conversationId && !it.confirmed }
+        (waiting.firstOrNull { it.text == text } ?: waiting.firstOrNull())?.confirmed = true
     }
 
-    /** A reply finished. True when it was confirmed. */
+    /** [reply] finished. True when it was confirmed. */
     @Synchronized
-    fun finish(conversationId: String): Boolean {
-        val state = states[conversationId] ?: return false
-        val ok = state.confirmed > 0
-        if (ok) state.confirmed--
-        if (--state.running <= 0) states.remove(conversationId)
-        return ok
+    fun finish(reply: Reply): Boolean {
+        running.remove(reply)
+        return reply.confirmed
     }
 }

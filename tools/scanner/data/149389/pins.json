@@ -2336,9 +2336,21 @@
     },
     {
       "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.tap",
+      "reason": "a tap someone sent",
+      "value": "com.grindrapp.android.taps.model.TapsReceivedNotification"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
       "key": "quickReply.worker",
       "reason": "Name kept by Grindr on 26.0.1",
       "value": "com.grindrapp.android.chat.domain.QuickReplyWorker"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.worker.findConversation",
+      "reason": "search for ') does not exist.' in the reply worker",
+      "value": "e"
     },
     {
       "by": "baseline",
@@ -2561,6 +2573,12 @@
       "key": "usersession.userSession.isLoggedIn",
       "reason": "26.0.1 baseline from code",
       "value": "q"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "usersession.userSession.ownProfileId",
+      "reason": "own profile id as text",
+      "value": "l"
     },
     {
       "by": "baseline",

@@ -1889,7 +1889,8 @@
       "key": "chat.directConversationMetaData",
       "kind": "readable",
       "owners": [
-        "Profile command"
+        "Profile command",
+        "Quick reply from notifications"
       ]
     },
     {
@@ -4141,9 +4142,27 @@
       ]
     },
     {
+      "hint": "a tap someone sent",
+      "key": "quickReply.tap",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
       "hint": "sends the reply",
       "key": "quickReply.worker",
       "kind": "readable",
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
+      "hint": "search for ') does not exist.' in the reply worker",
+      "key": "quickReply.worker.findConversation",
+      "kind": "method",
+      "optional": true,
       "owners": [
         "Quick reply from notifications"
       ]
@@ -4493,6 +4512,7 @@
       "kind": "class",
       "owners": [
         "Enable unlimited",
+        "Quick reply from notifications",
         "core"
       ]
     },
@@ -4518,6 +4538,14 @@
       "kind": "method",
       "owners": [
         "core"
+      ]
+    },
+    {
+      "hint": "own profile id as text",
+      "key": "usersession.userSession.ownProfileId",
+      "kind": "method",
+      "owners": [
+        "Quick reply from notifications"
       ]
     },
     {

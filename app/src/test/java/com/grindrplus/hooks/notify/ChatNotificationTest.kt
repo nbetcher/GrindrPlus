@@ -99,6 +99,54 @@ class ChatNotificationTest {
     }
 
     @Test
+    fun sameMessageInBothFormatsIsShownOnce() {
+        val lines = listOf(ChatLine("hi", 1_000, 5), ChatLine("hi", 3_000, null), ChatLine("yo", 4_000, null))
+        assertEquals(listOf(0, 2), ChatNotification.withoutRepeats(lines))
+        assertTrue(ChatNotification.alreadyShown(listOf(ChatLine("hi", 3_000, null)), ChatLine("hi", 1_000, 5)))
+    }
+
+    @Test
+    fun reallySayingItTwiceIsShownTwice() {
+        fun shown(vararg lines: ChatLine) = ChatNotification.withoutRepeats(lines.toList())
+        // Same format: different ids, or different times.
+        assertEquals(listOf(0, 1), shown(ChatLine("hi", 1_000, 5), ChatLine("hi", 2_000, 6)))
+        assertEquals(listOf(0, 1), shown(ChatLine("hi", 1_000, null), ChatLine("hi", 2_000, null)))
+        // Across formats, but too far apart.
+        assertEquals(listOf(0, 1), shown(ChatLine("hi", 1_000, 5), ChatLine("hi", 60_000, null)))
+    }
+
+    @Test
+    fun conversationIdPutsTheSmallerNumberFirst() {
+        assertEquals("20:100", ChatNotification.between("100", "20"))
+        assertEquals("20:100", ChatNotification.between("20", "100"))
+    }
+
+    @Test
+    fun noConversationWithoutTwoPeople() {
+        for (bad in listOf(null, "", "0", "-5", "abc")) {
+            assertNull(ChatNotification.between("100", bad))
+            assertNull(ChatNotification.between(bad, "100"))
+        }
+        assertNull(ChatNotification.between("100", "100"))
+    }
+
+    @Test
+    fun otherPersonIsFoundOnlyInMyOwnChats() {
+        assertEquals("200", ChatNotification.other("100:200", "100"))
+        assertEquals("100", ChatNotification.other("100:200", "200"))
+        assertNull(ChatNotification.other("100:200", "300"))
+        assertNull(ChatNotification.other("100:200", null))
+        assertNull(ChatNotification.other("nonsense", "100"))
+    }
+
+    @Test
+    fun tapsAreKnownByTheirChannel() {
+        assertTrue(ChatNotification.isTap("id_grindr_notifications_channel_tap_v2"))
+        assertFalse(ChatNotification.isTap("id_grindr_notifications_channel_individual_v2"))
+        assertFalse(ChatNotification.isTap(null))
+    }
+
+    @Test
     fun unsendingTheOnlyMessageRemovesTheNotification() {
         assertEquals(Unsend.RemoveAll, ChatNotification.unsend(listOf(ChatLine("a", 1, 5)), 5))
         // My reply alone is no reason to keep it.
@@ -120,51 +168,58 @@ class ChatNotificationTest {
 }
 
 class ReplyTrackerTest {
+    private val t = ReplyTracker()
+
     @Test
     fun confirmedReplyWentThrough() {
-        val t = ReplyTracker()
-        t.begin("a")
-        t.confirm("a")
-        assertTrue(t.finish("a"))
+        val reply = t.begin("a", "hi")
+        t.confirm("a", "hi")
+        assertTrue(t.finish(reply))
     }
 
     @Test
     fun unconfirmedReplyFailed() {
-        val t = ReplyTracker()
-        t.begin("a")
-        assertFalse(t.finish("a"))
+        assertFalse(t.finish(t.begin("a", "hi")))
     }
 
     @Test
     fun conversationsDoNotMix() {
-        val t = ReplyTracker()
-        t.begin("a")
-        t.begin("b")
-        t.confirm("b")
-        assertFalse(t.finish("a"))
-        assertTrue(t.finish("b"))
+        val a = t.begin("a", "hi")
+        val b = t.begin("b", "hi")
+        t.confirm("b", "hi")
+        assertFalse(t.finish(a))
+        assertTrue(t.finish(b))
     }
 
     @Test
-    fun eachConfirmationCountsOnce() {
-        val t = ReplyTracker()
-        t.begin("a")
-        t.begin("a")
-        t.confirm("a")
-        assertTrue(t.finish("a"))
-        assertFalse(t.finish("a"))
+    fun failureIsReportedForTheReplyThatFailed() {
+        val first = t.begin("a", "one")
+        val second = t.begin("a", "two")
+        t.confirm("a", "one")
+        // The failed one finishes first.
+        assertFalse(t.finish(second))
+        assertTrue(t.finish(first))
+    }
+
+    @Test
+    fun sameTextTwiceCountsTwice() {
+        val first = t.begin("a", "ok")
+        val second = t.begin("a", "ok")
+        t.confirm("a", "ok")
+        assertTrue(t.finish(first))
+        assertFalse(t.finish(second))
+    }
+
+    @Test
+    fun textShownDifferentlyStillCounts() {
+        val reply = t.begin("a", " hi ")
+        t.confirm("a", "hi")
+        assertTrue(t.finish(reply))
     }
 
     @Test
     fun strayConfirmationDoesNotHideALaterFailure() {
-        val t = ReplyTracker()
-        t.confirm("a")
-        t.begin("a")
-        assertFalse(t.finish("a"))
-    }
-
-    @Test
-    fun finishingWithoutBeginningIsNotASuccess() {
-        assertFalse(ReplyTracker().finish("a"))
+        t.confirm("a", "hi")
+        assertFalse(t.finish(t.begin("a", "hi")))
     }
 }

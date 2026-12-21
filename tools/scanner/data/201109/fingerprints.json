@@ -7114,6 +7114,48 @@
       ],
       "superShape": "android.content.BroadcastReceiver"
     },
+    "quickReply.tap": {
+      "calleeShapes": [
+        "*#*(int,int,int)int",
+        "*#*(int,int,long)int",
+        "*#*(int,java.lang.String,java.lang.String,java.lang.String,java.lang.StringBuilder)void",
+        "*#*(java.lang.String,long,java.lang.String,java.lang.String)java.lang.StringBuilder",
+        "*#*(java.lang.StringBuilder,java.lang.String,long,java.lang.String)void",
+        "*#*(java.lang.StringBuilder,long,java.lang.String,boolean)void",
+        "com.grindrapp.android.taps.model.TapsReceivedNotification#<init>(long,java.lang.String,long,java.lang.String,int,long,boolean)void",
+        "java.lang.Boolean#hashCode(boolean)int",
+        "java.lang.Long#hashCode(long)int",
+        "java.lang.Object#<init>()void",
+        "java.lang.String#hashCode()int",
+        "java.lang.StringBuilder#<init>(java.lang.String)void",
+        "java.lang.StringBuilder#append(java.lang.String)java.lang.StringBuilder",
+        "java.lang.StringBuilder#append(long)java.lang.StringBuilder",
+        "java.lang.StringBuilder#toString()java.lang.String",
+        "kotlin.jvm.internal.Intrinsics#*(java.lang.Object,java.lang.Object)boolean"
+      ],
+      "fieldTypes": [
+        "boolean",
+        "int",
+        "java.lang.String",
+        "java.lang.String",
+        "long",
+        "long",
+        "long"
+      ],
+      "shape": "com.grindrapp.android.taps.model.TapsReceivedNotification",
+      "strings": [
+        "313acc35446a059d",
+        "6f78fe15f9cab699",
+        "82ebeed922b03fb3",
+        "aeb5cca77475c04c",
+        "b14931e13f071aa2",
+        "ba5ec51d07a4ac0e",
+        "c33ef6b625b0d665",
+        "da6bcd33b6bd79da",
+        "f9e84697fa9ac48f"
+      ],
+      "superShape": "java.lang.Object"
+    },
     "quickReply.worker": {
       "calleeShapes": [
         "*#*()*",
@@ -8264,6 +8306,16 @@
       ],
       "fieldTypes": [],
       "shape": "*()boolean",
+      "strings": [],
+      "superShape": ""
+    },
+    "usersession.userSession.ownProfileId": {
+      "calleeShapes": [
+        "*#getValue()java.lang.Object",
+        "java.lang.String#valueOf(long)java.lang.String"
+      ],
+      "fieldTypes": [],
+      "shape": "*()java.lang.String",
       "strings": [],
       "superShape": ""
     },

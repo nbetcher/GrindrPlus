@@ -3,6 +3,7 @@ package com.grindrplus.manager.installation
 import android.content.Context
 import android.widget.Toast
 import com.grindrplus.core.grindr.NameTableLoader
+import com.grindrplus.manager.installation.steps.AndroidAutoStep
 import com.grindrplus.manager.installation.steps.ApplyMapsApiKeyStep
 import com.grindrplus.manager.utils.StorageUtils
 import com.grindrplus.manager.installation.steps.BakeDelaySeedStep
@@ -88,6 +89,7 @@ class Installation(
     suspend fun install(print: Print) = performOperation(
         steps = serverSteps() + listOf(
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            AndroidAutoStep(unzipFolder),
             BakeNameTableStep(unzipFolder, ::serverTable),
             BakeDelaySeedStep(unzipFolder, delaySeedStore),
             CapTargetSdkStep(unzipFolder),
@@ -115,6 +117,7 @@ class Installation(
             // The Maps key and the name table must go in before signing:
             // without LSPatch nothing signs again.
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            AndroidAutoStep(unzipFolder),
             BakeNameTableStep(unzipFolder, ::serverTable),
             BakeDelaySeedStep(unzipFolder, delaySeedStore),
             CapTargetSdkStep(unzipFolder),
@@ -138,6 +141,7 @@ class Installation(
             ExtractBundleStep(bundleFile, unzipFolder),
             SelectSplitsStep(unzipFolder),
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
+            AndroidAutoStep(unzipFolder),
             BakeNameTableStep(unzipFolder) {
                 val code = ApkFacts.of(BakeNameTableStep.findBaseApk(unzipFolder)).versionCode
                 NameTableLoader.builtInJson(code, requireNotNull(javaClass.classLoader), null)

@@ -161,6 +161,37 @@
           "calls": "android.app.Activity#isFinishing()boolean"
         }
       ]
+    },
+    {
+      "key": "quickReply.tap",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.taps.model.TapsReceivedNotification"
+        }
+      ]
+    },
+    {
+      "key": "quickReply.worker.findConversation",
+      "kind": "method",
+      "owner": "quickReply.worker",
+      "where": [
+        {
+          "string": ") does not exist."
+        },
+        {
+          "params": [
+            {
+              "key": "quickReply.worker"
+            },
+            "java.lang.String",
+            "kotlin.coroutines.jvm.internal.ContinuationImpl"
+          ]
+        },
+        {
+          "returns": "java.lang.Object"
+        }
+      ]
     }
   ],
   "schema": 1

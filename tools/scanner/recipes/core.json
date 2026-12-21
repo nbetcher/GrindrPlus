@@ -219,6 +219,32 @@
           "type": "java.lang.String"
         }
       ]
+    },
+    {
+      "key": "usersession.userSession.ownProfileId",
+      "kind": "method",
+      "owner": "usersession.userSession",
+      "where": [
+        {
+          "returns": "java.lang.String"
+        },
+        {
+          "paramCount": 0
+        },
+        {
+          "calls": "java.lang.String#valueOf(long)java.lang.String"
+        },
+        {
+          "not": {
+            "string": "anonymous"
+          }
+        },
+        {
+          "not": {
+            "calls": "java.lang.Long#valueOf(long)java.lang.Long"
+          }
+        }
+      ]
     }
   ],
   "schema": 1
