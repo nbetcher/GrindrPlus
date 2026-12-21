@@ -2694,6 +2694,12 @@
       "value": "com.grindrapp.android.api.ProfileRestService",
       "via": "manual"
     },
+    "quickReply.chatMessage": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.chat.domain.model.ChatMessage",
+      "via": "manual"
+    },
     "quickReply.pushPayload": {
       "kind": "readable",
       "status": "resolved",
@@ -2710,6 +2716,12 @@
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.chat.domain.QuickReplyReceiver",
+      "via": "manual"
+    },
+    "quickReply.send": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "un.r0",
       "via": "manual"
     },
     "quickReply.tap": {

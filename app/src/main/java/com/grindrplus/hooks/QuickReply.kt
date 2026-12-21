@@ -32,6 +32,7 @@ import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedHelpers.callMethod
+import org.json.JSONObject
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.util.Collections
@@ -66,6 +67,11 @@ class QuickReply : Hook(
         const val REPLY_CONVERSATION = "conversation_id"
         const val SENDER_ID = "sender_id"
 
+        const val FROM_TAP = "grindrplus.from_tap"
+
+        const val FAILED_TAG = "grindrplus_reply_failed"
+        const val CHAT_CHANNEL = "id_grindr_notifications_channel_individual_v2"
+
         const val READ_ACTION = "grindrplus.action.MARK_AS_READ"
         const val READ_TAG = "grindrplus.read_tag"
         const val READ_ID = "grindrplus.read_id"
@@ -85,6 +91,13 @@ class QuickReply : Hook(
 
     /** The reply each of Grindr's reply jobs is sending. */
     private val jobs = Collections.synchronizedMap(WeakHashMap<Any, ReplyTracker.Reply>())
+
+    /** Chats being answered from a tap. The tap itself may already be gone: cars mark it as read first. */
+    private val tapReplies = ConcurrentHashMap.newKeySet<String>()
+
+    /** True when Grindr's own answer about each reply is seen, not only its notification. */
+    @Volatile
+    private var seesSendResult = false
 
     /** Who sent each tap, by notification id. */
     private val tappers = ConcurrentHashMap<Int, String>()
@@ -113,8 +126,9 @@ class QuickReply : Hook(
         Guard.step("Android notification hook", ::loge) { hookNotify(NotificationManager::class.java) }
         Guard.step("cleared notification hook", ::loge) { hookCancel() }
         Guard.step("unsent message hook", ::loge) { hookUnsend() }
+        Guard.step("send result hook", ::loge) { hookSendResult() }
         Guard.step("reply result hook", ::loge) { hookReplyResult() }
-        Guard.step("mark as read hook", ::loge) { hookMarkAsRead() }
+        Guard.step("reply button hook", ::loge) { hookReceiver() }
         Guard.step("tap sender hook", ::loge) { hookTapSender() }
         Guard.step("first message hook", ::loge) { hookFirstMessage() }
     }
@@ -181,44 +195,62 @@ class QuickReply : Hook(
 
     /** The older kind, or Grindr's "you replied" update: a conversation, but maybe made before the latest message. */
     private fun finishOlder(param: HookAdapter<Any>, original: Notification, conversation: String) {
-        val current = messagingStyle(original) ?: return
+        // A Right Now request has no conversation and no Reply. It gets the first, because Grindr adds the person's
+        // next message to whatever is showing, but not the second: Grindr didn't mean it as a chat.
+        val current = messagingStyle(original) ?: plainStyle(original)
         val last = current.messages.lastOrNull() ?: return
-        val isMyReply = isMine(last, current)
-        var tag = ChatNotification.TAG
-        var id = param.arg<Int>(1)
-        if (isMyReply) {
-            replies.confirm(conversation, last.text?.toString().orEmpty())
-            val tap = activeTap(conversation)
-            if (tap != null && activeChat(conversation) == null) {
-                // I replied to a tap: the update belongs there, not in a second notification.
-                tag = tap.tag
-                id = tap.id
-            } else if (tap != null) {
-                manager.cancel(tap.tag, tap.id)
-            }
+        if (isMine(last, current)) {
+            finishMyReply(param, original, conversation, current, last)
+            return
         }
 
-        // Without a Reply of its own (a Right Now request), Grindr didn't mean it as a chat.
-        if (hasReply(original)) {
-            val known = if (tag == ChatNotification.TAG) knownStyle(conversation) else null
-            val currentLines = lines(current)
-            val knownLines = lines(known)
-            val all = ChatNotification
-                .inOrder(currentLines, knownLines, ChatNotification.missingFrom(currentLines, knownLines))
-                .map { (isCurrent, i) -> if (isCurrent) current.messages[i] else known!!.messages[i] }
-            val kept = ChatNotification.withoutRepeats(all.map { line(it, current) }).map { all[it] }
-            val style = Notification.MessagingStyle(current.user)
-            kept.takeLast(MAX_LINES).forEach { style.addMessage(it) }
+        val known = knownStyle(conversation)
+        val currentLines = lines(current)
+        val knownLines = lines(known)
+        val all = ChatNotification
+            .inOrder(currentLines, knownLines, ChatNotification.missingFrom(currentLines, knownLines))
+            .map { (isCurrent, i) -> if (isCurrent) current.messages[i] else known!!.messages[i] }
+        val kept = ChatNotification.withoutRepeats(all.map { line(it, current) }).map { all[it] }
+        val style = Notification.MessagingStyle(current.user)
+        kept.takeLast(MAX_LINES).forEach { style.addMessage(it) }
 
-            val builder = Notification.Builder.recoverBuilder(context, original.clone())
-            setActions(builder, original, conversation, tag, id)
-            // Already shown in the newer format: no second alert for the same message.
-            if (!isMyReply && last !in kept) builder.setOnlyAlertOnce(true)
-            param.setArg(2, build(builder, style).also { noteSender(it, conversation) })
-        }
-        param.setArg(0, tag)
-        param.setArg(1, id)
+        val builder = Notification.Builder.recoverBuilder(context, original.clone())
+        if (hasReply(original)) setActions(builder, original, conversation, ChatNotification.TAG, param.arg(1))
+        // Already shown in the newer format: no second alert for the same message.
+        if (last !in kept) builder.setOnlyAlertOnce(true)
+        param.setArg(2, build(builder, style).also { noteSender(it, conversation) })
     }
+
+    /**
+     * Grindr adds my reply to the first notification it finds for this person, which may be their tap while their
+     * chat is showing too. It belongs to the chat when there is one, and to the tap otherwise.
+     */
+    private fun finishMyReply(
+        param: HookAdapter<Any>, original: Notification, conversation: String,
+        current: Notification.MessagingStyle, reply: Notification.MessagingStyle.Message,
+    ) {
+        if (!seesSendResult) replies.confirm(conversation, reply.text?.toString().orEmpty())
+        val chat = activeChat(conversation)
+        val tap = activeTap(conversation)
+        if (chat == null && tap != null) {
+            param.setArg(0, tap.tag)
+            param.setArg(1, tap.id)
+            return
+        }
+        if (tap != null) manager.cancel(tap.tag, tap.id)
+        if (chat == null) return
+
+        val known = knownStyle(conversation) ?: return
+        val replyLine = line(reply, current)
+        val style = Notification.MessagingStyle(known.user)
+        known.messages.filterNot { line(it, known) == replyLine }.takeLast(MAX_LINES - 1).forEach { style.addMessage(it) }
+        style.addMessage(reply)
+        val builder = Notification.Builder.recoverBuilder(context, chat.notification.clone()).setOnlyAlertOnce(true)
+        param.setArg(2, build(builder, style).also { noteSender(it, conversation) })
+    }
+
+    private fun plainStyle(n: Notification): Notification.MessagingStyle =
+        Notification.MessagingStyle(me()).addMessage(text(n), n.`when`, sender(n))
 
     private fun finishNewer(param: HookAdapter<Any>, original: Notification, conversation: String) {
         val id = ChatNotification.notificationId(conversation)
@@ -232,7 +264,10 @@ class QuickReply : Hook(
             .apply { extras.putInt(MESSAGE_ID, messageId) }
         val earlier = knownStyle(conversation)
         val style = Notification.MessagingStyle(earlier?.user ?: me())
-        val repeated = ChatNotification.alreadyShown(lines(earlier), line(message, style))
+        val shownAt = ChatNotification.positionOf(lines(earlier), line(message, style))
+        val repeated = shownAt >= 0
+        // Shown by the older kind, which gives no id: note it, so unsending finds this message.
+        if (repeated) earlier!!.messages[shownAt].extras.putInt(MESSAGE_ID, messageId)
         earlier?.messages.orEmpty().takeLast(MAX_LINES - 1).forEach { style.addMessage(it) }
         if (!repeated) style.addMessage(message)
 
@@ -250,8 +285,7 @@ class QuickReply : Hook(
             // How Grindr's reply update finds the notification it belongs to.
             .setGroup(conversation)
         setActions(builder, original, conversation, param.argNullable<String>(0), param.arg(1))
-        val style = Notification.MessagingStyle(me()).addMessage(text(original), original.`when`, sender(original))
-        param.setArg(2, build(builder, style).also { noteSender(it, conversation) })
+        param.setArg(2, build(builder, plainStyle(original)).also { noteSender(it, conversation) })
         logi("Quick reply: added Reply to a tap")
     }
 
@@ -286,14 +320,16 @@ class QuickReply : Hook(
             isReply(it) || it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ
         }
         builder.setActions(
-            *others.toTypedArray(), replyAction(conversation, suggestions), readAction(conversation, tag, id)
+            *others.toTypedArray(), replyAction(conversation, suggestions, tag), readAction(conversation, tag, id)
         )
     }
 
-    private fun replyAction(conversation: String, suggestions: Boolean): Notification.Action {
+    private fun replyAction(conversation: String, suggestions: Boolean, tag: String?): Notification.Action {
+        val intent = receiverIntent(REPLY_ACTION, "$conversation/$tag")
+            .putExtra(REPLY_CONVERSATION, conversation)
+            .putExtra(FROM_TAP, tag != ChatNotification.TAG)
         val pending = PendingIntent.getBroadcast(
-            context, conversation.hashCode(),
-            receiverIntent(REPLY_ACTION, conversation).putExtra(REPLY_CONVERSATION, conversation),
+            context, conversation.hashCode(), intent,
             // Android has to add the typed text, so this can't be immutable.
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
@@ -331,12 +367,15 @@ class QuickReply : Hook(
 
     private fun hasReply(n: Notification): Boolean = n.actions.orEmpty().any(::isReply)
 
-    /** Mark as read uses Grindr's receiver, which Android can start at any time, and is answered before Grindr. */
-    private fun hookMarkAsRead() {
+    /** Both buttons use Grindr's receiver, which Android can start at any time. Mark as read stops here. */
+    private fun hookReceiver() {
         val onReceive = findClass(GrindrNames.name(K.QUICK_REPLY_RECEIVER))
             .getDeclaredMethod("onReceive", Context::class.java, Intent::class.java)
         hooks += onReceive.hook(HookStage.BEFORE) { param ->
             val intent = param.argNullable<Intent>(1) ?: return@hook
+            if (intent.action == REPLY_ACTION && intent.getBooleanExtra(FROM_TAP, false)) {
+                intent.getStringExtra(REPLY_CONVERSATION)?.let(tapReplies::add)
+            }
             if (intent.action != READ_ACTION) return@hook
             param.setResult(null)
             try {
@@ -378,7 +417,7 @@ class QuickReply : Hook(
 
     /**
      * Grindr's reply job stops when there is no conversation yet, though its next step would create one. For a reply
-     * to a tap that is still showing, answer with that one conversation instead.
+     * to a tap, answer with that one conversation instead.
      */
     private fun hookFirstMessage() {
         if (!GrindrNames.has(K.QUICK_REPLY_WORKER_FIND_CONVERSATION)) return
@@ -395,7 +434,7 @@ class QuickReply : Hook(
             try {
                 // When Grindr had to wait for its server, the conversation is kept in the paused job instead.
                 val conversation = param.argNullable<String>(1) ?: param.args()[2]?.let(::onlyText) ?: return@hook
-                if (activeTap(conversation) == null) return@hook
+                if (conversation !in tapReplies && activeTap(conversation) == null) return@hook
                 val own = ownId() ?: return@hook
                 val other = ChatNotification.other(conversation, own) ?: return@hook
                 param.setResult(details.newInstance(conversation, own, other))
@@ -470,9 +509,31 @@ class QuickReply : Hook(
 
     // --- After a reply ------------------------------------------------------
 
+    /** The step that sends a reply ends with yes or no. Used only for replies from notifications. */
+    private fun hookSendResult() {
+        if (!GrindrNames.has(K.QUICK_REPLY_SEND)) return
+        val send = findClass(GrindrNames.name(K.QUICK_REPLY_SEND))
+        val messageClass = findClass(GrindrNames.name(K.QUICK_REPLY_CHAT_MESSAGE))
+        val message = send.declaredFields.filter { it.type == messageClass }.onEach { it.isAccessible = true }
+        check(message.isNotEmpty()) { "no message in the send step" }
+        send.hook("invokeSuspend", HookStage.AFTER) { param ->
+            if (param.getResult() != true) return@hook
+            try {
+                val step = param.thisObject()
+                val sent = message.firstNotNullOf { it.get(step) }
+                val body = callMethod(callMethod(sent, "getContent"), "getBody") as? String
+                val text = runCatching { JSONObject(body.orEmpty()).getString("text") }.getOrDefault("")
+                replies.confirm(callMethod(sent, "getConversationId") as String, text)
+            } catch (t: Throwable) {
+                loge("Quick reply: can't read a send result: ${t.message}")
+            }
+        }.let(hooks::addAll)
+        seesSendResult = true
+    }
+
     /**
      * Grindr only logs a reply that didn't go through, and the notification keeps showing "sending". Watches each
-     * reply finish, and says so on the notification when Grindr never showed it as sent.
+     * reply finish, and says so when it wasn't sent.
      */
     private fun hookReplyResult() {
         val worker = findClass(GrindrNames.name(K.QUICK_REPLY_WORKER))
@@ -513,6 +574,7 @@ class QuickReply : Hook(
     private fun onReplyFinished(reply: ReplyTracker.Reply, future: Any) {
         try {
             val confirmed = replies.finish(reply)
+            tapReplies.remove(reply.conversationId)
             // Stopped by Android: it is started again later.
             if (callMethod(future, "isCancelled") as Boolean) return
             if (confirmed) {
@@ -521,12 +583,13 @@ class QuickReply : Hook(
             }
             synchronized(lock) {
                 val showing = listOfNotNull(activeChat(reply.conversationId), activeTap(reply.conversationId))
-                if (showing.isEmpty()) {
+                if (showing.isEmpty() && !seesSendResult) {
                     // Grindr updates only a notification that is still showing, so this doesn't tell us anything.
                     logd("Quick reply: a reply finished after its notification was gone")
                     return
                 }
                 logw("Quick reply: a reply may not have been sent")
+                if (showing.isEmpty()) postFailure(reply)
                 for (active in showing) {
                     val style = (if (active.tag == ChatNotification.TAG) knownStyle(reply.conversationId) else null)
                         ?: messagingStyle(active.notification)
@@ -538,6 +601,26 @@ class QuickReply : Hook(
             }
         } catch (t: Throwable) {
             loge("Quick reply: couldn't show a failed reply: ${t.message}")
+        }
+    }
+
+    /** The notification I replied to is gone, so the failure needs its own. */
+    private fun postFailure(reply: ReplyTracker.Reply) {
+        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+        val notification = Notification.Builder(context, CHAT_CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_notify_error)
+            .setContentTitle("Your reply may not have been sent")
+            .setContentText(reply.text)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        posting.set(true)
+        try {
+            manager.notify(FAILED_TAG, reply.conversationId.hashCode(), notification)
+        } finally {
+            posting.remove()
         }
     }
 

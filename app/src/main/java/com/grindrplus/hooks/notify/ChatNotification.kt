@@ -20,7 +20,7 @@ object ChatNotification {
     const val TAG = "notification_chat_message"
 
     private const val CATEGORY_MESSAGE = "msg"
-    private const val SAME_MESSAGE_MS = 10_000L
+    private const val SAME_MESSAGE_MS = 2_000L
     private val tapChannels = setOf("id_grindr_notifications_channel_tap_v2", "id_grindr_notifications_channel_tap")
     private val conversationPattern = Regex("^(\\d+):(\\d+)$")
 
@@ -70,8 +70,8 @@ object ChatNotification {
         return a.timestamp == b.timestamp || (acrossFormats && abs(a.timestamp - b.timestamp) <= SAME_MESSAGE_MS)
     }
 
-    /** True when [incoming] is already in [history] (the same message can arrive twice). */
-    fun alreadyShown(history: List<ChatLine>, incoming: ChatLine): Boolean = history.any { same(it, incoming) }
+    /** Where [incoming] already is in [history] (the same message can arrive twice), or -1. */
+    fun positionOf(history: List<ChatLine>, incoming: ChatLine): Int = history.indexOfFirst { same(it, incoming) }
 
     /** Positions in [lines] to show: everything except a message that is already there. */
     fun withoutRepeats(lines: List<ChatLine>): List<Int> {

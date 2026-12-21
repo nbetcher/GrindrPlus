@@ -50,26 +50,26 @@ class ChatNotificationTest {
     @Test
     fun sameMessageIsShownOnce() {
         val history = listOf(ChatLine("hi", 10, 1), ChatLine("there", 20, null))
-        assertTrue(ChatNotification.alreadyShown(history, ChatLine("changed", 99, 1)))
-        assertTrue(ChatNotification.alreadyShown(history, ChatLine("there", 20, 7)))
+        assertTrue(ChatNotification.positionOf(history, ChatLine("changed", 99, 1)) >= 0)
+        assertTrue(ChatNotification.positionOf(history, ChatLine("there", 20, 7)) >= 0)
     }
 
     @Test
     fun repeatedTextIsANewMessage() {
         val history = listOf(ChatLine("hi", 10, 1))
-        assertFalse(ChatNotification.alreadyShown(history, ChatLine("hi", 11, 2)))
+        assertEquals(-1, ChatNotification.positionOf(history, ChatLine("hi", 11, 2)))
     }
 
     @Test
     fun myOwnReplyNeverHidesTheirMessage() {
         val history = listOf(ChatLine("ok", 10, null, fromMe = true))
-        assertFalse(ChatNotification.alreadyShown(history, ChatLine("ok", 10, 2)))
+        assertEquals(-1, ChatNotification.positionOf(history, ChatLine("ok", 10, 2)))
     }
 
     @Test
     fun unknownIdsAreNotTheSameMessage() {
         val history = listOf(ChatLine("a", 10, null))
-        assertFalse(ChatNotification.alreadyShown(history, ChatLine("b", 11, null)))
+        assertEquals(-1, ChatNotification.positionOf(history, ChatLine("b", 11, null)))
     }
 
     @Test
@@ -102,7 +102,14 @@ class ChatNotificationTest {
     fun sameMessageInBothFormatsIsShownOnce() {
         val lines = listOf(ChatLine("hi", 1_000, 5), ChatLine("hi", 3_000, null), ChatLine("yo", 4_000, null))
         assertEquals(listOf(0, 2), ChatNotification.withoutRepeats(lines))
-        assertTrue(ChatNotification.alreadyShown(listOf(ChatLine("hi", 3_000, null)), ChatLine("hi", 1_000, 5)))
+        assertTrue(ChatNotification.positionOf(listOf(ChatLine("hi", 3_000, null)), ChatLine("hi", 1_000, 5)) >= 0)
+    }
+
+    @Test
+    fun oncePairedAnotherIdIsANewMessage() {
+        // "hi" came without an id, was paired with 5, and now a second "hi" arrives.
+        val history = listOf(ChatLine("hi", 1_000, 5))
+        assertEquals(-1, ChatNotification.positionOf(history, ChatLine("hi", 1_500, 6)))
     }
 
     @Test

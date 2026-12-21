@@ -7,7 +7,7 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - Found by recipe: 241
 - Found by similarity: 0
 - Set by a person: 12
-- Not found: 242
+- Not found: 244
 - Changed: 0
 
 ## Switched off on this version
@@ -47,7 +47,7 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - Online indicator: `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `presence.profileUtilsV2`, `presence.profileUtilsV2.onlineText`, `presence.profileUtilsV2.onlineText.onlineUntilThreshold`
 - Profile command: `profile.profileType`, `profile.profileType.favorites`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`
 - Profile details: `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getProfileId`, `cascade.cachedProfile.isBoosting`, `profile.barProfile.isTeleporting`, `profile.profileViewState`
-- Quick reply from notifications: `quickReply.worker.findConversation`
+- Quick reply from notifications: `quickReply.chatMessage`, `quickReply.send`, `quickReply.worker.findConversation`
 - Sort grid by distance: `lib.okhttp.call`, `lib.okhttp.call.execute`, `lib.okhttp.call.isCanceled`, `lib.okhttp.chain.call`, `lib.okhttp.client`, `lib.okhttp.client.newCall`, `lib.okhttp.request.newBuilder`, `lib.okhttp.requestBuilder.build`, `lib.okhttp.requestBuilder.url`
 - Unlimited albums: `albums.album.getAlbumViewable`, `albums.album.isValid`, `albums.albumBody`, `albums.albumBody.getIsViewable`, `albums.albumBody.isViewable`, `albums.albumBody.isViewableField`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`, `albums.freshContent`, `albums.freshContent.albumViewable`, `albums.freshPaywallStatusData`, `albums.freshPaywallStatusData.allow`, `albums.freshPaywallStatusDomain`, `albums.freshPaywallStatusDomain.unlocked`, `albums.fullScreenUiState.getContentToPaywall`, `albums.spankBankAlbum`, `albums.spankBankAlbum.albumViewable`, `albums.spankBankAlbum.expiresAt`, `lib.retrofit.response`
 - Unlimited profiles: `browse.onProfileClickedLambda`, `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getIsPartialProfile`, `cascade.cachedProfile.getUpsellType`, `cascade.cachedProfile.isPartialProfile`, `cascade.cachedProfile.profileIdLong`, `cascade.cachedProfileSimpleName`, `lib.kotlinx.flowKt`, `lib.kotlinx.flowKt.mapLatest`, `profile.profileRepo`, `profile.profileRepo.getProfilesWithPhotosFlow`, `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`, `store.upsellBottomBarView.show`, `store.upsellBottomBarView.show.view`
@@ -285,8 +285,10 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `profile.profilesActivityCompanion`: Recipe matched 0 classes
 - `profile.referrerType.notification`: Recipe matched 0 fields
 - `profile.referrerType.unifiedCascade`: Recipe matched 0 fields; set by a person
+- `quickReply.chatMessage`: Recipe matched 0 classes
 - `quickReply.pushPayload`: Recipe matched 0 classes
 - `quickReply.pushPayload.getUnsendNotificationId`: Recipe needs quickReply.pushPayload, which was not found
+- `quickReply.send`: Recipe needs quickReply.chatMessage, which was not found
 - `quickReply.worker.findConversation`: Recipe matched 0 methods
 - `store.upsellBottomBarView.show`: Recipe matched 0 methods
 - `store.upsellBottomBarView.show.view`: Recipe needs store.upsellBottomBarView.show, which was not found

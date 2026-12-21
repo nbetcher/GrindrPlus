@@ -4118,6 +4118,15 @@
       ]
     },
     {
+      "hint": "a chat message",
+      "key": "quickReply.chatMessage",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
       "hint": "the newer (version 2) push message",
       "key": "quickReply.pushPayload",
       "kind": "readable",
@@ -4137,6 +4146,15 @@
       "hint": "gets the text typed into a notification's Reply",
       "key": "quickReply.receiver",
       "kind": "readable",
+      "owners": [
+        "Quick reply from notifications"
+      ]
+    },
+    {
+      "hint": "search for 'Error sending Chat Message.'",
+      "key": "quickReply.send",
+      "kind": "class",
+      "optional": true,
       "owners": [
         "Quick reply from notifications"
       ]

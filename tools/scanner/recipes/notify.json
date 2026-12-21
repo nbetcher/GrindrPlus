@@ -192,6 +192,35 @@
           "returns": "java.lang.Object"
         }
       ]
+    },
+    {
+      "key": "quickReply.chatMessage",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.chat.domain.model.ChatMessage"
+        }
+      ]
+    },
+    {
+      "key": "quickReply.send",
+      "kind": "class",
+      "where": [
+        {
+          "string": "Error sending Chat Message."
+        },
+        {
+          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
+        },
+        {
+          "hasFieldType": "com.grindrapp.android.chat.data.datasource.websocket.model.OutboundMessagePayload"
+        },
+        {
+          "hasFieldType": {
+            "key": "quickReply.chatMessage"
+          }
+        }
+      ]
     }
   ],
   "schema": 1

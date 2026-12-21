@@ -2863,6 +2863,13 @@
       "value": "p5o",
       "via": "recipe"
     },
+    "quickReply.chatMessage": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "quickReply.pushPayload": {
       "kind": "readable",
       "note": "Recipe matched 0 classes",
@@ -2881,6 +2888,13 @@
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.chat.domain.QuickReplyReceiver",
+      "via": "recipe"
+    },
+    "quickReply.send": {
+      "kind": "class",
+      "note": "Recipe needs quickReply.chatMessage, which was not found",
+      "status": "unresolved",
+      "value": "",
       "via": "recipe"
     },
     "quickReply.tap": {

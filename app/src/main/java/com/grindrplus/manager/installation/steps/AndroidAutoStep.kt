@@ -9,6 +9,8 @@ import com.reandroid.arsc.chunk.xml.ResXmlDocument
 import com.reandroid.arsc.value.ValueType
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * Tells Android Auto that Grindr's notifications can be read aloud and answered by voice. Grindr doesn't say so
@@ -71,12 +73,8 @@ class AndroidAutoStep(private val unzipFolder: File) : BaseStep() {
                     apk.androidManifest.refresh()
                     apk.writeApk(tempApk)
                 }
-                if (!tempApk.renameTo(baseApk)) {
-                    // renameTo can't replace on every file system: delete, then rename.
-                    if (!baseApk.delete() || !tempApk.renameTo(baseApk)) {
-                        throw IOException("Could not replace ${baseApk.name}")
-                    }
-                }
+                // Replaces in one go: when it fails the original is still there, so the install can go on.
+                Files.move(tempApk.toPath(), baseApk.toPath(), StandardCopyOption.REPLACE_EXISTING)
             } finally {
                 tempApk.delete()
             }

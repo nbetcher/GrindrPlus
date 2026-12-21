@@ -2318,6 +2318,12 @@
     },
     {
       "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.chatMessage",
+      "reason": "a chat message",
+      "value": "com.grindrapp.android.chat.domain.model.ChatMessage"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
       "key": "quickReply.pushPayload",
       "reason": "Name kept by Grindr on 26.0.1",
       "value": "com.grindrapp.android.pushmessaging.model.PushNotificationPayloadV2"
@@ -2333,6 +2339,12 @@
       "key": "quickReply.receiver",
       "reason": "Name kept by Grindr on 26.0.1",
       "value": "com.grindrapp.android.chat.domain.QuickReplyReceiver"
+    },
+    {
+      "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",
+      "key": "quickReply.send",
+      "reason": "search for 'Error sending Chat Message.'",
+      "value": "un.r0"
     },
     {
       "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",

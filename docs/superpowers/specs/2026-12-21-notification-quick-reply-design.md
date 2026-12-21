@@ -49,19 +49,21 @@ original. Reading what is showing, merging and posting happen under one lock.
 |---|---|
 | Newer-format chat | Conversation with sender, earlier messages, Reply, Mark as read; Grindr's own chat tag and id |
 | Older-format chat with Reply | Same, with Reply and Mark as read as cars expect them, and no repeated or lost lines |
-| Older-format chat without Reply (Right Now requests) | Untouched |
+| Older-format chat without Reply (Right Now requests) | Conversation look only, so the person's next message can join it |
 | Tap, either format | Conversation with one line, Reply, Mark as read; keeps its own tag and id |
 
 ### Sending
 
 Always Grindr's own receiver and worker, so there is one send path and nothing can be sent twice. For a tap from
 someone never chatted with, the worker's "no conversation" answer is replaced with the details of that one
-conversation; Grindr then creates it. Only done while that person's tap notification is showing.
+conversation; Grindr then creates it. Only done for a reply that came from a tap's own button, which still counts when
+the tap is already gone: Android Auto may mark it as read before the voice reply.
 
 ### After a reply
 
-Grindr's update lands on the notification that was replied to, the tap's included. Each reply is tracked on its own;
-one that finishes without that update is marked "May not have sent".
+Grindr's update lands on the person's chat, or on the tap when there is no chat. Each reply is tracked on its own by
+the yes or no Grindr's send step ends with. A failed one is marked "May not have sent", in a new notification when
+the old one is gone.
 
 ### Mark as read
 
