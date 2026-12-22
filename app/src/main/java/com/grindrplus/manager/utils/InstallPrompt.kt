@@ -108,7 +108,7 @@ internal object InstallPrompt : Application.ActivityLifecycleCallbacks {
         val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: Intent(context, MainActivity::class.java)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(StatusBarIcon.of(context))
             .setContentTitle("Ready to install")
             .setContentText("Tap to continue.")
             .setContentIntent(

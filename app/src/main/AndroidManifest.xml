@@ -40,6 +40,11 @@
                 android:name="xposedscope"
                 android:value="com.grindrapp.android" />
 
+        <!-- The status bar icon of all GrindrPlus notifications (read by StatusBarIcon.kt). -->
+        <meta-data
+                android:name="com.grindrplus.status_bar_icon"
+                android:resource="@drawable/ic_stat_grindrplus" />
+
         <service
             android:name=".bridge.BridgeService"
             android:exported="true"

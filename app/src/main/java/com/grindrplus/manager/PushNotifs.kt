@@ -11,6 +11,7 @@ import com.google.gson.JsonParser
 import com.grindrplus.R
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
+import com.grindrplus.manager.utils.StatusBarIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -228,7 +229,7 @@ fun sendNotification(
     nm.createNotificationChannel(channel)
 
     NotificationCompat.Builder(context, "update_gplus").apply {
-        setSmallIcon(R.drawable.ic_launcher_foreground)
+        setSmallIcon(StatusBarIcon.of(context))
         setContentTitle("GrindrPlus News")
         setContentText(msg)
         // The launch intent follows whichever launcher entry is enabled (the camouflage alias

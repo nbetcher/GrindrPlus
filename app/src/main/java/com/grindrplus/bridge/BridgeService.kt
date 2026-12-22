@@ -26,6 +26,7 @@ import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.connections.writeFileAtomically
 import com.grindrplus.manager.fetchNotifs
 import com.grindrplus.manager.fetchRemoteSpoof
+import com.grindrplus.manager.utils.StatusBarIcon
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONException
@@ -89,7 +90,7 @@ class BridgeService : Service() {
             val notification = NotificationCompat.Builder(this, channelId)
                 .setContentTitle("GrindrPlus")
                 .setContentText("Background service active")
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(StatusBarIcon.of(this))
                 .setPriority(NotificationCompat.PRIORITY_MIN)
                 .setVisibility(NotificationCompat.VISIBILITY_SECRET)
                 .setOngoing(true)
@@ -348,7 +349,7 @@ class BridgeService : Service() {
                 createNotificationChannel(channelId, channelName, channelDescription)
 
                 val notificationBuilder = NotificationCompat.Builder(applicationContext, channelId)
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setSmallIcon(StatusBarIcon.of(applicationContext))
                     .setContentTitle(title)
                     .setContentText(message)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -380,7 +381,7 @@ class BridgeService : Service() {
                 createNotificationChannel(channelId, channelName, channelDescription)
 
                 val notificationBuilder = NotificationCompat.Builder(applicationContext, channelId)
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setSmallIcon(StatusBarIcon.of(applicationContext))
                     .setContentTitle(title)
                     .setContentText(message)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)

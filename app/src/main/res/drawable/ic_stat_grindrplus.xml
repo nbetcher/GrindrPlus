@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The GrindrPlus mask for the status bar. Android shows only the shape, in its own colour, so the glasses, the
+     moustache and the beard are holes. The coordinates are those of ic_launcher_foreground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.037"
+        android:scaleY="0.037"
+        android:translateX="3.27"
+        android:translateY="0.93">
+        <!-- Forehead -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M32,121C34,60 70,25 125,13C160,4 200,2 236,2C272,2 312,4 347,13C402,25 438,60 440,121C410,114 380,111 352,115C318,119 288,132 262,152L210,152C184,132 154,119 120,115C92,111 62,114 32,121Z" />
+        <!-- Face, with the moustache and the beard cut out -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M21,273C60,305 128,306 163,290C188,272 200,235 212,207C221,185 251,185 260,207C272,235 284,272 309,290C344,306 412,305 451,273C452,372 420,462 366,530C335,570 302,597 266,597C258,597 252,595 247,591L257,505C260,486 270,484 286,474L286,462L186,462L186,474C202,484 212,486 215,505L225,591C220,595 214,597 206,597C170,597 137,570 106,530C52,462 20,372 21,273ZM136,419C172,415 205,414 209,401C212,390 208,380 196,376C170,378 166,342 190,338C208,336 214,360 236,361C258,360 264,336 282,338C306,342 302,378 276,376C264,380 260,390 263,401C267,414 300,415 336,419C347,423 345,439 334,440L138,440C127,439 125,423 136,419Z" />
+    </group>
+</vector>
