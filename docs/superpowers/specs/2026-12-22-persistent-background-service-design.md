@@ -1,7 +1,7 @@
 # Keeping the GrindrPlus background service running: requirements and design
 
-Date: 2026-12-22. Status: approved by the owner on 2026-12-22, built on the branch
-`2026-12-22-persistent-background-service`; not tried on a phone yet.
+Date: 2026-12-22. Status: approved by the owner on 2026-12-22, on the branch
+`2026-12-22-persistent-background-service`; built and tested on the PC, not tried on a phone yet.
 
 "The service" is `BridgeService` in the manager app: the one with the permanent "Background service active"
 notification. Grindr's side of the connection is `ManagerLink`.
@@ -92,7 +92,7 @@ again unless the user had stopped it.
   ordinary alarm instead and log it once: the check then still runs, but may not be able to start the service.
 - Google Play limits `USE_EXACT_ALARM` to alarm and calendar apps. GrindrPlus isn't on Play, so that doesn't apply.
 - The alarm is set when the service enters the foreground, after boot, and after an update. It is cancelled when the switch is
-  turned off.
+  turned off, and while a "Stop" or Force Stop holds.
 
 ### 4. Opening an app (R3, R4)
 - **Grindr:** when its first screen comes to the front, `ManagerLink` sends the same `startForegroundService` it already uses
@@ -154,8 +154,8 @@ new; the plain words for each reason; the notification text with and without the
 | End the process (`adb shell am crash com.grindrplus`), use the phone for 20 minutes | The service is back, and the log says why it ended |
 | Tap "Stop" in the active apps list, wait 20 minutes | It stays off; opening Grindr brings it back |
 | Force Stop, wait 20 minutes | It stays off; opening Grindr brings it back |
-| Turn the switch off, restart the phone | Nothing starts until Grindr is opened |
-| Disguise on, restart the phone | The notification doesn't name GrindrPlus |
+| Turn the switch off, restart the phone | Nothing starts until Grindr or GrindrPlus is opened |
+| Disguise on, restart the phone | The notification's title, text and icon don't name GrindrPlus; Android still shows the app's name in its header |
 
 Opening Grindr after "Stop" or Force Stop only works with a Grindr patched with this version; with an older one, open GrindrPlus.
 

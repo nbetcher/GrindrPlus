@@ -136,8 +136,9 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   notification, when GrindrPlus wasn't running at the moment of the Force Stop (Android then
   notes nothing), or on Android 8 to 10 (no such notes there). If a newer Android words its text for "Stop" or Force
   Stop differently, that stop counts as an ordinary kill and the service can come back. Android always shows the app's
-  own name in a notification's header, also while disguised. Some phone makers' own app killers can still stop the
-  service.
+  own name in a notification's header, also while disguised. With the switch off, opening GrindrPlus right after a stop
+  can leave the service without its notification until Grindr is opened. Some phone makers' own app killers can still
+  stop the service.
 
 ## 6. Connection layer and behaviour features
 - Settings changed inside Grindr are saved in the outbox file (`files/grindrplus_outbox.jsonl`) and laid on top of the
