@@ -56,11 +56,20 @@ internal object ServiceRules {
     }
 
     /**
-     * The "Stop" button in Android's list of active apps. Android uses the same reason for other
-     * things, such as swiping the app away, so its text has to match too.
+     * The "Stop" button in Android's list of active apps, or a Force Stop. Android uses the same
+     * reason for other things, such as swiping the app away, so its text has to match too.
      */
     fun isUserStop(record: ExitRecord): Boolean =
-        record.reason == REASON_USER_REQUESTED && record.text.contains("fully stop", ignoreCase = true)
+        record.reason == REASON_USER_REQUESTED &&
+                (record.text.contains("fully stop", ignoreCase = true) || isForceStop(record))
+
+    /**
+     * Android writes "stop com.grindrplus due to from pid 1234"; for an update or a removal
+     * something else follows "due to". A phone maker's app killer can look the same.
+     */
+    private fun isForceStop(record: ExitRecord): Boolean =
+        record.reason == REASON_USER_REQUESTED &&
+                record.text.contains("due to from pid", ignoreCase = true)
 
     /**
      * [alreadyMarked] keeps a "Stop" known after Android has dropped its record, because Android
@@ -96,7 +105,11 @@ internal object ServiceRules {
         7 -> "it failed to start"
         8 -> "a permission was changed"
         9 -> "it used too much battery or processor time"
-        REASON_USER_REQUESTED -> if (isUserStop(record)) "stopped by the user" else "closed on request"
+        REASON_USER_REQUESTED -> when {
+            isForceStop(record) -> "Force Stop, by the user or the phone"
+            isUserStop(record) -> "stopped by the user"
+            else -> "closed on request"
+        }
         11 -> "the phone's user was switched off"
         12 -> "something it needs ended"
         13 -> "Android ended it"

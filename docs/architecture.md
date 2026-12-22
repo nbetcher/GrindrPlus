@@ -115,16 +115,19 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   service when it needs it.
 - **"Stop"** in Android's list of active apps (Android 13+) keeps the service off until GrindrPlus is opened, Grindr
   comes to the front, or the phone restarts. An update or a reconnect in the background doesn't end it: a Grindr that is
-  still running can use the service, but without the permanent notification. "Stop" is recognised by the text Android
-  writes for it ("fully stop"); with another text it counts as an ordinary kill.
-- **Force Stop** needs no code: Android drops the check and starts nothing by itself until GrindrPlus or Grindr is
-  opened. Only a Grindr that is still running can connect to it again before that.
-- **Saved state:** the manager's private preferences `service_keeper`: `stopped` (the user pressed "Stop"; kept because
-  Android soon drops its own record), `cleared_at` (a "Stop" from before this time no longer counts) and `last_logged`
+  still running can connect to the service again, but without the permanent notification and without the check bringing
+  it back. "Stop" is recognised by the text Android writes for it ("fully stop"); with another text it counts as an
+  ordinary kill.
+- **Force Stop:** Android drops the check and starts nothing by itself. A Grindr that is still running can connect to the
+  service again; the same rule as for "Stop" then holds, until GrindrPlus is opened, Grindr comes to the front, or the
+  phone restarts. It is recognised by "due to from pid" in Android's text. A phone maker's app killer can look the same
+  and then counts as one too.
+- **Saved state:** the manager's private preferences `service_keeper`: `stopped` ("Stop" or Force Stop; kept because
+  Android soon drops its own record), `cleared_at` (a stop from before this time no longer counts) and `last_logged`
   (the newest exit already in the log).
 - **In the log** (Android 11+): each time the service is created, a line for every end of the manager's process that isn't
   there yet, five at most, such as `Service ended 2026-12-22 03:12: Android needed memory (reason 3, importance 125)`.
-- **Known limits:** a Grindr patched before this version doesn't say that the user opened it, so after a "Stop" open
+- **Known limits:** a Grindr patched before this version doesn't say that the user opened it, so after either stop open
   GrindrPlus once. Android always shows the app's own name in a notification's header, also while disguised. Some phone
   makers' own app killers can still stop the service.
 

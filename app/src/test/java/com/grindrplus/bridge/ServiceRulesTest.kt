@@ -41,6 +41,16 @@ class ServiceRulesTest {
         assertFalse(ServiceRules.isUserStop(ExitRecord(1, 13, 125, "fully stop com.grindrplus/0 by user request")))
     }
 
+    @Test fun forceStopCountsAsStopButAnUpdateDoesNot() {
+        val forced = ExitRecord(1, 10, 125, "stop com.grindrplus due to from pid 1234")
+        assertTrue(ServiceRules.isUserStop(forced))
+        assertEquals("Service ended 03:12: Force Stop, by the user or the phone (reason 10, importance 125)", ServiceRules.exitLine(forced, "03:12"))
+
+        val updated = ExitRecord(1, 10, 125, "stop com.grindrplus due to installPackageLI")
+        assertFalse(ServiceRules.isUserStop(updated))
+        assertEquals("Service ended 03:12: closed on request (reason 10, importance 125)", ServiceRules.exitLine(updated, "03:12"))
+    }
+
     @Test fun stopCountsUntilItIsCleared() {
         assertTrue(ServiceRules.stoppedByUser(false, 100, listOf(killed(300), stop(200))))
         assertFalse(ServiceRules.stoppedByUser(false, 250, listOf(killed(300), stop(200))))
