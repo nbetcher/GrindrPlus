@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.widget.Toast
 import com.grindrplus.bridge.BridgeService
-import com.grindrplus.bridge.ServiceKeeper
 import com.grindrplus.core.Config
 import timber.log.Timber
 
@@ -46,8 +45,7 @@ class AppIconManager(private val context: Context) {
         // The wanted entry first, so there is never a moment without any icon.
         setEnabled(if (discreet) disguisedEntry else normalEntry, true)
         setEnabled(if (discreet) normalEntry else disguisedEntry, false)
-        // Posts the permanent notification again, now with the name that fits the icon.
-        if (BridgeService.isInForeground) ServiceKeeper.start(context)
+        BridgeService.updateNotification(context)
         true
     } catch (e: Exception) {
         Timber.e(e, "Failed to change app icon")

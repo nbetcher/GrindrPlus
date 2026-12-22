@@ -15,6 +15,7 @@ import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -33,6 +34,9 @@ internal object ServiceKeeper {
      */
     private val stateLock = Any()
 
+    /** Keeps two calls of [logExits] from logging the same exits. */
+    private val exitLogLock = Any()
+
     private val ordinaryAlarmLogged = AtomicBoolean(false)
 
     /** Starts the service if it should run now, and sets the next check. */
@@ -41,16 +45,31 @@ internal object ServiceKeeper {
 
     /** [on] is passed along because the settings file may not have the new value yet. */
     fun switchChanged(context: Context, on: Boolean) {
-        if (on) react(context, StartTrigger.MANAGER_OPENED, keepRunning = true) else cancelCheck(context)
+        if (on) {
+            react(context, StartTrigger.MANAGER_OPENED, keepRunning = true)
+            return
+        }
+        cancelCheck(context)
+        try {
+            // Apps still connected to it keep it alive until they let go.
+            context.stopService(Intent(context, BridgeService::class.java))
+        } catch (e: Exception) {
+            log(context, LogLevel.WARNING, "Background service not stopped: ${e.javaClass.simpleName}")
+        }
     }
 
     private fun react(context: Context, trigger: StartTrigger, keepRunning: Boolean) {
         try {
-            if (trigger == StartTrigger.BOOT) clearStopped(context)
+            val opened = trigger == StartTrigger.MANAGER_OPENED
+            // Also with the switch off: a "Stop" only holds until one of these.
+            if (opened || trigger == StartTrigger.BOOT) clearStopped(context)
             // Asked every time, also when the answer changes nothing now: Android soon drops the
             // record of a "Stop", so it has to be noted while it is there.
             val stopped = stoppedByUser(context)
-            if (ServiceRules.shouldStart(trigger, keepRunning, BridgeService.isInForeground, stopped)) {
+            // The open screen's own binding may be all that keeps a service in the foreground alive.
+            // Only a start makes it stay when the screen is left, so opening always sends one.
+            val inForeground = BridgeService.isInForeground && !opened
+            if (ServiceRules.shouldStart(trigger, keepRunning, inForeground, stopped)) {
                 start(context)
             }
         } catch (e: Exception) {
@@ -61,8 +80,8 @@ internal object ServiceKeeper {
         }
     }
 
-    /** Also makes a running service post its notification again. Android may refuse the start. */
-    fun start(context: Context) {
+    /** Android may refuse the start. */
+    private fun start(context: Context) {
         try {
             ContextCompat.startForegroundService(context, Intent(context, BridgeService::class.java))
         } catch (e: Exception) {
@@ -70,7 +89,10 @@ internal object ServiceKeeper {
         }
     }
 
-    /** Answered on the main thread, so the settings file is only read after a "Stop". */
+    /**
+     * Whether a bind, or a start nobody marked as opened by the user, may enter the foreground.
+     * Answered on the main thread, so the settings file is only read after a "Stop".
+     */
     fun foregroundOnBind(context: Context): Boolean = try {
         val stopped = stoppedByUser(context)
         ServiceRules.foregroundOnBind(!stopped || keepRunning(context), stopped)
@@ -79,32 +101,36 @@ internal object ServiceKeeper {
         true
     }
 
-    /** The service was asked to start: after a "Stop" that means the user is back. */
-    fun startCommandReceived(context: Context) {
+    /**
+     * The service was asked to start. [opened]: because the user opened an app, which ends a
+     * "Stop". That is noted before this returns, so that a bind or start right after it isn't
+     * refused; the check, which reads files, is set in the [background].
+     */
+    fun startCommandReceived(context: Context, opened: Boolean, background: Executor) {
         try {
-            clearStopped(context)
+            if (opened) clearStopped(context)
         } catch (e: Exception) {
             Timber.tag(TAG).w(e, "Couldn't save that the service was started")
         }
-        updateCheck(context, keepRunning(context))
+        background.execute { updateCheck(context, keepRunning(context)) }
     }
 
     /** Logs why the manager's process ended, for each time that isn't in the log yet. */
     fun logExits(context: Context) {
         try {
-            val exits = synchronized(stateLock) {
+            synchronized(exitLogLock) {
                 val state = state(context)
-                val found = ServiceRules.toLog(
+                val exits = ServiceRules.toLog(
                     exitRecords(context), state.getLong(LAST_LOGGED, 0L), System.currentTimeMillis()
                 )
-                if (found.isNotEmpty()) {
-                    state.edit(commit = true) { putLong(LAST_LOGGED, found.last().time) }
+                val format = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+                // Stops at the first line that can't be written: it is tried again next time.
+                val written = exits.takeWhile {
+                    log(context, LogLevel.INFO, ServiceRules.exitLine(it, format.format(Date(it.time))))
                 }
-                found
-            }
-            val format = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-            exits.forEach {
-                log(context, LogLevel.INFO, ServiceRules.exitLine(it, format.format(Date(it.time))))
+                if (written.isNotEmpty()) {
+                    state.edit(commit = true) { putLong(LAST_LOGGED, written.last().time) }
+                }
             }
         } catch (e: Exception) {
             Timber.tag(TAG).w(e, "Couldn't log why the service ended")
@@ -117,8 +143,9 @@ internal object ServiceKeeper {
     private fun state(context: Context): SharedPreferences =
         context.getSharedPreferences("service_keeper", Context.MODE_PRIVATE)
 
+    /** Known to every thread at once; not waiting for the disk keeps the main thread free. */
     private fun clearStopped(context: Context) = synchronized(stateLock) {
-        state(context).edit(commit = true) {
+        state(context).edit {
             putBoolean(STOPPED, false)
             putLong(CLEARED_AT, System.currentTimeMillis())
         }
@@ -128,8 +155,9 @@ internal object ServiceKeeper {
         val state = state(context)
         val now = System.currentTimeMillis()
         var clearedAt = state.getLong(CLEARED_AT, 0L)
-        if (clearedAt > now) {
-            // The clock was set back: a "Stop" from now on must count again.
+        if (clearedAt > now || !state.contains(CLEARED_AT)) {
+            // The clock was set back, or this version runs for the first time: only a "Stop" from
+            // now on counts.
             clearedAt = now
             state.edit { putLong(CLEARED_AT, now) }
         }
@@ -207,6 +235,6 @@ internal object ServiceKeeper {
     )
 
     /** Not through `Logger`: that only reaches the log file once a screen was opened. */
-    private fun log(context: Context, level: LogLevel, message: String) =
+    private fun log(context: Context, level: LogLevel, message: String): Boolean =
         BridgeService.writeToLog(context, level, message)
 }

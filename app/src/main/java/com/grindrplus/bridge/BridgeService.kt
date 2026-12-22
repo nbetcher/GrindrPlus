@@ -1,6 +1,7 @@
 package com.grindrplus.bridge
 
 import android.annotation.SuppressLint
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -48,7 +49,7 @@ import kotlin.concurrent.withLock
 @SuppressLint("MissingPermission")
 class BridgeService : Service() {
     private val settingsStore get() = stores(this).settings
-    private val logFile by lazy { logFileOf(this) }
+    private val logFile get() = logFileOf(this)
     private val blockEvents get() = stores(this).blockEvents
     private val taskRuns get() = stores(this).taskRuns
     private val periodicTasksScheduled = AtomicBoolean(false)
@@ -67,7 +68,10 @@ class BridgeService : Service() {
 
     override fun onBind(intent: Intent?): IBinder {
         Logger.i("BridgeService bound", LogSource.BRIDGE)
-        if (!isInForeground && ServiceKeeper.foregroundOnBind(this)) startForegroundSafely()
+        if (!isInForeground && ServiceKeeper.foregroundOnBind(this)) {
+            startForegroundSafely()
+            schedulePeriodicTasks()
+        }
         return binder
     }
 
@@ -78,77 +82,37 @@ class BridgeService : Service() {
         // and a changed disguise has to show.
         startForegroundSafely()
 
-        // No intent: Android restarted the service by itself, nobody asked for it.
-        if (intent != null) {
-            ioExecutor.execute { ServiceKeeper.startCommandReceived(applicationContext) }
+        // Any app can send a start, also one with extras that can't be read.
+        val opened = runCatching { intent?.getBooleanExtra(EXTRA_OPENED, false) }.getOrNull() == true
+        ServiceKeeper.startCommandReceived(applicationContext, opened, ioExecutor)
+
+        // Grindr also sends a start when it reconnects in the background: a "Stop" outlasts that.
+        // Grindr's binding still keeps the service alive.
+        if (!opened && !ServiceKeeper.foregroundOnBind(this)) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            isInForeground = false
+            ioExecutor.execute {
+                writeToLog(applicationContext, LogLevel.INFO, "Left the foreground: stopped by the user")
+            }
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
 
+        schedulePeriodicTasks()
         return START_STICKY
     }
 
     /** Enters the foreground, or posts the notification again when already there. */
     private fun startForegroundSafely() {
         try {
-            val channelId = "bridge_service_channel"
-            createNotificationChannel(channelId, "GrindrPlus Background Service", "Keeps GrindrPlus running in background")
+            createNotificationChannel(FOREGROUND_CHANNEL, "GrindrPlus Background Service", "Keeps GrindrPlus running in background")
 
-            val disguised = runCatching { AppIconManager(this).isDisguised() }.getOrDefault(false)
-            val (title, text) = ServiceRules.notificationText(disguised)
-            val notification = NotificationCompat.Builder(this, channelId)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setSmallIcon(StatusBarIcon.of(this))
-                .setPriority(NotificationCompat.PRIORITY_MIN)
-                .setVisibility(NotificationCompat.VISIBILITY_SECRET)
-                .setOngoing(true)
-                .setShowWhen(false)
-                .build()
-
-            try {
-                if (periodicTasksScheduled.compareAndSet(false, true)) periodicTasksExecutor.scheduleWithFixedDelay(
-                    {
-                        try {
-                            // Runs without the manager's screens having loaded the settings:
-                            // load them here straight from the file this service owns.
-                            if (!Config.isConfigLoaded) {
-                                Config.initialize(null, ServiceSettingsBackend(settingsStore))
-                                if (!Config.isConfigLoaded) return@scheduleWithFixedDelay
-                            }
-
-                            val now = System.currentTimeMillis()
-                            val intervalHours = (Config.get("news_fetch_interval_hours", 6) as Number).toLong()
-
-                            if (intervalHours > 0) {
-                                val lastFetchMs = (Config.get("last_news_fetch_ms", 0L) as Number).toLong()
-                                val intervalMs = intervalHours * 60L * 60L * 1000L
-                                if (isDue(now, lastFetchMs, intervalMs)) {
-                                    runBlocking { fetchNotifs(this@BridgeService) }
-                                }
-                            }
-
-                            if (Config.get("auto_update_spoof", true) as Boolean) {
-                                val spoofIntervalHours = if (intervalHours > 0) intervalHours else 6L
-                                val lastSpoofMs = (Config.get("last_spoof_fetch_ms", 0L) as Number).toLong()
-                                if (isDue(now, lastSpoofMs, spoofIntervalHours * 60L * 60L * 1000L)) {
-                                    runBlocking { fetchRemoteSpoof(this@BridgeService) }
-                                }
-                            }
-                        } catch (e: Exception) {
-                            Timber.tag(TAG).e(e, "Error in periodic news fetch check")
-                        }
-                    },
-                    0,
-                    15,
-                    java.util.concurrent.TimeUnit.MINUTES
-                )
-            } catch (e: Exception) {
-                Timber.tag(TAG).e(e, "Failed to schedule periodic tasks")
-            }
+            val notification = foregroundNotification(this)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ServiceCompat.startForeground(
                     this,
-                    1001,
+                    FOREGROUND_ID,
                     notification,
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
@@ -157,7 +121,7 @@ class BridgeService : Service() {
                     }
                 )
             } else {
-                startForeground(1001, notification)
+                startForeground(FOREGROUND_ID, notification)
             }
 
             if (!isInForeground) {
@@ -173,6 +137,53 @@ class BridgeService : Service() {
             // isInForeground stays as it was: a failed repeat doesn't end the foreground.
             val problem = "Failed to start foreground service: ${e.message}\n${e.stackTraceToString()}"
             ioExecutor.execute { writeToLog(applicationContext, LogLevel.WARNING, problem) }
+        }
+    }
+
+    /** The regular news and version checks; set up once. */
+    private fun schedulePeriodicTasks() {
+        try {
+            if (periodicTasksScheduled.compareAndSet(false, true)) periodicTasksExecutor.scheduleWithFixedDelay(
+                {
+                    try {
+                        // Storage not ready: the stand-in settings would be taken for the real ones.
+                        if (getExternalFilesDir(null) == null) return@scheduleWithFixedDelay
+
+                        // Runs without the manager's screens having loaded the settings:
+                        // load them here straight from the file this service owns.
+                        if (!Config.isConfigLoaded) {
+                            Config.initialize(null, ServiceSettingsBackend(settingsStore))
+                            if (!Config.isConfigLoaded) return@scheduleWithFixedDelay
+                        }
+
+                        val now = System.currentTimeMillis()
+                        val intervalHours = (Config.get("news_fetch_interval_hours", 6) as Number).toLong()
+
+                        if (intervalHours > 0) {
+                            val lastFetchMs = (Config.get("last_news_fetch_ms", 0L) as Number).toLong()
+                            val intervalMs = intervalHours * 60L * 60L * 1000L
+                            if (isDue(now, lastFetchMs, intervalMs)) {
+                                runBlocking { fetchNotifs(this@BridgeService) }
+                            }
+                        }
+
+                        if (Config.get("auto_update_spoof", true) as Boolean) {
+                            val spoofIntervalHours = if (intervalHours > 0) intervalHours else 6L
+                            val lastSpoofMs = (Config.get("last_spoof_fetch_ms", 0L) as Number).toLong()
+                            if (isDue(now, lastSpoofMs, spoofIntervalHours * 60L * 60L * 1000L)) {
+                                runBlocking { fetchRemoteSpoof(this@BridgeService) }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Timber.tag(TAG).e(e, "Error in periodic news fetch check")
+                    }
+                },
+                0,
+                15,
+                java.util.concurrent.TimeUnit.MINUTES
+            )
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "Failed to schedule periodic tasks")
         }
     }
 
@@ -613,7 +624,7 @@ class BridgeService : Service() {
             applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (notificationManager.getNotificationChannel(channelId) == null) {
-            val importance = if (channelId == "bridge_service_channel") {
+            val importance = if (channelId == FOREGROUND_CHANNEL) {
                 NotificationManager.IMPORTANCE_MIN
             } else {
                 NotificationManager.IMPORTANCE_DEFAULT
@@ -621,7 +632,7 @@ class BridgeService : Service() {
 
             val channel = NotificationChannel(channelId, channelName, importance).apply {
                 description = channelDescription
-                if (channelId == "bridge_service_channel") {
+                if (channelId == FOREGROUND_CHANNEL) {
                     setShowBadge(false)
                     setSound(null, null)
                     enableLights(false)
@@ -707,6 +718,12 @@ class BridgeService : Service() {
         const val CHANNEL_UNBLOCKS = "grindr_plus_unblocks"
         const val CHANNEL_GENERAL = "grindr_plus_general"
 
+        private const val FOREGROUND_CHANNEL = "bridge_service_channel"
+        private const val FOREGROUND_ID = 1001
+
+        /** Marks a start (as `true`) sent because the user opened an app: only that ends a "Stop". */
+        internal const val EXTRA_OPENED = "opened_by_user"
+
         /** See IBridgeService.getBridgeVersion: raise it with every call added there. */
         private const val BRIDGE_VERSION = 2
 
@@ -730,25 +747,58 @@ class BridgeService : Service() {
             }
         }
 
-        /** The settings file as it is now; null when it can't be read. */
+        /** The permanent notification, with the name that fits the launcher icon. */
+        private fun foregroundNotification(context: Context): Notification {
+            val disguised = runCatching { AppIconManager(context).isDisguised() }.getOrDefault(false)
+            val (title, text) = ServiceRules.notificationText(disguised)
+            return NotificationCompat.Builder(context, FOREGROUND_CHANNEL)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setSmallIcon(StatusBarIcon.of(context))
+                .setPriority(NotificationCompat.PRIORITY_MIN)
+                .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+                .setOngoing(true)
+                .setShowWhen(false)
+                .build()
+        }
+
+        /**
+         * Shows a changed disguise in the permanent notification, if there is one. Call it on the
+         * main thread, where the service also leaves the foreground. Never throws.
+         */
+        internal fun updateNotification(context: Context) {
+            if (!isInForeground) return
+            try {
+                NotificationManagerCompat.from(context)
+                    .notify(FOREGROUND_ID, foregroundNotification(context))
+            } catch (e: Exception) {
+                Timber.tag(TAG).e(e, "Failed to update the permanent notification")
+            }
+        }
+
+        /** The settings file as it is now; null when it is missing or can't be read. */
         internal fun settingsText(context: Context): String? =
-            runCatching { stores(context).settings.read() }.getOrNull()
+            runCatching { stores(context).settings.readIfPresent() }.getOrNull()
 
         private fun logFileOf(context: Context) = File(context.getExternalFilesDir(null), "grindrplus.log")
 
         /**
          * Writes to the log file and logcat without [Logger], which needs a connected
-         * [BridgeClient]: after a boot or an alarm there is none. Never throws.
+         * [BridgeClient]: after a boot or an alarm there is none. Never throws;
+         * `false` when the line isn't in the file, for example because storage isn't ready.
          */
-        internal fun writeToLog(context: Context, level: LogLevel, message: String) {
-            try {
+        internal fun writeToLog(context: Context, level: LogLevel, message: String): Boolean {
+            return try {
                 val text = Logger.hideJsonText(message)
                 Timber.tag(TAG).log(if (level == LogLevel.INFO) Log.INFO else Log.WARN, text)
+                if (context.getExternalFilesDir(null) == null) return false
                 val file = logFileOf(context)
                 checkAndManageLogSize(file)
                 appendToLog(file, Logger.fileLine(text, level, LogSource.BRIDGE) + "\n")
+                true
             } catch (e: Exception) {
                 Timber.tag(TAG).e(e, "Error writing log entry")
+                false
             }
         }
 
@@ -829,6 +879,11 @@ internal class SettingsFileStore(private val file: File) {
         }
         val text = readValid()
         return text
+    }
+
+    /** Like [read], but only looks: null when there is no file, and none is created. */
+    fun readIfPresent(): String? = synchronized(lock) {
+        if (file.exists()) readValid() else null
     }
 
     /** Replaces the whole file with [text]. Throws [IllegalArgumentException] if it isn't a JSON object. */
