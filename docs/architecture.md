@@ -103,6 +103,31 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
 - Server settings live only in manager-private storage, never in the settings file Grindr can read.
 - Release signing of the manager itself: Nick's keystore on his PC (password window in Gradle).
 
+**The background service** (`bridge/BridgeService.kt`; rules in `ServiceRules.kt`, carried out by `ServiceKeeper.kt`)
+- **What starts it:** the phone starting, an update of GrindrPlus, opening GrindrPlus, Grindr connecting or coming to
+  the front (at most once a minute), and the regular check.
+- **The check** runs about every 15 minutes, only looks and starts, and each one sets the next. It is an exact alarm
+  because Android lets one start a foreground service from the background, which a scheduled job may not. It doesn't
+  wake a sleeping phone: it then runs when the phone is next awake. Where Android refuses exact alarms, an ordinary one
+  is set and the log says that the service may not come back by itself.
+- **The switch** "Keep GrindrPlus running" (`keep_service_running`, on by default; an unreadable settings file counts as
+  on). Off: no start with the phone, after an update or by opening GrindrPlus, and no check; Grindr still starts the
+  service when it needs it.
+- **"Stop"** in Android's list of active apps (Android 13+) keeps the service off until GrindrPlus is opened, Grindr
+  comes to the front, or the phone restarts. An update or a reconnect in the background doesn't end it: a Grindr that is
+  still running can use the service, but without the permanent notification. "Stop" is recognised by the text Android
+  writes for it ("fully stop"); with another text it counts as an ordinary kill.
+- **Force Stop** needs no code: Android drops the check and starts nothing by itself until GrindrPlus or Grindr is
+  opened. Only a Grindr that is still running can connect to it again before that.
+- **Saved state:** the manager's private preferences `service_keeper`: `stopped` (the user pressed "Stop"; kept because
+  Android soon drops its own record), `cleared_at` (a "Stop" from before this time no longer counts) and `last_logged`
+  (the newest exit already in the log).
+- **In the log** (Android 11+): each time the service is created, a line for every end of the manager's process that isn't
+  there yet, five at most, such as `Service ended 2026-12-22 03:12: Android needed memory (reason 3, importance 125)`.
+- **Known limits:** a Grindr patched before this version doesn't say that the user opened it, so after a "Stop" open
+  GrindrPlus once. Android always shows the app's own name in a notification's header, also while disguised. Some phone
+  makers' own app killers can still stop the service.
+
 ## 6. Connection layer and behaviour features
 - Settings changed inside Grindr are saved in the outbox file (`files/grindrplus_outbox.jsonl`) and laid on top of the
   saved copy at every start, until the manager has them. A change waiting there wins over one made to the same setting

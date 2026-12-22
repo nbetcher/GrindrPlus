@@ -102,6 +102,7 @@ This mod does not collect any personal data nor does it display ads of any kind.
 - **Boosting & Roaming**: Disabled by default. To enable, turn off the "Disable Boosting" hook in settings and restart Grindr.
 - **In-app Maps (LSPatch only)**: Maps functionality (explore, shared locations in chats) requires a custom Google Maps API key. See the [FAQ section](#faq--troubleshooting) for setup instructions.
 - **Saved Locations Button**: Does not appear on cloned/dual apps.
+- **Background Service**: "Keep GrindrPlus running" in the GrindrPlus settings (on by default) starts it with the phone and brings it back if Android stops it. Some phone makers' own app killers can still stop it.
 - **LSPatch Limitations**: Users may experience more issues compared to LSPosed installations.
 
 > [!TIP]

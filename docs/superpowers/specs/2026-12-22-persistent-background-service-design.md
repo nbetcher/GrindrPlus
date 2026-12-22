@@ -1,6 +1,7 @@
 # Keeping the GrindrPlus background service running: requirements and design
 
-Date: 2026-12-22. Status: waiting for the owner's approval. Nothing is built yet.
+Date: 2026-12-22. Status: approved by the owner on 2026-12-22, built on the branch
+`2026-12-22-persistent-background-service`; not tried on a phone yet.
 
 "The service" is `BridgeService` in the manager app: the one with the permanent "Background service active"
 notification. Grindr's side of the connection is `ManagerLink`.

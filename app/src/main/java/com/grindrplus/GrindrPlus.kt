@@ -510,6 +510,9 @@ object GrindrPlus {
 
     private fun registerActivityLifecycleCallbacks(application: Application) {
         application.registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            private var startedActivities = 0
+            private var restartingScreen = false
+
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 when {
                     isActivityNamed(activity, K.AGE_VERIFICATION_AGE_VERIFICATION_ACTIVITY) -> {
@@ -542,7 +545,11 @@ object GrindrPlus {
                 ListImport.offerLeftover(activity)
             }
 
-            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityStarted(activity: Activity) {
+                // Only from none to one: moving between Grindr's own screens isn't opening it.
+                if (startedActivities++ == 0 && !restartingScreen) managerLink.grindrInFront()
+                restartingScreen = false
+            }
 
             override fun onActivityResumed(activity: Activity) {
                 Logger.d("Resuming activity: ${activity.javaClass.name}", LogSource.MODULE)
@@ -556,7 +563,11 @@ object GrindrPlus {
                 }
             }
 
-            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {
+                startedActivities = (startedActivities - 1).coerceAtLeast(0)
+                // Turning the phone stops the screen and starts it again: also not opening Grindr.
+                restartingScreen = activity.isChangingConfigurations
+            }
 
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
 

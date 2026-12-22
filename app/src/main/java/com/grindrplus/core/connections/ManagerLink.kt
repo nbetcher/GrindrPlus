@@ -10,6 +10,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.RemoteException
+import android.os.SystemClock
 import android.os.TransactionTooLargeException
 import com.grindrplus.BuildConfig
 import com.grindrplus.bridge.BridgeService
@@ -19,6 +20,7 @@ import com.grindrplus.bridge.bindServiceOffMainThread
 import com.grindrplus.core.ConfigPatch
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
+import com.grindrplus.utils.Throttle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -86,6 +88,8 @@ class ManagerLink(
     private var failedHead: OutboxMessage? = null
     private var failedHeadCount = 0
 
+    private val frontStarts = Throttle(FRONT_START_EVERY_MS) { SystemClock.elapsedRealtime() }
+
     @Volatile private var service: IBridgeService? = null
     @Volatile private var connectedGeneration = 0L
     @Volatile private var lastLiveSettings: String? = null
@@ -131,6 +135,18 @@ class ManagerLink(
             // Read the saved outbox here, off Grindr's main thread, before anything is sent.
             outbox.load()
             connect()
+        }
+    }
+
+    /**
+     * Grindr came to the front: repeats the start of the manager's service, which Android may have
+     * refused or undone while Grindr was in the background. Returns immediately. The connection
+     * is left alone.
+     */
+    fun grindrInFront() {
+        onWorker {
+            // In this order: a call that comes before the link is started must not use up the minute.
+            if (started && frontStarts.allow()) tryStartService(opened = true)
         }
     }
 
@@ -357,10 +373,16 @@ class ManagerLink(
         }
     }
 
-    private fun tryStartService() {
+    /**
+     * [opened]: the user has Grindr in front of them, which ends a "Stop" in Android's list of
+     * active apps. Never for a reconnect, that also happens in the background. An older manager
+     * ignores the mark.
+     */
+    private fun tryStartService(opened: Boolean = false) {
         try {
             val intent = Intent().apply {
                 setClassName(BuildConfig.APPLICATION_ID, BridgeService::class.java.name)
+                if (opened) putExtra(BridgeService.EXTRA_OPENED, true)
             }
             context.startForegroundService(intent)
         } catch (e: Exception) {
@@ -728,6 +750,7 @@ class ManagerLink(
         const val BIND_TIMEOUT_MS = 5000L
         const val RECONNECT_START_MS = 2000L
         const val RECONNECT_MAX_MS = 60000L
+        private const val FRONT_START_EVERY_MS = 60_000L
         /** A message that fails this many times in a row is dropped instead of blocking the rest. */
         const val MAX_HEAD_FAILURES = 3
     }
