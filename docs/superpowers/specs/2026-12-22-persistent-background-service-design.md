@@ -12,7 +12,7 @@ Marks used below: **[owner]** the owner decided it, **[call]** a proposal made w
 
 The service should be there whenever the phone is on, not only after Grindr was opened, and it should come back when
 Android or a phone maker's battery saver stops it. **[owner]** The exact alarm is the way to bring it back, and the
-"Unrestricted" battery mode is not used or asked for. Force Stop always wins.
+"Unrestricted" battery mode is not used or asked for. Force Stop is respected (R7).
 
 The owner hasn't named a problem they noticed. One thing to keep in mind when judging the result: **block alerts are
 spotted inside Grindr**, so they still need Grindr itself to be running. What the service adds is that news and

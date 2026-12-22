@@ -123,8 +123,10 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   of the phone doesn't start the service either: Android waits until an app is opened. A Force Stop is recognised by
   "due to from pid" in Android's text. A phone maker's app killer can look the same and then counts as one too.
 - **Saved state:** the manager's private preferences `service_keeper`: `stopped` ("Stop" or Force Stop; kept because
-  Android soon drops its own record), `cleared_at` (a stop from before this time no longer counts) and `last_logged`
-  (the newest exit already in the log).
+  Android soon drops its own record), `cleared_at` (a stop from before this time no longer counts), `cleared_in_boot`
+  (the phone's restart count at that moment) and `last_logged` (the newest exit already in the log). A boot message only
+  counts when that restart count has changed, because Android 15 and newer also send one when an app leaves the
+  force-stopped state, and that must not undo a Force Stop.
 - **In the log** (Android 11+): each time the service is created, a line for every end of the manager's process that isn't
   there yet, five at most, such as `Service ended 2026-12-22 03:12: Android needed memory (reason 3, importance 125)`.
 - **Known limits:** a Grindr patched before this version doesn't say that the user opened it, so after either stop open

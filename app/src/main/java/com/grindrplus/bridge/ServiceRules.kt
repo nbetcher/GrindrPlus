@@ -19,11 +19,24 @@ internal object ServiceRules {
     const val CHECK_EVERY_MS = 15 * 60_000L
     const val SWITCH_KEY = "keep_service_running"
 
+    /** For the phone's count of its restarts, when it can't be read or wasn't saved. */
+    const val UNKNOWN_BOOT = -1
+
     /** Android's `ApplicationExitInfo.REASON_USER_REQUESTED`. */
     private const val REASON_USER_REQUESTED = 10
 
     /** Keeps the log readable after a night with many short-lived processes. */
     private const val MAX_LOGGED_EXITS = 5
+
+    /**
+     * Android 15 and newer also send the boot message when an app leaves the force-stopped state,
+     * for example because Grindr connected to it. So a [StartTrigger.BOOT] is only a check when the
+     * phone hasn't restarted since a stop was last cleared. If in doubt, it did restart.
+     */
+    fun realTrigger(trigger: StartTrigger, clearedInBoot: Int, currentBoot: Int): StartTrigger {
+        val sameBoot = currentBoot != UNKNOWN_BOOT && clearedInBoot == currentBoot
+        return if (trigger == StartTrigger.BOOT && sameBoot) StartTrigger.CHECK else trigger
+    }
 
     /**
      * After "Stop" the service stays off until the phone restarts or the user opens the app; the

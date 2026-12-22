@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.grindrplus.core.LogLevel
@@ -26,6 +27,7 @@ internal object ServiceKeeper {
     private const val TAG = "ServiceKeeper"
     private const val STOPPED = "stopped"
     private const val CLEARED_AT = "cleared_at"
+    private const val CLEARED_IN_BOOT = "cleared_in_boot"
     private const val LAST_LOGGED = "last_logged"
 
     /**
@@ -58,8 +60,13 @@ internal object ServiceKeeper {
         }
     }
 
-    private fun react(context: Context, trigger: StartTrigger, keepRunning: Boolean) {
+    private fun react(context: Context, askedBy: StartTrigger, keepRunning: Boolean) {
         try {
+            val trigger = ServiceRules.realTrigger(
+                askedBy,
+                state(context).getInt(CLEARED_IN_BOOT, ServiceRules.UNKNOWN_BOOT),
+                currentBoot(context)
+            )
             val opened = trigger == StartTrigger.MANAGER_OPENED
             // Also with the switch off: a "Stop" only holds until one of these.
             if (opened || trigger == StartTrigger.BOOT) clearStopped(context)
@@ -103,8 +110,8 @@ internal object ServiceKeeper {
 
     /**
      * The service was asked to start. [opened]: because the user opened an app, which ends a
-     * "Stop". That is noted before this returns, so that a bind or start right after it isn't
-     * refused; the check, which reads files, is set in the [background].
+     * "Stop" or a Force Stop. That is noted before this returns, so that a bind or start right
+     * after it isn't refused; the check, which reads files, is set in the [background].
      */
     fun startCommandReceived(context: Context, opened: Boolean, background: Executor) {
         try {
@@ -151,18 +158,34 @@ internal object ServiceKeeper {
         state(context).edit {
             putBoolean(STOPPED, false)
             putLong(CLEARED_AT, System.currentTimeMillis())
+            putInt(CLEARED_IN_BOOT, currentBoot(context))
         }
+    }
+
+    /** How often the phone has started, as Android counts it. */
+    private fun currentBoot(context: Context): Int = try {
+        Settings.Global.getInt(
+            context.contentResolver, Settings.Global.BOOT_COUNT, ServiceRules.UNKNOWN_BOOT
+        )
+    } catch (e: Exception) {
+        Timber.tag(TAG).w(e, "Couldn't read how often the phone has started")
+        ServiceRules.UNKNOWN_BOOT
     }
 
     private fun stoppedByUser(context: Context): Boolean = synchronized(stateLock) {
         val state = state(context)
         val now = System.currentTimeMillis()
         var clearedAt = state.getLong(CLEARED_AT, 0L)
-        if (clearedAt > now || !state.contains(CLEARED_AT)) {
-            // The clock was set back, or this version runs for the first time: only a "Stop" from
+        val firstRun = !state.contains(CLEARED_AT)
+        if (firstRun || clearedAt > now) {
+            // This version runs for the first time, or the clock was set back: only a "Stop" from
             // now on counts.
             clearedAt = now
-            state.edit { putLong(CLEARED_AT, now) }
+            state.edit {
+                putLong(CLEARED_AT, now)
+                // A clock set back clears nothing, so it says nothing about restarts.
+                if (firstRun) putInt(CLEARED_IN_BOOT, currentBoot(context))
+            }
         }
 
         val marked = state.getBoolean(STOPPED, false)

@@ -22,6 +22,18 @@ class ServiceRulesTest {
         assertEquals(listOf(StartTrigger.BOOT, StartTrigger.MANAGER_OPENED), started)
     }
 
+    @Test fun aBootMessageOnlyCountsAfterARealRestart() {
+        val unknown = ServiceRules.UNKNOWN_BOOT
+        assertEquals(StartTrigger.CHECK, ServiceRules.realTrigger(StartTrigger.BOOT, 7, 7))
+        for ((cleared, current) in listOf(7 to 8, unknown to 7, 7 to unknown, unknown to unknown)) {
+            assertEquals(StartTrigger.BOOT, ServiceRules.realTrigger(StartTrigger.BOOT, cleared, current))
+        }
+        for (other in StartTrigger.values().filter { it != StartTrigger.BOOT }) {
+            assertEquals(other, ServiceRules.realTrigger(other, 7, 7))
+            assertEquals(other, ServiceRules.realTrigger(other, 7, 8))
+        }
+    }
+
     @Test fun aBindEntersTheForegroundUnlessTheUserStoppedIt() {
         assertTrue(ServiceRules.foregroundOnBind(true, false))
         assertFalse(ServiceRules.foregroundOnBind(true, true))
