@@ -14,6 +14,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grindrplus.GrindrPlus
+import com.grindrplus.bridge.ServiceKeeper
+import com.grindrplus.bridge.ServiceRules
 import com.grindrplus.hooks.FeatureGranting
 import com.grindrplus.hooks.WebSocketAlive
 import com.grindrplus.core.BridgeSettingsBackend
@@ -599,6 +601,19 @@ class SettingsViewModel(
                 )
 
                 val managerSettings = mutableListOf<Setting>(
+                    SwitchSetting(
+                        id = ServiceRules.SWITCH_KEY,
+                        title = "Keep GrindrPlus running",
+                        description = "Starts with the phone and comes back if Android stops it. " +
+                                "Off: it only runs while Grindr or GrindrPlus needs it.",
+                        isChecked = Config.get(ServiceRules.SWITCH_KEY, true) as Boolean,
+                        onCheckedChange = {
+                            viewModelScope.launch {
+                                Config.put(ServiceRules.SWITCH_KEY, it)
+                                withContext(Dispatchers.IO) { ServiceKeeper.switchChanged(context, it) }
+                            }
+                        }
+                    ),
                     TextSetting(
                         id = "news_fetch_interval_hours",
                         title = "News Fetch Interval (hours)",

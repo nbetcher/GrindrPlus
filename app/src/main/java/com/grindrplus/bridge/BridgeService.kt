@@ -14,11 +14,13 @@ import android.os.IBinder
 import android.os.Process
 import android.os.RemoteCallbackList
 import android.os.RemoteException
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import com.grindrplus.core.Config
 import com.grindrplus.core.ConfigPatch
+import com.grindrplus.core.LogLevel
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
 import com.grindrplus.core.SettingsBackend
@@ -26,6 +28,7 @@ import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.connections.writeFileAtomically
 import com.grindrplus.manager.fetchNotifs
 import com.grindrplus.manager.fetchRemoteSpoof
+import com.grindrplus.manager.utils.AppIconManager
 import com.grindrplus.manager.utils.StatusBarIcon
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -45,16 +48,13 @@ import kotlin.concurrent.withLock
 @SuppressLint("MissingPermission")
 class BridgeService : Service() {
     private val settingsStore get() = stores(this).settings
-    private val logFile by lazy { File(getExternalFilesDir(null), "grindrplus.log") }
+    private val logFile by lazy { logFileOf(this) }
     private val blockEvents get() = stores(this).blockEvents
     private val taskRuns get() = stores(this).taskRuns
     private val periodicTasksScheduled = AtomicBoolean(false)
     private val ioExecutor = Executors.newSingleThreadExecutor()
-    private val MAX_LOG_SIZE = 5 * 1024 * 1024
     private val periodicTasksExecutor = Executors.newSingleThreadScheduledExecutor()
     private val moduleCallbacks = RemoteCallbackList<IModuleCallback>()
-
-    private var isForegroundStarted = false
 
     override fun onCreate() {
         super.onCreate()
@@ -62,34 +62,41 @@ class BridgeService : Service() {
 
         Process.setThreadPriority(Process.THREAD_PRIORITY_FOREGROUND)
         initializeFiles()
+        ioExecutor.execute { ServiceKeeper.logExits(applicationContext) }
     }
 
     override fun onBind(intent: Intent?): IBinder {
         Logger.i("BridgeService bound", LogSource.BRIDGE)
-        startForegroundSafely()
+        if (!isInForeground && ServiceKeeper.foregroundOnBind(this)) startForegroundSafely()
         return binder
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Logger.i("BridgeService started", LogSource.BRIDGE)
 
+        // First, and every time: Android ends an app that takes too long to do this after a start,
+        // and a changed disguise has to show.
         startForegroundSafely()
+
+        // No intent: Android restarted the service by itself, nobody asked for it.
+        if (intent != null) {
+            ioExecutor.execute { ServiceKeeper.startCommandReceived(applicationContext) }
+        }
 
         return START_STICKY
     }
 
+    /** Enters the foreground, or posts the notification again when already there. */
     private fun startForegroundSafely() {
-        if (isForegroundStarted) {
-            return
-        }
-
         try {
             val channelId = "bridge_service_channel"
             createNotificationChannel(channelId, "GrindrPlus Background Service", "Keeps GrindrPlus running in background")
 
+            val disguised = runCatching { AppIconManager(this).isDisguised() }.getOrDefault(false)
+            val (title, text) = ServiceRules.notificationText(disguised)
             val notification = NotificationCompat.Builder(this, channelId)
-                .setContentTitle("GrindrPlus")
-                .setContentText("Background service active")
+                .setContentTitle(title)
+                .setContentText(text)
                 .setSmallIcon(StatusBarIcon.of(this))
                 .setPriority(NotificationCompat.PRIORITY_MIN)
                 .setVisibility(NotificationCompat.VISIBILITY_SECRET)
@@ -153,16 +160,19 @@ class BridgeService : Service() {
                 startForeground(1001, notification)
             }
 
-            isForegroundStarted = true
-            Logger.i("Foreground service started successfully", LogSource.BRIDGE)
+            if (!isInForeground) {
+                isInForeground = true
+                ioExecutor.execute {
+                    writeToLog(applicationContext, LogLevel.INFO, "Foreground service started successfully")
+                }
+            }
 
         } catch (e: Exception) {
-            Logger.w("Failed to start foreground service: ${e.message}", LogSource.BRIDGE)
-            Logger.writeRaw(e.stackTraceToString())
-
             // If we can't start as foreground, continue as normal service
             // The service will still work, just won't be protected from being killed
-            isForegroundStarted = false
+            // isInForeground stays as it was: a failed repeat doesn't end the foreground.
+            val problem = "Failed to start foreground service: ${e.message}\n${e.stackTraceToString()}"
+            ioExecutor.execute { writeToLog(applicationContext, LogLevel.WARNING, problem) }
         }
     }
 
@@ -291,9 +301,9 @@ class BridgeService : Service() {
             CallerGate.enforce(this@BridgeService)
             ioExecutor.execute {
                 try {
-                    checkAndManageLogSize()
+                    checkAndManageLogSize(logFile)
                     val formattedLog = formatLogEntry(level, source, message, hookName)
-                    appendToLog(formattedLog)
+                    appendToLog(logFile, formattedLog)
                 } catch (e: Exception) {
                     // Never back through Logger: that is this same path, and would fail again.
                     Timber.tag(TAG).e(e, "Error writing log entry")
@@ -305,8 +315,8 @@ class BridgeService : Service() {
             CallerGate.enforce(this@BridgeService)
             ioExecutor.execute {
                 try {
-                    checkAndManageLogSize()
-                    appendToLog(content + (if (!content.endsWith("\n")) "\n" else ""))
+                    checkAndManageLogSize(logFile)
+                    appendToLog(logFile, content + (if (!content.endsWith("\n")) "\n" else ""))
                 } catch (e: Exception) {
                     Timber.tag(TAG).e(e, "Error writing raw log entry")
                 }
@@ -682,35 +692,9 @@ class BridgeService : Service() {
         }
     }
 
-    private fun checkAndManageLogSize() {
-        logLock.withLock {
-            if (logFile.exists() && logFile.length() > MAX_LOG_SIZE) {
-                val backupFile = File("${logFile.absolutePath}.bak")
-                backupFile.takeIf { it.exists() }?.delete()
-
-                logFile.renameTo(backupFile)
-                logFile.createNewFile()
-
-                val rotationMessage = "I/${
-                    SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-                        .format(Date())
-                }/system: Log file rotated due to size limit\n"
-                logFile.appendText(rotationMessage)
-            }
-        }
-    }
-
-    private fun appendToLog(content: String) {
-        logLock.withLock {
-            if (!logFile.exists()) {
-                logFile.createNewFile()
-            }
-            logFile.appendText(content)
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
+        isInForeground = false
         Logger.i("BridgeService destroyed", LogSource.BRIDGE)
         ioExecutor.shutdown()
         periodicTasksExecutor.shutdown()
@@ -726,9 +710,15 @@ class BridgeService : Service() {
         /** See IBridgeService.getBridgeVersion: raise it with every call added there. */
         private const val BRIDGE_VERSION = 2
 
+        /** Whether the service has its foreground status. A killed process forgets it, rightly so. */
+        @Volatile
+        internal var isInForeground = false
+            private set
+
         // One of each per process, not per service object: Android can replace the service while the
         // process lives on, and two stores for one file would overwrite each other's changes.
         private val logLock = ReentrantLock()
+        private const val MAX_LOG_SIZE = 5 * 1024 * 1024
         private val storesLock = Any()
         private var stores: Stores? = null
 
@@ -737,6 +727,55 @@ class BridgeService : Service() {
                 val folder = context.applicationContext.getExternalFilesDir(null)
                 // No folder (storage not ready): don't hold on to a path that leads nowhere.
                 Stores(folder).also { if (folder != null) stores = it }
+            }
+        }
+
+        /** The settings file as it is now; null when it can't be read. */
+        internal fun settingsText(context: Context): String? =
+            runCatching { stores(context).settings.read() }.getOrNull()
+
+        private fun logFileOf(context: Context) = File(context.getExternalFilesDir(null), "grindrplus.log")
+
+        /**
+         * Writes to the log file and logcat without [Logger], which needs a connected
+         * [BridgeClient]: after a boot or an alarm there is none. Never throws.
+         */
+        internal fun writeToLog(context: Context, level: LogLevel, message: String) {
+            try {
+                val text = Logger.hideJsonText(message)
+                Timber.tag(TAG).log(if (level == LogLevel.INFO) Log.INFO else Log.WARN, text)
+                val file = logFileOf(context)
+                checkAndManageLogSize(file)
+                appendToLog(file, Logger.fileLine(text, level, LogSource.BRIDGE) + "\n")
+            } catch (e: Exception) {
+                Timber.tag(TAG).e(e, "Error writing log entry")
+            }
+        }
+
+        private fun checkAndManageLogSize(logFile: File) {
+            logLock.withLock {
+                if (logFile.exists() && logFile.length() > MAX_LOG_SIZE) {
+                    val backupFile = File("${logFile.absolutePath}.bak")
+                    backupFile.takeIf { it.exists() }?.delete()
+
+                    logFile.renameTo(backupFile)
+                    logFile.createNewFile()
+
+                    val rotationMessage = "I/${
+                        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                            .format(Date())
+                    }/system: Log file rotated due to size limit\n"
+                    logFile.appendText(rotationMessage)
+                }
+            }
+        }
+
+        private fun appendToLog(logFile: File, content: String) {
+            logLock.withLock {
+                if (!logFile.exists()) {
+                    logFile.createNewFile()
+                }
+                logFile.appendText(content)
             }
         }
     }

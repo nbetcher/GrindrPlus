@@ -14,6 +14,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Android only lets an exact alarm bring the background service back (ServiceKeeper.kt). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"
+        tools:ignore="ExactAlarm" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
 
     <application
             android:allowBackup="true"
@@ -94,6 +99,20 @@
                 <action android:name="com.grindrplus.DEFAULT_ACTION" />
             </intent-filter>
         </receiver>
+
+        <!-- Not exported: Android's own messages still arrive. -->
+        <receiver
+            android:name=".bridge.ServiceStartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".bridge.ServiceCheckReceiver"
+            android:exported="false" />
     </application>
 </manifest>
 

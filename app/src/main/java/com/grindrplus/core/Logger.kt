@@ -82,21 +82,7 @@ object Logger {
         subName: String? = null
     ) {
         val message = hideJsonText(text)
-        val priorityChar = when(level) {
-            LogLevel.DEBUG -> "V"
-            LogLevel.INFO -> "I"
-            LogLevel.WARNING -> "W"
-            LogLevel.ERROR -> "E"
-            LogLevel.SUCCESS -> "S"
-        }
-
-        val timestamp = LocalDateTime.now().format(dateFormat)
-        val sourceName = source.toString().lowercase()
-        val conciseMessage = if (subName != null) {
-            "$priorityChar/$timestamp/$sourceName/$subName: $message"
-        } else {
-            "$priorityChar/$timestamp/$sourceName: $message"
-        }
+        val conciseMessage = fileLine(message, level, source, subName)
 
         val logcatMessage = buildLogcatMessage(source, subName, message, level == LogLevel.SUCCESS)
         when (level) {
@@ -108,6 +94,30 @@ object Logger {
         }
 
         sendRaw(conciseMessage)
+    }
+
+    /** [message] as a line of the log file, in the form the manager's log screen reads. */
+    internal fun fileLine(
+        message: String,
+        level: LogLevel,
+        source: LogSource,
+        subName: String? = null
+    ): String {
+        val priorityChar = when(level) {
+            LogLevel.DEBUG -> "V"
+            LogLevel.INFO -> "I"
+            LogLevel.WARNING -> "W"
+            LogLevel.ERROR -> "E"
+            LogLevel.SUCCESS -> "S"
+        }
+
+        val timestamp = LocalDateTime.now().format(dateFormat)
+        val sourceName = source.toString().lowercase()
+        return if (subName != null) {
+            "$priorityChar/$timestamp/$sourceName/$subName: $message"
+        } else {
+            "$priorityChar/$timestamp/$sourceName: $message"
+        }
     }
 
     private fun buildLogcatMessage(source: LogSource, subName: String?, message: String, isSuccess: Boolean): String {

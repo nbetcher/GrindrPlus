@@ -216,7 +216,8 @@ object Config {
         "last_push_id", "last_news_fetch_ms", "news_fetch_interval_hours",
         "gplus_version_code",
         "spoofed_version_name", "spoofed_version_code",
-        "auto_update_spoof", "last_spoof_fetch_ms", "calculator_first_launch"
+        "auto_update_spoof", "last_spoof_fetch_ms", "calculator_first_launch",
+        "keep_service_running"
     )
 
     private const val UPGRADE_MIGRATION_BELOW = 501

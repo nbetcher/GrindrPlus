@@ -71,6 +71,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.grindrplus.bridge.NotificationActionReceiver
+import com.grindrplus.bridge.ServiceKeeper
+import com.grindrplus.bridge.StartTrigger
 import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
@@ -630,6 +632,14 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The screens only bind the service; this makes it stay when they are left.
+        ManagerProcess.scope.launch(Dispatchers.IO) {
+            ServiceKeeper.react(applicationContext, StartTrigger.MANAGER_OPENED)
         }
     }
 

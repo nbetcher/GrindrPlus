@@ -98,6 +98,19 @@ class ConfigSourceTest {
     }
 
     @Test
+    fun keepServiceRunningIsOneSettingForAllApps() {
+        val backend = FakeBackend(completeSettings(), SettingsSource.LIVE)
+        Config.initialize("pkg", backend)
+        backend.patches.clear()
+
+        Config.put("keep_service_running", false)
+
+        val op = backend.ops().single()
+        assertEquals(listOf("keep_service_running"), op.pathList())
+        assertEquals(false, op.get("value"))
+    }
+
+    @Test
     fun config_changesMadeBeforeLiveAreReappliedAndSent() {
         val saved = JSONObject()
             .put("clones", JSONObject().put("pkg", JSONObject().put("x", 5)))
