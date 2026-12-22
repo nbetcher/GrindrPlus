@@ -8,7 +8,6 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.core.app.NotificationCompat
 import com.google.gson.JsonParser
-import com.grindrplus.R
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.manager.utils.StatusBarIcon

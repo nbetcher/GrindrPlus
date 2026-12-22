@@ -786,9 +786,10 @@ class BridgeService : Service() {
         private fun logFileOf(context: Context) = File(context.getExternalFilesDir(null), "grindrplus.log")
 
         /**
-         * Writes to the log file and logcat without [Logger], which needs a connected
-         * [BridgeClient]: after a boot or an alarm there is none. Never throws;
-         * `false` when the line isn't in the file, for example because storage isn't ready.
+         * Writes to the log file without [Logger], which needs a connected [BridgeClient]: after a
+         * boot or an alarm there is none. The line only reaches logcat too once a screen was opened,
+         * because that sets Timber up. Never throws; `false` when the line isn't in the file, for
+         * example because storage isn't ready.
          */
         internal fun writeToLog(context: Context, level: LogLevel, message: String): Boolean {
             return try {

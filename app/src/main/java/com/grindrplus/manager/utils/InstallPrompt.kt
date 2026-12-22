@@ -13,7 +13,6 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import com.grindrplus.R
 import com.grindrplus.manager.MainActivity
 import java.lang.ref.WeakReference
 

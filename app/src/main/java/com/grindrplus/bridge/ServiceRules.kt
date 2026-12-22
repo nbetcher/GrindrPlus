@@ -55,9 +55,8 @@ internal object ServiceRules {
         }
     }
 
-    /** With the switch off, a bind enters the foreground as it did before the switch existed. */
-    fun foregroundOnBind(keepRunning: Boolean, stoppedByUser: Boolean): Boolean =
-        !keepRunning || !stoppedByUser
+    /** The switch doesn't matter here: a "Stop" also holds while it is off. */
+    fun foregroundOnBind(stoppedByUser: Boolean): Boolean = !stoppedByUser
 
     /**
      * Only an explicit `false` turns it off: right after a boot the settings may not be readable

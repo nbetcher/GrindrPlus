@@ -39,9 +39,12 @@ internal object ServiceKeeper {
     /** Keeps two calls of [logExits] from logging the same exits. */
     private val exitLogLock = Any()
 
+    /** Without it, a check cancelled for a "Stop" could undo the one set when an app was opened. */
+    private val checkLock = Any()
+
     private val ordinaryAlarmLogged = AtomicBoolean(false)
 
-    /** Starts the service if it should run now, and sets the next check. */
+    /** Starts the service if it should run now, and sets or cancels the next check. */
     fun react(context: Context, trigger: StartTrigger): Unit =
         react(context, trigger, keepRunning(context))
 
@@ -53,7 +56,8 @@ internal object ServiceKeeper {
         }
         cancelCheck(context)
         try {
-            // Apps still connected to it keep it alive until they let go.
+            // Rarely ends it at once: GrindrPlus stays bound to its own service, and Grindr may be
+            // too. It then stays, with its notification, until Android ends it.
             context.stopService(Intent(context, BridgeService::class.java))
         } catch (e: Exception) {
             log(context, LogLevel.WARNING, "Background service not stopped: ${e.javaClass.simpleName}")
@@ -82,7 +86,7 @@ internal object ServiceKeeper {
         } catch (e: Exception) {
             log(context, LogLevel.WARNING, "Background service not checked: ${e.javaClass.simpleName}")
         } finally {
-            // Whatever happened above: each check sets the next one.
+            // Whatever happened above: each check sets the next one, except after a "Stop".
             updateCheck(context, keepRunning)
         }
     }
@@ -98,11 +102,9 @@ internal object ServiceKeeper {
 
     /**
      * Whether a bind, or a start nobody marked as opened by the user, may enter the foreground.
-     * Answered on the main thread, so the settings file is only read after a "Stop".
      */
     fun foregroundOnBind(context: Context): Boolean = try {
-        val stopped = stoppedByUser(context)
-        ServiceRules.foregroundOnBind(!stopped || keepRunning(context), stopped)
+        ServiceRules.foregroundOnBind(stoppedByUser(context))
     } catch (e: Exception) {
         Timber.tag(TAG).w(e, "Couldn't tell whether the user stopped the service")
         true
@@ -111,7 +113,7 @@ internal object ServiceKeeper {
     /**
      * The service was asked to start. [opened]: because the user opened an app, which ends a
      * "Stop" or a Force Stop. That is noted before this returns, so that a bind or start right
-     * after it isn't refused; the check, which reads files, is set in the [background].
+     * after it isn't refused; the check, which reads files, is set or cancelled in the [background].
      */
     fun startCommandReceived(context: Context, opened: Boolean, background: Executor) {
         try {
@@ -209,8 +211,19 @@ internal object ServiceKeeper {
         }
     }
 
-    private fun updateCheck(context: Context, keepRunning: Boolean) =
-        if (keepRunning) setCheck(context) else cancelCheck(context)
+    /**
+     * No check after a "Stop": it would start the process every time for nothing. Whatever ends the
+     * "Stop" comes through here again. If in doubt, the check is set.
+     */
+    private fun updateCheck(context: Context, keepRunning: Boolean) = synchronized(checkLock) {
+        val stopped = try {
+            keepRunning && stoppedByUser(context)
+        } catch (e: Exception) {
+            Timber.tag(TAG).w(e, "Couldn't tell whether the user stopped the service")
+            false
+        }
+        if (keepRunning && !stopped) setCheck(context) else cancelCheck(context)
+    }
 
     /** Replaces the check already set, if any. Doesn't wake a sleeping phone. */
     private fun setCheck(context: Context) {

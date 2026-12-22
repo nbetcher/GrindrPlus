@@ -35,9 +35,8 @@ class ServiceRulesTest {
     }
 
     @Test fun aBindEntersTheForegroundUnlessTheUserStoppedIt() {
-        assertTrue(ServiceRules.foregroundOnBind(true, false))
-        assertFalse(ServiceRules.foregroundOnBind(true, true))
-        assertTrue(ServiceRules.foregroundOnBind(false, true)) // switch off: as before
+        assertTrue(ServiceRules.foregroundOnBind(stoppedByUser = false))
+        assertFalse(ServiceRules.foregroundOnBind(stoppedByUser = true))
     }
 
     @Test fun keepRunningDefaultsToOn() {

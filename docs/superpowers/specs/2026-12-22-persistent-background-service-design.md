@@ -123,7 +123,8 @@ kept in the app's private preferences, not in the settings file. Example:
 In the manager's settings, next to the news interval:
 
 > **Keep GrindrPlus running** (on)
-> Starts with the phone and comes back if Android stops it. Off: it only runs while Grindr or GrindrPlus needs it.
+> Starts with the phone and comes back if Android stops it. Off: it starts when you open Grindr or GrindrPlus,
+> and stays until Android ends it.
 
 Stored as `keep_service_running`, default `true`. The receivers read it from the settings file through the service's own
 store, without loading the app's screens. An unreadable file counts as "on".
@@ -155,6 +156,8 @@ new; the plain words for each reason; the notification text with and without the
 | Force Stop, wait 20 minutes | It stays off; opening Grindr brings it back |
 | Turn the switch off, restart the phone | Nothing starts until Grindr is opened |
 | Disguise on, restart the phone | The notification doesn't name GrindrPlus |
+
+Opening Grindr after "Stop" or Force Stop only works with a Grindr patched with this version; with an older one, open GrindrPlus.
 
 ## Left to the builder
 Exact names, the wording of log lines, how the once-a-minute limit is kept, and where in `ManagerLink` the "came to the front"

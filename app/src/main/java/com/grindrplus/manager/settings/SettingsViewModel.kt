@@ -605,7 +605,7 @@ class SettingsViewModel(
                         id = ServiceRules.SWITCH_KEY,
                         title = "Keep GrindrPlus running",
                         description = "Starts with the phone and comes back if Android stops it. " +
-                                "Off: it only runs while Grindr or GrindrPlus needs it.",
+                                "Off: it starts when you open Grindr or GrindrPlus, and stays until Android ends it.",
                         isChecked = Config.get(ServiceRules.SWITCH_KEY, true) as Boolean,
                         onCheckedChange = {
                             viewModelScope.launch {

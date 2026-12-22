@@ -106,13 +106,15 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
 **The background service** (`bridge/BridgeService.kt`; rules in `ServiceRules.kt`, carried out by `ServiceKeeper.kt`)
 - **What starts it:** the phone starting, an update of GrindrPlus, opening GrindrPlus, Grindr connecting or coming to
   the front (at most once a minute), and the regular check.
-- **The check** runs about every 15 minutes, only looks and starts, and each one sets the next. It is an exact alarm
+- **The check** runs about every 15 minutes, only looks and starts, and each one sets the next. After either stop below
+  none is set until that stop ends: the first check that finds the stop is the last. It is an exact alarm
   because Android lets one start a foreground service from the background, which a scheduled job may not. It doesn't
   wake a sleeping phone: it then runs when the phone is next awake. Where Android refuses exact alarms, an ordinary one
   is set and the log says that the service may not come back by itself.
 - **The switch** "Keep GrindrPlus running" (`keep_service_running`, on by default; an unreadable settings file counts as
-  on). Off: no start with the phone, after an update or by opening GrindrPlus, and no check; Grindr still starts the
-  service when it needs it.
+  on). Off: no start with the phone or after an update, and no check. Opening GrindrPlus still brings the service up,
+  because its screens bind it, and Grindr still starts it when it needs it. Switching off doesn't end a running service:
+  GrindrPlus stays bound to it, so it and its notification stay until Android ends it.
 - **"Stop"** in Android's list of active apps (Android 13+) keeps the service off until GrindrPlus is opened, Grindr
   comes to the front, or the phone restarts (exceptions: known limits below). An update or a reconnect in the background
   doesn't end it: a Grindr that is still running can connect to the service again, but without the permanent
@@ -131,7 +133,7 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   there yet, five at most, such as `Service ended 2026-12-22 03:12: Android needed memory (reason 3, importance 125)`.
 - **Known limits:** a Grindr patched before this version doesn't say that the user opened it, so after either stop open
   GrindrPlus once. After either stop, a Grindr that is still running can bring the service back fully, with its
-  notification, when the switch is off, when GrindrPlus wasn't running at the moment of the Force Stop (Android then
+  notification, when GrindrPlus wasn't running at the moment of the Force Stop (Android then
   notes nothing), or on Android 8 to 10 (no such notes there). If a newer Android words its text for "Stop" or Force
   Stop differently, that stop counts as an ordinary kill and the service can come back. Android always shows the app's
   own name in a notification's header, also while disguised. Some phone makers' own app killers can still stop the
