@@ -143,7 +143,10 @@ internal object ServiceKeeper {
     private fun state(context: Context): SharedPreferences =
         context.getSharedPreferences("service_keeper", Context.MODE_PRIVATE)
 
-    /** Known to every thread at once; not waiting for the disk keeps the main thread free. */
+    /**
+     * Known to every thread at once, and doesn't wait for the disk here. Android still waits for
+     * the write after `onStartCommand`; by then the service has entered the foreground.
+     */
     private fun clearStopped(context: Context) = synchronized(stateLock) {
         state(context).edit {
             putBoolean(STOPPED, false)

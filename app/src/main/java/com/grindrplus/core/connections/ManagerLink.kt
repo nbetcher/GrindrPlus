@@ -375,8 +375,8 @@ class ManagerLink(
 
     /**
      * [opened]: the user has Grindr in front of them, which ends a "Stop" in Android's list of
-     * active apps. Never for a reconnect, that also happens in the background. An older manager
-     * ignores the mark.
+     * active apps and a Force Stop. Never for a reconnect, that also happens in the background.
+     * An older manager ignores the mark.
      */
     private fun tryStartService(opened: Boolean = false) {
         try {

@@ -40,7 +40,7 @@ version checks run on time, and that Grindr finds the manager at once.
 | R4 | When the service runs without its foreground status, coming back to Grindr or GrindrPlus repairs that. |
 | R5 | When the service is gone, it is back within about 15 minutes of the phone being in use, with no action by the user. |
 | R6 | R5 never wakes a sleeping phone, and never asks for the "Unrestricted" battery mode. |
-| R7 | Force Stop is respected: nothing runs until the user opens Grindr or GrindrPlus. |
+| R7 | Force Stop is respected: nothing starts by itself until the user opens Grindr or GrindrPlus. A Grindr that is still running can connect again, but the service then stays without its notification and the check doesn't bring it back, as after "Stop". Exceptions: `docs/architecture.md`. |
 | R8 | "Stop" in Android's list of active apps keeps the service off until Grindr or GrindrPlus is opened, or the phone restarts. **[call]** |
 | R9 | The log says when and why the service's process ended. |
 | R10 | A switch turns R1, R2 and R5 off. It is on by default. **[call]** |
@@ -101,7 +101,9 @@ again unless the user had stopped it.
 - **GrindrPlus:** `MainActivity` calls `ServiceKeeper.start` when it comes to the front. With the switch off it only binds, as today.
 
 ### 5. The user's stops (R7, R8)
-- **Force Stop** needs no code: Android cancels the alarms and holds back every message until an app is opened.
+- **Force Stop:** Android cancels the alarms and holds back every message until an app is opened. A Grindr that is still
+  running can connect again. The service then stays without its notification and isn't brought back by the check, as after
+  "Stop". The exceptions are in `docs/architecture.md`.
 - **"Stop" in the active apps list** (Android 13+): Android ends the process but leaves alarms in place. So the next check
   reads the newest `ApplicationExitInfo` of our process. `REASON_USER_REQUESTED` also covers other cases, so the check looks
   for the text Android writes for this button ("fully stop" in Android 13). If it recognises it, the service stays off until

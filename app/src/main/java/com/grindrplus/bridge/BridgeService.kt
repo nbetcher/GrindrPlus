@@ -92,7 +92,7 @@ class BridgeService : Service() {
             stopForeground(STOP_FOREGROUND_REMOVE)
             isInForeground = false
             ioExecutor.execute {
-                writeToLog(applicationContext, LogLevel.INFO, "Left the foreground: stopped by the user")
+                writeToLog(applicationContext, LogLevel.INFO, "Left the foreground: stopped until an app is opened")
             }
             stopSelf(startId)
             return START_NOT_STICKY
@@ -721,7 +721,10 @@ class BridgeService : Service() {
         private const val FOREGROUND_CHANNEL = "bridge_service_channel"
         private const val FOREGROUND_ID = 1001
 
-        /** Marks a start (as `true`) sent because the user opened an app: only that ends a "Stop". */
+        /**
+         * Marks a start (as `true`) sent because the user opened an app: of all starts, only that
+         * one ends a "Stop" or a Force Stop.
+         */
         internal const val EXTRA_OPENED = "opened_by_user"
 
         /** See IBridgeService.getBridgeVersion: raise it with every call added there. */

@@ -571,7 +571,10 @@ object GrindrPlus {
 
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
 
-            override fun onActivityDestroyed(activity: Activity) {}
+            override fun onActivityDestroyed(activity: Activity) {
+                // A restarted screen that closes itself at once is never started: don't wait for it.
+                if (!activity.isChangingConfigurations) restartingScreen = false
+            }
         })
     }
 
