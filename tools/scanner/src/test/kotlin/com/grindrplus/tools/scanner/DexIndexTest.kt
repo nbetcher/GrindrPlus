@@ -37,6 +37,28 @@ class DexIndexTest {
     }
 
     @Test
+    fun textsAroundANewerInstructionAreRead() {
+        // invoke-polymorphic came with Android 8 and is longer than what older instruction lists expect there
+        val dex = TestDex.assemble(
+            """
+            .class public La/n;
+            .super Ljava/lang/Object;
+
+            .method public static run(Ljava/lang/invoke/MethodHandle;)V
+                .registers 2
+                const-string v0, "before the call"
+                invoke-polymorphic {p0, v0}, Ljava/lang/invoke/MethodHandle;->invokeExact([Ljava/lang/Object;)Ljava/lang/Object;, (Ljava/lang/String;)V
+                const-string v0, "after the call"
+                return-void
+            .end method
+            """.trimIndent(),
+            api = 28,
+        )
+        val run = DexIndex(listOf(dex)).byName("a.n")!!.methods.single { it.name == "run" }
+        assertEquals(setOf("before the call", "after the call"), run.strings)
+    }
+
+    @Test
     fun classesSortedByName() {
         // a.d comes first in the input; the index still lists a.b first
         val split = DexIndex(listOf(TestDex.assemble(TestDex.CLASS_D), TestDex.assemble(TestDex.CLASS_B)))

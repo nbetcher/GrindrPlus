@@ -2,8 +2,8 @@ package com.grindrplus.hooks
 
 import android.annotation.SuppressLint
 import android.view.View
-import android.view.ViewGroup
 import com.grindrplus.GrindrPlus
+import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
@@ -15,8 +15,6 @@ import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
 import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.XposedHelpers.callMethod
-import de.robv.android.xposed.XposedHelpers.getObjectField
 import java.lang.reflect.Field
 import java.lang.reflect.Modifier
 import java.util.Optional
@@ -97,20 +95,6 @@ internal object RolesHeader {
     }
 }
 
-/**
- * Which tab the Store-tab removal takes out. 26.0.1 (the roles getter is present) keeps today's behaviour exactly:
- * the tab at position 4, whatever its label. Only where that getter is gone (26.28.0) is the tab picked by its
- * "Store" label instead. Plain Kotlin, so it is unit-tested (StoreTabTest).
- */
-internal object StoreTab {
-    const val OLD_POSITION = 4
-    const val LABEL = "Store"
-
-    fun shouldRemove(hasRolesGetter: Boolean, position: Int, label: CharSequence?): Boolean =
-        if (hasRolesGetter) position == OLD_POSITION
-        else label?.toString()?.trim()?.equals(LABEL, ignoreCase = true) == true
-}
-
 class EnableUnlimited : Hook(
     NAME,
     "Enable Grindr Unlimited features"
@@ -122,7 +106,6 @@ class EnableUnlimited : Hook(
 
     private val profileViewState get() = GrindrNames.name(K.PROFILE_PROFILE_VIEW_STATE)
     private val profileModel get() = GrindrNames.name(K.PROFILE_PROFILE)
-    private val tabLayoutClass = "com.google.android.material.tabs.TabLayout"
 
     private val paywallUtils get() = GrindrNames.name(K.PAYWALL_UTILS) // search for 'app_restart_required'
     private val persistentAdBannerContainer get() = GrindrNames.name(K.ADS_PERSISTENT_BANNER_CONTAINER) // search for '(ComposeView) ViewBindings.findChildViewById(view,'
@@ -131,16 +114,19 @@ class EnableUnlimited : Hook(
     )
 
     // Only the ViewBinding classes that this Grindr version has; a missing one is skipped, never crashed on.
+    // The boost parts only go when "Disable boosting" is on, so that switch alone brings boosting back.
     private val viewsToHide: Map<String, List<String>> get() = buildMap {
+        val noBoosting = Config.isHookEnabled(DisableBoosting.NAME)
+        fun boost(vararg ids: String): List<String> = if (noBoosting) ids.toList() else emptyList()
+
         putIfResolved(K.BINDING_PROFILE_TAG_CASCADE_FRAGMENT, listOf("upsell_bottom_bar")) // bind(...)ProfileTagCascadeFragmentBinding;
-        putIfResolved(K.BINDING_CASCADE_FRAGMENT, listOf("upsell_bottom_bar", "shuffle_top_bar", "floating_rating_banner", "micros_fab", "right_now_progress_compose_view")) // bind(...)FragmentBrowseCascadeBinding;
-        putIfResolved(K.BINDING_HOME_ACTIVITY, listOf("persistentAdBannerContainer")) // activity_home_content
-        putIfResolved(K.BINDING_DRAWER_PROFILE_FRAGMENT, listOf("plans_title", "store_in_profile_drawer_card", "sideDrawerBoostContainer", "drawer_profile_offer_card")) // bind(...)DrawerProfileBinding;
-        putIfResolved(K.BINDING_RADAR_FRAGMENT, listOf("micros_fab", "right_now_fabs_container")) // bind(...)FragmentRadarBinding;
+        putIfResolved(K.BINDING_CASCADE_FRAGMENT, listOf("upsell_bottom_bar", "shuffle_top_bar", "floating_rating_banner", "right_now_progress_compose_view") + boost("micros_fab")) // bind(...)FragmentBrowseCascadeBinding;
+        putIfResolved(K.BINDING_DRAWER_PROFILE_FRAGMENT, listOf("plans_title", "store_in_profile_drawer_card", "drawer_profile_offer_card") + boost("sideDrawerBoostContainer")) // bind(...)DrawerProfileBinding;
+        putIfResolved(K.BINDING_RADAR_FRAGMENT, boost("micros_fab", "right_now_fabs_container")) // bind(...)FragmentRadarBinding;
     }
 
     private fun MutableMap<String, List<String>>.putIfResolved(key: String, ids: List<String>) {
-        if (GrindrNames.has(key)) put(GrindrNames.name(key), ids)
+        if (ids.isNotEmpty() && GrindrNames.has(key)) put(GrindrNames.name(key), ids)
     }
 
     override fun init() {
@@ -214,8 +200,6 @@ class EnableUnlimited : Hook(
         } else {
             logi("Skipping chat interstitial ad suppression: not in this Grindr version")
         }
-
-        removeStoreTab()
 
         viewsToHide.forEach { (className, viewIds) ->
             findClass(className).hook(
@@ -320,29 +304,6 @@ class EnableUnlimited : Hook(
         }
     }
 
-    /**
-     * Removes the Store tab. On 26.0.1 (roles getter present) this is exactly the old behaviour: the tab at
-     * position 4, unconditionally. Where the roles getter is gone (26.28.0) the tab is picked by its "Store" label
-     * instead, so a different tab order can never remove the wrong tab (review fix M4). See StoreTab.
-     */
-    private fun removeStoreTab() {
-        val hasRolesGetter = GrindrNames.has(K.USERSESSION_USER_SESSION_ROLES_STRING)
-        findClass(tabLayoutClass).hook("addTab", HookStage.AFTER) { param ->
-            val tab = param.arg<Any>(0)
-            val position = getObjectField(tab, "position") as? Int ?: -1
-            logd("Trying to add tab at position $position")
-            val label = if (hasRolesGetter) null
-                else runCatching { callMethod(tab, "getText") as? CharSequence }.getOrNull()
-            if (StoreTab.shouldRemove(hasRolesGetter, position, label)) {
-                val tabView = getObjectField(tab, "view") as? View
-                tabView?.let { view ->
-                    (view.parent as? ViewGroup)?.removeView(view)
-                    logi("Removed tab '${StoreTab.LABEL}' at position $position")
-                }
-            }
-        }
-    }
-
     private fun hookPaywallLaunchers() {
         if (!GrindrNames.has(K.PAYWALL_UTILS)) {
             logi("Skipping paywall dialogs: paywall utility class not found on this Grindr version")
@@ -353,8 +314,8 @@ class EnableUnlimited : Hook(
         if (GrindrNames.has(K.PAYWALL_UTILS_START_GLOBAL_CHAT_STORE)) {
             findClass(paywall).hook(GrindrNames.name(K.PAYWALL_UTILS_START_GLOBAL_CHAT_STORE), HookStage.BEFORE) { param ->
                 val args = param.args()
-                val upsellType = args.getOrNull(GrindrNames.arg(K.PAYWALL_UTILS_START_GLOBAL_CHAT_STORE_UPSELL_TYPE))?.toString() ?: "unknown"
-                val startType = args.getOrNull(GrindrNames.arg(K.PAYWALL_UTILS_START_GLOBAL_CHAT_STORE_START_TYPE))?.toString() ?: "unknown"
+                val upsellType = argText(args, K.PAYWALL_UTILS_START_GLOBAL_CHAT_STORE_UPSELL_TYPE)
+                val startType = argText(args, K.PAYWALL_UTILS_START_GLOBAL_CHAT_STORE_START_TYPE)
                 val stackTrace = Thread.currentThread().stackTrace.dropWhile {
                     !it.toString().contains("LSPHooker") }.drop(1).joinToString("\n")
                 val fullTrace = "=== PAYWALL: startGlobalChatStore ===\n" +
@@ -390,8 +351,8 @@ class EnableUnlimited : Hook(
         if (GrindrNames.has(K.PAYWALL_UTILS_START_STORE_ACTIVITY)) {
             findClass(paywall).hook(GrindrNames.name(K.PAYWALL_UTILS_START_STORE_ACTIVITY), HookStage.BEFORE) { param ->
                 val args = param.args()
-                val storeParams = args.getOrNull(GrindrNames.arg(K.PAYWALL_UTILS_START_STORE_ACTIVITY_STORE_PARAMS))?.toString() ?: "unknown"
-                val upsellType = args.getOrNull(GrindrNames.arg(K.PAYWALL_UTILS_START_STORE_ACTIVITY_UPSELL_TYPE))?.toString() ?: "unknown"
+                val storeParams = argText(args, K.PAYWALL_UTILS_START_STORE_ACTIVITY_STORE_PARAMS)
+                val upsellType = argText(args, K.PAYWALL_UTILS_START_STORE_ACTIVITY_UPSELL_TYPE)
                 val stackTrace = Thread.currentThread().stackTrace.dropWhile {
                     !it.toString().contains("LSPHooker") }.drop(1).joinToString("\n")
                 val fullTrace = "=== PAYWALL: startStoreActivity ===\n" +
@@ -424,6 +385,10 @@ class EnableUnlimited : Hook(
             }
         }
     }
+
+    /** The input whose position the name table holds under [key], as text for the log. */
+    private fun argText(args: Array<Any?>, key: String): String =
+        (if (GrindrNames.has(key)) args.getOrNull(GrindrNames.arg(key)) else null)?.toString() ?: "unknown"
 
     @SuppressLint("DiscouragedApi")
     private fun hideViews(rootView: View, viewIds: List<String>) {

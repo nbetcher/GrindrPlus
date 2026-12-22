@@ -45,7 +45,10 @@ class AntiBlock : Hook(
         // search for '("chat_read_receipt", conversationId, null);'
         findClass(inboxFragmentV2DeleteConversations)
             .hook(GrindrNames.name(K.CHAT_INBOX_DELETE_CONVERSATIONS_DELETE_CONVERSATIONS), HookStage.BEFORE) { param ->
-                val ids = param.args().getOrNull(GrindrNames.arg(K.CHAT_INBOX_DELETE_CONVERSATIONS_DELETE_CONVERSATIONS_CONVERSATION_IDS)) as? List<*>
+                // Null when Grindr resumes its own paused call: the first run already noted the chats.
+                val arg = param.args().getOrNull(GrindrNames.arg(K.CHAT_INBOX_DELETE_CONVERSATIONS_DELETE_CONVERSATIONS_CONVERSATION_IDS))
+                    ?: return@hook
+                val ids = arg as? List<*>
                 if (ids != null && ids.all { it is String }) {
                     if (ids.isEmpty()) return@hook
                     OwnActions.noteConversationsDeleted(ids.filterIsInstance<String>())

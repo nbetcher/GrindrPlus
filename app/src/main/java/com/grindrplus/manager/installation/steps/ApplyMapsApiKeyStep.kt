@@ -5,6 +5,7 @@ import com.grindrplus.manager.installation.BaseStep
 import com.grindrplus.manager.installation.Print
 import com.reandroid.apk.ApkModule
 import com.reandroid.xml.StyleDocument
+import kotlinx.coroutines.CancellationException
 import java.io.File
 
 /**
@@ -28,23 +29,12 @@ class ApplyMapsApiKeyStep(
             return
         }
 
-        val apkFiles = unzipFolder.listFiles()
-            ?.filter { it.name.endsWith(".apk") && it.exists() && it.length() > 0 }
-            .orEmpty()
-        if (apkFiles.isEmpty()) {
-            print("No APK files found, skipping Maps API key")
-            return
-        }
-
-        val baseApk = apkFiles.find {
-            it.name == "base.apk" || it.name.startsWith("base.apk-")
-        } ?: apkFiles.first()
-
         // Written next to the original, then renamed over it once the module is closed,
         // so the original file is never edited while it is still open.
-        val tempApk = File(baseApk.parentFile, "${baseApk.name}.maps.tmp")
+        val tempApk = File(unzipFolder, "maps.tmp")
 
         try {
+            val baseApk = BakeNameTableStep.findBaseApk(unzipFolder)
             print("Attempting to apply custom Maps API key...")
             print("Using ${baseApk.name} for Maps API key modification")
 
@@ -87,7 +77,9 @@ class ApplyMapsApiKeyStep(
                     throw java.io.IOException("Could not replace ${baseApk.name}")
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
             print("Error applying Maps API key: ${e.message}")
         } finally {
             tempApk.delete()

@@ -24,7 +24,11 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
-        maven { url 'https://jitpack.io' }
+        // JitPack builds from GitHub accounts, so it may only answer for libraries named after one.
+        maven {
+            url 'https://jitpack.io'
+            content { includeGroupByRegex("com\\.github\\..*") }
+        }
     }
 }
 

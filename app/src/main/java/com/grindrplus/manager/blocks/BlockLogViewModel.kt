@@ -1,22 +1,26 @@
 package com.grindrplus.manager.blocks
 
 import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grindrplus.GrindrPlus
+import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
 import com.grindrplus.manager.ui.components.BlockLogFilters
 import com.grindrplus.manager.ui.components.FilterTimeRange
 import com.grindrplus.manager.ui.components.applyTimeFilter
-import com.grindrplus.manager.utils.AppCloneUtils
 import com.grindrplus.manager.utils.FileOperationHandler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -25,6 +29,10 @@ import java.util.Locale
 class BlockLogViewModel : ViewModel() {
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    /** True when the history couldn't be read: an empty list then doesn't mean "nothing happened". */
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed.asStateFlow()
 
     private val _events = MutableStateFlow<List<BlockEvent>>(emptyList())
     val events: StateFlow<List<BlockEvent>> = _events.asStateFlow()
@@ -73,7 +81,7 @@ class BlockLogViewModel : ViewModel() {
             .let { events ->
                 if (currentFilters.packageNameFilter.isNotEmpty()) {
                     events.filter { event ->
-                        val eventPackage = event.packageName ?: AppCloneUtils.GRINDR_PACKAGE_NAME
+                        val eventPackage = event.packageName ?: GRINDR_PACKAGE_NAME
                         currentFilters.packageNameFilter.contains(eventPackage)
                     }
                 } else {
@@ -88,38 +96,42 @@ class BlockLogViewModel : ViewModel() {
 
     fun loadEvents() {
         viewModelScope.launch(Dispatchers.IO) {
-            _isLoading.value = true
+            _isLoading.value = _events.value.isEmpty()
             try {
                 val eventsArray = GrindrPlus.bridgeClient.getBlockEvents()
+                _loadFailed.value = eventsArray == null
+                if (eventsArray == null) return@launch
+
                 val eventsList = mutableListOf<BlockEvent>()
                 val packageSet = mutableSetOf<String>()
 
-                packageSet.add("com.grindrapp.android")
+                var skipped = 0
+
+                packageSet.add(GRINDR_PACKAGE_NAME)
 
                 for (i in 0 until eventsArray.length()) {
-                    val event = eventsArray.getJSONObject(i)
-                    val packageName = event.optString("packageName", "com.grindrapp.android")
-
-                    if (packageName.isNotEmpty()) {
-                        packageSet.add(packageName)
+                    // One damaged record must not hide all the others.
+                    val event = eventsArray.optJSONObject(i)?.let(::readBlockEvent)
+                    if (event == null) {
+                        skipped++
+                        continue
                     }
-
-                    eventsList.add(
-                        BlockEvent(
-                            profileId = event.getString("profileId"),
-                            displayName = event.getString("displayName"),
-                            eventType = event.getString("eventType"),
-                            timestamp = event.getLong("timestamp"),
-                            packageName = packageName
-                        )
-                    )
+                    event.packageName?.let { packageSet.add(it) }
+                    eventsList.add(event)
                 }
+                if (skipped > 0) Logger.w("Skipped $skipped unreadable block events", LogSource.MANAGER)
 
                 eventsList.sortByDescending { it.timestamp }
                 _events.value = eventsList
 
                 _availablePackages.value = packageSet.toList()
+                // Again even when nothing new came in: "24h" depends on the time too. On the main
+                // thread, like the collectors above.
+                withContext(Dispatchers.Main) { applyFilters() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                _loadFailed.value = true
                 Logger.e("Failed to load block events: ${e.message}", LogSource.MANAGER)
                 Logger.writeRaw(e.stackTraceToString())
             } finally {
@@ -142,8 +154,7 @@ class BlockLogViewModel : ViewModel() {
 
     fun exportEventsJson(): String {
         // With a filter set, export what it matches, even if that is nothing.
-        val filterActive = _filters.value.copy(isActive = false) != BlockLogFilters()
-        val eventsToExport = if (filterActive) _filteredEvents.value else _events.value
+        val eventsToExport = if (_filters.value.isActive) _filteredEvents.value else _events.value
         val jsonArray = JSONArray()
 
         eventsToExport.forEach { event ->
@@ -165,6 +176,22 @@ class BlockLogViewModel : ViewModel() {
         val jsonContent = exportEventsJson()
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val filename = "block_events_$timestamp.json"
-        FileOperationHandler.exportFile(filename, jsonContent)
+        val appContext = context.applicationContext
+        FileOperationHandler.exportFile(filename, jsonContent) { saved ->
+            Toast.makeText(appContext, if (saved) "Saved" else "Not saved", Toast.LENGTH_SHORT).show()
+        }
     }
+}
+
+/** One stored block event, or null when a field that matters is missing. */
+internal fun readBlockEvent(json: JSONObject): BlockEvent? = try {
+    BlockEvent(
+        profileId = json.getString("profileId"),
+        displayName = json.optString("displayName"),
+        eventType = json.getString("eventType"),
+        timestamp = json.getLong("timestamp"),
+        packageName = json.optString("packageName").ifEmpty { GRINDR_PACKAGE_NAME }
+    )
+} catch (_: JSONException) {
+    null
 }

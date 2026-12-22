@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 object SettingsUtils {
     fun testMapsApiKey(
@@ -37,7 +38,7 @@ object SettingsUtils {
         viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.IO) {
-                    val url = URL("https://maps.googleapis.com/maps/api/geocode/json?address=USA&key=$apiKey")
+                    val url = URL("https://maps.googleapis.com/maps/api/geocode/json?address=USA&key=${URLEncoder.encode(apiKey, "UTF-8")}")
                     val connection = url.openConnection() as HttpURLConnection
                     connection.requestMethod = "GET"
                     connection.connectTimeout = 10000
@@ -65,33 +66,27 @@ object SettingsUtils {
                         showTestDialog(
                             false,
                             "Success!",
-                            "Your Google Maps API key is working correctly. You can use it with GrindrPlus.",
+                            "Google knows this key. For the map, Maps SDK for Android must also be on for it.",
                             rawResponse
                         )
                     }
-                    status == "REQUEST_DENIED" && errorMessage.isNotEmpty() -> {
-                        if (errorMessage.contains("API key is invalid")) {
-                            showTestDialog(
-                                false,
-                                "Invalid API Key",
-                                "Your API key is invalid. Please double-check that you've copied it correctly.",
-                                rawResponse
-                            )
-                        } else if (errorMessage.contains("not authorized")) {
-                            showTestDialog(
-                                false,
-                                "API Not Enabled",
-                                "Your API key is valid but you need to enable the Geocoding API in the Google Cloud Console.",
-                                rawResponse
-                            )
-                        } else {
-                            showTestDialog(
-                                false,
-                                "API Error",
-                                "Error: $errorMessage",
-                                rawResponse
-                            )
-                        }
+                    status == "REQUEST_DENIED" && errorMessage.contains("API key is invalid") -> {
+                        showTestDialog(
+                            false,
+                            "Invalid API Key",
+                            "Your API key is invalid. Please double-check that you've copied it correctly.",
+                            rawResponse
+                        )
+                    }
+                    // This test uses another Google service than the map, so a refusal says little.
+                    status == "REQUEST_DENIED" -> {
+                        showTestDialog(
+                            false,
+                            "Warning: couldn't check",
+                            "Google didn't allow this test with your key. The map may still work. " +
+                                    "Make sure Maps SDK for Android is on for it.",
+                            rawResponse
+                        )
                     }
                     else -> {
                         showTestDialog(

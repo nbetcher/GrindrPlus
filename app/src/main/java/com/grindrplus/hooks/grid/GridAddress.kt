@@ -9,6 +9,19 @@ import java.net.URLDecoder
 object GridAddress {
     const val PAGE_SETTING = "pageNumber"
 
+    /** The setting that asks for the grid in random order. */
+    private const val SHUFFLE_SETTING = "shuffle"
+
+    /** The addresses that return grid pages: the new grid's and, on 26.0.1, the old grid's (same page shape). */
+    private val GRID_PATHS = listOf("/v4/cascade", "/v3/cascade")
+
+    /** True when [path] (a request's encoded path) returns grid pages. */
+    fun isGridPath(path: String): Boolean = GRID_PATHS.any { path.endsWith(it) }
+
+    /** True when the request asks for a shuffled grid; the old grid's pages don't say so themselves. */
+    fun asksForShuffle(setting: (String) -> Any?): Boolean =
+        setting(SHUFFLE_SETTING)?.toString()?.trim().equals("true", ignoreCase = true)
+
     /** The raw query of [address] (between '?' and '#'), or "" when it has none. */
     fun rawQuery(address: String): String {
         val hashAt = address.indexOf('#').let { if (it < 0) address.length else it }

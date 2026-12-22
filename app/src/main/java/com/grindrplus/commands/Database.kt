@@ -1,13 +1,31 @@
 package com.grindrplus.commands
 
 import android.app.AlertDialog
-import android.graphics.Color
-import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.widget.AppCompatTextView
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.DatabaseHelper
 import com.grindrplus.ui.Utils.copyToClipboard
+import com.grindrplus.ui.Utils.scrollingText
+
+private const val MAX_ROWS = 200
+private const val MAX_VALUE_CHARS = 500
+private const val MAX_TABLE_CHARS = 100_000
+
+/** The text for a table's [rows], kept small enough to show: whole chat histories don't fit in a window. */
+internal fun tableText(tableName: String, rows: List<Map<String, Any?>>): String {
+    if (rows.isEmpty()) return "No rows found in table $tableName."
+    val text = rows.take(MAX_ROWS).joinToString("\n\n") { row ->
+        row.entries.joinToString(", ") { (column, value) ->
+            val shown = if (value is ByteArray) "(${value.size} bytes)" else value.toString()
+            "$column: " + if (shown.length > MAX_VALUE_CHARS) shown.take(MAX_VALUE_CHARS) + "…" else shown
+        }
+    }
+    return buildString {
+        append(text.take(MAX_TABLE_CHARS))
+        if (text.length > MAX_TABLE_CHARS) append("…\n\nThe rest is too long to show")
+        else if (rows.size > MAX_ROWS) append("\n\nOnly the first $MAX_ROWS rows are shown")
+    }
+}
 
 class Database(
     recipient: String,
@@ -24,15 +42,6 @@ class Database(
             val tablesByFile = DatabaseHelper.tablesByFile()
 
             GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
-                val dialogView = LinearLayout(activity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(60, 40, 60, 40)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
-                }
-
                 // One file (older Grindr versions): the same plain list as always. Several: a heading per file.
                 val tableList = if (tablesByFile.size <= 1) {
                     val tables = tablesByFile.values.firstOrNull().orEmpty()
@@ -44,24 +53,9 @@ class Database(
                     }
                 }
 
-                val textView = AppCompatTextView(activity).apply {
-                    text = tableList
-                    textSize = 14f
-                    setTextColor(Color.WHITE)
-                    setPadding(20, 20, 20, 20)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        setMargins(0, 20, 0, 0)
-                    }
-                }
-
-                dialogView.addView(textView)
-
                 AlertDialog.Builder(activity)
                     .setTitle("Database Tables")
-                    .setView(dialogView)
+                    .setView(scrollingText(activity, tableList))
                     .setPositiveButton("Close") { dialog, _ ->
                         dialog.dismiss()
                     }
@@ -89,46 +83,15 @@ class Database(
 
     private fun showTable(tableName: String) {
         try {
-            val query = "SELECT * FROM $tableName;"
+            val query = "SELECT * FROM $tableName LIMIT ${MAX_ROWS + 1}"
             // Read from the database file that holds this table (only the files this version's names point to).
             val rows = DatabaseHelper.queryWhereTableIs(tableName, query)
+            val tableContent = tableText(tableName, rows)
 
             GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
-                val dialogView = LinearLayout(activity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(60, 40, 60, 40)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
-                }
-
-                val tableContent = if (rows.isEmpty()) {
-                    "No rows found in table $tableName."
-                } else {
-                    rows.joinToString("\n\n") { row ->
-                        row.entries.joinToString(", ") { "${it.key}: ${it.value}" }
-                    }
-                }
-
-                val textView = AppCompatTextView(activity).apply {
-                    text = tableContent
-                    textSize = 14f
-                    setTextColor(Color.WHITE)
-                    setPadding(20, 20, 20, 20)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        setMargins(0, 20, 0, 0)
-                    }
-                }
-
-                dialogView.addView(textView)
-
                 AlertDialog.Builder(activity)
                     .setTitle("Table Content: $tableName")
-                    .setView(dialogView)
+                    .setView(scrollingText(activity, tableContent))
                     .setPositiveButton("Close") { dialog, _ ->
                         dialog.dismiss()
                     }
@@ -150,35 +113,11 @@ class Database(
             val databases = context.databaseList()
 
             GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
-                val dialogView = LinearLayout(activity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(60, 40, 60, 40)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
-                }
-
                 val dbList = if (databases.isEmpty()) "No databases found." else databases.joinToString("\n")
-
-                val textView = AppCompatTextView(activity).apply {
-                    text = dbList
-                    textSize = 14f
-                    setTextColor(Color.WHITE)
-                    setPadding(20, 20, 20, 20)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        setMargins(0, 20, 0, 0)
-                    }
-                }
-
-                dialogView.addView(textView)
 
                 AlertDialog.Builder(activity)
                     .setTitle("Database Files")
-                    .setView(dialogView)
+                    .setView(scrollingText(activity, dbList))
                     .setPositiveButton("Close") { dialog, _ ->
                         dialog.dismiss()
                     }

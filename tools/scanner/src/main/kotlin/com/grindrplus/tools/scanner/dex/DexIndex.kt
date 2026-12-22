@@ -2,7 +2,6 @@ package com.grindrplus.tools.scanner.dex
 
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.Annotation
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -36,7 +35,8 @@ class DexIndex(dexFiles: List<ByteArray>) {
     private val methodAnnotationValues: Map<String, Set<String>>
 
     init {
-        val dexes = dexFiles.map { DexBackedDexFile(Opcodes.getDefault(), it) }
+        // null: the instruction list that fits each file's own format version. A fixed list would misread newer ones.
+        val dexes = dexFiles.map { DexBackedDexFile(null, it) }
         // first pass: shared-append helpers, so toString() can follow calls into other classes
         val helpers = HashMap<String, Method>()
         for (dex in dexes) for (def in dex.classes) for (m in def.methods) {

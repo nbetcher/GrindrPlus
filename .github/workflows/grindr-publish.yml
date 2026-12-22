@@ -2,13 +2,16 @@
 # signed version list (grindr/index.json + grindr/index.sig.json) and uploads all of it to the Grindr server in one
 # go. This is the only way a Grindr version becomes visible to the phone.
 #
-# Three jobs, so no job holds more than it needs:
+# Four jobs, so no job holds more than it needs:
+#   check-tables - no secrets. The tests that every table is complete and holds no name found only by similarity.
 #   prepare  - no secrets. Runs apkeep and `bundler prepare`; keeps the zips in an Actions cache for this run.
 #   sign     - environment `index-signing`, secret INDEX_SIGNING_KEY only. Signs the new version list.
 #   upload   - environment `production`, secret DEPLOY_SSH_KEY only. Checks everything again, then uploads.
 #
 # Rules: never `set -x`, never print secrets, never upload Grindr files anywhere but the Grindr server (no workflow
 # artifacts, nothing committed). Grindr downloads stay in $RUNNER_TEMP (outside the repo folder).
+#
+# If a job fails, "Re-run failed jobs" works for a day. After that, run the workflow again.
 name: Publish approved Grindr tables
 
 on:
@@ -22,6 +25,16 @@ on:
         description: 'Grindr version code to publish (the table file name without .json), or "all"'
         required: true
         type: string
+      firstPublish:
+        description: 'First publish: only for a new, empty server'
+        required: false
+        default: false
+        type: boolean
+      evenIfItCantStart:
+        description: "Also publish versions that can't start with the mod (26.28.0 and newer)"
+        required: false
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -36,9 +49,40 @@ env:
   TABLES: app/src/main/resources/grindrplus/tables
   PUBLIC_KEY: tools/release/index-signing.pub.pem
   SERVER: https://grindrplus.v6.rocks/grindr
+  # Grindr 26.28.0, the first version that can't start when patched (docs/grindr-26.28.0-pairip.md). The same number
+  # is in grindr-scan.yml, tools/publish-local.ps1 and the manager's BundleIndex.kt.
+  FIRST_NOT_STARTING: '201109'
 
 jobs:
+  check-tables:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # Not the whole class: one of its tests also fails for an unfinished table, and those are skipped below so
+      # that the finished ones can still be published.
+      - name: Test the tables
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" :app:testDebugUnitTest \
+            --tests '*CatalogConsistencyTest.everyTableCoversEveryCatalogKey' --tests '*NoSimilarityNamesTest'
+
   prepare:
+    needs: check-tables
     # Only master holds approved tables.
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
@@ -49,7 +93,6 @@ jobs:
       APKEEP_VERSION: '1.1.0'
       APKEEP_SHA256: 'badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140'
     outputs:
-      any: ${{ steps.pick.outputs.any }}
       made: ${{ steps.prepare.outputs.made }}
       entries: ${{ steps.prepare.outputs.entries }}
       cache-key: ${{ steps.prepare.outputs.cache-key }}
@@ -67,18 +110,25 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
           WANTED: ${{ inputs.versionCode }}
+          FORCED: ${{ inputs.evenIfItCantStart }}
         run: |
           set -euo pipefail
           list="$RUNNER_TEMP/codes.txt"
           : > "$list"
+          all=false
           if [[ "$EVENT" == "workflow_dispatch" ]]; then
             if [[ "$WANTED" == "all" ]]; then
+              all=true
               for f in "$TABLES"/*.json; do
                 [[ -f "$f" ]] && basename "$f" .json >> "$list"
               done
             elif [[ "$WANTED" =~ ^[0-9]+$ ]]; then
               if [[ ! -f "$TABLES/$WANTED.json" ]]; then
                 echo "::error::There is no table for $WANTED on master"
+                exit 1
+              fi
+              if (( 10#$WANTED >= FIRST_NOT_STARTING )) && [[ "$FORCED" != true ]]; then
+                echo "::error::This Grindr version can't start with the mod (see docs/grindr-26.28.0-pairip.md), so it isn't offered to phones. Nothing was published."
                 exit 1
               fi
               echo "$WANTED" >> "$list"
@@ -88,6 +138,7 @@ jobs:
             fi
           elif [[ "$BEFORE" =~ ^0+$ ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             # No earlier commit to compare with: publish every table (publishing an unchanged table changes nothing).
+            all=true
             for f in "$TABLES"/*.json; do
               [[ -f "$f" ]] && basename "$f" .json >> "$list"
             done
@@ -97,6 +148,19 @@ jobs:
               | sed -n 's#^app/src/main/resources/grindrplus/tables/\([0-9][0-9]*\)\.json$#\1#p' >> "$list"
           fi
           sort -n -u -o "$list" "$list"
+          # Versions that can't start with the mod are left out, or the phone would offer them.
+          if [[ "$FORCED" != true ]]; then
+            : > "$list.starting"
+            while read -r code; do
+              if (( 10#$code >= FIRST_NOT_STARTING )); then
+                echo "::notice::Grindr version code $code is skipped: it can't start with the mod (docs/grindr-26.28.0-pairip.md)"
+              else
+                echo "$code" >> "$list.starting"
+              fi
+            done < "$list"
+            mv "$list.starting" "$list"
+          fi
+          echo "all=$all" >> "$GITHUB_OUTPUT"
           if [[ ! -s "$list" ]]; then
             echo "No tables to publish."
             echo "any=false" >> "$GITHUB_OUTPUT"
@@ -125,6 +189,26 @@ jobs:
             sleep 30
             ./gradlew --no-daemon -q :tools:bundler:installDist
           }
+
+      # With "all", versions that are already live are passed over: making their download again can give other bytes
+      # than the live file, which would stop the whole run. The list is only used when its signature is right.
+      - name: See what is already live
+        if: steps.pick.outputs.any == 'true' && steps.pick.outputs.all == 'true'
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/live"
+          rm -rf "$dir"
+          mkdir -p "$dir"
+          get() {
+            curl -fsS --proto '=https' --tlsv1.2 --max-time 60 --max-filesize 10485760 \
+              -H 'Cache-Control: no-cache' -o "$dir/$1" "$SERVER/$1"
+          }
+          if get index.json && get index.sig.json && "$BUNDLER" index-verify --index "$dir/index.json" \
+              --sig "$dir/index.sig.json" --pub "$PUBLIC_KEY" > /dev/null; then
+            mv "$dir/index.json" "$RUNNER_TEMP/live-index.json"
+          else
+            echo "The live version list could not be read here, so no version is passed over."
+          fi
 
       - name: Install apkeep
         if: steps.pick.outputs.any == 'true'
@@ -169,12 +253,20 @@ jobs:
               echo "::notice::Grindr $name ($code) is skipped: it isn't ready yet (missing: $missing_core)"
               continue
             fi
+            if [[ -f "$RUNNER_TEMP/live-index.json" ]]; then
+              revision="$(jq -r '.revision // empty' "$TABLES/$code.json")"
+              live="$(jq -r --arg code "$code" '.versions[] | select((.versionCode | tostring) == $code) | .tableRevision' "$RUNNER_TEMP/live-index.json")"
+              if [[ -n "$live" && "$live" == "$revision" ]]; then
+                echo "::notice::Grindr $name ($code) is already live at revision $revision"
+                continue
+              fi
+            fi
             echo "Making the download for Grindr $name ($code)"
             rc=0
             entry="$("$BUNDLER" prepare --version "$name" --table "$TABLES/$code.json" --out "$zips" 2> "$errors")" || rc=$?
-            line=""
-            if [[ -s "$errors" ]]; then read -r line < "$errors" || true; fi
-            if [[ $rc -ne 0 && "$line" == *"APKPure doesn't list it"* ]]; then
+            # The bundler's own message is its last line; the tools it starts may print theirs before it.
+            line="$(grep -v '^[[:space:]]*$' "$errors" | tail -n 1 || true)"
+            if [[ $rc -ne 0 ]] && grep -q "APKPure doesn't list it" "$errors"; then
               # Not a fault in the table or the bundle: APKPure doesn't offer this version. It is skipped so the other
               # versions still publish; publish it from a PC with tools/publish-local.ps1 (see docs/server-setup.md).
               echo "::notice::Grindr $name ($code) is skipped: ${line}. Publish it with tools/publish-local.ps1."
@@ -199,7 +291,7 @@ jobs:
             exit 1
           fi
           if [[ ! -s "$entries" ]]; then
-            echo "No table is ready to publish."
+            echo "Nothing to publish."
             echo "made=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -234,6 +326,10 @@ jobs:
     environment: index-signing
     permissions:
       contents: read
+    # Handed over as outputs, not worked out again: the upload job may run in a later attempt than this one.
+    outputs:
+      base-sha: ${{ steps.current.outputs.base-sha }}
+      index-artifact: ${{ steps.name.outputs.name }}
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -259,6 +355,8 @@ jobs:
 
       - name: Get the current version list from the server
         id: current
+        env:
+          FIRST_ALLOWED: ${{ inputs.firstPublish }}
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/current"
@@ -271,13 +369,19 @@ jobs:
           index_status="$(get index.json)"
           sig_status="$(get index.sig.json)"
           if [[ "$index_status" == 404 && "$sig_status" == 404 ]]; then
+            if [[ "$FIRST_ALLOWED" != true ]]; then
+              echo "::error::The server has no version list. If this is really a new server, run this by hand with \"First publish\" ticked. Nothing was published."
+              exit 1
+            fi
             echo "There is no version list on the server yet: this is the first publish."
             rm -f "$dir/index.json" "$dir/index.sig.json"
             echo "first=true" >> "$GITHUB_OUTPUT"
+            echo "base-sha=none" >> "$GITHUB_OUTPUT"
           elif [[ "$index_status" == 200 && "$sig_status" == 200 ]]; then
             "$BUNDLER" index-verify --index "$dir/index.json" --sig "$dir/index.sig.json" --pub "$PUBLIC_KEY" > /dev/null
             echo "The version list on the server is signed correctly."
             echo "first=false" >> "$GITHUB_OUTPUT"
+            echo "base-sha=$(sha256sum < "$dir/index.json" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
           else
             echo "::error::The server's version list could not be read (index.json: $index_status, index.sig.json: $sig_status). Nothing was published."
             exit 1
@@ -326,11 +430,20 @@ jobs:
             --pub "$PUBLIC_KEY" > /dev/null
           echo "The new version list is signed."
 
+      - name: Name the hand-over
+        id: name
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          echo "name=grindr-index-$RUN_ID-$RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
       # Two small text files (no Grindr files), kept for one day.
       - name: Hand the version list to the upload job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: grindr-index-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ steps.name.outputs.name }}
           path: |
             ${{ runner.temp }}/new/index.json
             ${{ runner.temp }}/new/index.sig.json
@@ -378,7 +491,7 @@ jobs:
       - name: Get the signed version list
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: grindr-index-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ needs.sign.outputs.index-artifact }}
           path: ${{ runner.temp }}/index
 
       - name: Check everything and put it in place
@@ -416,8 +529,36 @@ jobs:
           echo "To upload:"
           (cd "$out" && find . -type f | sort)
 
+      # Someone may have published from a PC since the sign job read the list; uploading would drop that version.
+      - name: Check that the live version list hasn't changed
+        id: live
+        env:
+          BASE_SHA: ${{ needs.sign.outputs.base-sha }}
+        run: |
+          set -euo pipefail
+          live="$RUNNER_TEMP/live-index.json"
+          status="$(curl -sS --proto '=https' --tlsv1.2 --max-time 60 --max-filesize 10485760 \
+            -H 'Cache-Control: no-cache' -o "$live" -w '%{http_code}' "$SERVER/index.json")"
+          case "$status" in
+            200) now="$(sha256sum < "$live" | cut -d ' ' -f 1)" ;;
+            404) now=none ;;
+            *)
+              echo "::error::The server's version list could not be read (index.json: $status). Nothing was published."
+              exit 1
+              ;;
+          esac
+          new="$(sha256sum < "$RUNNER_TEMP/index/index.json" | cut -d ' ' -f 1)"
+          if [[ "$now" == "$new" ]]; then
+            echo "::notice::This version list is already live; there is nothing to upload."
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          elif [[ -z "$BASE_SHA" || "$now" != "$BASE_SHA" ]]; then
+            echo "::error::Another version was published in the meantime. Nothing was changed; run this workflow again."
+            exit 1
+          fi
+
       # The only step with the deploy key. Everything goes in one upload, so it goes live all at once.
       - name: Upload to the Grindr server
+        if: steps.live.outputs.done != 'true'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
@@ -440,6 +581,8 @@ jobs:
 
   tidy:
     # The kept downloads are only for this run's upload; once it is done they are deleted from the Actions cache.
+    # After a failure they stay, so the failed jobs can be run again; "Look for a new Grindr version" deletes what is
+    # older than a day.
     needs: [prepare, upload]
     if: needs.upload.result == 'success'
     runs-on: ubuntu-latest
@@ -455,5 +598,5 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh cache delete "$KEY" --repo "$REPO"; then
-            echo "::warning::The kept downloads could not be deleted; GitHub removes them after 7 days unused."
+            echo "::warning::The kept downloads could not be deleted; the next daily run of \"Look for a new Grindr version\" does it."
           fi

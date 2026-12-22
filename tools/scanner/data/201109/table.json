@@ -175,39 +175,6 @@
       "value": "a",
       "via": "recipe"
     },
-    "albums.albumBrief.albumName": {
-      "kind": "field",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "albums.albumBrief.content": {
-      "kind": "field",
-      "status": "resolved",
-      "value": "c",
-      "via": "recipe"
-    },
-    "albums.albumBrief.createdAt": {
-      "kind": "field",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "albums.albumBrief.profileId": {
-      "kind": "field",
-      "status": "resolved",
-      "value": "b",
-      "via": "recipe"
-    },
-    "albums.albumBrief.updatedAt": {
-      "kind": "field",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
     "albums.albumClickEvent": {
       "kind": "readable",
       "status": "resolved",
@@ -267,18 +234,6 @@
       "kind": "field",
       "status": "resolved",
       "value": "c",
-      "via": "recipe"
-    },
-    "albums.albumsList": {
-      "kind": "readable",
-      "status": "resolved",
-      "value": "com.grindrapp.android.model.AlbumsList",
-      "via": "recipe"
-    },
-    "albums.albumsList.albums": {
-      "kind": "field",
-      "status": "resolved",
-      "value": "a",
       "via": "recipe"
     },
     "albums.dataAlbum": {
@@ -426,6 +381,24 @@
       "kind": "field",
       "status": "resolved",
       "value": "d",
+      "via": "recipe"
+    },
+    "albums.profileAlbumStatus": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.albums.ProfileAlbumStatus",
+      "via": "recipe"
+    },
+    "albums.profileAlbumStatus.hasSharedWithMe": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "c",
+      "via": "recipe"
+    },
+    "albums.profileAlbumStatus.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
       "via": "recipe"
     },
     "albums.service": {
@@ -593,13 +566,6 @@
     "binding.drawerProfileFragment": {
       "kind": "class",
       "note": "Recipe matched 0 classes",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "binding.homeActivity": {
-      "kind": "class",
-      "note": "Recipe needs ads.persistentBannerContainer.bind, which was not found",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
@@ -860,6 +826,33 @@
       "value": "com.grindrapp.android.ui.browse.presentation.ui.BrowseExploreMapActivity",
       "via": "recipe"
     },
+    "browse.newGridFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.cascadeV2.presentation.ui.CascadeFragmentV2",
+      "via": "recipe"
+    },
+    "browse.newGridFragment.openProfile": {
+      "kind": "method",
+      "note": "Recipe matched 0 methods",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "browse.newGridFragment.openProfile.profileId": {
+      "kind": "arg",
+      "note": "Recipe needs browse.newGridFragment.openProfile, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "browse.newGridFragment.openProfile.profileIds": {
+      "kind": "arg",
+      "note": "Recipe needs browse.newGridFragment.openProfile, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "browse.onProfileClickedLambda": {
       "kind": "class",
       "note": "A person must set this name",
@@ -1092,6 +1085,20 @@
       "kind": "class",
       "status": "resolved",
       "value": "q06",
+      "via": "recipe"
+    },
+    "chat.acknowledgement": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "chat.acknowledgement.refused": {
+      "kind": "method",
+      "note": "Recipe needs chat.acknowledgement, which was not found",
+      "status": "unresolved",
+      "value": "",
       "via": "recipe"
     },
     "chat.addSavedPhraseRequest.phrase": {
@@ -1631,6 +1638,13 @@
       "value": "1",
       "via": "recipe"
     },
+    "ctor.explicitImages.settings.viewRightNowNsfw": {
+      "kind": "arg",
+      "note": "Recipe needs explicitImages.settings, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "ctor.homeScreenBottomNavigationUiModel.routes": {
       "kind": "arg",
       "note": "Recipe needs home.bottomNavigationUiModel, which was not found",
@@ -1722,6 +1736,54 @@
       "value": "a",
       "via": "recipe"
     },
+    "explicitImages.load": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "explicitImages.repository": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "vn7",
+      "via": "recipe"
+    },
+    "explicitImages.repository.known": {
+      "kind": "field",
+      "note": "Recipe needs anchor.explicitImages.repository.update, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "explicitImages.settings": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "explicitImages.useCase": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "explicitImages.useCase.flow": {
+      "kind": "method",
+      "note": "Recipe needs explicitImages.useCase, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "explicitImages.useCase.repository": {
+      "kind": "field",
+      "note": "Recipe needs explicitImages.useCase, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "featureFlags.flag.getKey": {
       "kind": "method",
       "note": "Recipe needs anchor.g2.assignment, which was not found",
@@ -1768,13 +1830,6 @@
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.ui.home.HomeActivity",
-      "via": "recipe"
-    },
-    "home.tooltipLambda": {
-      "kind": "class",
-      "note": "Recipe needs anchor.g1.homeRestartLambdaInnerInit, which was not found",
-      "status": "unresolved",
-      "value": "",
       "via": "recipe"
     },
     "http.authHeaderInterceptor": {
@@ -1850,7 +1905,21 @@
       "value": "",
       "via": "recipe"
     },
+    "lib.kotlinx.flowKt.first": {
+      "kind": "method",
+      "note": "Recipe needs lib.kotlinx.flowKt, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "lib.kotlinx.flowKt.mapLatest": {
+      "kind": "method",
+      "note": "Recipe needs lib.kotlinx.flowKt, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "lib.kotlinx.flowKt.onStart": {
       "kind": "method",
       "note": "Recipe needs lib.kotlinx.flowKt, which was not found",
       "status": "unresolved",
@@ -2157,6 +2226,13 @@
       "value": "a",
       "via": "recipe"
     },
+    "location.exploreProvider": {
+      "kind": "text",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
     "location.grindrLocationProvider": {
       "kind": "class",
       "status": "resolved",
@@ -2167,6 +2243,25 @@
       "kind": "field",
       "status": "resolved",
       "value": "e",
+      "via": "recipe"
+    },
+    "location.mapProvider": {
+      "kind": "text",
+      "note": "A person must set this name",
+      "status": "unresolved",
+      "value": "",
+      "via": "manual"
+    },
+    "network.httpError": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.http.HttpCallException",
+      "via": "recipe"
+    },
+    "network.httpError.status": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "d",
       "via": "recipe"
     },
     "network.serverNotification": {
@@ -2219,72 +2314,27 @@
       "value": "c",
       "via": "recipe"
     },
+    "network.serverUnreachableFailure": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.http.HttpCallException$ServerConnectionHttpCallException",
+      "via": "recipe"
+    },
+    "network.unavailableFailure": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.http.HttpCallException$NetworkUnavailableHttpCallException",
+      "via": "recipe"
+    },
+    "network.webSocketAppObserver": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "zcz",
+      "via": "manual"
+    },
     "network.webSocketClientImpl": {
       "kind": "readable",
       "note": "Recipe matched 0 classes",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketClientImpl.authToken": {
-      "kind": "field",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketClientImpl.close": {
-      "kind": "method",
-      "note": "Recipe needs network.webSocketClientImpl, which was not found",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketClientImpl.close.code": {
-      "kind": "arg",
-      "note": "Recipe needs network.webSocketClientImpl.close, which was not found",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketClientImpl.close.reason": {
-      "kind": "arg",
-      "note": "Recipe needs network.webSocketClientImpl.close, which was not found",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketClientImpl.connect": {
-      "kind": "method",
-      "note": "Recipe needs network.webSocketClientImpl, which was not found",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketClientImpl.disconnect": {
-      "kind": "method",
-      "note": "Recipe needs network.webSocketClientImpl, which was not found",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketFactory": {
-      "kind": "class",
-      "note": "Recipe needs network.webSocketClientImpl, which was not found",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketFactory.create": {
-      "kind": "method",
-      "note": "Recipe needs network.webSocketClientImpl, which was not found",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "network.webSocketFactory.create.url": {
-      "kind": "arg",
-      "note": "Recipe needs network.webSocketFactory.create, which was not found",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
@@ -2431,6 +2481,27 @@
       "kind": "arg",
       "status": "resolved",
       "value": "1",
+      "via": "recipe"
+    },
+    "presence.onlineUntilSimple": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "presence.onlineUntilSimple.isOnline": {
+      "kind": "method",
+      "note": "Recipe needs presence.onlineUntilSimple, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "presence.onlineUntilSimple.isOnline.onlineUntil": {
+      "kind": "arg",
+      "note": "Recipe needs presence.onlineUntilSimple.isOnline, which was not found",
+      "status": "unresolved",
+      "value": "",
       "via": "recipe"
     },
     "presence.profileUtilsV2": {
@@ -2580,6 +2651,20 @@
       "value": "",
       "via": "recipe"
     },
+    "profile.contentBuilder": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.contentBuilder.step": {
+      "kind": "field",
+      "note": "Recipe needs profile.contentBuilder, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "profile.distanceUtils": {
       "kind": "readable",
       "note": "Recipe matched 0 classes",
@@ -2611,6 +2696,27 @@
     "profile.distanceUtils.formatDistance.isFeet": {
       "kind": "arg",
       "note": "Recipe needs profile.distanceUtils.formatDistance, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.fetchState.error": {
+      "kind": "readable",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.pageItem": {
+      "kind": "class",
+      "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.pageItem.profileId": {
+      "kind": "field",
+      "note": "Recipe needs profile.pageItem, which was not found",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
@@ -2784,9 +2890,30 @@
       "value": "",
       "via": "recipe"
     },
+    "profile.profileViewHolderBinder.bindPage": {
+      "kind": "method",
+      "note": "Recipe needs profile.pageItem, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.profileViewHolderBinder.filledProfileId": {
+      "kind": "field",
+      "note": "Recipe needs profile.profileViewHolderBinder, which was not found",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
     "profile.profileViewState": {
       "kind": "readable",
       "note": "Recipe matched 0 classes",
+      "status": "unresolved",
+      "value": "",
+      "via": "recipe"
+    },
+    "profile.profileViewState.getFetchState": {
+      "kind": "method",
+      "note": "Recipe needs profile.profileViewState, which was not found",
       "status": "unresolved",
       "value": "",
       "via": "recipe"
@@ -2861,6 +2988,12 @@
       "kind": "readable",
       "status": "resolved",
       "value": "p5o",
+      "via": "recipe"
+    },
+    "profile.unavailable": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.api.exceptions.ProfileUnavailableException",
       "via": "recipe"
     },
     "quickReply.chatMessage": {
@@ -3040,48 +3173,6 @@
       "value": "a",
       "via": "recipe"
     },
-    "thirdParty.safeDkBackgroundListener.onForeground": {
-      "kind": "method",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "thirdParty.safeDkLifecycleManager": {
-      "kind": "class",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "thirdParty.safeDkLifecycleManager.identifyBackground": {
-      "kind": "method",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "thirdParty.safeDkLifecycleManager.isBackgroundFlag": {
-      "kind": "field",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "thirdParty.safeDkLifecycleManager.setBackground": {
-      "kind": "method",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
-    "thirdParty.safeDkLifecycleManager.setBackground.isBackground": {
-      "kind": "arg",
-      "note": "No recipe",
-      "status": "unresolved",
-      "value": "",
-      "via": "recipe"
-    },
     "update.appUpgradeManager": {
       "kind": "class",
       "status": "resolved",
@@ -3256,7 +3347,6 @@
       "lib.okhttp.clientBuilder",
       "lib.okhttp.realCall",
       "lib.okhttp.realCall.runChain",
-      "lib.okhttp.request",
       "lib.okhttp.response",
       "lib.okhttp.responseBody"
     ],
@@ -3371,15 +3461,7 @@
       "session.refreshSessionUseCases.execute"
     ],
     "Keep Alive WebSocket": [
-      "network.webSocketClientImpl",
-      "network.webSocketClientImpl.close",
-      "network.webSocketClientImpl.close.code",
-      "network.webSocketClientImpl.close.reason",
-      "network.webSocketClientImpl.connect",
-      "network.webSocketClientImpl.disconnect",
-      "network.webSocketFactory",
-      "network.webSocketFactory.create",
-      "network.webSocketFactory.create.url"
+      "network.webSocketAppObserver"
     ],
     "Local saved phrases": [
       "chat.addSavedPhraseRequest.phrase",
@@ -3401,9 +3483,6 @@
     "Location command": [
       "location.grindrLocationProvider",
       "location.grindrLocationProvider.lastLocation"
-    ],
-    "Location spoofer": [
-      "chat.chatBottomToolbar"
     ],
     "Maps key prompt": [
       "browse.browseExploreMapActivity"
@@ -3490,14 +3569,6 @@
       "usersession.userSession.ownProfileId"
     ],
     "Sort grid by distance": [
-      "cascade.profileData",
-      "cascade.profileItem",
-      "cascade.profileItem.data",
-      "cascade.response",
-      "cascade.response.items",
-      "cascade.response.nextPage",
-      "cascade.response.shuffled",
-      "cascade.service",
       "lib.retrofit.get",
       "lib.retrofit.retrofit",
       "lib.retrofit.retrofit.create",
@@ -3518,8 +3589,6 @@
       "albums.albumBodyUiData.isViewableField",
       "albums.albumBrief",
       "albums.albumBrief.albumId",
-      "albums.albumBrief.content",
-      "albums.albumBrief.profileId",
       "albums.albumClickEvent",
       "albums.albumClickEvent.isViewableField",
       "albums.albumContentItem",
@@ -3529,8 +3598,6 @@
       "albums.albumContentItem.remainingViews",
       "albums.albumContentItem.thumbUrl",
       "albums.albumContentItem.url",
-      "albums.albumsList",
-      "albums.albumsList.albums",
       "albums.dataAlbum",
       "albums.dataAlbum.albumViewable",
       "albums.filteredSpankBankAlbumContent",
@@ -3605,7 +3672,7 @@
     "versionCode": 201109,
     "versionName": "26.28.0"
   },
-  "revision": 4,
+  "revision": 5,
   "scanner": "0.1.0",
   "schema": 2
 }

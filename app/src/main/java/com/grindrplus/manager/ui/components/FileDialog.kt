@@ -23,12 +23,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+
+private val VERSION_NAME = Regex("[A-Za-z0-9._-]{1,40}")
 
 @Composable
 fun FileDialog(
@@ -36,8 +38,10 @@ fun FileDialog(
     onDismiss: () -> Unit,
     onSelect: (versionName: String, bundleUri: Uri) -> Unit
 ) {
-    var customVersionName by remember { mutableStateOf("custom") }
-    var bundleUri by remember { mutableStateOf<Uri?>(null) }
+    // Kept when the phone is turned, also while the file picker is open.
+    var customVersionName by rememberSaveable { mutableStateOf("custom") }
+    var bundleUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val nameOk = VERSION_NAME.matches(customVersionName.trim())
 
     val bundleFilePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -62,6 +66,11 @@ fun FileDialog(
                     value = customVersionName,
                     onValueChange = { customVersionName = it },
                     label = { Text("Version Name") },
+                    singleLine = true,
+                    isError = !nameOk,
+                    supportingText = {
+                        if (!nameOk) Text("Letters, numbers, dot, dash or _")
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -90,10 +99,10 @@ fun FileDialog(
                     Button(
                         onClick = {
                             if (bundleUri != null) {
-                                onSelect(customVersionName, bundleUri!!)
+                                onSelect(customVersionName.trim(), bundleUri!!)
                             }
                         },
-                        enabled = bundleUri != null
+                        enabled = bundleUri != null && nameOk
                     ) {
                         Text("Select Files")
                     }

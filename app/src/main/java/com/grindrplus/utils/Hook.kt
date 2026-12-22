@@ -2,6 +2,7 @@ package com.grindrplus.utils
 
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
+import com.grindrplus.ui.Utils
 
 abstract class Hook(
     val hookName: String,
@@ -28,13 +29,6 @@ abstract class Hook(
     }
 
     protected fun getResource(name: String, type: String): Int {
-        return GrindrPlus.context.resources.getIdentifier(
-            name, type, GrindrPlus.context.packageName
-        )
-    }
-
-    protected fun getAttribute(name: String): Int {
-        return GrindrPlus.context.resources.getIdentifier(name, "attr"
-            , GrindrPlus.context.packageName)
+        return Utils.getId(name, type, GrindrPlus.context)
     }
 }

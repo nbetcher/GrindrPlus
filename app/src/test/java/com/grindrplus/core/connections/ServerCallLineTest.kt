@@ -18,11 +18,12 @@ import kotlin.random.Random
 @OptIn(ExperimentalCoroutinesApi::class)
 class ServerCallLineTest {
 
-    private fun TestScope.newLine(settled: Boolean = true): ServerCallLine {
+    private fun TestScope.newLine(settled: Boolean = true, loginToken: () -> String? = { null }): ServerCallLine {
         val line = ServerCallLine(
             scope = backgroundScope,
             clock = { testScheduler.currentTime },
-            random = Random(7)
+            random = Random(7),
+            loginToken = loginToken
         )
         if (settled) line.markAppSettled()
         return line
@@ -278,5 +279,94 @@ class ServerCallLineTest {
         })
         // Normal spacing, no back-off.
         assertTrue("gap ${nextStart - failedAt}", nextStart - failedAt in 1_700..3_594)
+    }
+
+    @Test
+    fun line_cancelledCallIsNeverSent() = runTest {
+        val line = newLine()
+        val first = async {
+            line.call(CallPriority.USER) {
+                delay(1_000)
+                CallOutcome(200, "A")
+            }
+        }
+        advanceTimeBy(100)
+        var cancelledRan = false
+        val cancelled = async {
+            line.call(CallPriority.USER) {
+                cancelledRan = true
+                CallOutcome(200, "B")
+            }
+        }
+        advanceTimeBy(100)
+        cancelled.cancel()
+
+        first.await()
+        advanceTimeBy(60_000)
+        assertEquals("C", line.call(CallPriority.USER) { CallOutcome(200, "C") })
+        assertFalse(cancelledRan)
+    }
+
+    @Test
+    fun line_canSendAtOnceOnlyWhenNothingWaits() = runTest {
+        val line = newLine(settled = false)
+        advanceTimeBy(100)
+        assertFalse("start-up hold", line.canSendAtOnce)
+        line.markAppSettled()
+        assertTrue("idle", line.canSendAtOnce)
+
+        val running = async {
+            line.call(CallPriority.USER) {
+                delay(1_000)
+                CallOutcome(200, "A")
+            }
+        }
+        advanceTimeBy(500)
+        assertFalse("a call is running", line.canSendAtOnce)
+        running.await()
+        assertFalse("spacing", line.canSendAtOnce)
+        advanceTimeBy(5_000)
+        assertTrue("idle again", line.canSendAtOnce)
+
+        // The hold also ends by itself, without any call.
+        val unsettled = newLine(settled = false)
+        advanceTimeBy(15_001)
+        assertTrue("hold over", unsettled.canSendAtOnce)
+    }
+
+    @Test
+    fun line_newLoginEndsThePause() = runTest {
+        var token = "old"
+        val line = newLine(loginToken = { token })
+        line.call(CallPriority.USER) { CallOutcome<String>(401, null) }
+        val pausedAt = currentTime
+
+        var start = -1L
+        val waiting = async {
+            line.call(CallPriority.USER) {
+                start = currentTime
+                CallOutcome(200, "sent")
+            }
+        }
+        // The same login stays paused.
+        advanceTimeBy(20_000)
+        assertEquals(-1L, start)
+        assertTrue(line.isPausedForAuth)
+
+        token = "new"
+        assertEquals("sent", waiting.await())
+        assertTrue("ran ${start - pausedAt} ms after the 401", start - pausedAt in 20_000..26_000)
+    }
+
+    @Test
+    fun line_newLoginIsSeenWithNothingQueued() = runTest {
+        var token = "old"
+        val line = newLine(loginToken = { token })
+        line.call(CallPriority.USER) { CallOutcome<String>(401, null) }
+        advanceTimeBy(10_000)
+        assertNull(line.call(CallPriority.BACKGROUND) { CallOutcome(200, "dropped") })
+
+        token = "new"
+        assertEquals("sent", line.call(CallPriority.BACKGROUND) { CallOutcome(200, "sent") })
     }
 }

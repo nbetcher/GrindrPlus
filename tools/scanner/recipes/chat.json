@@ -228,6 +228,25 @@
       ]
     },
     {
+      "key": "chat.acknowledgement",
+      "kind": "class",
+      "where": [
+        {
+          "string": "WebSocket send error. Received "
+        }
+      ]
+    },
+    {
+      "key": "chat.acknowledgement.refused",
+      "kind": "method",
+      "owner": "chat.acknowledgement",
+      "where": [
+        {
+          "string": "WebSocket send error. Received "
+        }
+      ]
+    },
+    {
       "key": "chat.chatBottomToolbar",
       "kind": "readable",
       "where": [

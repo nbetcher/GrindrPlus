@@ -518,72 +518,21 @@
       ]
     },
     {
-      "key": "network.webSocketClientImpl",
+      "key": "network.httpError",
       "kind": "readable",
       "where": [
         {
-          "name": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
+          "name": "com.grindrapp.android.network.http.HttpCallException"
         }
       ]
     },
     {
-      "key": "network.webSocketClientImpl.close",
+      "key": "network.httpError.status",
       "kind": "method",
-      "owner": "network.webSocketClientImpl",
+      "owner": "network.httpError",
       "where": [
         {
-          "string": "Releasing websocket resources"
-        },
-        {
-          "params": [
-            "int",
-            "java.lang.String"
-          ]
-        }
-      ]
-    },
-    {
-      "key": "network.webSocketClientImpl.close.code",
-      "kind": "arg",
-      "method": "network.webSocketClientImpl.close",
-      "where": [
-        {
-          "type": "int"
-        }
-      ]
-    },
-    {
-      "key": "network.webSocketClientImpl.close.reason",
-      "kind": "arg",
-      "method": "network.webSocketClientImpl.close",
-      "where": [
-        {
-          "type": "java.lang.String"
-        }
-      ]
-    },
-    {
-      "key": "network.webSocketClientImpl.connect",
-      "kind": "method",
-      "owner": "network.webSocketClientImpl",
-      "where": [
-        {
-          "string": "Creating websocket"
-        },
-        {
-          "params": [
-            "java.lang.String"
-          ]
-        }
-      ]
-    },
-    {
-      "key": "network.webSocketClientImpl.disconnect",
-      "kind": "method",
-      "owner": "network.webSocketClientImpl",
-      "where": [
-        {
-          "name": "disconnect"
+          "returns": "int"
         },
         {
           "paramCount": 0
@@ -591,58 +540,41 @@
       ]
     },
     {
-      "key": "network.webSocketFactory",
+      "key": "network.serverUnreachableFailure",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.http.HttpCallException$ServerConnectionHttpCallException"
+        }
+      ]
+    },
+    {
+      "key": "network.unavailableFailure",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.network.http.HttpCallException$NetworkUnavailableHttpCallException"
+        }
+      ]
+    },
+    {
+      "key": "network.webSocketAppObserver",
       "kind": "class",
       "where": [
         {
-          "hasFieldType": "okhttp3.OkHttpClient"
+          "implements": "androidx.lifecycle.DefaultLifecycleObserver"
         },
         {
-          "hasMethod": {
-            "params": [
-              "java.lang.String",
-              "java.lang.String",
-              {
-                "key": "network.webSocketClientImpl"
-              }
-            ],
-            "returns": "okhttp3.WebSocket"
-          }
+          "string": "App has been backgrounded"
         }
       ]
     },
     {
-      "key": "network.webSocketFactory.create",
-      "kind": "method",
-      "owner": "network.webSocketFactory",
+      "key": "network.webSocketClientImpl",
+      "kind": "readable",
       "where": [
         {
-          "params": [
-            "java.lang.String",
-            "java.lang.String",
-            {
-              "key": "network.webSocketClientImpl"
-            }
-          ]
-        },
-        {
-          "returns": "okhttp3.WebSocket"
-        },
-        {
-          "string": "webSocketUrl"
-        }
-      ]
-    },
-    {
-      "key": "network.webSocketFactory.create.url",
-      "kind": "arg",
-      "method": "network.webSocketFactory.create",
-      "where": [
-        {
-          "paramName": "webSocketUrl"
-        },
-        {
-          "type": "java.lang.String"
+          "name": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
         }
       ]
     }

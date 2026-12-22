@@ -6,13 +6,15 @@ import com.grindrplus.manager.SpoofFetchOutcome
 /**
  * What to tell the user after a setting changed. Only live settings are saved straight away;
  * otherwise the change is not saved (it is kept and sent only if the settings load later).
+ * [saved] is false when writing the change failed. A running Grindr reads its settings only when
+ * it starts, so a change it uses ([usedByGrindr]) needs a restart.
  */
-fun settingChangedMessage(source: SettingsSource): String =
-    if (source == SettingsSource.LIVE) {
-        "Setting updated"
-    } else {
-        "Not saved: settings couldn't be loaded. Try again later."
-    }
+fun settingChangedMessage(source: SettingsSource, saved: Boolean, usedByGrindr: Boolean): String = when {
+    source != SettingsSource.LIVE -> "Not saved: settings couldn't be loaded. Try again later."
+    !saved -> "Not saved. Is the phone's storage full?"
+    usedByGrindr -> "Saved. Restart Grindr to use it."
+    else -> "Setting updated"
+}
 
 /** What to tell the user after "Fetch latest spoofed version", from what the fetch reported. */
 fun spoofFetchMessage(outcome: SpoofFetchOutcome, live: Boolean, nameAfter: String): String = when {

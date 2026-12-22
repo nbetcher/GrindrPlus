@@ -17,14 +17,16 @@ class PatchApkStep(
     private val unzipFolder: File,
     private val outputDir: File,
     private val modFile: File,
-    private val keyStore: File,
-    private val embedLSPatch: Boolean = true
+    private val keyStoreFile: () -> File,
+    private val embedLSPatch: Boolean = true,
+    private val debuggable: Boolean = false,
 ) : BaseStep() {
     override val name = "Patching Grindr APK"
 
     override suspend fun doExecute(context: Context, print: Print) {
         print("Cleaning output directory...")
-        outputDir.listFiles()?.forEach { it.delete() }
+        outputDir.deleteRecursively()
+        outputDir.mkdirs()
 
         val apkFiles = unzipFolder.listFiles()?.filter { it.name.endsWith(".apk") && it.exists() && it.length() > 0 }
 
@@ -78,6 +80,7 @@ class PatchApkStep(
             }
         }
 
+        val keyStore = keyStoreFile()
         print("Using mod file: ${modFile.absolutePath}")
         print("Using keystore: ${keyStore.absolutePath}")
 
@@ -90,6 +93,8 @@ class PatchApkStep(
                 .modules(listOf(modFile))
                 .keystore(KeystoreSpec.of(keyStore, "password", "alias", "password"))
                 .sigBypassLevel(2)
+                // Always written into the manifest, so a clone's own choice must be passed on.
+                .debuggable(debuggable)
                 .forceOverwrite(true)
                 .verbose(true)
                 .build()

@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 
 /**
  * Asks before logs are posted to the public paste site. Must be shown before every
- * call to [com.grindrplus.manager.utils.uploadAndShare].
+ * call to [com.grindrplus.manager.utils.LogUpload.start].
  */
 @Composable
 fun UploadLogsDialog(

@@ -31,13 +31,11 @@ object FeatureDefinitions {
         FeatureDef("InterstitialConfig", "ad-interstitial-config", FeatureState.OFF, "Ad interstitial config", "Ads"),
         FeatureDef("KetchPopupLogicKillSwitch", "ketch-popup-logic-gate", FeatureState.OFF, "Ketch consent popup gate", "Ads"),
         FeatureDef("LiftoffShareSignalFeatureFlag", "liftoff-signal-sharing-phase0", FeatureState.OFF, "Liftoff signal sharing", "Ads"),
-        FeatureDef("LtoGamPriorityFeatureFlag", "ads-lto-gam-priority", FeatureState.OFF, "LTO GAM priority", "Ads"),
         FeatureDef("NewApplovinPrivacyFlags", "ads-new-applovin-privacy-flags-enabled", FeatureState.OFF, "AppLovin privacy flags", "Ads"),
         FeatureDef("NonChatEnvironmentAdBannerFeatureFlag", "banner-non-chat-environment", FeatureState.OFF, "Non-chat ad banners", "Ads"),
         FeatureDef("ObserveFeatureUpdates", "ads-observe-features-updates", FeatureState.OFF, "Ads observe feature updates", "Ads"),
         FeatureDef("OpenMeasurementExtraAnalyticEvents", "om-extra-analytic-events", FeatureState.OFF, "OM extra analytics", "Ads"),
         FeatureDef("QualityEdu", "ads-quality-edu", FeatureState.OFF, "Ads quality education", "Ads"),
-        FeatureDef("RewardedAdsMpuConfig", "rewarded-ads-mpu-config", FeatureState.OFF, "Rewarded ads MPU config", "Ads"),
         FeatureDef("SecondCascadeMrecFeatureFlag", "mrec-cascade-second", FeatureState.OFF, "MREC ad in cascade (2nd)", "Ads"),
         FeatureDef("ThirdCascadeMrecFeatureFlag", "mrec-cascade-third", FeatureState.OFF, "MREC ad in cascade (3rd)", "Ads"),
         FeatureDef("TpaNativeInboxAdsFirst", "tpa-native-inbox-ads-first", FeatureState.OFF, "TPA native inbox ads", "Ads"),
@@ -65,33 +63,19 @@ object FeatureDefinitions {
         FeatureDef("DiscreetNotificationSound", "discreet_notification_sound", FeatureState.ON, "Discreet notification sound", "UI"),
         FeatureDef("WingmanSummaries", "enable-chat-summaries", FeatureState.ON, "AI chat summaries (Wingman)", "UI"),
         FeatureDef("MessageUiV2", "chat-ui-rewrite-android", FeatureState.ON, "Chat UI rewrite", "UI"),
-        FeatureDef("DiscoverProfileButtonsV2", "enable-profile-action-buttons-v2", FeatureState.ON, "Profile action buttons V2", "UI"),
 
         FeatureDef("VipBadgeFlag", "vip-badge-enabled", FeatureState.ON, "VIP badge", "Premium"),
         FeatureDef("VipMatchmakerConfig", "vip-matchmaker-config", FeatureState.ON, "VIP Matchmaker", "Premium"),
-        FeatureDef("SettingsInsightsView", "settings-insights-view", FeatureState.ON, "Settings insights view", "Premium"),
-        FeatureDef("BoostEdgeFlag", "edge-boost", FeatureState.ON, "Edge boost", "Premium"),
         FeatureDef("EdgeTier", "edge_tier", FeatureState.ON, "Edge tier access", "Premium"),
         FeatureDef("WebPageMerchandising", "store-page-grindr-web-merchandising", FeatureState.OFF, "Store web merchandising", "Premium"),
-        FeatureDef("V1ShopMigration", "v1-shop-migration", FeatureState.OFF, "V1 shop migration", "Premium"),
-        FeatureDef("RemoveHardcodedBoostIds", "remove-hardcoded-boost-product-ids", FeatureState.ON, "Remove hardcoded boost IDs", "Premium"),
-        FeatureDef("RoleBasedSubscriptionPurchase", "remove-hardcoded-subs-product-ids-2026-01", FeatureState.ON, "Remove hardcoded sub IDs", "Premium"),
         FeatureDef("UseConsumablesCacheApproach", "use-consumables-cache-approach", FeatureState.ON, "Consumables cache approach", "Premium"),
-
-        FeatureDef("DiscoverV4Api", "discover-v4-api", FeatureState.ON, "Discover V4 API", "Discover"),
-        FeatureDef("DiscoverLoadingFtuxV2", "enable-discover-loading-ftux-v2", FeatureState.ON, "Discover loading FTUX V2", "Discover"),
-        FeatureDef("DiscoverPreferencesModal", "enable-discover-preferences-modal", FeatureState.ON, "Discover preferences modal", "Discover"),
-        FeatureDef("DiscoverQuickReplyEnabled", "android-discover-quick-reply-enabled", FeatureState.ON, "Discover quick reply", "Discover"),
 
         FeatureDef("RightNowMap", "right-now-map", FeatureState.ON, "Right Now map", "Right Now"),
         FeatureDef("RightNowDiscreet", "right-now-discreet", FeatureState.ON, "Right Now discreet mode", "Right Now"),
         FeatureDef("ExplicitImages", "right-now-explicit-images", FeatureState.ON, "Right Now explicit images", "Right Now"),
         FeatureDef("IntentionalActivation", "right-now-intentional-activation-20240910", FeatureState.ON, "Right Now intentional activation", "Right Now"),
-        FeatureDef("LiveViewerCount", "right-now-live-viewer-count", FeatureState.ON, "Right Now live viewer count", "Right Now"),
         FeatureDef("RightNowModeration", "right-now-moderation", FeatureState.OFF, "Right Now moderation", "Right Now"),
-        FeatureDef("NameChangeIntent", "right-now-name-change-intent", FeatureState.ON, "Right Now name change intent", "Right Now"),
         FeatureDef("PositionFilter", "right-now-position-filter", FeatureState.ON, "Right Now position filter", "Right Now"),
-        FeatureDef("PostCompletionV1", "right-now-post-completion-v1", FeatureState.ON, "Right Now post completion", "Right Now"),
         FeatureDef("RightNowPhotoMerge", "right-now-merged-photos", FeatureState.ON, "Right Now merged photos", "Right Now"),
         FeatureDef("RightNowSessionManagerSheet", "right-now-session-manager-sheet", FeatureState.ON, "Right Now session manager", "Right Now"),
         FeatureDef("FloatingBarCascade", "disable-right-now-floating-bar-cascade", FeatureState.OFF, "Disable floating bar on cascade", "Right Now"),
@@ -107,22 +91,20 @@ object FeatureDefinitions {
 
         FeatureDef("TravelStoreIsVisiting", "travel-store-isvisiting", FeatureState.ON, "Travel visiting indicator", "Travel"),
 
-        FeatureDef("DatabaseRework", "chat-db-rework-android", FeatureState.ON, "Chat DB rework", "Chat"),
-        FeatureDef("MessageDoubleSendFixKillswitch", "android-chat-double-send-fix-killswitch", FeatureState.ON, "Chat double-send fix", "Chat"),
+        // A kill switch: ON turns Grindr's protection against sending a message twice off.
+        FeatureDef("MessageDoubleSendFixKillswitch", "android-chat-double-send-fix-killswitch", FeatureState.OFF, "Turn ON to allow Grindr to send a slow message twice (OFF = protected)", "Chat"),
         FeatureDef("InboxWebsocketOnlyRefresh", "inbox-websocket-only-refresh", FeatureState.ON, "Inbox WebSocket-only refresh", "Chat"),
 
         FeatureDef("NeverPayerTrialPaywall", "never-payer-trial-paywall-ff", FeatureState.OFF, "Never-payer trial paywall", "Restrictions"),
 
         FeatureDef("HealthCenterConfig", "health-center-config", FeatureState.ON, "Health center config", "Health"),
 
-        FeatureDef("LegalAgreementV3", "legal-agreements-v3", FeatureState.ON, "Legal agreements V3", "Legal"),
         FeatureDef("SKPersonalInfoProtectionFlag", "sk-privacy-policy-20230130", FeatureState.OFF, "SK privacy policy", "Legal"),
 
         FeatureDef("GrindrPlus", "grindr-plus-enabled", FeatureState.ON, "GrindrPlus subscription detection flag. This is not the mod detection.", "Infra"),
         FeatureDef("DisableReconnectLoopFix", "disable-android-websocket-reconnect-loop-fix", FeatureState.OFF, "Disable WS reconnect fix", "Infra"),
         FeatureDef("LocationPermissionKillSwitch", "location-permission-kill-switch", FeatureState.OFF, "Location permission kill switch", "Infra"),
         FeatureDef("PlayServicesAvailabilityCheckKillSwitch", "play-services-check-killswitch", FeatureState.OFF, "Play Services check kill switch", "Infra"),
-        FeatureDef("ThirdPartyAccountCreationFixKillSwitch", "third-party-account-creation-fix-kill-switch", FeatureState.OFF, "3rd-party account fix", "Infra"),
 
         // ── Content Hub (shared toString with Right Now) ────────────────────
         // Note: Two flags share the toString "FeatureGate" but have different keys.

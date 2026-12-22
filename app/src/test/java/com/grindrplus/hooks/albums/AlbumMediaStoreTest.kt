@@ -27,6 +27,25 @@ class AlbumMediaStoreTest {
         assertEquals(emptySet<Long>(), store.savedAlbumIds())
     }
 
+    @Test fun store_albumIdsWithCountsOnlyThatPart() {
+        val store = AlbumMediaStore(tmp.root, maxFileBytes = 50)
+        store.write(1, 10, "thumb", bytes(10))
+        store.write(1, 10, "full", bytes(100)) // oversize: marker only
+        store.write(2, 20, "full", bytes(10))
+        assertEquals(setOf(2L), store.albumIdsWith("full"))
+        assertEquals(setOf(1L), store.albumIdsWith("thumb"))
+        assertEquals(setOf(1L, 2L), store.savedAlbumIds())
+    }
+
+    @Test fun store_hasFolderUntilPurged() {
+        val store = AlbumMediaStore(tmp.root)
+        assertFalse(store.hasFolder(1))
+        store.write(1, 10, "full", bytes(10))
+        assertTrue(store.hasFolder(1))
+        store.purge(1)
+        assertFalse(store.hasFolder(1))
+    }
+
     @Test fun store_rejectsEmpty() {
         val store = AlbumMediaStore(tmp.root)
         assertFalse(store.write(1, 10, "full", bytes(0)))

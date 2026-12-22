@@ -1,5 +1,6 @@
 package com.grindrplus.hooks
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.os.Build
@@ -10,12 +11,11 @@ import com.grindrplus.BuildConfig
 import com.grindrplus.GrindrPlus
 import com.grindrplus.GrindrPlus.restartGrindr
 import com.grindrplus.core.Config
+import com.grindrplus.core.LogSource
+import com.grindrplus.core.Logger
 import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.HookGate
-import com.grindrplus.core.loge
-import com.grindrplus.core.logi
-import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hookConstructor
@@ -37,16 +37,23 @@ class StatusDialog : Hook(
 
                 if (position == 0) {
                     tabView.setOnLongClickListener { v ->
-                        showGrindrPlusDialog(v.context)
+                        GrindrPlus.currentActivity?.let { StatusWindow.show(it) }
                         false
                     }
                 }
             }
         }
     }
+}
 
-    private fun showGrindrPlusDialog(context: Context) {
-        GrindrPlus.currentActivity?.runOnUiThread {
+/** The window that shows whether GrindrPlus works; also opened by the /status chat command. */
+internal object StatusWindow {
+    private const val LOG_NAME = "Status Dialog"
+
+    fun show(activity: Activity) {
+        val context: Context = activity
+        activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             try {
                 val packageManager = context.packageManager
                 val packageInfo = packageManager.getPackageInfo(context.packageName, 0)
@@ -82,7 +89,7 @@ class StatusDialog : Hook(
                 }
 
                 val androidDeviceIdStatus = (Config.get("android_device_id", "") as String)
-                    .let { id -> if (id.isNotEmpty()) "Spoofing ($id)" else "Not Spoofing (stock)" }
+                    .let { id -> deviceIdStatus(id, BanManagement.deviceIdSpoofed) }
 
                 val message = buildString {
                     appendLine("GrindrPlus is active and running")
@@ -123,7 +130,7 @@ class StatusDialog : Hook(
                     appendLine("• Device: $deviceModel")
                     appendLine("• Android: $androidVersion")
                     appendLine()
-                    appendLine("Long press this tab to show this dialog")
+                    appendLine("Send ${Config.get("command_prefix", "/")}status in any chat to open this window")
                     appendLine()
                     appendLine("\"Clear cache & restart\" deletes Grindr's temporary files and restarts Grindr. Settings, chats and saved media are kept.")
                 }
@@ -139,7 +146,8 @@ class StatusDialog : Hook(
                     .setIcon(android.R.drawable.ic_dialog_info)
                     .show()
 
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                loge("Couldn't show all details: ${e.message}")
                 AlertDialog.Builder(context)
                     .setTitle("GrindrPlus")
                     .setMessage("GrindrPlus is active and running\n\nError retrieving details: ${e.message}")
@@ -148,6 +156,10 @@ class StatusDialog : Hook(
             }
         }
     }
+
+    private fun logi(message: String) = Logger.i(message, LogSource.HOOK, LOG_NAME)
+    private fun logw(message: String) = Logger.w(message, LogSource.HOOK, LOG_NAME)
+    private fun loge(message: String) = Logger.e(message, LogSource.HOOK, LOG_NAME)
 
     private fun performCacheClearOperation(context: Context) {
         GrindrPlus.executeAsync {
@@ -244,6 +256,13 @@ class StatusDialog : Hook(
             totalSize += result.bytesCleared
         }
     }
+}
+
+/** What the window says about the device ID [id] from the settings; [working] when Grindr really gets it. */
+internal fun deviceIdStatus(id: String, working: Boolean): String = when {
+    id.isEmpty() -> "Not Spoofing (stock)"
+    working -> "Spoofing ($id)"
+    else -> "Set, but not working: needs \"${BanManagement.NAME}\""
 }
 
 /** What "Clear cache & restart" must not delete. */

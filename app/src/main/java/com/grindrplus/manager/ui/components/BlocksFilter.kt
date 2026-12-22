@@ -35,9 +35,10 @@ data class BlockLogFilters(
     val showUnblocks: Boolean = true,
     val timeRange: FilterTimeRange = FilterTimeRange.ALL_TIME,
     val nameFilter: String = "",
-    val packageNameFilter: Set<String> = emptySet(),
-    val isActive: Boolean = false
-)
+    val packageNameFilter: Set<String> = emptySet()
+) {
+    val isActive: Boolean get() = this != BlockLogFilters()
+}
 
 @Composable
 fun FilterPanel(
@@ -135,8 +136,7 @@ fun FilterPanel(
                             selected = filters.showBlocks,
                             onClick = {
                                 onFiltersChanged(filters.copy(
-                                    showBlocks = !filters.showBlocks,
-                                    isActive = true
+                                    showBlocks = !filters.showBlocks
                                 ))
                             },
                             label = { Text("Blocks") },
@@ -154,8 +154,7 @@ fun FilterPanel(
                             selected = filters.showUnblocks,
                             onClick = {
                                 onFiltersChanged(filters.copy(
-                                    showUnblocks = !filters.showUnblocks,
-                                    isActive = true
+                                    showUnblocks = !filters.showUnblocks
                                 ))
                             },
                             label = { Text("Unblocks") },
@@ -186,8 +185,7 @@ fun FilterPanel(
                             selectedPackages = filters.packageNameFilter,
                             onPackageFilterChanged = { selectedPackages ->
                                 onFiltersChanged(filters.copy(
-                                    packageNameFilter = selectedPackages,
-                                    isActive = true
+                                    packageNameFilter = selectedPackages
                                 ))
                             }
                         )
@@ -207,8 +205,7 @@ fun FilterPanel(
                         selectedRange = filters.timeRange,
                         onRangeSelected = { range ->
                             onFiltersChanged(filters.copy(
-                                timeRange = range,
-                                isActive = true
+                                timeRange = range
                             ))
                         }
                     )
@@ -227,8 +224,7 @@ fun FilterPanel(
                         value = filters.nameFilter,
                         onValueChange = { name ->
                             onFiltersChanged(filters.copy(
-                                nameFilter = name,
-                                isActive = true
+                                nameFilter = name
                             ))
                         },
                         modifier = Modifier.fillMaxWidth(),

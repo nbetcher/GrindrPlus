@@ -1,18 +1,17 @@
 # Scan report for Grindr 26.28.0
 
-Version code 201109, table revision 4, scanner 0.1.0.
+Version code 201109, table revision 5, scanner 0.1.0.
 
 ## Counts
 
-- Found by recipe: 241
+- Found by recipe: 247
 - Found by similarity: 0
-- Set by a person: 12
-- Not found: 244
+- Set by a person: 13
+- Not found: 251
 - Changed: 0
 
 ## Switched off on this version
 
-- Keep Alive WebSocket: `network.webSocketClientImpl`, `network.webSocketClientImpl.close`, `network.webSocketClientImpl.close.code`, `network.webSocketClientImpl.close.reason`, `network.webSocketClientImpl.connect`, `network.webSocketClientImpl.disconnect`, `network.webSocketFactory`, `network.webSocketFactory.create`, `network.webSocketFactory.create.url`
 - Profile details: `block.blockedProfileViewHolder`, `block.blockedProfileViewHolder.nameText`, `block.blockedProfilesObserver`, `block.blockedProfilesObserver.target`, `block.blockedProfilesTarget.profileList`, `profile.barProfile.approximateDistance`, `profile.barProfile.displayName`, `profile.barProfile.distance`, `profile.barProfile.foundViaRoam`, `profile.barProfile.getDisplayName`, `profile.barProfile.getDistance`, `profile.barProfile.getLastSeenText`, `profile.barProfile.isFavorite`, `profile.barProfile.isFromViewedMe`, `profile.barProfile.isJwtBoosting`, `profile.barProfile.isNew`, `profile.barProfile.isRoaming`, `profile.barProfile.isTopPick`, `profile.barProfile.isVisiting`, `profile.barProfile.lastSeenText`, `profile.barProfile.onlineNow`, `profile.barProfile.profileId`, `profile.distanceUtils`, `profile.distanceUtils.formatDistance`, `profile.distanceUtils.formatDistance.distance`, `profile.distanceUtils.formatDistance.isAbbreviated`, `profile.distanceUtils.formatDistance.isFeet`, `profile.profileBarBinding.displayName`, `profile.profileBarView`, `profile.profileBarView.binding`, `profile.profileBarView.setProfile`, `profile.profileBarView.setProfile.profile`, `profile.profileViewState.getHeight`, `profile.profileViewState.getWeight`
 - Quick block: `block.blockViewModel`, `block.blockViewModel.block`, `profile.profileViewBinding.toolbar`, `profile.profileViewHolder.binding`, `profile.profileViewHolderBinder`, `profile.profileViewHolderBinder.bind`, `profile.profileViewHolderBinder.bind.holder`, `profile.profileViewHolderBinder.bind.profileId`
 - Quick reply from notifications: `quickReply.pushPayload`, `quickReply.pushPayload.getUnsendNotificationId`
@@ -35,22 +34,23 @@ Version code 201109, table revision 4, scanner 0.1.0.
 
 ## Optional names not found (these never switch a feature off)
 
-- Assignments interceptor: `lib.okhttp.chain.proceed`, `lib.okhttp.chain.request`, `lib.okhttp.clientBuilder.addInterceptor`, `lib.okhttp.clientBuilder.certificatePinner`, `lib.okhttp.clientBuilder.interceptors`, `lib.okhttp.httpUrl`, `lib.okhttp.httpUrl.encodedPath`, `lib.okhttp.httpUrl.host`, `lib.okhttp.mediaType`, `lib.okhttp.mediaTypeCompanion`, `lib.okhttp.mediaTypeCompanion.get`, `lib.okhttp.request.url`, `lib.okhttp.requestBuilder`, `lib.okhttp.response.body`, `lib.okhttp.response.code`, `lib.okhttp.response.newBuilder`, `lib.okhttp.responseBuilder`
+- Assignments interceptor: `lib.okhttp.chain.proceed`, `lib.okhttp.chain.request`, `lib.okhttp.clientBuilder.addInterceptor`, `lib.okhttp.clientBuilder.certificatePinner`, `lib.okhttp.clientBuilder.interceptors`, `lib.okhttp.httpUrl`, `lib.okhttp.httpUrl.encodedPath`, `lib.okhttp.httpUrl.host`, `lib.okhttp.mediaType`, `lib.okhttp.mediaTypeCompanion`, `lib.okhttp.mediaTypeCompanion.get`, `lib.okhttp.request.url`, `lib.okhttp.requestBuilder`, `lib.okhttp.response.body`, `lib.okhttp.response.code`, `lib.okhttp.response.newBuilder`, `lib.okhttp.responseBuilder`, `network.webSocketClientImpl`
 - Ban management: `auth.service.loginEmail.request`
-- Disable boosting: `boost.drawerProfileUiState`, `boost.drawerProfileUiState.boostButtonState`, `boost.drawerProfileUiState.isRightNowAvailable`, `boost.drawerProfileUiState.roamButtonState`, `boost.drawerProfileUiState.showBoostMeButton`, `boost.drawerProfileUiState.showDayPassItem`, `boost.drawerProfileUiState.showMegaBoost`, `boost.drawerProfileUiState.showRNBoostCard`, `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`, `boost.microsDrawerItemStateUnavailable`, `boost.radarUiModel`, `boost.radarUiModel.boostButton`, `boost.radarUiModel.roamButton`, `boost.rightNowMicrosFabUiModel.isBoostFabVisible`, `boost.rightNowMicrosFabUiModel.isClickEnabled`, `ctor.homeScreenBottomNavigationUiModel.routes`, `home.bottomNavigationRouteStore`, `home.bottomNavigationUiModel`, `home.tooltipLambda`
+- Disable boosting: `boost.drawerProfileUiState`, `boost.drawerProfileUiState.boostButtonState`, `boost.drawerProfileUiState.isRightNowAvailable`, `boost.drawerProfileUiState.roamButtonState`, `boost.drawerProfileUiState.showBoostMeButton`, `boost.drawerProfileUiState.showDayPassItem`, `boost.drawerProfileUiState.showMegaBoost`, `boost.drawerProfileUiState.showRNBoostCard`, `boost.drawerProfileUiState.unlimitedWeeklySubscriptionItem`, `boost.microsDrawerItemStateUnavailable`, `boost.radarUiModel`, `boost.radarUiModel.boostButton`, `boost.radarUiModel.roamButton`, `boost.rightNowMicrosFabUiModel.isBoostFabVisible`, `boost.rightNowMicrosFabUiModel.isClickEnabled`, `ctor.homeScreenBottomNavigationUiModel.routes`, `home.bottomNavigationRouteStore`, `home.bottomNavigationUiModel`
 - Disable shuffle: `browse.shuffleUiState`, `browse.shuffleUiState.isDisabledByFavorites`, `browse.shuffleUiState.isDisabledByRightNow`, `browse.shuffleUiState.isShuffleTopBarVisible`, `browse.shuffleUiState.isShuffled`, `browse.shuffleUiState.isShuffling`, `browse.shuffleUiState.reshowTopBarAfterTurningOffBlockingFilters`, `browse.shuffleUiState.showShuffleTooltip`, `browse.shuffleUiState.showShuffleUpsell`, `browse.shuffleUiState.shuffleEnabled`, `browse.viewState`, `browse.viewState.isRightNowUpsellBannerVisible`, `browse.viewState.shouldShowFloatingRatingBanner`
 - Disable updates: `lib.playCore.appUpdateInfo.updateAvailability`
-- Enable unlimited: `ads.chatInterstitialsCollector`, `ads.interstitialEventNoInterstitialCreated`, `ads.interstitialEventOnInterstitialDismissed`, `ads.persistentBannerContainer`, `ads.persistentBannerContainer.bind`, `ads.persistentBannerContainer.bind.rootView`, `binding.cascadeFragment`, `binding.drawerProfileFragment`, `binding.homeActivity`, `paywall.utils`, `paywall.utils.startGlobalChatStore`, `paywall.utils.startGlobalChatStore.startType`, `paywall.utils.startGlobalChatStore.upsellType`, `paywall.utils.startStoreActivity`, `paywall.utils.startStoreActivity.storeParams`, `paywall.utils.startStoreActivity.upsellType`, `profile.profile.component60`, `profile.profileViewState`, `profile.profileViewState.isChatPaywalled`
-- Feature granting: `androidx.alertDialogBuilder.params`, `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `lib.androidx.alertDialogBuilder`, `lib.androidx.alertDialogBuilder.show`, `taps.tap.isViewable`, `taps.tap.isViewableField`
-- Keep Alive WebSocket: `network.webSocketClientImpl.authToken`, `thirdParty.safeDkBackgroundListener.onForeground`, `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
-- Location spoofer: `lib.gms.cameraUpdateFactory`, `lib.gms.mapView`, `lib.gms.onMapClickListener`, `lib.gms.onMapReadyCallback`
-- Online indicator: `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `presence.profileUtilsV2`, `presence.profileUtilsV2.onlineText`, `presence.profileUtilsV2.onlineText.onlineUntilThreshold`
+- Enable unlimited: `ads.chatInterstitialsCollector`, `ads.interstitialEventNoInterstitialCreated`, `ads.interstitialEventOnInterstitialDismissed`, `ads.persistentBannerContainer`, `ads.persistentBannerContainer.bind`, `ads.persistentBannerContainer.bind.rootView`, `binding.cascadeFragment`, `binding.drawerProfileFragment`, `paywall.utils`, `paywall.utils.startGlobalChatStore`, `paywall.utils.startGlobalChatStore.startType`, `paywall.utils.startGlobalChatStore.upsellType`, `paywall.utils.startStoreActivity`, `paywall.utils.startStoreActivity.storeParams`, `paywall.utils.startStoreActivity.upsellType`, `profile.profile.component60`, `profile.profileViewState`, `profile.profileViewState.isChatPaywalled`
+- Feature granting: `androidx.alertDialogBuilder.params`, `ctor.explicitImages.settings.viewRightNowNsfw`, `explicitImages.load`, `explicitImages.repository.known`, `explicitImages.settings`, `explicitImages.useCase`, `explicitImages.useCase.flow`, `explicitImages.useCase.repository`, `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `lib.androidx.alertDialogBuilder`, `lib.androidx.alertDialogBuilder.show`, `lib.kotlinx.flowKt`, `lib.kotlinx.flowKt.first`, `lib.kotlinx.flowKt.onStart`, `taps.tap.isViewable`, `taps.tap.isViewableField`
+- Location spoofer: `lib.gms.cameraUpdateFactory`, `lib.gms.mapView`, `lib.gms.onMapClickListener`, `lib.gms.onMapReadyCallback`, `location.exploreProvider`, `location.mapProvider`
+- Online indicator: `featureFlags.flag.getKey`, `featureFlags.isEnabled`, `featureFlags.isEnabled.check`, `featureFlags.isEnabled.check.flag`, `presence.onlineUntilSimple`, `presence.onlineUntilSimple.isOnline`, `presence.onlineUntilSimple.isOnline.onlineUntil`, `presence.profileUtilsV2`, `presence.profileUtilsV2.onlineText`, `presence.profileUtilsV2.onlineText.onlineUntilThreshold`
 - Profile command: `profile.profileType`, `profile.profileType.favorites`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`
-- Profile details: `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getProfileId`, `cascade.cachedProfile.isBoosting`, `profile.barProfile.isTeleporting`, `profile.profileViewState`
+- Profile details: `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getProfileId`, `cascade.cachedProfile.isBoosting`, `profile.barProfile.isTeleporting`, `profile.fetchState.error`, `profile.profileViewState`, `profile.profileViewState.getFetchState`
+- Profile pages: `profile.contentBuilder`, `profile.contentBuilder.step`, `profile.pageItem`, `profile.pageItem.profileId`, `profile.profileViewHolderBinder.bindPage`, `profile.profileViewHolderBinder.filledProfileId`
 - Quick reply from notifications: `quickReply.chatMessage`, `quickReply.send`, `quickReply.worker.findConversation`
+- Send errors: `chat.acknowledgement`, `chat.acknowledgement.refused`
 - Sort grid by distance: `lib.okhttp.call`, `lib.okhttp.call.execute`, `lib.okhttp.call.isCanceled`, `lib.okhttp.chain.call`, `lib.okhttp.client`, `lib.okhttp.client.newCall`, `lib.okhttp.request.newBuilder`, `lib.okhttp.requestBuilder.build`, `lib.okhttp.requestBuilder.url`
-- Unlimited albums: `albums.album.getAlbumViewable`, `albums.album.isValid`, `albums.albumBody`, `albums.albumBody.getIsViewable`, `albums.albumBody.isViewable`, `albums.albumBody.isViewableField`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`, `albums.freshContent`, `albums.freshContent.albumViewable`, `albums.freshPaywallStatusData`, `albums.freshPaywallStatusData.allow`, `albums.freshPaywallStatusDomain`, `albums.freshPaywallStatusDomain.unlocked`, `albums.fullScreenUiState.getContentToPaywall`, `albums.spankBankAlbum`, `albums.spankBankAlbum.albumViewable`, `albums.spankBankAlbum.expiresAt`, `lib.retrofit.response`
-- Unlimited profiles: `browse.onProfileClickedLambda`, `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getIsPartialProfile`, `cascade.cachedProfile.getUpsellType`, `cascade.cachedProfile.isPartialProfile`, `cascade.cachedProfile.profileIdLong`, `cascade.cachedProfileSimpleName`, `lib.kotlinx.flowKt`, `lib.kotlinx.flowKt.mapLatest`, `profile.profileRepo`, `profile.profileRepo.getProfilesWithPhotosFlow`, `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`, `store.upsellBottomBarView.show`, `store.upsellBottomBarView.show.view`
+- Unlimited albums: `albums.album.getAlbumViewable`, `albums.album.isValid`, `albums.albumBody`, `albums.albumBody.getIsViewable`, `albums.albumBody.isViewable`, `albums.albumBody.isViewableField`, `albums.freshContent`, `albums.freshContent.albumViewable`, `albums.freshPaywallStatusData`, `albums.freshPaywallStatusData.allow`, `albums.freshPaywallStatusDomain`, `albums.freshPaywallStatusDomain.unlocked`, `albums.fullScreenUiState.getContentToPaywall`, `albums.spankBankAlbum`, `albums.spankBankAlbum.albumViewable`, `albums.spankBankAlbum.expiresAt`, `lib.retrofit.response`
+- Unlimited profiles: `browse.newGridFragment.openProfile`, `browse.newGridFragment.openProfile.profileId`, `browse.newGridFragment.openProfile.profileIds`, `browse.onProfileClickedLambda`, `cascade.cacheState`, `cascade.cacheState.getItems`, `cascade.cachedProfile`, `cascade.cachedProfile.getIsPartialProfile`, `cascade.cachedProfile.getUpsellType`, `cascade.cachedProfile.isPartialProfile`, `cascade.cachedProfile.profileIdLong`, `cascade.cachedProfileSimpleName`, `lib.kotlinx.flowKt`, `lib.kotlinx.flowKt.mapLatest`, `profile.profileRepo`, `profile.profileRepo.getProfilesWithPhotosFlow`, `profile.profileRepo.getProfilesWithPhotosFlow.profileIds`, `profile.profilesActivityCompanion`, `profile.referrerType.notification`, `store.upsellBottomBarView.show`, `store.upsellBottomBarView.show.view`
 - Unlock Explorer: `profile.profileViewState`
 
 ## Not found by a recipe
@@ -68,9 +68,6 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `albums.albumBody.isViewable`: Recipe needs albums.albumBody, which was not found
 - `albums.albumBody.isViewableField`: Recipe needs albums.albumBody, which was not found
 - `albums.albumBodyUiData.isViewable`: Recipe matched 0 methods
-- `albums.albumBrief.albumName`: No recipe
-- `albums.albumBrief.createdAt`: No recipe
-- `albums.albumBrief.updatedAt`: No recipe
 - `albums.albumClickEvent.isViewable`: Recipe matched 0 methods
 - `albums.freshContent`: Recipe matched 0 classes
 - `albums.freshContent.albumViewable`: Recipe needs albums.freshContent, which was not found
@@ -89,7 +86,6 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `auth.service.loginEmail.request`: Recipe needs anchor.g1.authLoginEmail, which was not found
 - `binding.cascadeFragment`: Recipe matched 0 classes
 - `binding.drawerProfileFragment`: Recipe matched 0 classes
-- `binding.homeActivity`: Recipe needs ads.persistentBannerContainer.bind, which was not found
 - `block.blockViewModel`: Recipe matched 0 classes
 - `block.blockViewModel.block`: Recipe needs block.blockViewModel, which was not found
 - `block.blockedProfileViewHolder`: A person must set this name
@@ -112,6 +108,9 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `boost.radarUiModel.roamButton`: Recipe needs boost.radarUiModel, which was not found
 - `boost.rightNowMicrosFabUiModel.isBoostFabVisible`: Recipe matched 0 fields
 - `boost.rightNowMicrosFabUiModel.isClickEnabled`: Recipe matched 0 fields
+- `browse.newGridFragment.openProfile`: Recipe matched 0 methods
+- `browse.newGridFragment.openProfile.profileId`: Recipe needs browse.newGridFragment.openProfile, which was not found
+- `browse.newGridFragment.openProfile.profileIds`: Recipe needs browse.newGridFragment.openProfile, which was not found
 - `browse.onProfileClickedLambda`: A person must set this name
 - `browse.shuffleUiState`: Recipe matched 0 classes
 - `browse.shuffleUiState.isDisabledByFavorites`: Recipe needs browse.shuffleUiState, which was not found
@@ -136,6 +135,8 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `cascade.cachedProfile.isPartialProfile`: Recipe needs cascade.cachedProfile, which was not found
 - `cascade.cachedProfile.profileIdLong`: Recipe needs cascade.cachedProfile, which was not found
 - `cascade.cachedProfileSimpleName`: A person must set this name
+- `chat.acknowledgement`: Recipe matched 0 classes
+- `chat.acknowledgement.refused`: Recipe needs chat.acknowledgement, which was not found
 - `chat.chatMessage.content`: Recipe needs anchor.g1.chatMessage, which was not found
 - `chat.expiringImageBody.getDuration`: Recipe matched 0 methods
 - `chat.expiringImageBody.getUrl`: Recipe matched 0 methods
@@ -157,19 +158,25 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `chat.messageHandler.sendMessage`: Recipe needs anchor.g1.chatMessageMetaData, which was not found
 - `chat.messageHandler.sendMessage.metaData`: Recipe needs anchor.g1.chatMessageMetaData, which was not found
 - `chat.messageMetaData.chatMessage`: Recipe needs anchor.g1.chatMessage, which was not found
+- `ctor.explicitImages.settings.viewRightNowNsfw`: Recipe needs explicitImages.settings, which was not found
 - `ctor.homeScreenBottomNavigationUiModel.routes`: Recipe needs home.bottomNavigationUiModel, which was not found
 - `db.chatsFile`: No recipe; set by a person
 - `db.notesFile`: No recipe; set by a person
 - `db.notesTable`: No recipe; set by a person
 - `db.userFile`: No recipe; set by a person
 - `device.utility`: Recipe matched 0 classes; set by a person
+- `explicitImages.load`: Recipe matched 0 classes
+- `explicitImages.repository.known`: Recipe needs anchor.explicitImages.repository.update, which was not found
+- `explicitImages.settings`: Recipe matched 0 classes
+- `explicitImages.useCase`: Recipe matched 0 classes
+- `explicitImages.useCase.flow`: Recipe needs explicitImages.useCase, which was not found
+- `explicitImages.useCase.repository`: Recipe needs explicitImages.useCase, which was not found
 - `featureFlags.flag.getKey`: Recipe needs anchor.g2.assignment, which was not found
 - `featureFlags.isEnabled`: Recipe matched 0 classes
 - `featureFlags.isEnabled.check`: Recipe needs featureFlags.isEnabled, which was not found
 - `featureFlags.isEnabled.check.flag`: Recipe needs featureFlags.isEnabled.check, which was not found
 - `home.bottomNavigationRouteStore`: A person must set this name
 - `home.bottomNavigationUiModel`: Recipe matched 0 classes
-- `home.tooltipLambda`: Recipe needs anchor.g1.homeRestartLambdaInnerInit, which was not found
 - `lib.androidx.alertDialogBuilder`: Recipe matched 0 classes
 - `lib.androidx.alertDialogBuilder.show`: Recipe needs lib.androidx.alertDialogBuilder, which was not found
 - `lib.gms.cameraUpdateFactory`: Recipe matched 0 classes
@@ -177,7 +184,9 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `lib.gms.onMapClickListener`: Recipe matched 0 classes
 - `lib.gms.onMapReadyCallback`: Recipe matched 0 classes
 - `lib.kotlinx.flowKt`: Recipe matched 0 classes
+- `lib.kotlinx.flowKt.first`: Recipe needs lib.kotlinx.flowKt, which was not found
 - `lib.kotlinx.flowKt.mapLatest`: Recipe needs lib.kotlinx.flowKt, which was not found
+- `lib.kotlinx.flowKt.onStart`: Recipe needs lib.kotlinx.flowKt, which was not found
 - `lib.okhttp.call`: Recipe matched 0 classes
 - `lib.okhttp.call.execute`: Recipe needs lib.okhttp.call, which was not found
 - `lib.okhttp.call.isCanceled`: Recipe needs lib.okhttp.call, which was not found
@@ -208,18 +217,12 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `lib.okhttp.responseBuilder`: Recipe matched 0 classes
 - `lib.playCore.appUpdateInfo.updateAvailability`: Recipe matched 0 methods
 - `lib.retrofit.response`: Recipe matched 0 classes
+- `location.exploreProvider`: A person must set this name
+- `location.mapProvider`: A person must set this name
 - `network.serverNotification.getRefValue`: Recipe matched 0 methods
 - `network.serverNotification.getTypeValue`: Recipe matched 0 methods
+- `network.webSocketAppObserver`: Recipe matched 0 classes; set by a person
 - `network.webSocketClientImpl`: Recipe matched 0 classes
-- `network.webSocketClientImpl.authToken`: No recipe
-- `network.webSocketClientImpl.close`: Recipe needs network.webSocketClientImpl, which was not found
-- `network.webSocketClientImpl.close.code`: Recipe needs network.webSocketClientImpl.close, which was not found
-- `network.webSocketClientImpl.close.reason`: Recipe needs network.webSocketClientImpl.close, which was not found
-- `network.webSocketClientImpl.connect`: Recipe needs network.webSocketClientImpl, which was not found
-- `network.webSocketClientImpl.disconnect`: Recipe needs network.webSocketClientImpl, which was not found
-- `network.webSocketFactory`: Recipe needs network.webSocketClientImpl, which was not found
-- `network.webSocketFactory.create`: Recipe needs network.webSocketClientImpl, which was not found
-- `network.webSocketFactory.create.url`: Recipe needs network.webSocketFactory.create, which was not found
 - `notifications.reminderManager`: Recipe matched 0 classes
 - `notifications.reminderManager.showWarning`: Recipe needs notifications.reminderManager, which was not found
 - `paywall.utils`: Recipe matched 0 classes
@@ -232,6 +235,9 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `presence.onlineIndicatorUtils`: Recipe matched 0 classes
 - `presence.onlineIndicatorUtils.shouldShowOnlineIndicator`: Recipe needs presence.onlineIndicatorUtils, which was not found
 - `presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen`: Recipe needs presence.onlineIndicatorUtils.shouldShowOnlineIndicator, which was not found
+- `presence.onlineUntilSimple`: Recipe matched 0 classes
+- `presence.onlineUntilSimple.isOnline`: Recipe needs presence.onlineUntilSimple, which was not found
+- `presence.onlineUntilSimple.isOnline.onlineUntil`: Recipe needs presence.onlineUntilSimple.isOnline, which was not found
 - `presence.profileUtilsV2`: Recipe matched 0 classes
 - `presence.profileUtilsV2.onlineText`: Recipe needs presence.profileUtilsV2, which was not found
 - `presence.profileUtilsV2.onlineText.onlineUntilThreshold`: Recipe needs presence.profileUtilsV2.onlineText, which was not found
@@ -253,11 +259,16 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `profile.barProfile.lastSeenText`: Recipe needs profile.profileViewState, which was not found
 - `profile.barProfile.onlineNow`: Recipe needs profile.profileViewState, which was not found
 - `profile.barProfile.profileId`: Recipe needs profile.profileViewState, which was not found
+- `profile.contentBuilder`: Recipe matched 0 classes
+- `profile.contentBuilder.step`: Recipe needs profile.contentBuilder, which was not found
 - `profile.distanceUtils`: Recipe matched 0 classes
 - `profile.distanceUtils.formatDistance`: Recipe needs profile.distanceUtils, which was not found
 - `profile.distanceUtils.formatDistance.distance`: Recipe needs profile.distanceUtils.formatDistance, which was not found
 - `profile.distanceUtils.formatDistance.isAbbreviated`: Recipe needs profile.distanceUtils.formatDistance, which was not found
 - `profile.distanceUtils.formatDistance.isFeet`: Recipe needs profile.distanceUtils.formatDistance, which was not found
+- `profile.fetchState.error`: Recipe matched 0 classes
+- `profile.pageItem`: Recipe matched 0 classes
+- `profile.pageItem.profileId`: Recipe needs profile.pageItem, which was not found
 - `profile.profile.component60`: Recipe matched 0 methods
 - `profile.profile.setLocalUpdatedTime`: Recipe matched 0 methods
 - `profile.profile.setRemoteUpdatedTime`: Recipe matched 0 methods
@@ -277,7 +288,10 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `profile.profileViewHolderBinder.bind`: Recipe needs profile.profileViewHolderBinder, which was not found
 - `profile.profileViewHolderBinder.bind.holder`: Recipe needs profile.profileViewHolderBinder, which was not found
 - `profile.profileViewHolderBinder.bind.profileId`: Recipe needs profile.profileViewHolderBinder.bind, which was not found
+- `profile.profileViewHolderBinder.bindPage`: Recipe needs profile.pageItem, which was not found
+- `profile.profileViewHolderBinder.filledProfileId`: Recipe needs profile.profileViewHolderBinder, which was not found
 - `profile.profileViewState`: Recipe matched 0 classes
+- `profile.profileViewState.getFetchState`: Recipe needs profile.profileViewState, which was not found
 - `profile.profileViewState.getHeight`: Recipe needs profile.profileViewState, which was not found
 - `profile.profileViewState.getShouldLockQuickbar`: Recipe needs profile.profileViewState, which was not found
 - `profile.profileViewState.getWeight`: Recipe needs profile.profileViewState, which was not found
@@ -294,12 +308,6 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `store.upsellBottomBarView.show.view`: Recipe needs store.upsellBottomBarView.show, which was not found
 - `taps.tap.isViewable`: Recipe matched 0 methods
 - `taps.tap.isViewableField`: No recipe
-- `thirdParty.safeDkBackgroundListener.onForeground`: No recipe
-- `thirdParty.safeDkLifecycleManager`: No recipe
-- `thirdParty.safeDkLifecycleManager.identifyBackground`: No recipe
-- `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe
-- `thirdParty.safeDkLifecycleManager.setBackground`: No recipe
-- `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe
 - `upsell.inserts.getMpuFree`: Recipe matched 0 methods
 - `upsell.inserts.getMpuXtra`: Recipe matched 0 methods
 - `upsell.upsellsV8.getMpuFree`: Recipe matched 0 methods
@@ -321,6 +329,8 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `anchor.em.getSingleMessage`: `s` (found by recipe)
 - `anchor.em.messageBody`: `cu6` (found by recipe)
 - `anchor.em.messageWithBody`: `n37` (found by recipe)
+- `anchor.explicitImages.repository.load`: `invoke` (found by recipe)
+- `anchor.explicitImages.repository.update`: Recipe matched 0 methods
 - `anchor.g1.authLoginEmail`: Recipe matched 0 methods
 - `anchor.g1.chatInterstitialEmitter`: Recipe matched 0 classes
 - `anchor.g1.chatInterstitialEmitterInit`: Recipe needs anchor.g1.chatInterstitialEmitter, which was not found
@@ -334,10 +344,6 @@ Version code 201109, table revision 4, scanner 0.1.0.
 - `anchor.g1.expiringPhotoStatusResponse.total`: `b` (found by recipe)
 - `anchor.g1.expiringVideoBody.maxViews`: Recipe needs chat.expiringVideoBody, which was not found
 - `anchor.g1.expiringVideoBody.viewsRemaining`: Recipe needs chat.expiringVideoBody, which was not found
-- `anchor.g1.homeRestartCollector`: Recipe matched 0 classes
-- `anchor.g1.homeRestartCollectorInit`: Recipe needs anchor.g1.homeRestartCollector, which was not found
-- `anchor.g1.homeRestartLambdaInner`: Recipe needs anchor.g1.homeRestartCollectorInit, which was not found
-- `anchor.g1.homeRestartLambdaInnerInit`: Recipe needs anchor.g1.homeRestartLambdaInner, which was not found
 - `anchor.g1.httpExceptionResponse`: `fkg` (found by recipe)
 - `anchor.g1.profile.isBlockable`: `isBlockable` (found by recipe)
 - `anchor.g1.profileViewState.isChatPaywalled`: Recipe needs profile.profileViewState, which was not found
@@ -379,4 +385,4 @@ Version code 201109, table revision 4, scanner 0.1.0.
 
 ## Events
 
-None.
+- thirdParty.fyberNetwork.send: com.fyber.inneractive.sdk.network.i has 2 methods named a; a hook by name attaches to all of them

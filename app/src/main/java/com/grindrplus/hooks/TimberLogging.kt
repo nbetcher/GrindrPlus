@@ -8,11 +8,19 @@ import com.grindrplus.core.loge
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
-import de.robv.android.xposed.XposedHelpers
 
 @SuppressLint("LogNotTimber")
 class TimberLogging :
     Hook("Timber Logging", "Forces Timber to log messages even if no tree is planted") {
+    /** The tag given to Timber for the next line on this thread. */
+    private val nextTag = ThreadLocal<String?>()
+
+    private fun takeTag(): String {
+        val tag: String? = nextTag.get()
+        nextTag.remove()
+        return tag ?: "Timber"
+    }
+
     override fun init() {
         if (!BuildConfig.DEBUG) {
             return
@@ -21,6 +29,11 @@ class TimberLogging :
         try {
             val forestClass = findClass("timber.log.Timber\$Forest")
             val logMethods = arrayOf("v", "d", "i", "w", "e", "wtf")
+
+            // Timber hands a tag on to its planted trees only, so it is noted here for the line that follows.
+            forestClass.hook("tag", HookStage.BEFORE) { param ->
+                nextTag.set(param.args().getOrNull(0) as? String)
+            }
 
             for (method in logMethods) {
                 forestClass.hook(method, HookStage.BEFORE) { param ->
@@ -37,9 +50,7 @@ class TimberLogging :
                             }
 
                         val message = param.args()[0] as String
-                        val tag =
-                            XposedHelpers.getObjectField(param.thisObject(), "explicitTag")
-                                ?.toString() ?: "Timber"
+                        val tag = takeTag()
 
                         when (priority) {
                             Log.VERBOSE -> Log.v(tag, message)
@@ -71,9 +82,7 @@ class TimberLogging :
 
                         val throwable = param.args()[0] as Throwable
                         val message = param.args()[1] as String
-                        val tag =
-                            XposedHelpers.getObjectField(param.thisObject(), "explicitTag")
-                                ?.toString() ?: "Timber"
+                        val tag = takeTag()
 
                         val fullMessage = "$tag: $message - Exception: ${throwable.message}"
 
@@ -102,9 +111,7 @@ class TimberLogging :
                             }
 
                         val throwable = param.args()[0] as Throwable
-                        val tag =
-                            XposedHelpers.getObjectField(param.thisObject(), "explicitTag")
-                                ?.toString() ?: "Timber"
+                        val tag = takeTag()
 
                         val fullMessage = "$tag: Exception: ${throwable.message}"
 

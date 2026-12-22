@@ -182,7 +182,7 @@ object TestDex {
     """.trimIndent()
 
     /** Assembles the given smali class texts into one DEX file. */
-    fun assemble(vararg classes: String): ByteArray {
+    fun assemble(vararg classes: String, api: Int = 26): ByteArray {
         val dir = Files.createTempDirectory("testdex").toFile()
         try {
             val inputs = classes.mapIndexed { i, text ->
@@ -191,7 +191,7 @@ object TestDex {
             val out = File(dir, "out.dex")
             val options = SmaliOptions().apply {
                 outputDexFile = out.absolutePath
-                apiLevel = 26
+                apiLevel = api
                 jobs = 1
             }
             check(Smali.assemble(options, inputs)) { "smali could not assemble the test classes" }

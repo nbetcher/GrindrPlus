@@ -2,7 +2,7 @@ package com.grindrplus.manager.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.core.net.toUri
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -52,20 +51,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.grindrplus.BuildConfig
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
+import com.grindrplus.core.SettingsSource
+import com.grindrplus.manager.ManagerProcess
+import com.grindrplus.manager.settings.settingChangedMessage
 import com.grindrplus.manager.utils.FileOperationHandler
 import com.grindrplus.manager.ui.components.UploadLogsDialog
-import com.grindrplus.manager.utils.uploadAndShare
-import kotlinx.coroutines.CancellationException
+import com.grindrplus.manager.utils.LogUpload
+import com.grindrplus.manager.utils.openLink
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.nio.file.FileSystems
-import java.util.concurrent.TimeUnit
+import java.io.IOException
+import java.io.RandomAccessFile
 
 enum class LogType {
     INFO, WARNING, ERROR, DEBUG, VERBOSE, SUCCESS
@@ -76,6 +82,48 @@ data class LogEntry(
     val message: String,
     val type: LogType
 )
+
+/** How much of the log's end the page shows: about 5000 lines. */
+private const val LOG_TAIL_BYTES = 512 * 1024
+
+/**
+ * The last lines of [file], at most [maxBytes] of them; a line cut at the start is left out.
+ * Empty when there is no file, null when it couldn't be read.
+ */
+internal fun readLogTail(file: File, maxBytes: Int = LOG_TAIL_BYTES): List<String>? {
+    if (!file.exists()) return emptyList()
+    return try {
+        RandomAccessFile(file, "r").use { input ->
+            val start = (input.length() - maxBytes).coerceAtLeast(0)
+            val bytes = ByteArray((input.length() - start).toInt())
+            input.seek(start)
+            input.readFully(bytes)
+            var text = bytes.toString(Charsets.UTF_8)
+            if (start > 0) text = text.substringAfter('\n')
+            if (text.isEmpty()) emptyList() else text.removeSuffix("\n").split('\n')
+        }
+    } catch (_: IOException) {
+        null
+    }
+}
+
+private val LOG_LINE_START = Regex("^([VIWES])/\\d")
+
+/** Turns log lines into entries. A line without its own mark (a stack trace) belongs to the one above. */
+internal fun parseLogLines(lines: List<String>): List<LogEntry> {
+    var type = LogType.INFO
+    return lines.map { line ->
+        when (LOG_LINE_START.find(line)?.groupValues?.get(1)) {
+            "V" -> type = LogType.VERBOSE
+            "I" -> type = LogType.INFO
+            "W" -> type = LogType.WARNING
+            "E" -> type = LogType.ERROR
+            "S" -> type = LogType.SUCCESS
+        }
+        LogEntry(timestamp = null, message = line, type = type)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DebugLogsScreen(
@@ -85,6 +133,8 @@ fun DebugLogsScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var onlyLatestPart by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
     var showUploadConfirm by remember { mutableStateOf(false) }
@@ -97,52 +147,24 @@ fun DebugLogsScreen(
 
     BackHandler(onBack = onBack)
 
-    LaunchedEffect(Unit) {
-        launch {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        // Only while the page is visible: the log also grows while Grindr is in front.
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             withContext(Dispatchers.IO) {
                 val log = File(context.getExternalFilesDir(null), "grindrplus.log")
-
-                fun parseLogs(logs: List<String>) =
-                    logs.map {
-                        LogEntry(
-                            timestamp = null,
-                            message = it,
-                            type = when {
-                                it.startsWith("I") -> LogType.INFO
-                                it.startsWith("W") -> LogType.WARNING
-                                it.startsWith("E") -> LogType.ERROR
-                                it.startsWith("D") -> LogType.DEBUG
-                                it.startsWith("V") -> LogType.VERBOSE
-                                else -> LogType.INFO
-                            }
-                        )
-                    }
-
-                logs = if (log.exists()) parseLogs(log.readLines()) else emptyList()
-
-                val watchService = FileSystems.getDefault().newWatchService()
-                try {
-                    log.toPath().parent.register(
-                        watchService,
-                        java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY,
-                        java.nio.file.StandardWatchEventKinds.ENTRY_CREATE
-                    )
-
-                    // Poll with a timeout so the loop ends when the screen goes away.
-                    while (isActive) {
-                        val key = watchService.poll(1, TimeUnit.SECONDS) ?: continue
-
-                        for (event in key.pollEvents()) {
-                            if (event.context()?.toString() == log.name) {
-                                val newLog = if (log.exists()) log.readLines() else emptyList()
-                                logs = parseLogs(newLog)
-                            }
+                var lastSeen: Pair<Long, Long>? = null
+                while (isActive) {
+                    val current = log.length() to log.lastModified()
+                    if (current != lastSeen) {
+                        // null: the file was being replaced. Keep the lines, try again.
+                        readLogTail(log)?.let { lines ->
+                            logs = parseLogLines(lines)
+                            onlyLatestPart = current.first > LOG_TAIL_BYTES
+                            lastSeen = current
                         }
-
-                        if (!key.reset()) break
                     }
-                } finally {
-                    watchService.close()
+                    delay(1000)
                 }
             }
         }
@@ -152,21 +174,24 @@ fun DebugLogsScreen(
         ExportLogsDialog(
             onDismissRequest = { showExportDialog = false },
             onZipExport = {
-                scope.launch {
-                    try {
-                        val zipFile = FileOperationHandler.createLogsZip(context)
-                        if (zipFile != null) {
-                            FileOperationHandler.exportZipFile(
-                                "grindrplus_logs.zip",
-                                zipFile
-                            )
+                showExportDialog = false
+                if (!exporting) {
+                    exporting = true
+                    val appContext = context.applicationContext
+                    // Not tied to this screen: it may be rebuilt before the ZIP is ready.
+                    ManagerProcess.scope.launch {
+                        val zipFile = FileOperationHandler.createLogsZip(appContext)
+                        exporting = false
+                        if (zipFile == null) {
+                            Toast.makeText(appContext, "Failed to create logs package", Toast.LENGTH_LONG).show()
                         } else {
-                            snackbarHostState.showSnackbar("Failed to create logs package")
+                            FileOperationHandler.exportZipFile("grindrplus_logs.zip", zipFile) { saved ->
+                                Toast.makeText(
+                                    appContext, if (saved) "Saved" else "Not saved", Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
-                    } catch (e: Exception) {
-                        snackbarHostState.showSnackbar("Error exporting logs: ${e.message}")
                     }
-                    showExportDialog = false
                 }
             },
             onUrlExport = {
@@ -181,22 +206,8 @@ fun DebugLogsScreen(
             onDismiss = { showUploadConfirm = false },
             onConfirm = {
                 showUploadConfirm = false
-
-                scope.launch {
-                    // Don't wait for the snackbar to go away before uploading.
-                    launch { snackbarHostState.showSnackbar("Generating URL... This may take a while.") }
-                    try {
-                        val logContent = withContext(Dispatchers.IO) {
-                            File(context.getExternalFilesDir(null), "grindrplus.log").readText()
-                        }
-
-                        uploadAndShare(logContent, context)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Throwable) {
-                        snackbarHostState.showSnackbar("Error: ${e.message ?: "Unknown error"}")
-                    }
-                }
+                val log = File(context.getExternalFilesDir(null), "grindrplus.log")
+                LogUpload.start(context) { withContext(Dispatchers.IO) { log.readText() } }
             }
         )
     }
@@ -205,8 +216,7 @@ fun DebugLogsScreen(
         ReportIssueDialog(
             onDismiss = { showReportDialog = false },
             onOpenGitHub = {
-                val intent = Intent(Intent.ACTION_VIEW, "${com.grindrplus.core.Constants.REPO_URL}/issues".toUri())
-                context.startActivity(intent)
+                openLink(context, "${com.grindrplus.core.Constants.REPO_URL}/issues")
                 showReportDialog = false
             }
         )
@@ -238,11 +248,14 @@ fun DebugLogsScreen(
                                 val newState = !debugModeEnabled
                                 debugModeEnabled = newState
                                 Config.put("debug_mode", newState)
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        if (newState) "Verbose logging enabled" else "Verbose logging disabled"
-                                    )
+                                val saved = Config.lastChangeSaved
+                                val message = when {
+                                    Config.source != SettingsSource.LIVE || !saved ->
+                                        settingChangedMessage(Config.source, saved, usedByGrindr = true)
+                                    newState -> "Verbose logging on. Restart Grindr to include it there."
+                                    else -> "Verbose logging off. Restart Grindr to turn it off there too."
                                 }
+                                scope.launch { snackbarHostState.showSnackbar(message) }
                             }
                         },
                         enabled = !isDebugBuild
@@ -276,6 +289,15 @@ fun DebugLogsScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
+            if (onlyLatestPart) {
+                Text(
+                    text = "Showing the latest part. Export has everything.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            }
+
             LogsViewer(
                 logs = logs,
                 modifier = Modifier
@@ -291,9 +313,10 @@ fun DebugLogsScreen(
             ) {
                 Button(
                     onClick = { showExportDialog = true },
+                    enabled = !exporting,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Export Logs")
+                    Text(if (exporting) "Preparing..." else "Export Logs")
                 }
 
                 Spacer(modifier = Modifier.padding(horizontal = 8.dp))
@@ -338,8 +361,9 @@ fun LogsViewer(
 ) {
     val listState = rememberLazyListState()
 
-    LaunchedEffect(logs.size) {
-        if (logs.isNotEmpty()) {
+    val followEnd by rememberFollowEnd(listState)
+    LaunchedEffect(logs) {
+        if (followEnd && logs.isNotEmpty()) {
             listState.scrollToItem(logs.size - 1)
         }
     }

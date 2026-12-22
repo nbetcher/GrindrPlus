@@ -1,8 +1,13 @@
-# Daily: looks for a new Grindr version. When one has no name table yet, it downloads it, checks it is the real
-# Grindr, makes a name table for it and opens a pull request with the new table. Nothing is uploaded here: the
+# Daily: looks for a new Grindr version. When one has no finished name table yet, it downloads it, checks it is the
+# real Grindr, makes a name table for it and opens a pull request with the new table. Nothing is published here: the
 # download is made and published by "Publish approved Grindr tables" once that pull request is merged.
 # When the table is missing names the mod needs to start (its `core` names), the pull request is opened as a draft
 # titled "needs names set by hand"; it stops being a draft once a later run finds every such name.
+#
+# Three jobs, so the downloader never runs next to a token that can change anything:
+#   scan           - may only read the repo. Runs apkeep and the scanner; hands over the table and its report.
+#   pull-request   - may push a branch and open a pull request. Runs none of the downloaded files.
+#   tidy-downloads - may only delete caches. Removes downloads that a failed publishing run left behind.
 #
 # Rules: never `set -x`, never print secrets, never upload or cache Grindr files. Grindr downloads stay in
 # $RUNNER_TEMP (outside the repo folder) and are never committed.
@@ -13,33 +18,50 @@ on:
     - cron: '0 6 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: grindr-scan
   cancel-in-progress: false
 
+env:
+  TABLES: app/src/main/resources/grindrplus/tables
+  # jq: the names the mod needs to start (`core`) that a table doesn't have; empty means the table is finished. The
+  # same rule as the mod and the publishing tool: a name counts only when it is marked resolved and has a value, and
+  # a table that lists no such names at all isn't finished.
+  MISSING_CORE: >-
+    (.features.core // []) as $core
+    | if ($core | length) == 0 then ["the list of names needed to start"]
+      else [$core[] as $k
+        | select((.entries[$k].status // "") != "resolved" or (.entries[$k].value // "") == "")
+        | $k]
+      end
+    | map("`" + . + "`") | join(", ")
+
 jobs:
   scan:
-    # Only from master: it pushes version.json to master and opens pull requests against it.
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
     env:
       CI: 'true'
       APKEEP_VERSION: '1.1.0'
       APKEEP_SHA256: 'badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140'
       BUNDLER: tools/bundler/build/install/bundler/bin/bundler
       SCANNER: tools/scanner/build/install/scanner/bin/scanner
-      TABLES: app/src/main/resources/grindrplus/tables
+    outputs:
+      name: ${{ steps.latest.outputs.name }}
+      code: ${{ steps.fetch.outputs.code }}
+      made: ${{ steps.table.outputs.made }}
+      artifact: ${{ steps.table.outputs.artifact }}
 
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Java 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -76,11 +98,20 @@ jobs:
           echo "Newest Grindr version: $name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
-          # Already supported: version.json names it and its table is here. Skip the download.
-          known_name="$(jq -r '.versionName' version.json)"
-          known_code="$(jq -r '.versionCode' version.json)"
-          if [[ "$known_name" == "$name" && "$known_code" =~ ^[0-9]+$ && -f "$TABLES/$known_code.json" ]]; then
-            echo "Grindr $name is already supported. Nothing to do."
+          # The newest version with a finished table. APKPure often lists only older versions; those aren't wanted.
+          best_code=""
+          best_name=""
+          for f in "$TABLES"/*.json; do
+            code="$(basename "$f" .json)"
+            if [[ ! -f "$f" || ! "$code" =~ ^[0-9]+$ ]]; then continue; fi
+            if [[ -n "$(jq -r "$MISSING_CORE" "$f")" ]]; then continue; fi
+            if [[ -z "$best_code" ]] || (( 10#$code > 10#$best_code )); then
+              best_code="$code"
+              best_name="$(jq -r '.grindr.versionName // empty' "$f")"
+            fi
+          done
+          if [[ -n "$best_name" && "$(printf '%s\n%s\n' "$best_name" "$name" | sort -V | tail -n 1)" == "$best_name" ]]; then
+            echo "Nothing newer than Grindr $best_name, which already has a table."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -93,7 +124,20 @@ jobs:
           NAME: ${{ steps.latest.outputs.name }}
         run: |
           set -euo pipefail
-          facts="$("$BUNDLER" fetch --version "$NAME" --out "$RUNNER_TEMP/g.zip")"
+          errors="$RUNNER_TEMP/fetch-errors.txt"
+          rc=0
+          facts="$("$BUNDLER" fetch --version "$NAME" --out "$RUNNER_TEMP/g.zip" 2> "$errors")" || rc=$?
+          cat "$errors" >&2
+          if [[ $rc -ne 0 ]] && grep -q 'Missing the part for' "$errors"; then
+            # APKPure sometimes has only the part for older phones. Nothing is wrong here, so the run stays green.
+            echo "::warning::APKPure's Grindr $NAME has no part for current phones (arm64), so no table was made."
+            echo "no_arm64=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ $rc -ne 0 ]]; then
+            echo "::error::Grindr $NAME could not be downloaded or was refused; see the lines above."
+            exit 1
+          fi
           code="$(jq -r '.versionCode' <<<"$facts")"
           if [[ ! "$code" =~ ^[0-9]+$ ]]; then
             echo "::error::Could not read the version code of Grindr $NAME"
@@ -101,60 +145,21 @@ jobs:
           fi
           echo "Grindr $NAME is version code $code"
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          if [[ -f "$TABLES/$code.json" ]]; then
+          # An unfinished table on master doesn't count: names set by hand since then may complete it.
+          if [[ -f "$TABLES/$code.json" && -z "$(jq -r "$MISSING_CORE" "$TABLES/$code.json")" ]]; then
+            echo "Grindr $NAME already has a finished table. Nothing to do."
             echo "has_table=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_table=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Mark it as the newest supported version
-        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'true'
-        env:
-          NAME: ${{ steps.latest.outputs.name }}
-          CODE: ${{ steps.fetch.outputs.code }}
-        run: |
-          set -euo pipefail
-          rm -f "$RUNNER_TEMP/g.zip"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          # Someone may merge to master while this runs, so start from the newest master each time and try again
-          # if the push loses the race.
-          for attempt in 1 2 3 4 5; do
-            if ! git fetch --quiet --no-tags origin +refs/heads/master:refs/remotes/origin/master 2> /dev/null; then
-              echo "::error::Could not get the newest master from GitHub, so version.json was not saved. Run this workflow again later."
-              exit 1
-            fi
-            git reset --quiet --hard refs/remotes/origin/master
-            # Same shape as before: two keys, 2-space indent, no newline at the end.
-            python3 - <<'EOF'
-          import json, os
-          data = {"versionName": os.environ["NAME"], "versionCode": int(os.environ["CODE"])}
-          with open("version.json", "w", encoding="utf-8") as f:
-              json.dump(data, f, indent=2)
-          EOF
-            if git diff --quiet -- version.json; then
-              echo "version.json is already up to date."
-              exit 0
-            fi
-            git add -- version.json
-            git commit --quiet -m "Newest supported Grindr: $NAME ($CODE)" -- version.json
-            if git push origin HEAD:refs/heads/master; then
-              echo "version.json now says Grindr $NAME ($CODE)"
-              exit 0
-            fi
-            if (( attempt < 5 )); then
-              echo "Master changed while saving version.json; trying again ($attempt of 5)"
-              sleep $((attempt * 5))
-            fi
-          done
-          echo "::error::Could not save version.json to master after 5 tries. Run this workflow again later."
-          exit 1
-
       - name: Make the name table
-        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'false'
+        id: table
+        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.no_arm64 != 'true' && steps.fetch.outputs.has_table == 'false'
         env:
           CODE: ${{ steps.fetch.outputs.code }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
           # Reading Grindr's code needs more memory than Java's default on smaller runners.
           JAVA_OPTS: -Xmx4g
         run: |
@@ -162,30 +167,14 @@ jobs:
           args=(scan
             --bundle "$RUNNER_TEMP/g.zip"
             --catalog tools/scanner/catalog/keys.json
-            --recipes tools/scanner/recipes
-            --out "$RUNNER_TEMP/scan")
-
-          # Compare with the newest version that already has fingerprints.
-          previous=""
-          for f in tools/scanner/data/*/fingerprints.json; do
-            if [[ ! -f "$f" ]]; then continue; fi
-            d="$(basename "$(dirname "$f")")"
-            if [[ "$d" =~ ^[0-9]+$ ]] && { [[ -z "$previous" ]] || (( 10#$d > 10#$previous )); }; then
-              previous="$d"
-            fi
-          done
-          if [[ -n "$previous" ]]; then
-            echo "Comparing with version code $previous"
-            args+=(--previous "tools/scanner/data/$previous")
-          else
-            echo "No earlier fingerprints to compare with"
-          fi
+            --recipes tools/scanner/recipes)
           if [[ -f "tools/scanner/data/$CODE/pins.json" ]]; then
             args+=(--pins "tools/scanner/data/$CODE/pins.json")
           fi
 
-          rm -rf "$RUNNER_TEMP/scan"
-          "$SCANNER" "${args[@]}"
+          # Without --previous: a table must never hold a name that was only found by similarity.
+          rm -rf "$RUNNER_TEMP/scan" "$RUNNER_TEMP/scan-hints"
+          "$SCANNER" "${args[@]}" --out "$RUNNER_TEMP/scan"
           for f in table.json fingerprints.json report.md; do
             if [[ ! -f "$RUNNER_TEMP/scan/$f" ]]; then
               echo "::error::The scanner did not write $f"
@@ -193,15 +182,87 @@ jobs:
             fi
           done
 
+          # A second scan compares with the newest other version that has fingerprints. Only its "Found ... by
+          # similarity" lines are kept, as hints for the person who sets names by hand.
+          hints="$RUNNER_TEMP/scan/hints.md"
+          : > "$hints"
+          previous=""
+          for f in tools/scanner/data/*/fingerprints.json; do
+            if [[ ! -f "$f" ]]; then continue; fi
+            d="$(basename "$(dirname "$f")")"
+            if [[ ! "$d" =~ ^[0-9]+$ || "$d" == "$CODE" ]]; then continue; fi
+            if [[ -z "$previous" ]] || (( 10#$d > 10#$previous )); then previous="$d"; fi
+          done
+          if [[ -n "$previous" ]]; then
+            echo "Looking for similar names in version code $previous"
+            if "$SCANNER" "${args[@]}" --previous "tools/scanner/data/$previous" --out "$RUNNER_TEMP/scan-hints"; then
+              grep -F '% alike): ' "$RUNNER_TEMP/scan-hints/report.md" > "$hints" || true
+            else
+              echo "::warning::The search for similar names failed; the table itself is not affected."
+            fi
+          fi
+          echo "artifact=grindr-table-$RUN_ID-$RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "made=true" >> "$GITHUB_OUTPUT"
+
+      # Four small text files that end up in the public pull request anyway (no Grindr files), kept for one day.
+      - name: Hand the table to the pull request job
+        if: steps.table.outputs.made == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.table.outputs.artifact }}
+          path: |
+            ${{ runner.temp }}/scan/table.json
+            ${{ runner.temp }}/scan/fingerprints.json
+            ${{ runner.temp }}/scan/report.md
+            ${{ runner.temp }}/scan/hints.md
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Remove the download from this machine
+        if: always()
+        run: rm -f "$RUNNER_TEMP/g.zip"
+
+  pull-request:
+    needs: scan
+    if: needs.scan.outputs.made == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      # Grindr 26.28.0, the first version that can't start when patched (docs/grindr-26.28.0-pairip.md). The same
+      # number is in grindr-publish.yml, tools/publish-local.ps1 and the manager's BundleIndex.kt.
+      FIRST_NOT_STARTING: '201109'
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Get the new table
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.scan.outputs.artifact }}
+          path: ${{ runner.temp }}/scan
+
       - name: Open or update the pull request
-        if: steps.latest.outputs.skip == 'false' && steps.fetch.outputs.has_table == 'false'
         env:
-          NAME: ${{ steps.latest.outputs.name }}
-          CODE: ${{ steps.fetch.outputs.code }}
+          NAME: ${{ needs.scan.outputs.name }}
+          CODE: ${{ needs.scan.outputs.code }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          rm -f "$RUNNER_TEMP/g.zip"
+          # What the other job says is checked before it is used in a path or a branch name.
+          if [[ ! "$CODE" =~ ^[0-9]+$ || ! "$NAME" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::The scan handed over an unusable version"
+            exit 1
+          fi
+          if [[ "$(jq -r '.grindr.versionCode' "$RUNNER_TEMP/scan/table.json")" != "$CODE" ]]; then
+            echo "::error::The new table is not for version code $CODE"
+            exit 1
+          fi
+
           branch="grindr/$CODE"
           base_sha="$(git rev-parse HEAD)"
 
@@ -210,12 +271,9 @@ jobs:
           cp "$RUNNER_TEMP/scan/fingerprints.json" "$RUNNER_TEMP/scan/report.md" "tools/scanner/data/$CODE/"
           files=("$TABLES/$CODE.json" "tools/scanner/data/$CODE/fingerprints.json" "tools/scanner/data/$CODE/report.md")
 
-          # Names the mod needs to start (`core`) that the scan did not find. The same rule as the mod and the
-          # publishing tool: a name counts only when it is marked resolved and has a value. Without all of them the
-          # mod stays off on this version and publishing refuses the table, so the pull request says so and is a draft.
-          missing_core="$(jq -r '[(.features.core // [])[] as $k
-              | select((.entries[$k].status // "") != "resolved" or (.entries[$k].value // "") == "")
-              | "`" + $k + "`"] | join(", ")' "$TABLES/$CODE.json")"
+          # Without every name the mod needs to start, the mod stays off on this version and publishing refuses the
+          # table, so the pull request says so and is a draft.
+          missing_core="$(jq -r "$MISSING_CORE" "$TABLES/$CODE.json")"
           if [[ -n "$missing_core" ]]; then
             ready=false
             title="Grindr $NAME ($CODE): needs names set by hand"
@@ -229,10 +287,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$branch"
           git add -- "${files[@]}"
+          if git diff --cached --quiet; then
+            # An unfinished table was merged and nothing has changed since.
+            echo "::warning::master already has this table for Grindr $NAME, but it still misses: $missing_core. Set those names by hand (docs/server-setup.md)."
+            exit 0
+          fi
           git commit -m "$title" -- "${files[@]}"
 
-          number="$(gh pr list --head "$branch" --base master --state open --json number --jq '.[0].number // empty')"
-          if [[ -z "$number" && -n "$(gh pr list --head "$branch" --base master --state closed --json number --jq '.[0].number // empty')" ]]; then
+          # Only pull requests from this repo: anyone can open one from a fork whose branch has the same name.
+          number="$(gh pr list --head "$branch" --base master --state open --json number,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')"
+          # "Closed" also lists merged ones; only one that was closed without merging means "leave it alone".
+          if [[ -z "$number" && -n "$(gh pr list --head "$branch" --base master --state closed --json number,isCrossRepository,mergedAt \
+              --jq '[.[] | select((.isCrossRepository | not) and .mergedAt == null)][0].number // empty')" ]]; then
             echo "::notice::The pull request for Grindr $NAME was closed before, so it was left alone. To look at it again, reopen that pull request."
             exit 0
           fi
@@ -264,21 +331,29 @@ jobs:
           # Pull request text: a short intro, then the start of the report (GitHub limits the text's length).
           # `head` reads the file itself (no pipe into it), so a long report can't stop this step.
           body="$RUNNER_TEMP/pr-body.md"
-          head -c 60000 "tools/scanner/data/$CODE/report.md" > "$RUNNER_TEMP/report-start.md"
+          head -c 55000 "tools/scanner/data/$CODE/report.md" > "$RUNNER_TEMP/report-start.md"
           {
-            if [[ "$ready" == true ]]; then
+            if [[ "$ready" == true ]] && (( 10#$CODE >= FIRST_NOT_STARTING )); then
+              echo "A new Grindr version, **$NAME** ($CODE), was found and checked. Grindr can't start with the mod since 26.28.0 (see \`docs/grindr-26.28.0-pairip.md\`), so merging this keeps the table but doesn't publish it."
+            elif [[ "$ready" == true ]]; then
               echo "A new Grindr version, **$NAME** ($CODE), was found and checked. The phone can't see it until you merge this. Merging publishes it."
             else
-              echo "**Not ready yet.** A new Grindr version, **$NAME** ($CODE), was found and checked, but some names the mod needs to start are missing: $missing_core. Merging this won't publish it."
+              echo "**Not ready yet.** A new Grindr version, **$NAME** ($CODE), was found and checked, but some names the mod needs to start are missing: $missing_core. Don't merge this yet: this version would still not work."
               echo
               echo "To fix it, set those names by hand (see \"Setting names by hand for a new version\" in \`docs/server-setup.md\`), then run \"Look for a new Grindr version\" again. This pull request stops being a draft once every such name is found."
+            fi
+            if [[ -s "$RUNNER_TEMP/scan/hints.md" ]]; then
+              echo
+              echo "Possible names, not used: set them by hand if they are right."
+              echo
+              head -c 5000 "$RUNNER_TEMP/scan/hints.md" | iconv -c -f UTF-8 -t UTF-8 || true
             fi
             echo
             echo "Full report: \`tools/scanner/data/$CODE/report.md\`"
             echo
             echo "---"
             echo
-            # Drop a character cut in half at the 60,000-byte mark.
+            # Drop a character cut in half at the 55,000-byte mark.
             iconv -c -f UTF-8 -t UTF-8 "$RUNNER_TEMP/report-start.md" || true
           } > "$body"
 
@@ -309,3 +384,24 @@ jobs:
               "${create[@]}"
             fi
           fi
+
+  tidy-downloads:
+    # A publishing run that failed keeps its downloads in the Actions cache, so that it can be run again. After a day
+    # they are deleted here; the signed list it needs is gone by then too.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete kept downloads older than a day
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ids="$(gh cache list --repo "$REPO" --key grindr-zips- --limit 100 --json id,createdAt \
+            --jq '.[] | select((.createdAt[0:19] + "Z" | fromdateiso8601) < (now - 86400)) | .id')"
+          for id in $ids; do
+            gh cache delete "$id" --repo "$REPO" || echo "::warning::Kept download $id could not be deleted."
+          done

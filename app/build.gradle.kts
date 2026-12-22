@@ -3,7 +3,6 @@ import java.awt.GraphicsEnvironment
 import java.awt.GridLayout
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
-import java.net.URI
 import java.security.KeyStore
 import java.util.Properties
 import javax.swing.JLabel
@@ -27,8 +26,8 @@ plugins {
 //     release.keystore.file=... (and optionally release.keystore.alias=..., default key0)
 //     and a release build was asked for. Passwords are checked against the keystore before
 //     the build goes on, and are never written anywhere.
-// Otherwise (CI, other machines, debug builds) release builds keep the debug signature, as
-// before; the CI workflow re-signs its own APK.
+// Otherwise (other machines, debug builds) release builds keep the debug signature, with a
+// warning. The "Build the app" workflow uses way 1.
 
 data class ReleaseSigning(
     val file: File,
@@ -57,6 +56,11 @@ fun resolveReleaseSigning(): ReleaseSigning? {
         return ReleaseSigning(keystore, alias, envPassword, keyPassword)
     }
 
+    // A missing secret arrives as an empty text; don't quietly sign with the debug key then.
+    if (envFile != null && releaseBuildRequested()) {
+        throw GradleException("RELEASE_KEYSTORE_FILE is set but RELEASE_KEYSTORE_PASSWORD is empty, so the release can't be signed.")
+    }
+
     val configured = localProperties.getProperty("release.keystore.file")?.trim()?.takeIf { it.isNotEmpty() }
         ?: return null
     if (!System.getenv("CI").isNullOrEmpty()) return null
@@ -69,10 +73,26 @@ fun resolveReleaseSigning(): ReleaseSigning? {
     return askForReleasePasswords(keystore, alias)
 }
 
-/** True when the tasks asked for build a release: assembleRelease, bundleRelease, build... */
+/**
+ * True when the tasks asked for build this app's release: assembleRelease, bundleRelease, build...
+ * It goes by the name as typed, so a short form (`aR`) is missed; the check below catches those.
+ */
 fun releaseBuildRequested(): Boolean = gradle.startParameter.taskNames.any { requested ->
+    val module = requested.substringBeforeLast(':', "").removePrefix(":")
     val task = requested.substringAfterLast(':')
-    task.contains("release", ignoreCase = true) || task == "build" || task == "assemble"
+    (module.isEmpty() || module == "app") &&
+        Regex("build|assemble|bundle|(assemble|bundle|package|install)Release", RegexOption.IGNORE_CASE).matches(task)
+}
+
+// A release that is about to be built without the release key: stop when that is a mistake, else say so.
+gradle.taskGraph.whenReady {
+    if (releaseSigning == null && (hasTask(":app:packageRelease") || hasTask(":app:signReleaseBundle"))) {
+        val configured = !localProperties.getProperty("release.keystore.file").isNullOrBlank()
+        if (configured && System.getenv("CI").isNullOrEmpty()) {
+            throw GradleException("This builds a release, but its password was not asked for. Use the full name: assembleRelease.")
+        }
+        logger.warn("This release APK is signed with the debug key; phones with the real build can't update to it.")
+    }
 }
 
 fun askForReleasePasswords(keystore: File, alias: String): ReleaseSigning {
@@ -155,6 +175,11 @@ fun indexSigningKeyBody(): String {
     val body = Regex("-----BEGIN PUBLIC KEY-----(.*?)-----END PUBLIC KEY-----", RegexOption.DOT_MATCHES_ALL)
         .find(pem.readText(Charsets.UTF_8))?.groupValues?.get(1) ?: return ""
     return body.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '+' || it == '/' || it == '=' }
+}
+
+// Room writes the database's layout here for every version; commit those files, so a later change can be checked.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 android {
@@ -266,6 +291,9 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
     compileOnly(fileTree("libs") { include("*.jar") })
+    // Built by .github/workflows/build-lspatch.yml, then com/google/common/util/concurrent/ListenableFuture.class and
+    // com/google/errorprone/annotations/ taken out (other libraries bring them). The .so files in
+    // src/main/assets/lspatch come from the same jar: replace them together.
     implementation(fileTree("libs") { include("lspatch.jar") })
 
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
@@ -305,44 +333,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("org.json:json:20240303")
-}
-
-tasks.register("setupLSPatch") {
-    doLast {
-        val jarUrl = Regex("https:\\/\\/nightly\\.link\\/JingMatrix\\/LSPatch\\/workflows\\/main\\/master\\/lspatch-debug-[^.]+\\.zip").find(
-            URI("https://nightly.link/JingMatrix/LSPatch/workflows/main/master?preview").toURL().readText()
-        )!!.value
-
-        providers.exec {
-            commandLine("mkdir", "-p", "/tmp/lspatch")
-        }.result.get()
-
-        providers.exec {
-            commandLine("wget", jarUrl, "-O", "/tmp/lspatch/lspatch.zip")
-        }.result.get()
-
-        providers.exec {
-            commandLine("unzip", "-o", "/tmp/lspatch/lspatch.zip", "-d", "/tmp/lspatch")
-        }.result.get()
-
-        val jarPath = File("/tmp/lspatch").listFiles()?.find { it.name.contains("jar-") }?.absolutePath
-
-        providers.exec {
-            commandLine("unzip", "-o", jarPath, "assets/lspatch/so*", "-d", "${project.projectDir}/src/main/")
-        }.result.get()
-
-        providers.exec {
-            commandLine("mv", jarPath, "${project.projectDir}/libs/lspatch.jar")
-        }.result.get()
-
-        providers.exec {
-            commandLine("zip", "-d", "${project.projectDir}/libs/lspatch.jar", "com/google/common/util/concurrent/ListenableFuture.class")
-        }.result.get()
-
-        providers.exec {
-            commandLine("zip", "-d", "${project.projectDir}/libs/lspatch.jar", "com/google/errorprone/annotations/*")
-        }.result.get()
-    }
 }
 
 fun getGitCommitHash(): String? {

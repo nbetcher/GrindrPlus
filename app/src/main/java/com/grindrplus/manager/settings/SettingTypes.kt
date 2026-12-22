@@ -24,7 +24,8 @@ data class TextSetting(
 
 data class ButtonAction(
     val name: String,
-    val action: () -> String?
+    /** Gets the text now in the field, saved or not; what it returns replaces that text. */
+    val action: (String) -> String?
 )
 
 data class TextSettingWithButtons(
@@ -41,6 +42,7 @@ data class TextSettingWithButtons(
 data class ButtonSetting(
     override val id: String,
     override val title: String,
+    val buttonLabel: String,
     val onClick: () -> Unit,
 ) : Setting(id, title)
 
@@ -59,8 +61,9 @@ enum class FeatureState(val configValue: String) {
 
     companion object {
         fun fromConfig(value: String): FeatureState = when (value) {
-            "on" -> ON
-            "off" -> OFF
+            // "true"/"false": files from older versions store these flags as on/off switches.
+            "on", "true" -> ON
+            "off", "false" -> OFF
             "default" -> DEFAULT
             else -> DEFAULT
         }

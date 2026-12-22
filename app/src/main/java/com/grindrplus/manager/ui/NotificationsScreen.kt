@@ -18,15 +18,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,8 +53,15 @@ fun NotificationScreen(innerPadding: PaddingValues) {
     val listState = rememberLazyListState()
     val context = LocalContext.current
 
-    if (messages.isEmpty()) {
-        LaunchedEffect(Unit) { fetchNotifs(context) }
+    var attempt by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(true) }
+    var failed by remember { mutableStateOf(false) }
+
+    // Every opening looks for new entries; the list already loaded stays on screen meanwhile.
+    LaunchedEffect(attempt) {
+        loading = true
+        failed = !fetchNotifs(context, notify = false)
+        loading = false
     }
 
     LaunchedEffect(messages.size) {
@@ -93,11 +105,23 @@ fun NotificationScreen(innerPadding: PaddingValues) {
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "No messages yet",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (loading) {
+                    CircularProgressIndicator()
+                } else {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = if (failed) "Couldn't load news" else "No messages yet",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (failed) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(onClick = { attempt++ }) {
+                                Text("Try again")
+                            }
+                        }
+                    }
+                }
             }
         } else {
             LazyColumn(

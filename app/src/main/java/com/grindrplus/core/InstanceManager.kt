@@ -5,6 +5,9 @@ import com.grindrplus.utils.hookConstructor
 import de.robv.android.xposed.XposedHelpers.findClass
 
 class InstanceManager(private val classLoader: ClassLoader) {
+    // One lock for both maps, never held while a callback runs: whichever of "object built" and
+    // "callback set" comes second sees the other and runs the callback, exactly once.
+    private val lock = Any()
     private val instances = mutableMapOf<String, Any>()
     private val callbacks = mutableMapOf<String, ((Any) -> Unit)?>()
 
@@ -13,19 +16,25 @@ class InstanceManager(private val classLoader: ClassLoader) {
             val clazz = findClass(className, classLoader)
             clazz.hookConstructor(HookStage.AFTER) { param ->
                 val instance = param.thisObject()
-                instances[className] = instance
-                callbacks[className]?.invoke(instance)
+                val callback = synchronized(lock) {
+                    instances[className] = instance
+                    callbacks[className]
+                }
+                callback?.invoke(instance)
             }
         }
     }
 
     @Suppress("UNCHECKED_CAST")
     fun <T : Any> getInstance(className: String): T? {
-        return instances[className] as? T
+        return synchronized(lock) { instances[className] } as? T
     }
 
     fun setCallback(className: String, callback: ((Any) -> Unit)?) {
-        callbacks[className] = callback
-        instances[className]?.let { callback?.invoke(it) }
+        val known = synchronized(lock) {
+            callbacks[className] = callback
+            instances[className]
+        }
+        if (known != null) callback?.invoke(known)
     }
 }

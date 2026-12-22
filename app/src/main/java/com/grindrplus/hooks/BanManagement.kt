@@ -1,6 +1,5 @@
 package com.grindrplus.hooks
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
@@ -19,6 +18,7 @@ import com.grindrplus.core.loge
 import com.grindrplus.core.logi
 import com.grindrplus.core.logw
 import com.grindrplus.ui.Utils.copyToClipboard
+import com.grindrplus.ui.Utils.getId
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.RetrofitUtils
@@ -32,9 +32,19 @@ import de.robv.android.xposed.XposedHelpers.getObjectField
 import org.json.JSONObject
 
 class BanManagement : Hook(
-    "Ban management",
+    NAME,
     "Provides comprehensive ban management tools (detailed ban info, etc.)"
 ) {
+    companion object {
+        /** The hook's name; also its on/off key in the config (Config.isHookEnabled). */
+        const val NAME = "Ban management"
+
+        /** True once Grindr really gets the device ID from the settings instead of the phone's. */
+        @Volatile
+        var deviceIdSpoofed = false
+            private set
+    }
+
     private val authServiceClass get() = GrindrNames.name(K.AUTH_SERVICE) // search for 'v3/users/password-validation'
     private val materialButton = "com.google.android.material.button.MaterialButton"
     private val bannedFragment get() = GrindrNames.name(K.BAN_BANNED_FRAGMENT)
@@ -42,7 +52,6 @@ class BanManagement : Hook(
     private val bannedArgs get() = GrindrNames.name(K.BAN_BANNED_ARGS) // search for 'new StringBuilder("BannedArgs(bannedType=")'
     private var bannedInfo: JSONObject = JSONObject()
 
-    @SuppressLint("DiscouragedApi")
     override fun init() {
         val authService = findClass(authServiceClass)
         // 26.0.1: the login request's input number comes from the table. Newer builds (26.28.0) have no safe way to
@@ -83,24 +92,26 @@ class BanManagement : Hook(
         }
 
 		// search for 'Settings.Secure.getString(context.getContentResolver(), "android_id");' in deviceUtility class
-        findClass(deviceUtility).hook(GrindrNames.name(K.DEVICE_UTILITY_ANDROID_ID), HookStage.AFTER) { param ->
+        deviceIdSpoofed = findClass(deviceUtility).hook(GrindrNames.name(K.DEVICE_UTILITY_ANDROID_ID), HookStage.AFTER) { param ->
             val androidId = Config.get("android_device_id", "") as String
             if (androidId.isNotEmpty()) {
                 param.setResult(androidId)
             }
-        }
+        }.isNotEmpty()
 
         findClass(bannedArgs).hookConstructor(HookStage.AFTER) { param ->
             val args = param.args()
+            // Grindr also has an empty constructor that calls the full one with nothing in it.
+            if (args.size < 7 || args.all { it == null }) return@hookConstructor
             val json = JSONObject()
-            json.put("code", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_CODE)].toString())
+            json.put("code", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_CODE)]?.toString())
             json.put("message", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_MESSAGE)])
             json.put("mail", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_MAIL)])
             json.put("phoneNumber", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_PHONE_NUMBER)])
             json.put("dialCode", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_DIAL_CODE)])
             json.put("isBanAutomated", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_IS_BAN_AUTOMATED)])
             json.put("subReason", args[GrindrNames.arg(K.CTOR_BANNED_ARGS_SUB_REASON)])
-            bannedInfo = json
+            bannedInfo = mergeBanInfo(bannedInfo, json)
         }
 
         findClass(bannedFragment)
@@ -109,15 +120,14 @@ class BanManagement : Hook(
                     val view = param.args()[0] as View
                     val context = view.context
 
-                    val manageSubscriptionId = context.resources.getIdentifier("manage_subscription", "id", context.packageName)
+                    val manageSubscriptionId = getId("manage_subscription", "id", context)
                     val manageSubscriptionButton = view.findViewById<View>(manageSubscriptionId)
 
-                    val buttonLayoutId = context.resources.getIdentifier("layout_ban_screen_buttons", "id", context.packageName)
+                    val buttonLayoutId = getId("layout_ban_screen_buttons", "id", context)
                     val buttonLayout = view.findViewById<LinearLayout>(buttonLayoutId)
 
                     if (manageSubscriptionButton != null && buttonLayout != null) {
-                        val primaryButtonStyle = context.resources
-                            .getIdentifier("PrimaryButton", "style", context.packageName)
+                        val primaryButtonStyle = getId("PrimaryButton", "style", context)
 
                         val newButton = loadClass(materialButton).getDeclaredConstructor(
                             Context::class.java,
@@ -134,7 +144,7 @@ class BanManagement : Hook(
                             val horizontalPadding = safeCallMethod(manageSubscriptionButton, "getPaddingLeft") as? Int ?: dpToPx(context, 8)
                             val verticalPadding = dpToPx(context, 14)
                             safeCallMethod(newButton, "setPadding", horizontalPadding, verticalPadding, horizontalPadding, verticalPadding)
-                        } catch (e: Exception) {
+                        } catch (e: Throwable) {
                             loge("Error copying padding: ${e.message}")
                         }
 
@@ -159,7 +169,7 @@ class BanManagement : Hook(
 
                         buttonLayout.addView(newButton)
                     }
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     loge("BannedFragment: Error in hook: ${e.message}")
                     Logger.writeRaw(e.stackTraceToString())
                 }
@@ -167,6 +177,8 @@ class BanManagement : Hook(
     }
 
     private fun handleLoginResult(result: Any) {
+        // A new login attempt: nothing of an earlier ban may mix into its details.
+        bannedInfo = JSONObject()
         if (result.isFail()) {
             val body = JSONObject(getObjectField(
                 result.getFailValue(), GrindrNames.name(K.AUTH_LOGIN_FAIL_VALUE_ERROR_BODY)) as String)
@@ -266,9 +278,18 @@ class BanManagement : Hook(
 
         return try {
             XposedHelpers.callMethod(obj, methodName, *args)
-        } catch (e: Exception) {
+        } catch (e: Throwable) { // Xposed reports a missing method as an Error
             loge("Failed to call method: $methodName: ${e.message}")
             null
         }
     }
+}
+
+/** The server's ban answer, completed with what the ban screen was opened with. The server's own values stay. */
+internal fun mergeBanInfo(server: JSONObject, screen: JSONObject): JSONObject {
+    val merged = JSONObject(server.toString())
+    for (key in screen.keys()) {
+        if (merged.isNull(key) && !screen.isNull(key)) merged.put(key, screen.get(key))
+    }
+    return merged
 }

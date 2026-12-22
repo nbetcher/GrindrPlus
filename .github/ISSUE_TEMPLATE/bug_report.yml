@@ -133,17 +133,12 @@ body:
     validations:
       required: true
 
-  - type: dropdown
+  - type: input
     id: grindrplus-version
     attributes:
       label: GrindrPlus version
-      description: Please select the version of GrindrPlus you are using.
-      options:
-        - v4.1.2-25.6.0
-        - v4.0.0-25.5.0
-        - v3.5.3-25.3.0
-        - v3.5.1-25.3.0
-        - v3.3.0-25.0.0
+      description: The version of the GrindrPlus app, for example `5.1.0_04e667c` (it is in the file name of the APK you installed)
+      placeholder: 5.1.0_...
     validations:
       required: true
 

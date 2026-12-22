@@ -2,6 +2,7 @@ package com.grindrplus.manager
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -15,6 +16,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Arrangement.Center
 import androidx.compose.foundation.layout.Column
@@ -23,7 +25,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Newspaper
@@ -60,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -78,9 +83,14 @@ import com.grindrplus.manager.ui.InstallPage
 import com.grindrplus.manager.ui.NotificationScreen
 import com.grindrplus.manager.ui.SettingsScreen
 import com.grindrplus.manager.ui.theme.GrindrPlusTheme
+import com.grindrplus.manager.utils.AppIconManager
 import com.grindrplus.manager.utils.FileOperationHandler
+import com.grindrplus.manager.utils.isLSPosed
 import com.grindrplus.utils.HookManager
 import com.grindrplus.utils.TaskManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import timber.log.Timber.DebugTree
 
@@ -115,12 +125,34 @@ sealed class MainNavItem(
     }
 }
 
+/** Why Grindr must be uninstalled before our version can be installed. */
+enum class UninstallReason { SIGNATURE, NEWER_VERSION }
+
+/**
+ * What the screen must remember when it is rebuilt (rotation, dark mode). Not kept when the app
+ * is closed: opening it again must show the calculator again.
+ */
+class MainViewModel : ViewModel() {
+    /** True once the first start-up is through; a rebuilt screen must not lock itself again. */
+    var started = false
+
+    var serviceBound by mutableStateOf(false)
+    val calculatorScreen = mutableStateOf(false)
+    var firstLaunchDialog by mutableStateOf(false)
+    var patchInfoDialog by mutableStateOf(false)
+    var showPermissionDialog by mutableStateOf(false)
+}
+
 class MainActivity : ComponentActivity() {
     companion object {
-        val showUninstallDialog = mutableStateOf(false)
+        /** Set when an install failed for that reason: shows the uninstall dialog. */
+        val uninstallReason = mutableStateOf<UninstallReason?>(null)
+
+        /** The permission questions come once per process, not at every rotation. */
+        private var startupChecksDone = false
     }
 
-    private var showPermissionDialog by mutableStateOf(false)
+    private val state: MainViewModel by viewModels()
     private lateinit var receiver: NotificationActionReceiver
 
     private val requestPermissionLauncher = registerForActivityResult(
@@ -145,7 +177,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) -> {
-                    showPermissionDialog = true
+                    state.showPermissionDialog = true
                 }
 
                 else -> {
@@ -156,20 +188,33 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun checkUnknownSourcesPermission() {
-        var allow = false
-        allow = packageManager.canRequestPackageInstalls()
+        if (packageManager.canRequestPackageInstalls()) return
 
-        if (!allow) {
-            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-                data = "package:$packageName".toUri()
-            }
+        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+            data = "package:$packageName".toUri()
+        }
+        try {
+            startActivity(intent)
             Toast.makeText(
                 this,
                 "Please allow unknown sources for GrindrPlus",
                 Toast.LENGTH_LONG
             ).show()
-            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            // Some devices don't have this page. Android asks again when an install starts.
+            Logger.w("No settings page for unknown sources: ${e.message}")
         }
+    }
+
+    /** Asks for the permissions the manager needs. Not while the calculator is shown. */
+    private fun runStartupChecks() {
+        if (startupChecksDone) return
+        startupChecksDone = true
+        if (Config.get("disable_permission_checks", false) as Boolean) return
+
+        checkNotificationPermission()
+        // With LSPosed the manager usually installs nothing.
+        if (!isLSPosed()) checkUnknownSourcesPermission()
     }
 
     private fun registerNotificationReceiver() {
@@ -195,8 +240,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Timber.plant(DebugTree())
-        FileOperationHandler.init(this)
+        if (Timber.forest().isEmpty()) Timber.plant(DebugTree())
+        FileOperationHandler.init(this, freshStart = savedInstanceState == null)
         registerNotificationReceiver()
 
         val isSystemInDarkTheme = resources.configuration.uiMode and
@@ -221,14 +266,12 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            var serviceBound by remember { mutableStateOf(false) }
-            var firstLaunchDialog by remember { mutableStateOf(false) }
-            var patchInfoDialog by remember { mutableStateOf(false) }
-            var showUninstallDialogState by remember { showUninstallDialog }
-            var calculatorScreen = remember { mutableStateOf(false) }
-
             LaunchedEffect(Unit) {
+                // A rebuilt screen goes on where it was. Without settings it tries again.
+                if (state.started && Config.isConfigLoaded) return@LaunchedEffect
+
                 // One client per process (application context), reused when the screen is recreated.
+                // The callback can come after this screen is gone: nothing in it may need it.
                 val bridgeClient = ManagerProcess.bridgeClient(this@MainActivity)
                 bridgeClient.connectAsync { connected ->
                     if (!connected) {
@@ -238,41 +281,55 @@ class MainActivity : ComponentActivity() {
                             Toast.LENGTH_LONG
                         ).show()
                     }
-                    Logger.initialize(applicationContext, bridgeClient, false)
-                    Config.initialize(null, BridgeSettingsBackend(bridgeClient))
-                    HookManager().registerHooks(false)
-                    TaskManager().registerTasks(false)
-                    calculatorScreen.value = Config.get("discreet_icon", false) as Boolean
-                    serviceBound = true
+                    ManagerProcess.scope.launch {
+                        // Not on the main thread: a first start saves every hook's switch, one by
+                        // one, each written through to the disk.
+                        withContext(Dispatchers.IO) {
+                            Logger.initialize(applicationContext, bridgeClient, false)
+                            Config.initialize(null, BridgeSettingsBackend(bridgeClient))
+                            HookManager().registerHooks(false)
+                            TaskManager().registerTasks(false)
+                        }
 
-                    if (!(Config.get("disable_permission_checks", false) as Boolean)) {
-                        checkNotificationPermission()
-                        checkUnknownSourcesPermission()
-                    }
+                        // Without settings the launcher icon tells whether to hide behind the calculator.
+                        val iconManager = AppIconManager(applicationContext)
+                        val discreet = Config.get("discreet_icon", iconManager.isDisguised()) as Boolean
+                        if (!state.started) {
+                            state.calculatorScreen.value = discreet
+                            if (Config.get("first_launch", true) as Boolean) {
+                                state.firstLaunchDialog = true
+                                state.patchInfoDialog = true
+                            }
+                            state.started = true
+                        }
+                        state.serviceBound = true
 
-                    if (Config.get("first_launch", true) as Boolean) {
-                        firstLaunchDialog = true
-                        patchInfoDialog = true
-                        Config.put("first_launch", false)
+                        // Last: a backup brings the setting back but not the icon, and turning the
+                        // disguise on makes Android close the open screen.
+                        if (Config.isConfigLoaded) iconManager.matchSetting(discreet)
                     }
                 }
             }
 
-            if (!serviceBound) {
+            LaunchedEffect(state.serviceBound, state.calculatorScreen.value) {
+                if (state.serviceBound && !state.calculatorScreen.value) runStartupChecks()
+            }
+
+            if (!state.serviceBound) {
                 return@setContent
             }
 
             GrindrPlusTheme(
                 dynamicColor = Config.get("material_you", false) as Boolean,
             ) {
-                if (calculatorScreen.value) {
-                    CalculatorScreen(calculatorScreen)
+                if (state.calculatorScreen.value) {
+                    CalculatorScreen(state.calculatorScreen)
                     return@GrindrPlusTheme
                 }
 
-                if (showPermissionDialog) {
+                if (state.showPermissionDialog) {
                     Dialog(
-                        onDismissRequest = { showPermissionDialog = false }
+                        onDismissRequest = { state.showPermissionDialog = false }
                     ) {
                         Card(
                             modifier = Modifier
@@ -301,7 +358,7 @@ class MainActivity : ComponentActivity() {
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     OutlinedButton(
-                                        onClick = { showPermissionDialog = false },
+                                        onClick = { state.showPermissionDialog = false },
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Text("Not now")
@@ -309,7 +366,7 @@ class MainActivity : ComponentActivity() {
 
                                     Button(
                                         onClick = {
-                                            showPermissionDialog = false
+                                            state.showPermissionDialog = false
                                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                             }
@@ -324,9 +381,9 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (firstLaunchDialog) {
+                if (state.firstLaunchDialog) {
                     Dialog(
-                        onDismissRequest = { firstLaunchDialog = false }) {
+                        onDismissRequest = { state.firstLaunchDialog = false }) {
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -350,7 +407,7 @@ class MainActivity : ComponentActivity() {
                                 )
 
                                 Button(
-                                    onClick = { firstLaunchDialog = false },
+                                    onClick = { state.firstLaunchDialog = false },
                                     modifier = Modifier
                                         .align(CenterHorizontally)
                                         .padding(top = 16.dp)
@@ -364,9 +421,9 @@ class MainActivity : ComponentActivity() {
                     return@GrindrPlusTheme
                 }
 
-                if (showUninstallDialogState) {
+                uninstallReason.value?.let { reason ->
                     Dialog(
-                        onDismissRequest = { showUninstallDialogState = false }
+                        onDismissRequest = { uninstallReason.value = null }
                     ) {
                         Card(
                             modifier = Modifier
@@ -375,7 +432,9 @@ class MainActivity : ComponentActivity() {
                             shape = RoundedCornerShape(16.dp),
                         ) {
                             Column(
-                                modifier = Modifier.padding(24.dp),
+                                modifier = Modifier
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(24.dp),
                                 verticalArrangement = Center
                             ) {
                                 Text(
@@ -385,7 +444,12 @@ class MainActivity : ComponentActivity() {
                                 )
 
                                 Text(
-                                    text = "The installation failed because the app signatures don't match.",
+                                    text = when (reason) {
+                                        UninstallReason.SIGNATURE ->
+                                            "The installation failed because the app signatures don't match."
+                                        UninstallReason.NEWER_VERSION ->
+                                            "A newer Grindr is installed. Android can't put an older version over it."
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(bottom = 16.dp)
                                 )
@@ -394,6 +458,14 @@ class MainActivity : ComponentActivity() {
                                     text = "Please uninstall Grindr manually first, then try the installation again.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(bottom = 16.dp)
+                                )
+
+                                Text(
+                                    text = "Uninstalling also deletes what is stored in Grindr on this phone: " +
+                                            "saved places, saved phrases, saved photos and videos, and the album backup. " +
+                                            "You will have to log in again.",
+                                    style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(bottom = 16.dp)
                                 )
 
@@ -411,7 +483,7 @@ class MainActivity : ComponentActivity() {
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     OutlinedButton(
-                                        onClick = { showUninstallDialogState = false },
+                                        onClick = { uninstallReason.value = null },
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Text("Cancel")
@@ -423,7 +495,7 @@ class MainActivity : ComponentActivity() {
                                                 val intent = Intent(Intent.ACTION_DELETE)
                                                 intent.data = "package:$GRINDR_PACKAGE_NAME".toUri()
                                                 startActivity(intent)
-                                                showUninstallDialogState = false
+                                                uninstallReason.value = null
                                             } catch (e: Exception) {
                                                 Toast.makeText(
                                                     this@MainActivity,
@@ -442,9 +514,14 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (patchInfoDialog) {
+                if (state.patchInfoDialog) {
+                    // Only now the first start is over: closing the app earlier shows them again.
+                    val closePatchInfo = {
+                        state.patchInfoDialog = false
+                        Config.put("first_launch", false)
+                    }
                     Dialog(
-                        onDismissRequest = { patchInfoDialog = false }) {
+                        onDismissRequest = closePatchInfo) {
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -480,7 +557,7 @@ class MainActivity : ComponentActivity() {
                                 )
 
                                 Button(
-                                    onClick = { patchInfoDialog = false },
+                                    onClick = closePatchInfo,
                                     modifier = Modifier
                                         .align(CenterHorizontally)
                                         .padding(top = 8.dp)

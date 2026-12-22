@@ -1,8 +1,6 @@
 package com.grindrplus.persistence.dao
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
@@ -50,18 +48,11 @@ interface AlbumDao {
     suspend fun upsertAlbums(albums: List<AlbumEntity>)
 
     /**
-     * Inserts an album from album brief information, ignoring conflicts
-     * @param albumEntity The album entity to insert
-     */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertAlbumFromAlbumBrief(albumEntity: AlbumEntity)
-
-    /**
      * Gets all album content for a specific album
      * @param albumId The album ID
-     * @return List of album content entities
+     * @return List of album content entities, in the order the owner gave them
      */
-    @Query("SELECT * FROM AlbumContentEntity WHERE albumId = :albumId")
+    @Query("SELECT * FROM AlbumContentEntity WHERE albumId = :albumId ORDER BY position, id")
     suspend fun getAlbumContent(albumId: Long): List<AlbumContentEntity>
 
     /**

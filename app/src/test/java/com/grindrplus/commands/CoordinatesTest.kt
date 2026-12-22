@@ -33,4 +33,30 @@ class CoordinatesTest {
         assertNull(parseCoordinates("NaN,10"))
         assertNull(parseCoordinates(""))
     }
+
+    @Test fun readCoordinates_readsEveryWrittenForm() {
+        val place = CoordinateInput.Valid(37.7749, -122.4194)
+        assertEquals(place, readCoordinates(listOf("37.7749,", "-122.4194")))
+        assertEquals(place, readCoordinates(listOf("37.7749", "-122.4194")))
+        assertEquals(place, readCoordinates(listOf("37.7749,-122.4194")))
+        assertEquals(CoordinateInput.Valid(1.0, 2.0), readCoordinates(listOf("1", ",", "2")))
+    }
+
+    @Test fun readCoordinates_twoNumbersOutOfRange() {
+        assertEquals(CoordinateInput.OutOfRange, readCoordinates(listOf("95,10")))
+        assertEquals(CoordinateInput.OutOfRange, readCoordinates(listOf("10", "181")))
+    }
+
+    @Test fun readCoordinates_namesAreNotCoordinates() {
+        for (words in listOf(
+            listOf("Paris,France"),
+            listOf("San", "Francisco,", "US"),
+            listOf("New", "York"),
+            listOf("52,52", "13,40"),
+            listOf("52"),
+            emptyList(),
+        )) {
+            assertEquals(CoordinateInput.NotCoordinates, readCoordinates(words))
+        }
+    }
 }

@@ -39,7 +39,6 @@ This mod does not collect any personal data nor does it display ads of any kind.
   - `Built-in command console (see /help)`
   - `Start video calls in new chats`
   - `Prevent others from seeing chat indicators`
-  - `Remove any message, no matter how old it is`
 </details>
 
 <details closed>
@@ -70,7 +69,6 @@ This mod does not collect any personal data nor does it display ads of any kind.
   - `More accurate distance`
   - `Hidden (server) profile fields`
   - `More accurate online status`
-  - `Customize favorites layout`
 </details>
 
 <details closed>
@@ -88,7 +86,6 @@ This mod does not collect any personal data nor does it display ads of any kind.
   - `Unlocked "Explore Mode"`
   - `Advanced search filters`
   - `ZERO third-party ads`
-  - `Saved chat phrases`
   - `Disable boosting upsells`
   - `Hide your own views`
   - `Incognito mode (partial functionality)`
@@ -128,8 +125,8 @@ Each installation method is completely different and comes with its own challeng
 1. Download & Install the GrindrPlus module APK (check the [downloads](https://github.com/nbetcher/GrindrPlus?tab=readme-ov-file#downloads) section of this `README`).
 2. If the Grindr app is installed, uninstall it. **Make sure it's also gone from Secure Folder, Second Space or Private Space**.
 3. Open the new "Grindr Plus" app and click on the "Install" button (bottom left).
-4. Wait for the versions to load (if loading seems stuck, force close app & retry).
-5. If version can not install from server, you must use the Custom method (you download the base from ApkMirror and use the mod .apk from releases)
+4. Wait for the versions to load (tap Try again if they don't load).
+5. If the version can't be installed from the server, pick **Use Custom Files...** in the version list. Download the whole Grindr 26.0.1 bundle (one `.apkm` file) [from APKMirror](https://www.apkmirror.com/apk/grindr-llc/grindr-gay-chat-meet-date/) and pick that file. A single `.apk` doesn't work.
 6. Click on the "Install" button.
 7. Wait for the installation to complete. Duration will depend on connection speed and phone's specs.
 8. When prompted, install the newly generated Grindr app.
@@ -137,8 +134,7 @@ Each installation method is completely different and comes with its own challeng
 10. If the installation fails, <b>retry it</b> multiple times before asking for support.
 
 **Verification:**
-- Long press the "Browse" tab (first tab) in the bottom navigation bar
-- A popup should appear showing GrindrPlus status and information
+- Open any chat and send `/status`. A window with the GrindrPlus status should appear.
 - You should see unlimited profiles and no third-party ads
 - If these features don't work, try restarting the app or reinstalling
 
@@ -153,13 +149,12 @@ Each installation method is completely different and comes with its own challeng
 
 **Process:**
 1. Install the GrindrPlus module APK (check the [downloads](https://github.com/nbetcher/GrindrPlus?tab=readme-ov-file#downloads) section of this `README`)
-2. Download the v26.0.1 or the related version of Grindr app [from Play Store](https://play.google.com/store/apps/details?id=com.grindrapp.android&hl=en) or use [SAI](https://github.com/Aefyr/SAI/releases) to install [bundles from APKMirror](https://www.apkmirror.com/apk/grindr-llc/grindr-gay-chat-meet-date/)
+2. Download the Grindr 26.0.1 bundle [from APKMirror](https://www.apkmirror.com/apk/grindr-llc/grindr-gay-chat-meet-date/) and install it with [SAI](https://github.com/Aefyr/SAI/releases). Don't use the Play Store: it only has the newest version, which doesn't work with the mod. Turn off automatic updates for Grindr in the Play Store too
 3. Turn on the module in `LSPosed` and make sure Grindr is in scope
 4. Open Grindr and verify the installation is working
 
 **Verification:**
-- Long press the "Browse" tab (first tab) in the bottom navigation bar
-- A popup should appear showing GrindrPlus status and information
+- Open any chat and send `/status`. A window with the GrindrPlus status should appear.
 - You should see unlimited profiles and no third-party ads
 - If these features don't work, check that the module is properly enabled in LSPosed
 </details>
@@ -235,7 +230,6 @@ Read our [Development docs](docs/README.md)
   <summary>Can I suggest a new feature?</summary>
 
 - Feel free to, but keep in mind that every feature, no matter how small, has a lot of work behind it, so please be patient and understand that sometimes it is impossible to implement certain things due to the nature of how LSPosed works.
-- Make sure to use our feature requests template, otherwise your inquiry will be ignored.
 </details>
 
 <details>

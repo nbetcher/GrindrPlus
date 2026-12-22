@@ -22,16 +22,26 @@ class DisableShuffle : Hook(
             return
         }
 
+        val wanted = listOf(
+            K.BROWSE_SHUFFLE_UI_STATE_SHUFFLE_ENABLED to false,
+            K.BROWSE_SHUFFLE_UI_STATE_IS_SHUFFLED to false,
+            K.BROWSE_SHUFFLE_UI_STATE_IS_SHUFFLING to false,
+            K.BROWSE_SHUFFLE_UI_STATE_SHOW_SHUFFLE_TOOLTIP to false,
+            K.BROWSE_SHUFFLE_UI_STATE_IS_SHUFFLE_TOP_BAR_VISIBLE to false,
+            K.BROWSE_SHUFFLE_UI_STATE_SHOW_SHUFFLE_UPSELL to false,
+            K.BROWSE_SHUFFLE_UI_STATE_IS_DISABLED_BY_FAVORITES to true,
+            K.BROWSE_SHUFFLE_UI_STATE_IS_DISABLED_BY_RIGHT_NOW to true,
+            K.BROWSE_SHUFFLE_UI_STATE_RESHOW_TOP_BAR_AFTER_TURNING_OFF_BLOCKING_FILTERS to false,
+        )
+        // One missing name must not keep the others from being set.
+        val (known, missing) = wanted.partition { (key, _) -> GrindrNames.has(key) }
+        if (missing.isNotEmpty()) {
+            logi("Not in this Grindr version, left out: ${missing.joinToString { it.first }}")
+        }
+        val fields = known.map { (key, value) -> GrindrNames.name(key) to value }
+
         findClass(shuffleUiState).hookConstructor(HookStage.AFTER) { param ->
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_SHUFFLE_ENABLED), false) // shuffleEnabled
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_IS_SHUFFLED), false) // isShuffled
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_IS_SHUFFLING), false) // isShuffling
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_SHOW_SHUFFLE_TOOLTIP), false) // showShuffleTooltip
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_IS_SHUFFLE_TOP_BAR_VISIBLE), false) // isShuffleTopBarVisible
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_SHOW_SHUFFLE_UPSELL), false) // showShuffleUpsell
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_IS_DISABLED_BY_FAVORITES), true)  // isDisabledByFavorites
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_IS_DISABLED_BY_RIGHT_NOW), true)  // isDisabledByRightNow
-            setObjectField(param.thisObject(), GrindrNames.name(K.BROWSE_SHUFFLE_UI_STATE_RESHOW_TOP_BAR_AFTER_TURNING_OFF_BLOCKING_FILTERS), false) // reshowTopBarAfterTurningOffBlockingFilters
+            fields.forEach { (field, value) -> setObjectField(param.thisObject(), field, value) }
         }
 
         if (GrindrNames.has(K.BROWSE_VIEW_STATE)) {

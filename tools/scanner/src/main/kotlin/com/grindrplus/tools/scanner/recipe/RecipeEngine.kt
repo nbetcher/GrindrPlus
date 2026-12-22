@@ -143,9 +143,22 @@ class RecipeEngine(
             when {
                 pin != null -> applyPin(key, kind, recipe, pin, outcome)
                 space.isPinOnly(key) -> unresolved(key, kind, "manual", PIN_ONLY_NOTE)
-                outcome is Found -> record(key, ResolvedEntry(kind, outcome.value, "resolved", "recipe"), outcome.target)
+                outcome is Found -> {
+                    record(key, ResolvedEntry(kind, outcome.value, "resolved", "recipe"), outcome.target)
+                    noteSharedName(key, outcome.target)
+                }
                 else -> fallBack(key, kind, recipe, recipeNote ?: "No recipe")
             }
+        }
+
+        /** The mod attaches to methods by name, so other methods with the found one's name are worth a look. */
+        private fun noteSharedName(key: String, target: Target) {
+            val found = target as? MethodTarget ?: return
+            if (key !in space.catalog) return // helper anchors are never hooked
+            val name = found.methods.single().name
+            if (name == CONSTRUCTOR) return
+            val count = found.cls.methods.count { it.name == name }
+            if (count > 1) event(key, "$key: ${found.cls.name} has $count methods named $name; a hook by name attaches to all of them")
         }
 
         // ---- pins ----
@@ -390,6 +403,7 @@ class RecipeEngine(
                 }
                 typeProblem(kind, recipe, b.target)?.let { return NoLookAlike("the look-alike failed a check: $it") }
                 linkProblem(recipe, b.target)?.let { return NoLookAlike("the look-alike failed a check: $it") }
+                if (onlyTypeMatches(kind, before, b.fingerprint)) return NoLookAlike("only its type matches, which proves nothing")
                 return LookAlikeFound(b.target, b.value, b.score.percent())
             }
             return changedApartFromShape(kind, before, candidates) ?: NoLookAlike(problem ?: "no close look-alike was found")
@@ -401,13 +415,24 @@ class RecipeEngine(
             val b = loose.best ?: return null
             val score = b.looseScore ?: return null
             if (!score.atLeast(ACCEPT_PERCENT) || !score.leads(loose.second, MARGIN_PERCENT)) return null
-            // A field's name shape (usually just `*`) is no evidence on its own: something else must be shared too
-            // (a toString label, a stored input, a text, a call).
-            val shared = before.itemsWithoutShape(kind).intersect(b.fingerprint.itemsWithoutShape(kind))
-            if (shared.all { it.startsWith(NAME_SHAPE_ITEM) }) return null
+            if (sharesOnlyNameShape(kind, before, b.fingerprint)) return null
             val what = describeShapeChange(kind, before, b.fingerprint) ?: return null
             return LookAlikeChanged(what, score.percent())
         }
+
+        /**
+         * A field's name shape (usually just `*`) is no evidence on its own: something else must be shared too
+         * (a toString label, a stored input, a text, a call).
+         */
+        private fun sharesOnlyNameShape(kind: String, before: Fingerprint, now: Fingerprint): Boolean =
+            before.itemsWithoutShape(kind).intersect(now.itemsWithoutShape(kind)).all { it.startsWith(NAME_SHAPE_ITEM) }
+
+        /**
+         * A field or method with a scrambled name whose type or signature is all it has in common with [now]. A
+         * readable name still counts as evidence, and an input's method is already known, so its type can settle it.
+         */
+        private fun onlyTypeMatches(kind: String, before: Fingerprint, now: Fingerprint): Boolean =
+            (kind == "field" || kind == "method") && before.shape.startsWith("*") && sharesOnlyNameShape(kind, before, now)
 
         /** Best candidate by [scoreOf] and the next best score; equal scores make the second equal to the best. */
         private fun pick(candidates: List<Candidate>, scoreOf: (Candidate) -> Score): Pick {

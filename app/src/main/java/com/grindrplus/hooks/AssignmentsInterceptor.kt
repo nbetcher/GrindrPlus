@@ -10,7 +10,9 @@ import com.grindrplus.core.logd
 import com.grindrplus.manager.settings.FeatureState
 import com.grindrplus.core.loge
 import com.grindrplus.core.logi
+import com.grindrplus.hooks.grid.GridAddress
 import com.grindrplus.hooks.okhttp.ChainHook
+import com.grindrplus.hooks.okhttp.DumpText
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
@@ -190,7 +192,6 @@ class AssignmentsInterceptor : Hook(
     private val dumpPaths = assignmentPaths + setOf(
         "/v3/me", "/v1/me", "/v4/me",
         "/v3/bootstrap",
-        "/v8/sessions",
     )
 
     private val dumpKeywords = listOf("feature", "subscription", "entitlement", "upsell")
@@ -273,7 +274,7 @@ class AssignmentsInterceptor : Hook(
             val url = callMethod(request, GrindrNames.name(K.LIB_OKHTTP_REQUEST_URL)) ?: return null
             val path = callMethod(url, GrindrNames.name(K.LIB_OKHTTP_HTTP_URL_ENCODED_PATH)) as? String ?: return null
             // Only grid requests go on (nothing else pays for the grid's extra reflection).
-            if (!DistanceSortedGrid.isGridPath(path)) return null
+            if (!GridAddress.isGridPath(path)) return null
             path to url.toString()
         } catch (t: Throwable) {
             return null
@@ -481,9 +482,10 @@ class AssignmentsInterceptor : Hook(
                         dumpMode -> {
                             logi("=== RAW DUMP: $path ===")
                             Logger.writeRaw("--- RAW_DUMP_START $path ---")
-                            Logger.writeRaw(originalJson)
+                            Logger.writeRaw(DumpText.withoutSecrets(originalJson))
                             Logger.writeRaw("--- RAW_DUMP_END $path ---")
-                            originalJson
+                            // Dumping must not change which flags Grindr gets.
+                            if (path in assignmentPaths) modifyAssignments(originalJson, path) else originalJson
                         }
                         else -> modifyAssignments(originalJson, path)
                     }
@@ -537,6 +539,9 @@ class AssignmentsInterceptor : Hook(
     }
 
     private fun modifyAssignments(originalJson: String, path: String): String {
+        // The flags belong to "Feature granting": with that switch off Grindr gets the server's own.
+        if (!Config.isHookEnabled(FeatureGranting.NAME)) return originalJson
+
         val root = JSONObject(originalJson)
         val assignments = root.optJSONArray("assignments") ?: JSONArray()
 

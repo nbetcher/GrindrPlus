@@ -44,4 +44,25 @@ class BlockDecisionTest {
             decide(ProfileLookup.Unknown, fromLiveEvent = true, alreadyAlerted = false)
         )
     }
+
+    @Test
+    fun ownDoing_knownHereNeedsNoServer() {
+        for (server in listOf<Set<Long>?>(null, emptySet(), setOf(5L))) {
+            assertEquals(true, ownDoing(explained = true, local = null, server = server, partner = 5))
+            assertEquals(true, ownDoing(explained = false, local = true, server = server, partner = 5))
+        }
+    }
+
+    @Test
+    fun ownDoing_serverDecidesTheRest() {
+        for (local in listOf(null, false)) {
+            assertEquals(true, ownDoing(false, local, server = setOf(5L), partner = 5))
+            assertEquals(false, ownDoing(false, local, server = setOf(6L), partner = 5))
+        }
+    }
+
+    @Test
+    fun ownDoing_noAnswerIsUnknown() {
+        for (local in listOf(null, false)) assertEquals(null, ownDoing(false, local, server = null, partner = 5))
+    }
 }

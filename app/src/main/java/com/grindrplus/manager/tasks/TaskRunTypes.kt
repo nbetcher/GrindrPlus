@@ -5,7 +5,16 @@ data class TaskRunEvent(
     val success: Boolean,
     val error: String?,
     val timestamp: Long,
-    val durationMs: Long
+    val durationMs: Long,
+    /** The Grindr app it ran in: the main one or a clone. */
+    val packageName: String
+)
+
+/** How well a task has been running lately in one Grindr app: 1 is fine, 0 is not at all. */
+data class TaskHealth(
+    val taskId: String,
+    val packageName: String,
+    val score: Float
 )
 
 object TaskErrorExplainer {
@@ -19,6 +28,7 @@ object TaskErrorExplainer {
         "HTTP 500" to "Grindr server error",
         "HTTP 502" to "Grindr server temporarily unavailable",
         "HTTP 503" to "Grindr server temporarily unavailable",
+        "got no answer" to "No connection to Grindr. Background data may be restricted for Grindr.",
         "EAI_NODATA" to "No network/DNS — background data may be restricted for Grindr",
         "Unable to resolve host" to "No network/DNS — background data may be restricted for Grindr",
         "getaddrinfo" to "No network/DNS — background data may be restricted for Grindr",

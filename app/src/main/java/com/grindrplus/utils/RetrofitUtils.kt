@@ -64,6 +64,9 @@ object RetrofitUtils {
         return successClass.constructors.first().newInstance(value)
     }
 
+    /** `Success(Unit)` with Grindr's own Unit, or null when that can't be found. */
+    fun createUnitSuccess(): Any? = grindrUnit(GrindrPlus.classLoader)?.let { createSuccess(it) }
+
     /**
      * Wraps a Retrofit service so the [blockedMethods] answer `Success(Unit)` without reaching
      * the server; every other call goes through unchanged. Matching is by [Method], so other
@@ -81,12 +84,15 @@ object RetrofitUtils {
         val successConstructor =
             GrindrPlus.loadClass(SUCCESS_CLASS_NAME).constructors.firstOrNull()
                 ?: return originalService
+        // Grindr's own Unit where it can be found: its readers don't accept the mod's. The call stays
+        // blocked either way.
+        val unit: Any = grindrUnit(GrindrPlus.classLoader) ?: Unit
         return Proxy.newProxyInstance(
             originalService.javaClass.classLoader,
             arrayOf(serviceClass)
         ) { proxy, method, args ->
             if (method in blocked) {
-                successConstructor.newInstance(Unit)
+                successConstructor.newInstance(unit)
             } else {
                 invocationHandler.invoke(proxy, method, args)
             }

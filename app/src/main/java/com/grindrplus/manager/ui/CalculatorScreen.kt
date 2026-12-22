@@ -33,7 +33,34 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
     var operation by remember { mutableStateOf<String?>(null) }
     var firstNumber by remember { mutableStateOf<Double?>(null) }
     var newNumber by remember { mutableStateOf(true) }
+    // The exact number behind a shown result or first number, which the display may round.
+    var shownNumber by remember { mutableStateOf<Double?>(null) }
     var showPasswordDialog by remember { mutableStateOf(false) }
+
+    // "Error" on the display counts as 0.
+    fun currentNumber(): Double =
+        (if (newNumber) shownNumber else null) ?: display.toDoubleOrNull() ?: 0.0
+
+    fun showResult(result: Double) {
+        display = formatCalculatorResult(result)
+        shownNumber = result.takeIf { it.isFinite() }
+        newNumber = true
+    }
+
+    fun onOperator(op: String) {
+        val first = firstNumber
+        val pending = operation
+        if (first == null || pending == null) {
+            firstNumber = currentNumber()
+        } else if (!newNumber) {
+            // 2 + 3 + ...: work out the first step before starting the next one.
+            showResult(calculate(first, pending, currentNumber()))
+            firstNumber = currentNumber()
+        }
+        shownNumber = firstNumber
+        operation = op
+        newNumber = true
+    }
 
     val windowInsets = WindowInsets.systemBars
     val topInset = windowInsets.asPaddingValues().calculateTopPadding()
@@ -46,7 +73,12 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
     )
 
     LaunchedEffect(Unit) {
-        showPasswordDialog = Config.get("calculator_first_launch", true) as Boolean
+        // Without loaded settings the default would show the code to whoever holds the phone.
+        if (Config.isConfigLoaded) {
+            // Older versions kept this for each app; use that value until the shared one is set.
+            val oldValue = Config.getCurrentPackageConfig().optBoolean("calculator_first_launch", true)
+            showPasswordDialog = Config.get("calculator_first_launch", oldValue) as Boolean
+        }
     }
 
     Surface(
@@ -61,10 +93,14 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
         }
 
         if (showPasswordDialog) {
-            CalculatorPasswordDialog {
-                Config.put("calculator_first_launch", false)
-                showPasswordDialog = false
-            }
+            CalculatorPasswordDialog(
+                // A tap beside it only hides it: it comes back until the code was really read.
+                onDismiss = { showPasswordDialog = false },
+                onUnderstood = {
+                    Config.put("calculator_first_launch", false)
+                    showPasswordDialog = false
+                }
+            )
         }
 
         Column(
@@ -117,6 +153,7 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
                 ) {
                     CalculatorButton("C", ButtonType.FUNCTION, modifier = Modifier.weight(1f)) {
                         display = "0"
+                        shownNumber = null
                         operation = null
                         firstNumber = null
                         newNumber = true
@@ -124,9 +161,7 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
                     Spacer(modifier = Modifier.weight(1f))
                     Spacer(modifier = Modifier.weight(1f))
                     CalculatorButton("÷", ButtonType.OPERATION, modifier = Modifier.weight(1f)) {
-                        handleOperation("÷", display) { op, num ->
-                            operation = op; firstNumber = num; newNumber = true
-                        }
+                        onOperator("÷")
                     }
                 }
 
@@ -146,9 +181,7 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
                         }
                     }
                     CalculatorButton("×", ButtonType.OPERATION, modifier = Modifier.weight(1f)) {
-                        handleOperation("×", display) { op, num ->
-                            operation = op; firstNumber = num; newNumber = true
-                        }
+                        onOperator("×")
                     }
                 }
 
@@ -168,9 +201,7 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
                         }
                     }
                     CalculatorButton("-", ButtonType.OPERATION, modifier = Modifier.weight(1f)) {
-                        handleOperation("-", display) { op, num ->
-                            operation = op; firstNumber = num; newNumber = true
-                        }
+                        onOperator("-")
                     }
                 }
 
@@ -190,9 +221,7 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
                         }
                     }
                     CalculatorButton("+", ButtonType.OPERATION, modifier = Modifier.weight(1f)) {
-                        handleOperation("+", display) { op, num ->
-                            operation = op; firstNumber = num; newNumber = true
-                        }
+                        onOperator("+")
                     }
                 }
 
@@ -212,27 +241,24 @@ fun CalculatorScreen(calculatorScreen: MutableState<Boolean>) {
                         }
                     }
                     CalculatorButton("=", ButtonType.EQUALS, modifier = Modifier.weight(1f)) {
-                        if (operation == "×" && firstNumber == 53.0) {
+                        // newNumber: nothing typed after the ×, so 53 × 12 = is just a sum.
+                        if (operation == "×" && firstNumber == 53.0 && newNumber) {
                             calculatorScreen.value = false
                             return@CalculatorButton
                         }
 
-                        if (easterEggs.containsKey(firstNumber?.toInt())) {
-                            selectedEasterEgg = firstNumber!!.toInt()
+                        val easterEgg = firstNumber
+                            ?.takeIf { newNumber && it % 1.0 == 0.0 }
+                            ?.toInt()
+                        if (easterEgg != null && easterEggs.containsKey(easterEgg)) {
+                            selectedEasterEgg = easterEgg
                             showEasterEgg = true
-                            return@CalculatorButton
                         }
 
-                        if (operation != null && firstNumber != null) {
-                            val secondNumber = display.toDoubleOrNull() ?: 0.0
-                            val result = when (operation) {
-                                "+" -> firstNumber!! + secondNumber
-                                "-" -> firstNumber!! - secondNumber
-                                "×" -> firstNumber!! * secondNumber
-                                "÷" -> if (secondNumber != 0.0) firstNumber!! / secondNumber else Double.POSITIVE_INFINITY
-                                else -> secondNumber
-                            }
-                            display = formatCalculatorResult(result)
+                        val first = firstNumber
+                        val pending = operation
+                        if (pending != null && first != null) {
+                            showResult(calculate(first, pending, currentNumber()))
                             operation = null
                             firstNumber = null
                             newNumber = true
@@ -286,7 +312,7 @@ fun EasterEggDialog(onDismiss: () -> Unit, videoUrl: String) {
 }
 
 @Composable
-fun CalculatorPasswordDialog(onDismiss: () -> Unit) {
+fun CalculatorPasswordDialog(onDismiss: () -> Unit, onUnderstood: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier
@@ -324,7 +350,7 @@ fun CalculatorPasswordDialog(onDismiss: () -> Unit) {
                 )
 
                 Button(
-                    onClick = onDismiss,
+                    onClick = onUnderstood,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text("Got it")
@@ -408,13 +434,4 @@ private fun updateDisplay(
             onUpdate(currentDisplay + input)
         }
     }
-}
-
-private fun handleOperation(
-    op: String,
-    currentDisplay: String,
-    onOperation: (String, Double) -> Unit,
-) {
-    val number = currentDisplay.toDoubleOrNull() ?: 0.0
-    onOperation(op, number)
 }

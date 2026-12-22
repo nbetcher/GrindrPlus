@@ -97,21 +97,23 @@ class BundleIndexTest {
     fun rejectsFileNameWithFolders() {
         val json = """
             { "schema": 1, "versions": [ {
-              "file": "../staging/grindr-1.zip", "sha256": "00", "size": 1,
+              "file": "../staging/grindr-1.zip", "sha256": "${"ab".repeat(32)}", "size": 1,
               "tableRevision": 1, "versionCode": 1, "versionName": "1"
             } ] }
         """.trimIndent()
-        assertThrows(IllegalArgumentException::class.java) { BundleIndex.parse(json) }
+        val e = assertThrows(IllegalArgumentException::class.java) { BundleIndex.parse(json) }
+        assertEquals("The server's version list has a bad file name", e.message)
     }
 
     @Test
     fun rejectsEscapedFileName() {
         val json = """
             { "schema": 1, "versions": [ {
-              "file": "%2e%2e%2fstaging%2fgrindr-1.zip", "sha256": "00", "size": 1,
+              "file": "%2e%2e%2fstaging%2fgrindr-1.zip", "sha256": "${"ab".repeat(32)}", "size": 1,
               "tableRevision": 1, "versionCode": 1, "versionName": "1"
             } ] }
         """.trimIndent()
-        assertThrows(IllegalArgumentException::class.java) { BundleIndex.parse(json) }
+        val e = assertThrows(IllegalArgumentException::class.java) { BundleIndex.parse(json) }
+        assertEquals("The server's version list has a bad file name", e.message)
     }
 }

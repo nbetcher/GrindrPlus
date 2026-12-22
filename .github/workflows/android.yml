@@ -1,5 +1,5 @@
 # Builds the app and runs every test on each push to master and each pull request into it.
-# The two scanner tests that need real Grindr bundles skip themselves here (the bundles are never in the repo).
+# Tests that need a real Grindr bundle skip themselves here (the bundles are never in the repo).
 name: Android CI
 
 on:

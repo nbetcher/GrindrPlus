@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Binder
 import android.os.Build
 import android.os.IBinder
 import android.os.Process
@@ -31,6 +32,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -41,13 +43,12 @@ import kotlin.concurrent.withLock
 
 @SuppressLint("MissingPermission")
 class BridgeService : Service() {
-    private val settingsStore by lazy { SettingsFileStore(File(getExternalFilesDir(null), "grindrplus.json")) }
+    private val settingsStore get() = stores(this).settings
     private val logFile by lazy { File(getExternalFilesDir(null), "grindrplus.log") }
-    private val blockEvents by lazy { JsonRecordFile(File(getExternalFilesDir(null), "block_events.json")) }
-    private val taskRuns by lazy { JsonRecordFile(File(getExternalFilesDir(null), "task_runs.json")) }
+    private val blockEvents get() = stores(this).blockEvents
+    private val taskRuns get() = stores(this).taskRuns
     private val periodicTasksScheduled = AtomicBoolean(false)
     private val ioExecutor = Executors.newSingleThreadExecutor()
-    private val logLock = ReentrantLock()
     private val MAX_LOG_SIZE = 5 * 1024 * 1024
     private val periodicTasksExecutor = Executors.newSingleThreadScheduledExecutor()
     private val moduleCallbacks = RemoteCallbackList<IModuleCallback>()
@@ -102,7 +103,7 @@ class BridgeService : Service() {
                             // Runs without the manager's screens having loaded the settings:
                             // load them here straight from the file this service owns.
                             if (!Config.isConfigLoaded) {
-                                Config.initialize(null, ServiceSettingsBackend())
+                                Config.initialize(null, ServiceSettingsBackend(settingsStore))
                                 if (!Config.isConfigLoaded) return@scheduleWithFixedDelay
                             }
 
@@ -112,7 +113,7 @@ class BridgeService : Service() {
                             if (intervalHours > 0) {
                                 val lastFetchMs = (Config.get("last_news_fetch_ms", 0L) as Number).toLong()
                                 val intervalMs = intervalHours * 60L * 60L * 1000L
-                                if (now - lastFetchMs >= intervalMs) {
+                                if (isDue(now, lastFetchMs, intervalMs)) {
                                     runBlocking { fetchNotifs(this@BridgeService) }
                                 }
                             }
@@ -120,7 +121,7 @@ class BridgeService : Service() {
                             if (Config.get("auto_update_spoof", true) as Boolean) {
                                 val spoofIntervalHours = if (intervalHours > 0) intervalHours else 6L
                                 val lastSpoofMs = (Config.get("last_spoof_fetch_ms", 0L) as Number).toLong()
-                                if (now - lastSpoofMs >= spoofIntervalHours * 60L * 60L * 1000L) {
+                                if (isDue(now, lastSpoofMs, spoofIntervalHours * 60L * 60L * 1000L)) {
                                     runBlocking { fetchRemoteSpoof(this@BridgeService) }
                                 }
                             }
@@ -178,20 +179,10 @@ class BridgeService : Service() {
         }
     }
 
-    /** The service's own way into the settings, for its periodic checks. */
-    private inner class ServiceSettingsBackend : SettingsBackend {
-        override fun load(): Pair<JSONObject?, SettingsSource> = try {
-            JSONObject(settingsStore.read()) to SettingsSource.LIVE
-        } catch (e: Exception) {
-            Timber.tag(TAG).w("Settings not available: ${e.message}")
-            null to SettingsSource.DEFAULTS
-        }
-
-        override fun savePatch(patch: JSONArray) = settingsStore.applyPatch(patch.toString())
-
-        override fun replaceAll(json: JSONObject) = settingsStore.replace(json.toString(4))
-    }
-
+    /**
+     * Stored before this returns: the module deletes its copy as soon as the call does. Throws
+     * [IllegalStateException] (which reaches the module) when it couldn't be saved.
+     */
     private fun storeBlockEvent(
         profileId: String,
         displayName: String,
@@ -199,26 +190,33 @@ class BridgeService : Service() {
         packageName: String,
         occurredAt: Long
     ) {
-        // Stored before the call returns: the module deletes its copy as soon as it does.
+        val eventType = if (isBlock) "block" else "unblock"
         try {
             blockEvents.append(JSONObject().apply {
                 put("profileId", profileId)
                 put("displayName", displayName)
-                put("eventType", if (isBlock) "block" else "unblock")
+                put("eventType", eventType)
                 put("timestamp", occurredAt)
                 put("packageName", packageName)
-            })
+            }) { known ->
+                // Sent again: Grindr was closed before it could note that the first time worked.
+                known.optLong("timestamp") == occurredAt &&
+                        known.optString("profileId") == profileId &&
+                        known.optString("eventType") == eventType &&
+                        known.optString("packageName") == packageName
+            }
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Error logging block event")
-            return
+            throw IllegalStateException("Block event not saved")
         }
         Logger.d(
             "Logged ${if (isBlock) "block" else "unblock"} event " +
-                    "for profile ${profileId.take(profileId.length - 4) + "****"}",
+                    "for profile ${profileId.dropLast(4) + "****"}",
             LogSource.BRIDGE
         )
     }
 
+    /** Throws [IllegalStateException] when it couldn't be saved, like [storeBlockEvent]. */
     private fun storeTaskRun(
         taskId: String,
         success: Boolean,
@@ -226,6 +224,8 @@ class BridgeService : Service() {
         durationMs: Long,
         occurredAt: Long
     ) {
+        // Which Grindr (or clone) it ran in. Read here, on the thread of the call.
+        val packageName = CallerGate.callerPackages(this).firstOrNull()
         try {
             taskRuns.append(JSONObject().apply {
                 put("taskId", taskId)
@@ -233,10 +233,14 @@ class BridgeService : Service() {
                 put("error", error ?: JSONObject.NULL)
                 put("timestamp", occurredAt)
                 put("durationMs", durationMs)
-            })
+                packageName?.let { put("packageName", it) }
+            }) { known ->
+                known.optLong("timestamp") == occurredAt && known.optString("taskId") == taskId &&
+                        known.optString("packageName") == packageName.orEmpty()
+            }
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Error logging task run")
-            return
+            throw IllegalStateException("Task run not saved")
         }
         Logger.d(
             "Logged task run for $taskId: ${if (success) "success" else "failure"}",
@@ -260,11 +264,20 @@ class BridgeService : Service() {
             }
         }
 
-        /** Explicit full replacement (Reset / Import). Ordinary changes use [applyConfigPatch]. */
+        /**
+         * Explicit full replacement (Reset / Import) by the manager itself; ordinary changes use
+         * [applyConfigPatch]. From Grindr it can only be an older module saving its own copy of
+         * everything after one change: that must not undo what was changed here since.
+         */
         override fun setConfig(config: String?) {
             CallerGate.enforce(this@BridgeService)
             Logger.d("setConfig() called")
-            settingsStore.replace(config ?: throw IllegalArgumentException("No settings given"))
+            val text = config ?: throw IllegalArgumentException("No settings given")
+            if (Binder.getCallingUid() == Process.myUid()) {
+                settingsStore.replace(text)
+            } else {
+                settingsStore.mergeFromOlderModule(text, CallerGate.callerPackages(this@BridgeService))
+            }
         }
 
         override fun applyConfigPatch(patchJson: String?) {
@@ -311,6 +324,11 @@ class BridgeService : Service() {
                     // The rotated copy too: "Clear Logs" must not leave older lines behind.
                     File("${logFile.absolutePath}.bak").takeIf { it.exists() }?.delete()
                 }
+                // Error reports, and what a log export that wasn't finished left behind.
+                File(getExternalFilesDir(null), "logs").deleteRecursively()
+                cacheDir.listFiles()
+                    ?.filter { it.name.startsWith("log_export") || it.name == "grindrplus_logs.zip" }
+                    ?.forEach { it.deleteRecursively() }
             } catch (e: Exception) {
                 Timber.tag(TAG).e(e, "Error clearing log file")
             }
@@ -403,7 +421,12 @@ class BridgeService : Service() {
         ) {
             CallerGate.enforce(this@BridgeService)
             // Older modules send no time; the arrival time is the best there is.
-            storeBlockEvent(profileId, displayName, isBlock, packageName, System.currentTimeMillis())
+            // They don't expect a failure here either.
+            try {
+                storeBlockEvent(profileId, displayName, isBlock, packageName, System.currentTimeMillis())
+            } catch (_: IllegalStateException) {
+                // Already logged.
+            }
         }
 
         override fun logBlockEventAt(
@@ -423,7 +446,7 @@ class BridgeService : Service() {
                 this@BridgeService.blockEvents.read()
             } catch (e: Exception) {
                 Timber.tag(TAG).e(e, "Error reading block events file")
-                "[]"
+                throw IllegalStateException("Block events can't be read")
             }
         }
 
@@ -471,7 +494,11 @@ class BridgeService : Service() {
 
         override fun logTaskRun(taskId: String, success: Boolean, error: String?, durationMs: Long) {
             CallerGate.enforce(this@BridgeService)
-            storeTaskRun(taskId, success, error, durationMs, System.currentTimeMillis())
+            try {
+                storeTaskRun(taskId, success, error, durationMs, System.currentTimeMillis())
+            } catch (_: IllegalStateException) {
+                // Older modules don't expect a failure; already logged.
+            }
         }
 
         override fun logTaskRunAt(
@@ -485,13 +512,18 @@ class BridgeService : Service() {
             storeTaskRun(taskId, success, error, durationMs, occurredAt)
         }
 
+        override fun getBridgeVersion(): Int {
+            CallerGate.enforce(this@BridgeService)
+            return BRIDGE_VERSION
+        }
+
         override fun getTaskRuns(): String {
             CallerGate.enforce(this@BridgeService)
             return try {
                 this@BridgeService.taskRuns.read()
             } catch (e: Exception) {
                 Timber.tag(TAG).e(e, "Error reading task runs file")
-                "[]"
+                throw IllegalStateException("Task runs can't be read")
             }
         }
 
@@ -532,9 +564,9 @@ class BridgeService : Service() {
             Logger.d("Module callback registered for $packageName", LogSource.BRIDGE)
         }
 
-        override fun requestTaskRun(packageName: String?, taskId: String?) {
+        override fun requestTaskRun(packageName: String?, taskId: String?): Boolean {
             CallerGate.enforce(this@BridgeService, ownUidOnly = true)
-            if (packageName.isNullOrEmpty() || taskId.isNullOrEmpty()) return
+            if (packageName.isNullOrEmpty() || taskId.isNullOrEmpty()) return false
 
             var delivered = false
             synchronized(moduleCallbacks) {
@@ -557,6 +589,7 @@ class BridgeService : Service() {
             if (!delivered) {
                 Logger.w("$packageName isn't running, can't run $taskId now", LogSource.BRIDGE)
             }
+            return delivered
         }
     }
 
@@ -628,7 +661,7 @@ class BridgeService : Service() {
             }
         }
 
-        Logger.d("Action intent created: $actionType with data: $actionData", LogSource.BRIDGE)
+        Logger.d("Action intent created: $actionType", LogSource.BRIDGE)
         return intent
     }
 
@@ -688,8 +721,49 @@ class BridgeService : Service() {
         const val CHANNEL_BLOCKS = "grindr_plus_blocks"
         const val CHANNEL_UNBLOCKS = "grindr_plus_unblocks"
         const val CHANNEL_GENERAL = "grindr_plus_general"
+
+        /** See IBridgeService.getBridgeVersion: raise it with every call added there. */
+        private const val BRIDGE_VERSION = 2
+
+        // One of each per process, not per service object: Android can replace the service while the
+        // process lives on, and two stores for one file would overwrite each other's changes.
+        private val logLock = ReentrantLock()
+        private val storesLock = Any()
+        private var stores: Stores? = null
+
+        private fun stores(context: Context): Stores = synchronized(storesLock) {
+            stores ?: run {
+                val folder = context.applicationContext.getExternalFilesDir(null)
+                // No folder (storage not ready): don't hold on to a path that leads nowhere.
+                Stores(folder).also { if (folder != null) stores = it }
+            }
+        }
+    }
+
+    private class Stores(folder: File?) {
+        val settings = SettingsFileStore(File(folder, "grindrplus.json"))
+        val blockEvents = JsonRecordFile(File(folder, "block_events.json"))
+        val taskRuns = JsonRecordFile(File(folder, "task_runs.json"))
     }
 }
+
+/** The service's own way into the settings, for its periodic checks. */
+private class ServiceSettingsBackend(private val store: SettingsFileStore) : SettingsBackend {
+    override fun load(): Pair<JSONObject?, SettingsSource> = try {
+        JSONObject(store.read()) to SettingsSource.LIVE
+    } catch (e: Exception) {
+        Timber.tag("BridgeService").w("Settings not available: ${e.message}")
+        null to SettingsSource.DEFAULTS
+    }
+
+    override fun savePatch(patch: JSONArray) = store.applyPatch(patch.toString())
+
+    override fun replaceAll(json: JSONObject) = store.replace(json.toString(4))
+}
+
+/** A [last] time in the future means the phone's date was wrong then, so it doesn't count. */
+internal fun isDue(now: Long, last: Long, intervalMs: Long): Boolean =
+    last > now || now - last >= intervalMs
 
 /**
  * The manager's settings file. Every read and write holds one lock, and writes go through a
@@ -700,7 +774,7 @@ internal class SettingsFileStore(private val file: File) {
     private val lock = Any()
 
     fun ensureExists() = synchronized(lock) {
-        if (!file.exists()) writeFileAtomically(file, "{}")
+        if (!file.exists()) writeFileAtomically(file, "{}", sync = true)
     }
 
     /** The settings text; `{}` when there is no file yet (first run). */
@@ -722,7 +796,7 @@ internal class SettingsFileStore(private val file: File) {
         val json = try {
             JSONObject(text)
         } catch (e: JSONException) {
-            throw IllegalArgumentException("Settings aren't valid JSON: ${e.message}")
+            throw IllegalArgumentException("Settings aren't valid JSON (${e.javaClass.simpleName})")
         }
         synchronized(lock) {
             write(json.toString(4))
@@ -734,13 +808,59 @@ internal class SettingsFileStore(private val file: File) {
         val patch = try {
             JSONArray(patchJson)
         } catch (e: JSONException) {
-            throw IllegalArgumentException("Settings patch isn't valid JSON: ${e.message}")
+            throw IllegalArgumentException("Settings patch isn't valid JSON (${e.javaClass.simpleName})")
         }
         synchronized(lock) {
-            val current = if (file.exists()) JSONObject(readValid()) else JSONObject()
+            val current = readForChange()
             ConfigPatch.apply(current, patch)
             write(current.toString(4))
         }
+    }
+
+    /**
+     * Takes from an older module's full copy of the settings ([text]) only what such a module really
+     * sets itself, for its own [packages], plus hooks and tasks this file doesn't have yet. Its copy
+     * dates from its start, so everything else in it may be out of date.
+     */
+    fun mergeFromOlderModule(text: String, packages: List<String>) {
+        val copy = try {
+            JSONObject(text)
+        } catch (e: JSONException) {
+            throw IllegalArgumentException("Settings aren't valid JSON (${e.javaClass.simpleName})")
+        }
+        val copyClones = copy.optJSONObject("clones") ?: return // From before clone support.
+        synchronized(lock) {
+            val current = readForChange()
+            val clones = current.objectAt("clones")
+            for (packageName in packages) {
+                val from = copyClones.optJSONObject(packageName) ?: continue
+                val to = clones.objectAt(packageName)
+                for (key in SET_BY_OLDER_MODULES) {
+                    if (from.has(key)) to.put(key, from.get(key))
+                }
+                for (group in listOf("hooks", "tasks")) {
+                    val fromGroup = from.optJSONObject(group) ?: continue
+                    val toGroup = to.objectAt(group)
+                    fromGroup.keys().forEach { name ->
+                        if (!toGroup.has(name)) toGroup.put(name, fromGroup.get(name))
+                    }
+                }
+            }
+            write(current.toString(4))
+        }
+    }
+
+    private fun JSONObject.objectAt(key: String): JSONObject =
+        optJSONObject(key) ?: JSONObject().also { put(key, it) }
+
+    /**
+     * Lock held. The current settings, with those from before clone support moved to today's layout:
+     * a change creates "clones", and they would never be moved after that.
+     */
+    private fun readForChange(): JSONObject {
+        val current = if (file.exists()) JSONObject(readValid()) else JSONObject()
+        if (current.has("hooks")) Config.moveToCloneFormat(current)
+        return current
     }
 
     /** Lock held. */
@@ -754,7 +874,7 @@ internal class SettingsFileStore(private val file: File) {
         try {
             JSONObject(text)
         } catch (e: JSONException) {
-            throw IllegalStateException("Settings file is damaged: ${e.message}")
+            throw IllegalStateException("Settings file is damaged (${e.javaClass.simpleName})")
         }
         return text
     }
@@ -762,23 +882,38 @@ internal class SettingsFileStore(private val file: File) {
     /** Lock held. */
     private fun write(text: String) {
         try {
-            writeFileAtomically(file, text)
+            writeFileAtomically(file, text, sync = true)
         } catch (e: Exception) {
             throw IllegalStateException("Settings file can't be written: ${e.message}")
         }
+    }
+
+    private companion object {
+        val SET_BY_OLDER_MODULES = listOf(
+            "current_location", "current_location_name", "forced_coordinates",
+            "android_device_id", "command_prefix", "reset_database"
+        )
     }
 }
 
 /**
  * A JSON array of records (block events, task runs) kept in one file: stored before returning,
  * written atomically, capped to the newest [maxEntries]. A damaged file is moved aside and a
- * fresh one started, so one bad write never blocks every later record.
+ * fresh one started, so one bad write never blocks every later record. A file that just can't be
+ * read right now is left alone: that is an [IOException] for the caller.
  */
 internal class JsonRecordFile(private val file: File, private val maxEntries: Int = MAX_RECORDS) {
     private val lock = Any()
 
-    fun append(record: JSONObject) = synchronized(lock) {
+    /** Adds [record], unless one of the newest [REPEAT_WINDOW] records is the [sameAs] one. */
+    fun append(record: JSONObject, sameAs: ((JSONObject) -> Boolean)? = null): Unit = synchronized(lock) {
         val records = readOrStartFresh()
+        if (sameAs != null) {
+            val oldest = (records.length() - REPEAT_WINDOW).coerceAtLeast(0)
+            for (i in oldest until records.length()) {
+                if (records.optJSONObject(i)?.let(sameAs) == true) return
+            }
+        }
         records.put(record)
         writeFileAtomically(file, newest(records, maxEntries).toString())
     }
@@ -788,37 +923,40 @@ internal class JsonRecordFile(private val file: File, private val maxEntries: In
     }
 
     fun clear() = synchronized(lock) {
+        deleteAside()
         writeFileAtomically(file, "[]")
     }
 
     /** Lock held. */
     private fun readOrStartFresh(): JSONArray {
         if (!file.exists()) return JSONArray()
-        val text = try {
-            file.readText()
-        } catch (_: Exception) {
-            null
+        val text = file.readText()
+        if (text.isBlank()) return JSONArray()
+        try {
+            return JSONArray(text)
+        } catch (_: JSONException) {
+            moveAside()
+            return JSONArray()
         }
-        if (text != null && text.isBlank()) return JSONArray()
-        if (text != null) {
-            try {
-                return JSONArray(text)
-            } catch (_: JSONException) {
-                // Damaged: fall through.
-            }
-        }
-        moveAside()
-        return JSONArray()
     }
 
     private fun moveAside() {
+        deleteAside() // Only the newest damaged copy is worth keeping.
         val aside = File(file.parentFile, "${file.name}.bad-${System.currentTimeMillis()}")
-        if (!file.renameTo(aside)) file.delete()
+        if (!file.renameTo(aside)) throw IOException("${file.name} is damaged and can't be moved aside")
+    }
+
+    /** Damaged copies hold the same names and ids as the list itself. */
+    private fun deleteAside() {
+        file.parentFile?.listFiles()
+            ?.filter { it.name.startsWith("${file.name}.bad-") }
+            ?.forEach { it.delete() }
     }
 
     companion object {
         /** Keeps the list readable in one binder call. */
         const val MAX_RECORDS = 2000
+        private const val REPEAT_WINDOW = 200
 
         internal fun newest(records: JSONArray, max: Int): JSONArray {
             if (records.length() <= max) return records

@@ -1,11 +1,14 @@
 package com.grindrplus.manager.ui
 
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grindrplus.core.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -26,8 +29,23 @@ data class Release(
     val publishedAt: Instant,
 )
 
+/** The server answered, but with an error. */
+internal class HttpError(val code: Int) : IOException("Server error: $code")
+
+/** What the Home page says when loading failed. */
+internal fun homeErrorText(error: Throwable): String = when {
+    error is UnknownHostException -> "No internet connection. Please check your network and try again."
+    error is HttpError && error.isRateLimit() -> "GitHub is limiting requests. Try again in an hour."
+    error is HttpError -> "GitHub has a problem (${error.code}). Try again later."
+    error is IOException -> "Couldn't reach GitHub. Check your connection, VPN or ad blocker."
+    else -> "Couldn't read GitHub's answer. Try again later."
+}
+
+private fun HttpError.isRateLimit() = code == 403 || code == 429
+
 class HomeViewModel : ViewModel() {
-    val contributors = mutableStateMapOf<String, String>()
+    /** Name and picture address, in GitHub's order: most commits first. */
+    val contributors = mutableStateListOf<Pair<String, String>>()
     val releases = mutableStateMapOf<String, Release>()
     val isLoading = mutableStateOf(true)
     val loadingText = mutableStateOf("Fetching latest updates...")
@@ -35,6 +53,7 @@ class HomeViewModel : ViewModel() {
 
     // Flag to avoid multiple fetches
     private var hasFetched = false
+    private var loadJob: Job? = null
 
     companion object {
         private val TAG = HomeViewModel::class.simpleName
@@ -47,7 +66,7 @@ class HomeViewModel : ViewModel() {
     
     private suspend fun fetchUrlContent(url: String): Result<String> {
         val maxRetries = 3
-        var lastException: Exception? = null
+        var lastException: Exception = IOException("Not tried")
 
         for (attempt in 1..maxRetries) {
             try {
@@ -58,34 +77,36 @@ class HomeViewModel : ViewModel() {
                     .build()
 
                 client.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) throw IOException("Server error: ${response.code}")
+                    if (!response.isSuccessful) throw HttpError(response.code)
                     val body = response.body?.string() ?: throw IOException("Empty response body")
                     return Result.success(body)
                 }
             } catch (e: Exception) {
                 lastException = e
                 Logger.e("$TAG: Attempt $attempt at fetching data failed: ${e.message}")
+                // Asking again only makes a request limit last longer.
+                if (e is HttpError && e.isRateLimit()) break
                 if (attempt < maxRetries) {
                     delay(2000)
                 }
             }
         }
-        // in this case the connection was blocked by something out of our control
-        return Result.failure(Exception("Connection to $url refused. Please check your VPN, Proxy or AdBlocker settings.", lastException))
+        return Result.failure(lastException)
     }
 
     private suspend fun parseContributors(jsonContent: String) = withContext(Dispatchers.Default) {
         val jsonArray = JSONArray(jsonContent)
-        // Accumulate new data in a temporary map
-        val newContributors = mutableMapOf<String, String>()
+        // Accumulate new data in a temporary list
+        val newContributors = mutableListOf<Pair<String, String>>()
         for (i in 0 until jsonArray.length()) {
             val contributor = jsonArray.getJSONObject(i)
-            if (contributor.getString("login").contains("bot")) continue
-            newContributors[contributor.getString("login")] = contributor.getString("avatar_url")
+            val login = contributor.getString("login")
+            if (contributor.optString("type") == "Bot" || login.endsWith("[bot]")) continue
+            newContributors += login to contributor.getString("avatar_url")
         }
         // Update the state in bulk
         contributors.clear()
-        contributors.putAll(newContributors)
+        contributors.addAll(newContributors)
     }
 
     private suspend fun parseReleases(jsonContent: String) = withContext(Dispatchers.Default) {
@@ -110,13 +131,12 @@ class HomeViewModel : ViewModel() {
 
     fun fetchData(forceRefresh: Boolean = false) {
         if (hasFetched && !forceRefresh) return
-        if (forceRefresh) {
-            errorMessage.value = null
-        }
+        if (loadJob?.isActive == true) return
+        errorMessage.value = null
         isLoading.value = true
         loadingText.value = "Fetching latest updates..."
 
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val textUpdateJob = launch {
                 delay(10000)
                 loadingText.value = "Still fetching... Check your internet connectivity."
@@ -144,14 +164,13 @@ class HomeViewModel : ViewModel() {
                         throw contributorsError ?: releasesError ?: Exception("Unknown fetch error")
                     }
                 }
-            } catch (e: UnknownHostException) {
-                Logger.e("$TAG: No internet connection: ${e.message}")
-                errorMessage.value = "No internet connection. Please check your network and try again."
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-            Logger.e("$TAG: Error fetching data: ${e.message}")
-            errorMessage.value = e.message ?: "An error occurred: ${e.localizedMessage}"
-        } finally { 
-            textUpdateJob.cancel()
+                Logger.e("$TAG: Error fetching data: ${e.message}")
+                errorMessage.value = homeErrorText(e)
+            } finally {
+                textUpdateJob.cancel()
                 isLoading.value = false
             }
         }

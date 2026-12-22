@@ -146,18 +146,6 @@
     },
     {
       "by": "baseline",
-      "key": "albums.albumBrief.content",
-      "reason": "26.0.1 baseline from code",
-      "value": "content"
-    },
-    {
-      "by": "baseline",
-      "key": "albums.albumBrief.profileId",
-      "reason": "26.0.1 baseline from code",
-      "value": "profileId"
-    },
-    {
-      "by": "baseline",
       "key": "albums.albumClickEvent",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.chat.ui.model.AlbumClickEvent"
@@ -215,18 +203,6 @@
       "key": "albums.albumContentItem.url",
       "reason": "26.0.1 baseline from code",
       "value": "url"
-    },
-    {
-      "by": "baseline",
-      "key": "albums.albumsList",
-      "reason": "26.0.1 baseline from code",
-      "value": "com.grindrapp.android.model.AlbumsList"
-    },
-    {
-      "by": "baseline",
-      "key": "albums.albumsList.albums",
-      "reason": "26.0.1 baseline from code",
-      "value": "albums"
     },
     {
       "by": "baseline",
@@ -365,6 +341,24 @@
       "key": "albums.paywalledAlbum.paywallUrls",
       "reason": "26.0.1 baseline: the field getPaywallUrls() returns (label paywallUrls=)",
       "value": "paywallUrls"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "albums.profileAlbumStatus",
+      "reason": "Name kept by Grindr on 26.0.1",
+      "value": "com.grindrapp.android.model.albums.ProfileAlbumStatus"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "albums.profileAlbumStatus.hasSharedWithMe",
+      "reason": "printed as hasSharedWithMe=",
+      "value": "hasSharedWithMe"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "albums.profileAlbumStatus.profileId",
+      "reason": "printed as profileId=",
+      "value": "profileId"
     },
     {
       "by": "baseline",
@@ -530,12 +524,6 @@
     },
     {
       "by": "baseline",
-      "key": "binding.homeActivity",
-      "reason": "26.0.1 baseline from code",
-      "value": "com.grindrapp.android.ui.home.HomeActivity$g"
-    },
-    {
-      "by": "baseline",
       "key": "binding.profileTagCascadeFragment",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.ui.tagsearch.ProfileTagCascadeFragment$b"
@@ -577,10 +565,10 @@
       "value": "getProfileId"
     },
     {
-      "by": "baseline",
+      "by": "26.0.1 bytecode (2026-12-21)",
       "key": "block.blockedProfileViewHolder",
-      "reason": "26.0.1 baseline from code",
-      "value": "vb0.m0$c"
+      "reason": "vb0.m0.onBindViewHolder writes Profile.getDisplayName() into field b of vb0.m0$b; vb0.m0$c is the 'Unblock all' row",
+      "value": "vb0.m0$b"
     },
     {
       "by": "baseline",
@@ -737,6 +725,30 @@
       "key": "browse.browseExploreMapActivity",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.ui.browse.BrowseExploreMapActivity"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "browse.newGridFragment",
+      "reason": "The new grid's fragment; holds 'cascade_fragment_v2'",
+      "value": "qn.a"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "browse.newGridFragment.openProfile",
+      "reason": "Static; fills ProfilesActivityIntentGenerator and starts the profile screen; called from qn.k and qn.o",
+      "value": "F"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "browse.newGridFragment.openProfile.profileId",
+      "reason": "Given to ProfilesActivityIntentGenerator.setPid",
+      "value": "1"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "browse.newGridFragment.openProfile.profileIds",
+      "reason": "Given to ProfilesActivityIntentGenerator.setProfileIds",
+      "value": "3"
     },
     {
       "by": "baseline",
@@ -935,6 +947,18 @@
       "key": "cascade.service",
       "reason": "26.0.1 grid service: the only Retrofit service with GET v4/cascade (its one method returns the grid page)",
       "value": "dn.a"
+    },
+    {
+      "by": "code check in dex",
+      "key": "chat.acknowledgement",
+      "reason": "Only class with that text",
+      "value": "tn.i"
+    },
+    {
+      "by": "code check in dex",
+      "key": "chat.acknowledgement.refused",
+      "reason": "Holds that text; tn.i.c calls it when h10.b.a(status) (status >= 400) is true",
+      "value": "b"
     },
     {
       "by": "baseline",
@@ -1315,6 +1339,12 @@
       "value": "1"
     },
     {
+      "by": "code check in dex",
+      "key": "ctor.explicitImages.settings.viewRightNowNsfw",
+      "reason": "The constructor stores input 4 into viewRightNowNsfw",
+      "value": "4"
+    },
+    {
       "by": "baseline",
       "key": "ctor.homeScreenBottomNavigationUiModel.routes",
       "reason": "26.0.1 baseline from code",
@@ -1343,6 +1373,48 @@
       "key": "device.utility.androidId",
       "reason": "26.0.1 baseline from code",
       "value": "h"
+    },
+    {
+      "by": "code check in dex",
+      "key": "explicitImages.load",
+      "reason": "Made only by rw.b.a (loadGrindrSettings), and its invokeSuspend calls that method again",
+      "value": "rw.f"
+    },
+    {
+      "by": "code check in dex",
+      "key": "explicitImages.repository",
+      "reason": "Only class with that text; the app graph passes it to the use case as rw.a",
+      "value": "rw.b"
+    },
+    {
+      "by": "code check in dex",
+      "key": "explicitImages.repository.known",
+      "reason": "rw.b.a stores GrindrSettings.getViewRightNowNsfw() there; rw.b.d ('Failed to update viewRightNowNsfw setting') stores the user's new choice there",
+      "value": "h"
+    },
+    {
+      "by": "code check in dex",
+      "key": "explicitImages.settings",
+      "reason": "Built by the repository's combine step and read by the mapped flow",
+      "value": "com.grindrapp.android.model.GrindrSettings"
+    },
+    {
+      "by": "code check in dex",
+      "key": "explicitImages.useCase",
+      "reason": "Only class of this name; the page content builder and four Right Now screens call it",
+      "value": "com.grindrapp.android.rightnow.domain.usecase.GetExplicitImagesSettingUseCase"
+    },
+    {
+      "by": "code check in dex",
+      "key": "explicitImages.useCase.flow",
+      "reason": "The class's only method: wraps repository.e() in b70.o",
+      "value": "a"
+    },
+    {
+      "by": "code check in dex",
+      "key": "explicitImages.useCase.repository",
+      "reason": "The class's only field (type rw.a, implemented by rw.b)",
+      "value": "a"
     },
     {
       "by": "baseline",
@@ -1385,12 +1457,6 @@
       "key": "home.homeActivity",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.ui.home.HomeActivity"
-    },
-    {
-      "by": "baseline",
-      "key": "home.tooltipLambda",
-      "reason": "26.0.1 baseline from code",
-      "value": "cd0.j2"
     },
     {
       "by": "baseline",
@@ -1459,10 +1525,22 @@
       "value": "kotlinx.coroutines.flow.FlowKt"
     },
     {
+      "by": "code check in dex",
+      "key": "lib.kotlinx.flowKt.first",
+      "reason": "kotlinx name, unchanged: first(Flow, Continuation)",
+      "value": "first"
+    },
+    {
       "by": "baseline",
       "key": "lib.kotlinx.flowKt.mapLatest",
       "reason": "26.0.1 baseline: the literal method name UnlimitedProfiles.kt used before this key existed",
       "value": "mapLatest"
+    },
+    {
+      "by": "code check in dex",
+      "key": "lib.kotlinx.flowKt.onStart",
+      "reason": "kotlinx name, unchanged: onStart(Flow, Function2)",
+      "value": "onStart"
     },
     {
       "by": "baseline",
@@ -1735,6 +1813,12 @@
       "value": "create"
     },
     {
+      "by": "26.0.1 bytecode (2026-12-21)",
+      "key": "location.exploreProvider",
+      "reason": "ExploreCascadeArgs.a() makes new Location(\"explore\") for the picked city",
+      "value": "explore"
+    },
+    {
       "by": "baseline",
       "key": "location.grindrLocationProvider",
       "reason": "26.0.1 baseline from code",
@@ -1745,6 +1829,24 @@
       "key": "location.grindrLocationProvider.lastLocation",
       "reason": "26.0.1 baseline from code",
       "value": "e"
+    },
+    {
+      "by": "26.0.1 bytecode (2026-12-21)",
+      "key": "location.mapProvider",
+      "reason": "a10.b, a10.f, a10.h and r00.g make new Location(\"mapLocation\") for places on the Explore and Roam maps",
+      "value": "mapLocation"
+    },
+    {
+      "by": "code check in dex",
+      "key": "network.httpError",
+      "reason": "Base of the errors f10.a (Retrofit call adapter) makes from an IOException or a refused answer",
+      "value": "com.grindrapp.android.network.http.HttpCallException"
+    },
+    {
+      "by": "code check in dex",
+      "key": "network.httpError.status",
+      "reason": "The class's only int method; its toString prints the result as errorCode=, ClientHttpCallException stores Response.code() for it",
+      "value": "a"
     },
     {
       "by": "baseline",
@@ -1795,64 +1897,28 @@
       "value": "typeValue"
     },
     {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "network.serverUnreachableFailure",
+      "reason": "Name kept by Grindr on 26.0.1",
+      "value": "com.grindrapp.android.network.http.HttpCallException$ServerConnectionHttpCallException"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "network.unavailableFailure",
+      "reason": "Name kept by Grindr on 26.0.1",
+      "value": "com.grindrapp.android.network.http.HttpCallException$NetworkUnavailableHttpCallException"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "network.webSocketAppObserver",
+      "reason": "Lifecycle observer whose onStop logs 'App has been backgrounded' and sets the connection manager's in-front flag to false",
+      "value": "j10.h"
+    },
+    {
       "by": "baseline",
       "key": "network.webSocketClientImpl",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.network.websocket.WebSocketClientImpl"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketClientImpl.authToken",
-      "reason": "26.0.1 baseline from code",
-      "value": "c"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketClientImpl.close",
-      "reason": "26.0.1 baseline from code",
-      "value": "d"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketClientImpl.close.code",
-      "reason": "26.0.1 baseline from code",
-      "value": "0"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketClientImpl.close.reason",
-      "reason": "26.0.1 baseline from code",
-      "value": "1"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketClientImpl.connect",
-      "reason": "26.0.1 baseline from code",
-      "value": "b"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketClientImpl.disconnect",
-      "reason": "26.0.1 baseline from code",
-      "value": "disconnect"
-    },
-    {
-      "by": "Nick (decision 2026-12-17)",
-      "key": "network.webSocketFactory",
-      "reason": "corrected: 26.0.1 has j10.p, see recipes review",
-      "value": "j10.p"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketFactory.create",
-      "reason": "26.0.1 baseline from code",
-      "value": "a"
-    },
-    {
-      "by": "baseline",
-      "key": "network.webSocketFactory.create.url",
-      "reason": "26.0.1 baseline from code",
-      "value": "0"
     },
     {
       "by": "baseline",
@@ -1942,6 +2008,24 @@
       "by": "baseline",
       "key": "presence.onlineIndicatorUtils.shouldShowOnlineIndicator.lastSeen",
       "reason": "26.0.1 baseline from code",
+      "value": "0"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "presence.onlineUntilSimple",
+      "reason": "The class with the only (Long) -> boolean method that reads the clock, Facebook's own apart",
+      "value": "a50.a"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "presence.onlineUntilSimple.isOnline",
+      "reason": "True when the online-until time is later than now",
+      "value": "a"
+    },
+    {
+      "by": "26.0.1 bytecode + scanner recipe (2026-12-21)",
+      "key": "presence.onlineUntilSimple.isOnline.onlineUntil",
+      "reason": "Its only input",
       "value": "0"
     },
     {
@@ -2065,6 +2149,18 @@
       "value": "profileId"
     },
     {
+      "by": "code check in dex",
+      "key": "profile.contentBuilder",
+      "reason": "Made by CreateProfileViewStateUseCase.invoke; its constructor takes the caller's continuation",
+      "value": "com.grindrapp.android.ui.profileV2.model.CreateProfileViewStateUseCase$invoke$1"
+    },
+    {
+      "by": "code check in dex",
+      "key": "profile.contentBuilder.step",
+      "reason": "Kotlin's own name; invoke sets it to 1..11 before each wait",
+      "value": "label"
+    },
+    {
       "by": "baseline",
       "key": "profile.distanceUtils",
       "reason": "26.0.1 baseline from code",
@@ -2093,6 +2189,24 @@
       "key": "profile.distanceUtils.formatDistance.isFeet",
       "reason": "26.0.1 baseline from code",
       "value": "2"
+    },
+    {
+      "by": "code check in dex",
+      "key": "profile.fetchState.error",
+      "reason": "FetchProfileUseCase.execute sets it when the fetched profile is null",
+      "value": "com.grindrapp.android.ui.profileV2.model.FetchProfileUseCase$FetchState$Error"
+    },
+    {
+      "by": "code check in dex",
+      "key": "profile.pageItem",
+      "reason": "Only class with that text; input of the page's bind",
+      "value": "com.grindrapp.android.ui.profileV2.ProfilesViewModel$d"
+    },
+    {
+      "by": "code check in dex",
+      "key": "profile.pageItem.profileId",
+      "reason": "Printed as profileId=; first constructor input, checked as 'profileId'",
+      "value": "a"
     },
     {
       "by": "baseline",
@@ -2245,10 +2359,28 @@
       "value": "1"
     },
     {
+      "by": "code check in dex",
+      "key": "profile.profileViewHolderBinder.bindPage",
+      "reason": "Cancels field r (Job) and launches the g$f coroutine for the item",
+      "value": "f"
+    },
+    {
+      "by": "code check in dex",
+      "key": "profile.profileViewHolderBinder.filledProfileId",
+      "reason": "The page's only String field; g$f stores the item's id there as soon as the content builder has returned",
+      "value": "o"
+    },
+    {
       "by": "baseline",
       "key": "profile.profileViewState",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+    },
+    {
+      "by": "code check in dex",
+      "key": "profile.profileViewState.getFetchState",
+      "reason": "Readable getter; returns FetchProfileUseCase$FetchState",
+      "value": "getFetchState"
     },
     {
       "by": "baseline",
@@ -2315,6 +2447,12 @@
       "key": "profile.restService",
       "reason": "26.0.1 baseline from code",
       "value": "com.grindrapp.android.api.ProfileRestService"
+    },
+    {
+      "by": "code check in dex",
+      "key": "profile.unavailable",
+      "reason": "ProfileRepo.fetchProfileById puts it in each Fail result: cause null when the answer had no such profile, else the network.httpError",
+      "value": "com.grindrapp.android.api.exceptions.ProfileUnavailableException"
     },
     {
       "by": "JEB 26.0.1 + scanner recipe (2026-12-21)",

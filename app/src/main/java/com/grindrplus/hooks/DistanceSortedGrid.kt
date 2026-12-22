@@ -67,7 +67,7 @@ import kotlin.coroutines.resume
  */
 class DistanceSortedGrid : Hook(
     NAME,
-    "Shows the grid closest first. Far profiles that arrive early are shown later."
+    "Shows the grid closest first. On Grindr 26.0.1 it needs \"Assignments interceptor\" switched on."
 ) {
     override fun init() {
         if (PARSED_KEYS.all { GrindrNames.has(it) }) {
@@ -284,20 +284,17 @@ class DistanceSortedGrid : Hook(
             readAheadRequests.remove(request)
         }
 
-        /** True when [path] (the request's encoded path) is the grid's path. */
-        fun isGridPath(path: String): Boolean = path.endsWith("/$GRID_PATH")
-
         private fun note(line: String) = Logger.i(line, LogSource.HOOK, NAME)
 
         private fun isSuspended(value: Any?): Boolean = value?.toString() == "COROUTINE_SUSPENDED"
 
         private fun what(t: Throwable): String = t.javaClass.simpleName
 
-        /** The page asked for, or null when the request is not a grid page (map view) or can't be read. */
+        /** The page asked for, or null when the request is not a grid page (map view), is shuffled or can't be read. */
         private class Request(val pageNumber: Int?)
 
         private fun readRequest(setting: (String) -> Any?): Request? {
-            if (MAP_SETTINGS.any { setting(it) != null }) return null
+            if (MAP_SETTINGS.any { setting(it) != null } || GridAddress.asksForShuffle(setting)) return null
             val raw = setting(PAGE_SETTING) ?: return Request(null)
             val number = raw.toString().trim().toIntOrNull()
             if (number == null) {
@@ -870,7 +867,7 @@ class DistanceSortedGrid : Hook(
             readPage: ((String) -> TextAnswer?)?,
             grindrCancelled: () -> Boolean,
         ): Any? {
-            if (!handlesTextGrid || !isGridPath(path) || address.isNullOrEmpty()) return null
+            if (!handlesTextGrid || !GridAddress.isGridPath(path) || address.isNullOrEmpty()) return null
             val identity: String
             val start = try {
                 val settings = GridAddress.settings(address)

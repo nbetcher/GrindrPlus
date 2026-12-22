@@ -1,7 +1,9 @@
 package com.grindrplus.core
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -17,7 +19,7 @@ data class ServerNotificationReceived(
 )
 
 object EventManager {
-    private val eventScope = CoroutineScope(Dispatchers.IO)
+    private val eventScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _serverNotifications = MutableSharedFlow<ServerNotificationReceived>(
         replay = 0,
@@ -39,7 +41,9 @@ object EventManager {
                 )
                 _serverNotifications.emit(notification)
                 Logger.d("Server notification event emitted: $typeValue", LogSource.MODULE)
-            } catch (e: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
                 Logger.e("Failed to emit server notification event: ${e.message}", LogSource.MODULE)
             }
         }

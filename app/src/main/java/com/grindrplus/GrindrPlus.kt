@@ -11,14 +11,19 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.widget.Toast
 import com.grindrplus.bridge.BridgeClient
+import com.grindrplus.commands.LeftoverResets
 import com.grindrplus.core.Config
 import com.grindrplus.core.EventManager
+import com.grindrplus.core.GrindrSession
 import com.grindrplus.core.InstanceManager
+import com.grindrplus.core.ListImport
 import com.grindrplus.core.Logger
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.ManagerSettingsBackend
+import com.grindrplus.core.ResetStep
 import com.grindrplus.core.SettingsSource
 import com.grindrplus.core.TaskScheduler
 import com.grindrplus.core.connections.DailyFile
@@ -28,21 +33,28 @@ import com.grindrplus.core.connections.ManagerLink
 import com.grindrplus.core.connections.ManagerOutbox
 import com.grindrplus.core.connections.ServerCallLine
 import com.grindrplus.core.connections.SettingsCache
+import com.grindrplus.core.connections.writeFileAtomically
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.HookGate
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.utils.GrindrValues
+import com.grindrplus.utils.Guard
 import com.grindrplus.utils.TaskManager
-import com.grindrplus.core.Utils.handleImports
 import com.grindrplus.core.http.Client
 import com.grindrplus.core.http.Interceptor
+import com.grindrplus.core.resetStep
+import com.grindrplus.hooks.ForcedLocation
+import com.grindrplus.hooks.Place
+import com.grindrplus.hooks.SpoofedCoordinates
 import com.grindrplus.hooks.antiblock.BlockAlerts
+import com.grindrplus.hooks.chat.SendErrors
+import com.grindrplus.hooks.profile.SlowPages
 import com.grindrplus.persistence.GPDatabase
 import com.grindrplus.utils.HookManager
 import com.grindrplus.utils.PCHIP
 import com.grindrplus.utils.HookStage
-import com.grindrplus.utils.hookConstructor
+import com.grindrplus.utils.hook
 import de.robv.android.xposed.XposedHelpers.callMethod
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -91,8 +103,20 @@ object GrindrPlus {
     val isServerLineReady: Boolean
         get() = ::serverLine.isInitialized
 
-    var isImportingSomething = false
-    var myProfileId: String = ""
+
+    /**
+     * The profile id logged in right now: empty when logged out, the new one straight after a login
+     * or an account switch. Only where the name table has no way to ask Grindr is it the id fetched
+     * from the server at start.
+     */
+    val myProfileId: String
+        get() = if (GrindrNames.has(K.USERSESSION_USER_SESSION_OWN_PROFILE_ID)) {
+            GrindrSession.ownProfileId().orEmpty()
+        } else {
+            fetchedProfileId
+        }
+    @Volatile private var fetchedProfileId: String = ""
+
     var hasCheckedVersions = false
     var shouldShowVersionMismatchDialog = false
     /** "NAME, CODE" of the running Grindr, for the not-supported dialog. */
@@ -161,11 +185,21 @@ object GrindrPlus {
     private const val MANAGER_FIRST_LAUNCH_WAIT_MS = 5000L
     /** Still not connected this long after launch: tell the user (once per launch). */
     private const val BRIDGE_CHECK_DELAY_MS = 8000L
+    /** Live settings arriving this soon after launch still count as "this start" for a reset. */
+    private const val RESET_WINDOW_MS = 30_000L
+    /** How long a crash may wait for its last log lines to reach the manager. */
+    private const val CRASH_FLUSH_MS = 1000L
     private const val OWN_ID_RETRY_START_MS = 15_000L
     private const val OWN_ID_RETRY_MAX_MS = 10 * 60_000L
 
     private val ownIdFetchRunning = AtomicBoolean(false)
     private val bridgeErrorShown = AtomicBoolean(false)
+    private val restartHintShown = AtomicBoolean(false)
+    @Volatile private var shouldShowRestartHint = false
+    /** The forced location the user was already told can't be used. */
+    @Volatile private var refusedLocation = ""
+    private val resetLock = Any()
+    @Volatile private var startedAt = 0L
 
     /**
      * [moduleApk] is the mod's own APK, used to find the built-in name tables when the class
@@ -178,6 +212,7 @@ object GrindrPlus {
             return
         }
 
+        startedAt = SystemClock.elapsedRealtime()
         setupCrashLogging()
 
         this.context = application
@@ -291,16 +326,30 @@ object GrindrPlus {
             Logger.e("Failed to start block alerts: ${t.message}", LogSource.MODULE)
             Logger.writeRaw(t.stackTraceToString())
         }
+        val logSkipped = { message: String -> Logger.w(message, LogSource.MODULE) }
+        Guard.step("explaining refused messages", logSkipped) { SendErrors.start() }
+        Guard.step("watching for black profile pages", logSkipped) { SlowPages.start() }
     }
 
     /**
-     * The settings just switched to the manager's live copy: re-check which hooks and tasks
-     * should run. Runs on the manager link's worker, outside the settings lock.
+     * The settings just switched to the manager's live copy, after start-up went on without it.
+     * Values read at each use (location, toasts, prefix) follow by themselves and tasks are
+     * reloaded. Hooks are not started or stopped in a running Grindr, most can't be: when a switch
+     * turns out different, the user is asked to restart. Runs on the manager link's worker,
+     * outside the settings lock.
      */
     private fun onLiveSettingsLoaded() {
         try {
+            // The user asked for a reset at this start; much later it would take data saved since.
+            if (SystemClock.elapsedRealtime() - startedAt < RESET_WINDOW_MS) resetIfRequested()
+
             if (::hookManager.isInitialized) {
-                hookManager.registerHooks(init = false)
+                hookManager.registerHooks(init = false) // Only adds missing switches to the settings.
+                val changed = hookManager.changedSinceStart()
+                if (changed.isNotEmpty()) {
+                    Logger.w("Settings arrived late, a restart is needed for: ${changed.joinToString()}", LogSource.MODULE)
+                    reportLateSettings()
+                }
             }
             // Tasks are registered once the HTTP client exists; before that there is nothing to reload.
             if (::httpClient.isInitialized) {
@@ -330,6 +379,33 @@ object GrindrPlus {
         }
     }
 
+    /** Says once per launch that a restart is needed; when no screen is open, at the next one. */
+    private fun reportLateSettings() {
+        runOnMainThread {
+            if (restartHintShown.get()) return@runOnMainThread
+            val activity = currentActivity
+            if (activity != null && !activity.isFinishing) {
+                if (restartHintShown.compareAndSet(false, true)) showRestartHint(activity)
+            } else {
+                shouldShowRestartHint = true
+            }
+        }
+    }
+
+    private fun showRestartHint(activity: Activity) {
+        try {
+            AlertDialog.Builder(activity)
+                .setTitle("Restart needed")
+                .setMessage("Your settings arrived late. Restart Grindr to use them.")
+                .setPositiveButton("Restart") { _, _ -> restartGrindr() }
+                .setNegativeButton("Later") { dialog, _ -> dialog.dismiss() }
+                .show()
+        } catch (e: Exception) {
+            Logger.e("Failed to show restart dialog: ${e.message}", LogSource.MODULE)
+            showToast(Toast.LENGTH_LONG, "Your settings arrived late. Restart Grindr to use them.")
+        }
+    }
+
     /**
      * Applies the manager's one-time instructions: a new device ID and the forced location.
      * Runs at launch (when connected) and again each time the manager link connects.
@@ -337,7 +413,7 @@ object GrindrPlus {
     private fun applyOneTimeInstructions() {
         val instructions = managerLink.oneTimeInstructions(packageName) ?: return
 
-        if (instructions.regenAndroidId) {
+        if (instructions.regenAndroidId && managerLink.takeRegenAndroidId()) {
             Logger.i("Generating new Android device ID", LogSource.MODULE)
             val androidId = java.util.UUID.randomUUID()
                 .toString().replace("-", "").lowercase().take(16)
@@ -348,20 +424,33 @@ object GrindrPlus {
         val currentForced = Config.get("forced_coordinates", "") as String
 
         if (forcedCoordinates.isNotEmpty()) {
-            val parts = forcedCoordinates.split(",").map { it.trim() }
-            if (parts.size != 2 || parts.any { it.toDoubleOrNull() == null }) {
-                Logger.w("Invalid forced coordinates format: $forcedCoordinates", LogSource.MODULE)
-            } else {
-                if (parts[0] == "0.0" && parts[1] == "0.0") {
-                    Logger.w("Ignoring forced coordinates: $forcedCoordinates", LogSource.MODULE)
-                } else if (currentForced != forcedCoordinates) {
-                    Logger.i("Using forced coordinates: $forcedCoordinates", LogSource.MODULE)
-                    Config.put("forced_coordinates", forcedCoordinates)
+            val place = SpoofedCoordinates.parse(forcedCoordinates)
+            if (place == null) {
+                Logger.w("The forced location has a wrong format", LogSource.MODULE)
+                // Said out loud: otherwise the real position could be in use without the user knowing.
+                // Once: this runs twice at a start and again at every reconnect.
+                if (forcedCoordinates != refusedLocation) {
+                    refusedLocation = forcedCoordinates
+                    showToast(
+                        Toast.LENGTH_LONG,
+                        if (SpoofedCoordinates.forced() != null) {
+                            "The new forced location isn't valid. The old one stays on."
+                        } else {
+                            "The forced location isn't valid, so it isn't used."
+                        }
+                    )
                 }
+            } else if (place == Place(0.0, 0.0)) {
+                Logger.w("Ignoring an empty forced location", LogSource.MODULE)
+            } else if (currentForced != forcedCoordinates) {
+                Logger.i("Using the forced location", LogSource.MODULE)
+                Config.put("forced_coordinates", forcedCoordinates)
             }
         } else if (currentForced != "") {
             Logger.i("Clearing previously set forced coordinates", LogSource.MODULE)
+            val wasOn = SpoofedCoordinates.forced() != null
             Config.put("forced_coordinates", "")
+            if (wasOn) showToast(Toast.LENGTH_LONG, ForcedLocation.offMessage())
         }
     }
 
@@ -386,7 +475,12 @@ object GrindrPlus {
             return
         }
         try {
-            classLoader.loadClass(GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION)).hookConstructor(HookStage.AFTER) { param ->
+            // Kotlin's extra constructor for default values calls the normal one: hooking both would
+            // report one notification twice.
+            val constructors = classLoader.loadClass(GrindrNames.name(K.NETWORK_SERVER_NOTIFICATION))
+                .declaredConstructors
+                .filter { c -> c.parameterTypes.none { it.name == "kotlin.jvm.internal.DefaultConstructorMarker" } }
+            for (constructor in constructors) constructor.hook(HookStage.AFTER) { param ->
                 try {
                     val serverNotification = param.thisObject()
                     val typeValue = GrindrValues.read(
@@ -439,10 +533,13 @@ object GrindrPlus {
                         showVersionMismatchDialog(activity)
                         shouldShowVersionMismatchDialog = false
                     }
+                    shouldShowRestartHint -> {
+                        if (restartHintShown.compareAndSet(false, true)) showRestartHint(activity)
+                        shouldShowRestartHint = false
+                    }
                 }
 
-                // handleImports checks the activity and whether an import is already running.
-                handleImports(activity)
+                ListImport.offerLeftover(activity)
             }
 
             override fun onActivityStarted(activity: Activity) {}
@@ -488,18 +585,16 @@ object GrindrPlus {
         )
 
         instanceManager.setCallback(userSession) { uSession ->
-            // A new user session (for example after logging in again) lets a stopped line run again.
-            if (::serverLine.isInitialized) {
-                serverLine.resume()
-            }
-
             instanceManager.setCallback(userAgent) { uAgent ->
                 instanceManager.setCallback(deviceInfo) { dInfo ->
                     if (!::serverLine.isInitialized) {
-                        serverLine = ServerCallLine(ioScope)
+                        // Built once per process, so a new login doesn't come by here: the line
+                        // looks at the login token itself to end a pause after a 401.
+                        serverLine = ServerCallLine(ioScope, loginToken = { GrindrSession.loginToken() })
                     }
                     httpClient = Client(Interceptor(uSession, uAgent, dInfo), serverLine)
-                    fetchOwnUserId()
+                    LeftoverResets.finish()
+                    if (!GrindrNames.has(K.USERSESSION_USER_SESSION_OWN_PROFILE_ID)) fetchOwnUserId()
                     taskManager.registerTasks()
                 }
             }
@@ -516,12 +611,52 @@ object GrindrPlus {
 
         Logger.i("Initializing GrindrPlus core...", LogSource.MODULE)
 
-        if ((Config.get("reset_database", false) as Boolean)) {
-            resetLocalData()
-        }
+        resetIfRequested()
 
         hookManager.init()
         isMainInitialized = true
+    }
+
+    /**
+     * Carries out "Reset local database on next start", once per wish. The wish is written down
+     * before anything is deleted, so neither a crash halfway nor a switch-off that never reached
+     * the manager can wipe data again at a later start.
+     */
+    private fun resetIfRequested() = synchronized(resetLock) {
+        // First: once this says live, the switch and its number read below are live too.
+        val source = Config.source
+        val request = (Config.get("reset_database_request", 0L) as Number).toLong()
+        val marker = File(context.filesDir, "grindrplus_reset_done")
+        val step = try {
+            resetStep(
+                source,
+                Config.get("reset_database", false) as Boolean,
+                request,
+                if (marker.exists()) marker.readText() else null
+            )
+        } catch (e: Exception) {
+            Logger.e("Can't tell whether the reset was done before, not resetting: ${e.message}", LogSource.MODULE)
+            ResetStep.NOTHING
+        }
+
+        when (step) {
+            ResetStep.NOTHING -> {}
+            ResetStep.ONLY_SWITCH_OFF -> Config.put("reset_database", false)
+            ResetStep.RUN -> {
+                val noted = try {
+                    writeFileAtomically(marker, request.toString(), sync = true)
+                    marker.readText() == request.toString()
+                } catch (e: Exception) {
+                    Logger.e("Can't write down the reset: ${e.message}", LogSource.MODULE)
+                    false
+                }
+                if (noted) {
+                    resetLocalData()
+                } else {
+                    Logger.w("Not resetting: it could happen again at every start", LogSource.MODULE)
+                }
+            }
+        }
     }
 
     /**
@@ -535,10 +670,14 @@ object GrindrPlus {
             runBlocking(Dispatchers.IO) {
                 database.clearAllTables()
                 listOf("album_backup", "saved_media").forEach { name ->
-                    val dir = File(context.filesDir, name)
-                    if (dir.exists() && !dir.deleteRecursively()) {
-                        Logger.w("Could not fully delete $name", LogSource.MODULE)
+                    // The contents, not the folder: hooks already running create it only once.
+                    File(context.filesDir, name).walkBottomUp().filter { it.isFile }.forEach { file ->
+                        if (!file.delete()) Logger.w("Could not fully delete $name", LogSource.MODULE)
                     }
+                }
+                val chatPartners = File(context.filesDir, "grindrplus_chat_partners.json")
+                if (chatPartners.exists() && !chatPartners.delete()) {
+                    Logger.w("Could not delete the block-check list", LogSource.MODULE)
                 }
             }
             Logger.i("Database reset done", LogSource.MODULE)
@@ -844,7 +983,7 @@ object GrindrPlus {
                         null
                     }
                     if (!profileId.isNullOrEmpty()) {
-                        myProfileId = profileId
+                        fetchedProfileId = profileId
                         return@executeAsync
                     }
                     Logger.w("Could not fetch own user ID, trying again in about ${waitMs / 1000} s", LogSource.MODULE)
@@ -875,11 +1014,22 @@ object GrindrPlus {
                     Logger.writeRaw(cause.stackTraceToString())
                 }
 
-                // The process is about to die: push the queued lines out now.
+                // The process is about to die: push the queued lines out now. Aside and with a limit,
+                // so a manager that hangs can't keep Grindr from closing.
                 if (::managerLink.isInitialized) {
-                    managerLink.flushNow()
+                    Thread({
+                        try {
+                            managerLink.flushNow()
+                        } catch (_: Throwable) {
+                            // Must not count as another crash.
+                        }
+                    }, "GrindrPlus-CrashFlush").apply {
+                        isDaemon = true
+                        start()
+                        join(CRASH_FLUSH_MS)
+                    }
                 }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Timber.tag("GrindrPlus").e("Failed to log crash: ${e.message}")
                 Timber.tag("GrindrPlus").e("Original crash: ${throwable.message}")
             } finally {

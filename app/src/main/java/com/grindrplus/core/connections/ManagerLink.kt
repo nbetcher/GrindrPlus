@@ -25,8 +25,10 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
+import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -77,6 +79,8 @@ class ManagerLink(
     private var connection: LinkConnection? = null
     private var bindTimeoutJob: Job? = null
     private var reconnectJob: Job? = null
+    private var retryJob: Job? = null
+    private var keptLogged = false
     private var backoffMs = RECONNECT_START_MS
     private var generation = 0L
     private var failedHead: OutboxMessage? = null
@@ -86,9 +90,16 @@ class ManagerLink(
     @Volatile private var connectedGeneration = 0L
     @Volatile private var lastLiveSettings: String? = null
     @Volatile private var lsposed = false
-    @Volatile private var connectedLatch = CountDownLatch(1)
+    @Volatile private var bridgeVersion = 0
 
-    private val prefetchedInstructions = AtomicReference<Pair<String, OneTimeInstructions>?>(null)
+    /** Down once the first attempt has connected, or failed in a way a quick retry can't change. */
+    private val firstAnswer = CountDownLatch(1)
+
+    /** Package name and its forced location, fetched when the link connected. */
+    private val prefetchedLocation = AtomicReference<Pair<String, String>?>(null)
+
+    /** The manager gives this order only once, so it is kept here until it is carried out. */
+    private val regenAndroidIdPending = AtomicBoolean(false)
     private val drainRequested = AtomicBoolean(false)
     private val listeners = CopyOnWriteArrayList<Listener>()
     @Volatile private var taskRequestListener: ((String) -> Unit)? = null
@@ -124,13 +135,15 @@ class ManagerLink(
     }
 
     /**
-     * Waits up to [timeoutMs] for the link to be ready. Safe on the main thread: binder
+     * Waits up to [timeoutMs] for the link to be ready, less when the manager is missing or
+     * refuses this app. Safe on the main thread: binder
      * callbacks never need the main looper (except the pre-Q fallback, see [bindServiceOffMainThread]).
      */
     fun awaitConnected(timeoutMs: Long): Boolean {
         if (isConnected) return true
         return try {
-            connectedLatch.await(timeoutMs, TimeUnit.MILLISECONDS) && isConnected
+            firstAnswer.await(timeoutMs, TimeUnit.MILLISECONDS)
+            isConnected
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
             isConnected
@@ -168,6 +181,12 @@ class ManagerLink(
      */
     fun settings(): JSONObject? = liveSettings() ?: cache.read()
 
+    /**
+     * Settings changes made in Grindr that the manager doesn't have yet, also from earlier
+     * sessions ([com.grindrplus.core.ConfigPatch] format). They belong on top of any settings read.
+     */
+    internal fun pendingSettings(): JSONArray = outbox.pendingSettings()
+
     /** Live settings only; `null` when not connected or the manager's answer was unusable. */
     internal fun liveSettings(): JSONObject? {
         val svc = service ?: return null
@@ -178,7 +197,7 @@ class ManagerLink(
                 val text = svc.config
                 val json = JSONObject(text)
                 lastLiveSettings = text
-                cache.write(json)
+                saveCopy(json)
                 return json
             } catch (e: RemoteException) {
                 reportFailure(gen, "getConfig failed: ${e.message}")
@@ -187,11 +206,11 @@ class ManagerLink(
                 reportFailure(gen, "getConfig refused: ${e.message}")
             } catch (e: IllegalStateException) {
                 // The manager can't read its own settings file: not loaded, not "empty".
-                Timber.tag(TAG).w("Manager settings not available: ${e.message}")
+                logSettingsNotAvailable(e)
                 lastLiveSettings = null
                 return null
             } catch (e: Exception) {
-                Timber.tag(TAG).w("Manager settings unreadable: ${e.message}")
+                Timber.tag(TAG).w("Manager settings unreadable: ${e.javaClass.simpleName}")
             }
         }
 
@@ -231,23 +250,26 @@ class ManagerLink(
         val svc = service ?: return null
         val gen = connectedGeneration
 
-        val prefetched = prefetchedInstructions.get()
-        val instructions = if (prefetched != null && prefetched.first == packageName &&
-            prefetchedInstructions.compareAndSet(prefetched, null)
+        val prefetched = prefetchedLocation.get()
+        val forcedLocation = if (prefetched != null && prefetched.first == packageName &&
+            prefetchedLocation.compareAndSet(prefetched, null)
         ) {
             prefetched.second
         } else {
             if (isMainThread()) return null
             try {
-                OneTimeInstructions(
-                    regenAndroidId = svc.shouldRegenAndroidId(packageName),
-                    forcedLocation = svc.getForcedLocation(packageName) ?: ""
-                )
+                // The device-ID order last: asking for it uses it up.
+                val location = svc.getForcedLocation(packageName) ?: ""
+                if (svc.shouldRegenAndroidId(packageName)) regenAndroidIdPending.set(true)
+                location
             } catch (e: RemoteException) {
                 reportFailure(gen, "one-time instructions failed: ${e.message}")
                 return null
             } catch (e: SecurityException) {
                 reportFailure(gen, "one-time instructions refused: ${e.message}")
+                return null
+            } catch (e: Exception) {
+                Timber.tag(TAG).w("One-time instructions not available: ${e.message}")
                 return null
             }
         }
@@ -256,8 +278,14 @@ class ManagerLink(
         val deletePending = outbox.hasPending {
             it is OutboxMessage.ForcedLocationDelete && it.packageName == packageName
         }
-        return if (deletePending) instructions.copy(forcedLocation = "") else instructions
+        return OneTimeInstructions(
+            regenAndroidId = regenAndroidIdPending.get(),
+            forcedLocation = if (deletePending) "" else forcedLocation
+        )
     }
+
+    /** Takes the "new device ID" order; `true` for one caller only, who then has to carry it out. */
+    fun takeRegenAndroidId(): Boolean = regenAndroidIdPending.getAndSet(false)
 
     /**
      * Sends what's queued right now, on the calling thread. Only for when the process is about
@@ -265,12 +293,14 @@ class ManagerLink(
      */
     fun flushNow() {
         val svc = service ?: return
-        outbox.drainTo { message ->
+        outbox.drain { message ->
             try {
                 deliver(svc, message)
-                true
+                Delivery.DONE
+            } catch (_: IllegalStateException) {
+                Delivery.KEEP
             } catch (_: Exception) {
-                false
+                Delivery.STOP
             }
         }
     }
@@ -314,6 +344,7 @@ class ManagerLink(
         }
 
         if (!bound) {
+            firstAnswer.countDown() // The manager isn't installed: waiting won't help.
             linkLost(conn, "bind refused")
             return
         }
@@ -344,6 +375,7 @@ class ManagerLink(
         bindTimeoutJob = null
 
         if (binder == null) {
+            firstAnswer.countDown()
             linkLost(conn, "no binder")
             return
         }
@@ -352,32 +384,21 @@ class ManagerLink(
         val packageName = context.packageName
 
         try {
-            try {
-                val text = svc.config
-                val json = JSONObject(text)
-                cache.write(json)
-                lastLiveSettings = text
-            } catch (e: IllegalStateException) {
-                // The manager's settings file is damaged: stay connected, but not on live settings.
-                lastLiveSettings = null
-                Timber.tag(TAG).w("Manager settings not available: ${e.message}")
-            } catch (e: org.json.JSONException) {
-                lastLiveSettings = null
-                Timber.tag(TAG).w("Manager settings unreadable: ${e.message}")
-            }
+            // When the manager's settings file is damaged: stay connected, but not on live settings.
+            fetchLiveSettings(svc)
+            // 0 from a manager that is older than this call.
+            bridgeVersion = svc.bridgeVersion
             lsposed = svc.isLSPosed()
             svc.registerModuleCallback(packageName, moduleCallback)
-            prefetchedInstructions.set(
-                packageName to OneTimeInstructions(
-                    regenAndroidId = svc.shouldRegenAndroidId(packageName),
-                    forcedLocation = svc.getForcedLocation(packageName) ?: ""
-                )
-            )
+            prefetchedLocation.set(packageName to (svc.getForcedLocation(packageName) ?: ""))
+            // Last: asking for it uses it up, and a call failing after it would lose the answer.
+            if (svc.shouldRegenAndroidId(packageName)) regenAndroidIdPending.set(true)
         } catch (e: RemoteException) {
             linkLost(conn, "setup failed: ${e.message}")
             return
         } catch (e: SecurityException) {
             markRefused()
+            firstAnswer.countDown()
             linkLost(conn, "manager refused this app: ${e.message}")
             return
         } catch (e: Exception) {
@@ -391,11 +412,45 @@ class ManagerLink(
         backoffMs = RECONNECT_START_MS
         state = State.CONNECTED
         service = svc
-        connectedLatch.countDown()
+        firstAnswer.countDown()
         Logger.i("Connected to manager", LogSource.BRIDGE)
 
         listeners.forEach { runListener(it) }
         drain()
+    }
+
+    /**
+     * Reads the manager's settings and refreshes the saved copy. Returns `false` (no live
+     * settings) when the manager can't use its own file; other failures are thrown.
+     */
+    private fun fetchLiveSettings(svc: IBridgeService): Boolean {
+        try {
+            val text = svc.config
+            val json = JSONObject(text)
+            lastLiveSettings = text
+            saveCopy(json)
+            return true
+        } catch (e: IllegalStateException) {
+            logSettingsNotAvailable(e)
+        } catch (e: JSONException) {
+            Timber.tag(TAG).w("Manager settings unreadable")
+        }
+        lastLiveSettings = null
+        return false
+    }
+
+    /** Full storage must not cost the link: the live settings are in use either way. */
+    private fun saveCopy(json: JSONObject) {
+        try {
+            cache.write(json)
+        } catch (e: IOException) {
+            Timber.tag(TAG).w("Saved copy of the settings not updated: ${e.message}")
+        }
+    }
+
+    private fun logSettingsNotAvailable(e: IllegalStateException) {
+        // An older manager puts the whole damaged file in the message.
+        Timber.tag(TAG).w("Manager settings not available: ${Logger.hideJsonText(e.message.orEmpty())}")
     }
 
     private fun runListener(listener: Listener) {
@@ -417,8 +472,9 @@ class ManagerLink(
         service = null
         connection = null
         state = State.DISCONNECTED
-        prefetchedInstructions.set(null)
-        if (connectedLatch.count == 0L) connectedLatch = CountDownLatch(1)
+        prefetchedLocation.set(null)
+        retryJob?.cancel()
+        retryJob = null
 
         try {
             context.unbindService(conn)
@@ -482,16 +538,16 @@ class ManagerLink(
         val conn = connection ?: return
         var failure: String? = null
 
-        outbox.drainTo { message ->
+        val kept = outbox.drain { message ->
             try {
                 deliver(svc, message)
                 if (failedHead === message) clearHeadFailures()
-                true
+                Delivery.DONE
             } catch (e: TransactionTooLargeException) {
                 // Can never fit in one call: drop it rather than dropping the link.
                 Timber.tag(TAG).e("Dropping a ${message::class.java.simpleName} too large for the manager")
                 clearHeadFailures()
-                true
+                Delivery.DONE
             } catch (e: RemoteException) {
                 if (failedHead === message) {
                     failedHeadCount++
@@ -503,23 +559,65 @@ class ManagerLink(
                     // The same message failed every time: don't let it block everything behind it.
                     Timber.tag(TAG).e("Dropping a ${message::class.java.simpleName} that failed $failedHeadCount times: ${e.message}")
                     clearHeadFailures()
-                    true
+                    Delivery.DONE
                 } else {
                     failure = "send failed: ${e.message}"
-                    false
+                    Delivery.STOP
                 }
             } catch (e: SecurityException) {
                 markRefused()
                 failure = "send refused: ${e.message}"
-                false
+                Delivery.STOP
+            } catch (e: IllegalStateException) {
+                // "Not now" (storage full, settings file damaged), not "never": keep the message.
+                if (!keptLogged) {
+                    keptLogged = true
+                    Timber.tag(TAG).w("The manager can't save right now, trying again later: ${Logger.hideJsonText(e.message.orEmpty())}")
+                }
+                Delivery.KEEP
             } catch (e: Exception) {
                 // The manager rejected this one message; don't let it block the rest.
-                Timber.tag(TAG).e("Dropping message the manager rejected: ${e.message}")
-                true
+                Timber.tag(TAG).e("Dropping message the manager rejected: ${Logger.hideJsonText(e.message.orEmpty())}")
+                Delivery.DONE
             }
         }
 
-        failure?.let { linkLost(conn, it) }
+        failure?.let {
+            linkLost(conn, it)
+            return
+        }
+        if (!kept) keptLogged = false
+        if (kept || lastLiveSettings == null) scheduleRetry()
+    }
+
+    /** While connected: tries again in a minute what the manager couldn't save or read before. */
+    private fun scheduleRetry() {
+        if (retryJob != null) return
+        retryJob = scope.launch(worker) {
+            delay(ManagerOutbox.KEEP_RETRY_MS)
+            retryJob = null
+            try {
+                retryLiveSettings()
+                drain()
+            } catch (t: Throwable) {
+                Timber.tag(TAG).e(t, "Retry with the manager failed")
+            }
+        }
+    }
+
+    /** The manager's settings file may have been repaired (import, reset) since the link connected. */
+    private fun retryLiveSettings() {
+        if (state != State.CONNECTED || lastLiveSettings != null) return
+        val svc = service ?: return
+        val conn = connection ?: return
+        try {
+            if (fetchLiveSettings(svc)) listeners.forEach { runListener(it) }
+        } catch (e: RemoteException) {
+            linkLost(conn, "getConfig failed: ${e.message}")
+        } catch (e: SecurityException) {
+            markRefused()
+            linkLost(conn, "getConfig refused: ${e.message}")
+        }
     }
 
     private fun clearHeadFailures() {
@@ -529,15 +627,27 @@ class ManagerLink(
 
     private fun deliver(svc: IBridgeService, message: OutboxMessage) {
         when (message) {
-            is OutboxMessage.BlockEvent -> svc.logBlockEventAt(
-                message.profileId, message.displayName, message.isBlock, message.packageName,
-                message.occurredAt
-            )
+            // A manager without version numbers may not know the newer calls, and Android then
+            // ignores them without an error: use the ones every manager has.
+            is OutboxMessage.BlockEvent -> if (bridgeVersion > 0) {
+                svc.logBlockEventAt(
+                    message.profileId, message.displayName, message.isBlock, message.packageName,
+                    message.occurredAt
+                )
+            } else {
+                svc.logBlockEvent(
+                    message.profileId, message.displayName, message.isBlock, message.packageName
+                )
+            }
 
-            is OutboxMessage.TaskRun -> svc.logTaskRunAt(
-                message.taskId, message.success, message.error, message.durationMs,
-                message.occurredAt
-            )
+            is OutboxMessage.TaskRun -> if (bridgeVersion > 0) {
+                svc.logTaskRunAt(
+                    message.taskId, message.success, message.error, message.durationMs,
+                    message.occurredAt
+                )
+            } else {
+                svc.logTaskRun(message.taskId, message.success, message.error, message.durationMs)
+            }
 
             is OutboxMessage.Notification -> if (message.actionLabels.isEmpty()) {
                 svc.sendNotification(
@@ -557,7 +667,17 @@ class ManagerLink(
             is OutboxMessage.ForcedLocationDelete -> svc.deleteForcedLocation(message.packageName)
 
             is OutboxMessage.SettingsPatch -> {
-                svc.applyConfigPatch(message.patch)
+                if (bridgeVersion > 0) {
+                    svc.applyConfigPatch(message.patch)
+                } else {
+                    val current = try {
+                        JSONObject(svc.config)
+                    } catch (_: JSONException) {
+                        throw IllegalStateException("the manager's settings are unreadable")
+                    }
+                    ConfigPatch.apply(current, JSONArray(message.patch))
+                    svc.config = current.toString(4)
+                }
                 // Keep the last live copy and the saved copy in step with what the manager now has.
                 try {
                     val live = lastLiveSettings?.let { JSONObject(it) } ?: cache.read()
@@ -596,7 +716,10 @@ class ManagerLink(
         }
 
         override fun onNullBinding(name: ComponentName?) {
-            onWorker { linkLost(this@LinkConnection, "manager returned no binder") }
+            onWorker {
+                firstAnswer.countDown()
+                linkLost(this@LinkConnection, "manager returned no binder")
+            }
         }
     }
 

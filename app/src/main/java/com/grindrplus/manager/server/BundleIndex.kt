@@ -10,7 +10,20 @@ data class IndexEntry(
     val size: Long,
     val sha256: String,
     val tableRevision: Int,
-)
+) {
+    /** False for Grindr versions that close right after they open once they are patched. */
+    val startsWhenPatched: Boolean get() = versionCode < FIRST_NOT_STARTING
+
+    companion object {
+        /** Grindr 26.28.0, the first version known not to start when patched (docs/grindr-26.28.0-pairip.md). */
+        private const val FIRST_NOT_STARTING = 201109L
+
+        /** The version to offer first: the newest one that starts when patched, else simply the newest. */
+        fun preselect(entries: List<IndexEntry>): IndexEntry? =
+            entries.filter { it.startsWhenPatched }.maxByOrNull { it.versionCode }
+                ?: entries.maxByOrNull { it.versionCode }
+    }
+}
 
 /**
  * Reads the server's `grindr/index.json` (schema 2; schema 1 had the same entries and is

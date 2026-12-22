@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Backups and phone-to-phone transfers on Android 12 and newer. Everything is copied as before,
-    except the Grindr server settings (address, user name and password), which stay on this phone only.
+    Backups and phone-to-phone transfers on Android 12 and newer. Everything is copied, except the
+    Grindr server's address, which stays on this phone only. The log files stay out of the cloud
+    backup too: they are private and could push it over its 25 MB limit, and then nothing at all
+    is backed up.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="grindr_server.xml" />
+        <exclude domain="external" path="grindrplus.log" />
+        <exclude domain="external" path="grindrplus.log.bak" />
+        <exclude domain="external" path="logs" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="grindr_server.xml" />

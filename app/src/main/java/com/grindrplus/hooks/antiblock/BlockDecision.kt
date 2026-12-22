@@ -20,3 +20,15 @@ fun decide(lookup: ProfileLookup, fromLiveEvent: Boolean, alreadyAlerted: Boolea
         is ProfileLookup.Unknown -> BlockDecision.NOTHING
     }
 }
+
+/**
+ * Whether a partner can't be seen because the user blocked them, or null when that can't be told (then never alert).
+ * [explained]: the user just did something that explains it. [local]: Grindr's own table has the block (null: can't
+ * be read). [server]: the account's block list on the server, which also has blocks from other devices and ones Grindr
+ * hasn't written down yet (null: no answer).
+ */
+fun ownDoing(explained: Boolean, local: Boolean?, server: Set<Long>?, partner: Long): Boolean? = when {
+    explained || local == true -> true
+    server == null -> null
+    else -> partner in server
+}

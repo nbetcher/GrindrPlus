@@ -1,13 +1,13 @@
 # Scan report for Grindr 26.0.1
 
-Version code 149389, table revision 6, scanner 0.1.0.
+Version code 149389, table revision 8, scanner 0.1.0.
 
 ## Counts
 
 - Found by recipe: 0
 - Found by similarity: 0
-- Set by a person: 427 (2 of them only partly checked, see Events)
-- Not found: 61
+- Set by a person: 459 (2 of them only partly checked, see Events)
+- Not found: 52
 - Changed: 0
 
 ## Switched off on this version
@@ -29,14 +29,13 @@ Nothing is switched off.
 - Expiring media: `chat.expiringImageBubbleMapper.map.message`, `chat.expiringImageMetadata`, `chat.expiringVideoBubbleMapper.map.message`, `chat.messageBody.mediaId`, `chat.messageBody.messageId`, `chat.messageBody.url`
 - Favorites and blocks import: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
 - Feature granting: `taps.tap.isViewableField`
-- Keep Alive WebSocket: `thirdParty.safeDkBackgroundListener.onForeground`, `thirdParty.safeDkLifecycleManager`, `thirdParty.safeDkLifecycleManager.identifyBackground`, `thirdParty.safeDkLifecycleManager.isBackgroundFlag`, `thirdParty.safeDkLifecycleManager.setBackground`, `thirdParty.safeDkLifecycleManager.setBackground.isBackground`
 - Notification Alerts: `notifications.permissionPrefs`
 - Online indicator: `presence.onlineUntilCheck.isOnline.profileId`
 - Profile command: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.notesFile`, `db.notesTable`, `db.userFile`
 - Profile details: `profile.barProfile.isTeleporting`
 - Quick block: `db.bundledSqlite.connectionNatives`, `db.bundledSqlite.driverNatives`, `db.bundledSqlite.libraryLoader`, `db.bundledSqlite.statementNatives`, `db.userFile`
 - Sort grid by distance: `cascade.profileData.distanceMeters`
-- Unlimited albums: `albums.album.isValid`, `albums.albumBody.getIsViewable`, `albums.albumBrief.albumName`, `albums.albumBrief.createdAt`, `albums.albumBrief.updatedAt`
+- Unlimited albums: `albums.album.isValid`, `albums.albumBody.getIsViewable`
 - Unlimited profiles: `cascade.cachedProfile.getIsPartialProfile`
 
 ## Not found by a recipe
@@ -45,9 +44,6 @@ Nothing is switched off.
 - `ads.interstitialEventOnInterstitialDismissed`: No recipe; set by a person
 - `albums.album.isValid`: No recipe
 - `albums.albumBody.getIsViewable`: No recipe
-- `albums.albumBrief.albumName`: No recipe
-- `albums.albumBrief.createdAt`: No recipe
-- `albums.albumBrief.updatedAt`: No recipe
 - `auth.loginEmailRequest`: No recipe; set by a person
 - `block.blockedProfileViewHolder`: No recipe; set by a person
 - `block.blockedProfileViewHolder.nameText`: No recipe; set by a person (only partly checked)
@@ -94,7 +90,8 @@ Nothing is switched off.
 - `db.notesTable`: A person must set this name
 - `db.userFile`: A person must set this name
 - `home.bottomNavigationRouteStore`: No recipe; set by a person
-- `network.webSocketClientImpl.authToken`: No recipe; set by a person
+- `location.exploreProvider`: No recipe; set by a person
+- `location.mapProvider`: No recipe; set by a person
 - `notifications.permissionPrefs`: Recipe matched 0 classes
 - `notifications.rePromptCheck`: Recipe needs notifications.permissionPrefs, which was not found
 - `notifications.rePromptCheck.shouldAsk`: Recipe needs notifications.rePromptCheck, which was not found
@@ -105,12 +102,6 @@ Nothing is switched off.
 - `profile.barProfile.isTeleporting`: No recipe
 - `profile.profileBarBinding.displayName`: No recipe; set by a person (only partly checked)
 - `taps.tap.isViewableField`: No recipe
-- `thirdParty.safeDkBackgroundListener.onForeground`: No recipe
-- `thirdParty.safeDkLifecycleManager`: No recipe
-- `thirdParty.safeDkLifecycleManager.identifyBackground`: No recipe
-- `thirdParty.safeDkLifecycleManager.isBackgroundFlag`: No recipe
-- `thirdParty.safeDkLifecycleManager.setBackground`: No recipe
-- `thirdParty.safeDkLifecycleManager.setBackground.isBackground`: No recipe
 
 ## Helper names (used by recipes, not in the table)
 
@@ -126,6 +117,8 @@ Nothing is switched off.
 - `anchor.em.getSingleMessage`: `h` (found by recipe)
 - `anchor.em.messageBody`: Recipe matched 0 classes
 - `anchor.em.messageWithBody`: Recipe matched 0 classes
+- `anchor.explicitImages.repository.load`: `a` (found by recipe)
+- `anchor.explicitImages.repository.update`: `d` (found by recipe)
 - `anchor.g1.authLoginEmail`: `e` (found by recipe)
 - `anchor.g1.chatInterstitialEmitter`: `mo.b1$a$a` (found by recipe)
 - `anchor.g1.chatInterstitialEmitterInit`: `<init>` (found by recipe)
@@ -139,10 +132,6 @@ Nothing is switched off.
 - `anchor.g1.expiringPhotoStatusResponse.total`: `total` (found by recipe)
 - `anchor.g1.expiringVideoBody.maxViews`: `maxViews` (found by recipe)
 - `anchor.g1.expiringVideoBody.viewsRemaining`: `viewsRemaining` (found by recipe)
-- `anchor.g1.homeRestartCollector`: `cd0.j2$a$a` (found by recipe)
-- `anchor.g1.homeRestartCollectorInit`: `<init>` (found by recipe)
-- `anchor.g1.homeRestartLambdaInner`: `cd0.j2$a` (found by recipe)
-- `anchor.g1.homeRestartLambdaInnerInit`: `<init>` (found by recipe)
 - `anchor.g1.httpExceptionResponse`: `com.grindrapp.android.network.http.HttpExceptionResponse` (found by recipe)
 - `anchor.g1.profile.isBlockable`: `isBlockable` (found by recipe)
 - `anchor.g1.profileViewState.isChatPaywalled`: `isChatPaywalled` (found by recipe)

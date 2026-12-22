@@ -9,6 +9,7 @@ import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,12 +19,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -35,11 +40,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.PackageInfoCompat
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grindrplus.core.Config
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
@@ -49,12 +56,18 @@ import com.grindrplus.manager.ManagerProcess
 import com.grindrplus.manager.TAG
 import com.grindrplus.manager.installation.Installation
 import com.grindrplus.manager.installation.Print
+import com.grindrplus.manager.installation.steps.CheckStorageSpaceStep
+import com.grindrplus.manager.installation.uninstallReasonFor
 import com.grindrplus.manager.server.IndexEntry
+import com.grindrplus.manager.server.NotEnoughSpace
+import com.grindrplus.manager.server.isStorageFull
 import com.grindrplus.manager.ui.components.BannerType
 import com.grindrplus.manager.ui.components.CloneDialog
 import com.grindrplus.manager.ui.components.MessageBanner
 import com.grindrplus.manager.ui.components.VersionSelector
+import com.grindrplus.manager.utils.AppCloneUtils
 import com.grindrplus.manager.utils.ErrorHandler
+import com.grindrplus.manager.utils.InstallPrompt
 import com.grindrplus.manager.utils.StorageUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -76,10 +89,28 @@ private val mainHandler = Handler(Looper.getMainLooper())
 private object InstallJobState {
     var isInstalling by mutableStateOf(false)
     var isCloning by mutableStateOf(false)
+    var isCleaning by mutableStateOf(false)
     var installationSuccessful by mutableStateOf(false)
 
     /** Set when the server's download was refused: the version list is read again. */
     var versionListStale by mutableStateOf(false)
+
+    /** Install, clone and clean-up all use the same files: only one may run at a time. */
+    val isBusy get() = isInstalling || isCloning || isCleaning
+}
+
+internal fun isInstallOrCloneRunning(): Boolean =
+    InstallJobState.isInstalling || InstallJobState.isCloning
+
+/**
+ * What the user picked on this page. It lives as long as the page's tab does, so looking at another
+ * tab or turning the phone doesn't quietly go back to the first version.
+ */
+internal class InstallChoices : ViewModel() {
+    var selectedVersion by mutableStateOf<Data?>(null)
+    var useCustomFiles by mutableStateOf(false)
+    var customVersionName by mutableStateOf("custom")
+    var customBundleUri by mutableStateOf<Uri?>(null)
 }
 
 @Composable
@@ -95,24 +126,30 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     val appContext = context.applicationContext
 
     // 2. UI-Specific State
-    var selectedVersion by remember { mutableStateOf<Data?>(null) }
+    val choices = viewModel<InstallChoices>()
+    val selectedVersion = choices.selectedVersion
+    val useCustomFiles = choices.useCustomFiles
+    val customVersionName = choices.customVersionName
+    val customBundleUri = choices.customBundleUri
     val isInstalling = InstallJobState.isInstalling
     val isCloning = InstallJobState.isCloning
+    val isBusy = InstallJobState.isBusy
     val installationSuccessful = InstallJobState.installationSuccessful
     val isLSPosed = remember { isLSPosed() }
-    var showCloneDialog by remember { mutableStateOf(false) }
+    var showCloneDialog by rememberSaveable { mutableStateOf(false) }
     var installation by remember { mutableStateOf<Installation?>(null) }
     var installationFailed by remember { mutableStateOf(false) }
     var warningBannerVisible by remember { mutableStateOf(true) }
     var lsposedBannerVisible by remember { mutableStateOf(isLSPosed) }
     var infoBannerVisible by remember { mutableStateOf(true) }
-    var showCustomFileDialog by remember { mutableStateOf(false) }
-    var useCustomFiles by remember { mutableStateOf(false) }
-    var customVersionName by remember { mutableStateOf("custom") }
-    var customBundleUri by remember { mutableStateOf<Uri?>(null) }
+    var showCustomFileDialog by rememberSaveable { mutableStateOf(false) }
+
+    // Set while asking whether to go on with a Grindr version that won't start; holds what to do then.
+    var startAnyway by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     // 3. Side Effects
     LaunchedEffect(Unit) {
+        InstallPrompt.watch(context)
         viewModel.loadVersionData(appContext)
     }
 
@@ -125,16 +162,19 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         }
     }
 
-    // Each new list: keep the same Grindr version picked (with its new details), else the latest.
+    // Each new list: keep the same Grindr version picked (with its new details), else the
+    // newest one that starts when patched.
     LaunchedEffect(listGeneration) {
         if (versionData.isEmpty()) return@LaunchedEffect
-        val previousCode = selectedVersion?.entry?.versionCode
+        val previousCode = choices.selectedVersion?.entry?.versionCode
         val match = versionData.firstOrNull { it.entry?.versionCode == previousCode }
         if (match != null) {
-            selectedVersion = match
+            choices.selectedVersion = match
         } else {
-            selectedVersion = versionData.first()
-            addLog("Auto-selected latest version: ${selectedVersion?.modVer}", LogType.INFO)
+            val entry = IndexEntry.preselect(versionData.mapNotNull { it.entry })
+            val picked = versionData.firstOrNull { it.entry == entry } ?: versionData.first()
+            choices.selectedVersion = picked
+            addLog("Auto-selected version: ${picked.modVer}", LogType.INFO)
         }
     }
 
@@ -143,7 +183,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         installation = null
         installationFailed = false
 
-        // Building it may create the signing key: slow, and it can fail. Not on the main thread.
+        // Building it reads and makes files, and it can fail. Not on the main thread.
         installation = try {
             createInstallation(appContext, entry.versionCode.toString(), entry)
         } catch (e: CancellationException) {
@@ -164,6 +204,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     }
 
     fun startCustomInstallation() {
+        if (InstallJobState.isBusy) return
         val bundleUri = customBundleUri
         if (bundleUri == null) {
             showToast(context, "Please pick a Grindr bundle first")
@@ -172,14 +213,15 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         val versionName = customVersionName
 
         InstallJobState.isInstalling = true
+        InstallJobState.installationSuccessful = false
         addLog("Starting custom installation with version name: $versionName...", LogType.INFO)
 
         ManagerProcess.scope.launch {
             var bundleFile: File? = null
             try {
-                bundleFile = createTempFileFromUri(appContext, bundleUri, "grindr-$versionName.zip")
+                bundleFile = copyCustomBundle(appContext, bundleUri)
 
-                val customInstallation = createInstallation(appContext, versionName, null)
+                val customInstallation = createInstallation(appContext, "custom", null)
 
                 withContext(Dispatchers.IO) {
                     customInstallation.installCustom(
@@ -196,7 +238,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
             } catch (e: Throwable) {
                 handleInstallationError(e, appContext)
             } finally {
-                // The copies in filesDir are only needed for this install.
+                // The copy is only needed for this install.
                 withContext(NonCancellable + Dispatchers.IO) {
                     bundleFile?.delete()
                 }
@@ -205,12 +247,83 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         }
     }
 
+    fun startCloning(
+        cloneInstallation: Installation,
+        packageName: String,
+        appName: String,
+        debuggable: Boolean,
+        embedLSPatch: Boolean
+    ) {
+        if (InstallJobState.isBusy) return
+        InstallJobState.isCloning = true
+        ManagerProcess.scope.launch {
+            addLog("Starting Grindr cloning process...", LogType.INFO)
+            addLog("Target package: $packageName", LogType.INFO)
+            addLog("Target app name: $appName", LogType.INFO)
+
+            val success = try {
+                cloneInstallation.cloneGrindr(
+                    packageName, appName, debuggable, embedLSPatch,
+                    print
+                )
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Logger.i("Cloning failed: ${e.localizedMessage}")
+                addLog("Cloning failed: ${e.localizedMessage}", LogType.ERROR)
+                false
+            } finally {
+                InstallJobState.isCloning = false
+            }
+
+            if (success) {
+                addLog("Grindr clone installed successfully!", LogType.SUCCESS)
+            } else {
+                addLog("Failed to clone Grindr", LogType.ERROR)
+            }
+        }
+    }
+
+    /** Runs [start], after asking when [version] is known not to start once it is patched. */
+    fun startOrAsk(version: Data?, start: () -> Unit) {
+        if (version?.entry?.startsWhenPatched == false) startAnyway = start else start()
+    }
+
+    startAnyway?.let { start ->
+        AlertDialog(
+            onDismissRequest = { startAnyway = null },
+            title = { Text("Can't start when patched") },
+            text = {
+                Text(
+                    "This Grindr version closes right after it opens once it is patched. " +
+                            "If you install it over a Grindr that works, the only way back is to uninstall " +
+                            "Grindr, which deletes its data on this phone."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    startAnyway = null
+                    start()
+                }) {
+                    Text("Go on anyway")
+                }
+            },
+            dismissButton = {
+                Button(onClick = { startAnyway = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     if (showCloneDialog) {
         CloneDialog(
             context = context,
             onDismiss = { showCloneDialog = false },
             onStartCloning = { packageName, appName, debuggable, embedLSPatch ->
                 showCloneDialog = false
+                if (InstallJobState.isBusy) return@CloneDialog
                 val cloneInstallation = installation
                 if (cloneInstallation == null || useCustomFiles) {
                     val reason = when {
@@ -223,33 +336,15 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                     showToast(context, reason)
                     return@CloneDialog
                 }
-                InstallJobState.isCloning = true
-                ManagerProcess.scope.launch {
-                    addLog("Starting Grindr cloning process...", LogType.INFO)
-                    addLog("Target package: $packageName", LogType.INFO)
-                    addLog("Target app name: $appName", LogType.INFO)
-
-                    val success = try {
-                        cloneInstallation.cloneGrindr(
-                            packageName, appName, debuggable, embedLSPatch,
-                            print
-                        )
-                        true
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Throwable) {
-                        Logger.i("Cloning failed: ${e.localizedMessage}")
-                        addLog("Cloning failed: ${e.localizedMessage}", LogType.ERROR)
-                        false
-                    } finally {
-                        InstallJobState.isCloning = false
-                    }
-
-                    if (success) {
-                        addLog("Grindr clone created successfully!", LogType.SUCCESS)
-                    } else {
-                        addLog("Failed to clone Grindr", LogType.ERROR)
-                    }
+                val version = selectedVersion
+                val installedCode = installedVersionCode(context, packageName)
+                val newCode = version?.entry?.versionCode
+                if (installedCode != null && newCode != null && installedCode > newCode) {
+                    showToast(context, "This clone has a newer Grindr. Pick a newer version first.")
+                    return@CloneDialog
+                }
+                startOrAsk(version) {
+                    startCloning(cloneInstallation, packageName, appName, debuggable, embedLSPatch)
                 }
             }
         )
@@ -260,9 +355,9 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
             context = context,
             onDismiss = { showCustomFileDialog = false },
             onSelect = { versionName, bundleUri ->
-                customVersionName = versionName
-                customBundleUri = bundleUri
-                useCustomFiles = true
+                choices.customVersionName = versionName
+                choices.customBundleUri = bundleUri
+                choices.useCustomFiles = true
                 showCustomFileDialog = false
                 addLog("Custom files selected. Version: $versionName", LogType.INFO)
                 addLog("Bundle: ${bundleUri.lastPathSegment}", LogType.INFO)
@@ -270,15 +365,26 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
         )
     }
 
-    Column(
+    if (isLoading && versionData.isEmpty() && !isBusy) {
+        Box(modifier = Modifier.padding(innerPadding)) { LoadingScreen() }
+        return
+    }
+
+    BoxWithConstraints(
         modifier = Modifier
             .padding(innerPadding)
-            .padding(16.dp)
             .fillMaxSize()
     ) {
-        if (isLoading) {
-            LoadingScreen()
-        } else {
+        // In landscape or a small window the buttons don't fit below the log: the page scrolls then.
+        val scrolls = maxHeight < 560.dp
+        val scrollState = rememberScrollState()
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (scrolls) Modifier.verticalScroll(scrollState) else Modifier)
+                .padding(16.dp)
+        ) {
             MessageBanner(
                 text = "• Don't close the app while installation is in progress\n• Grindr WILL crash on first launch after installation",
                 isVisible = warningBannerVisible,
@@ -309,7 +415,7 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                 )
                 TextButton(
                     onClick = { viewModel.loadVersionData(appContext) },
-                    enabled = !isInstalling && !isCloning,
+                    enabled = !isBusy && !isLoading,
                 ) {
                     Text("Try again")
                 }
@@ -326,30 +432,40 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                 )
             }
 
+            if (isLoading) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 VersionSelector(
                     versions = if (useCustomFiles)
-                        listOf(Data(customVersionName, "", "")) + versionData
+                        listOf(Data(customVersionName, "", "")) + versionData.map { it.forPicker() }
                     else
-                        versionData,
+                        versionData.map { it.forPicker() },
                     selectedVersion = if (useCustomFiles && customBundleUri != null)
                         Data(customVersionName, "", "")
                     else
-                        selectedVersion,
+                        selectedVersion?.forPicker(),
                     onVersionSelected = { selected ->
-                        if (selected.modVer == customVersionName && useCustomFiles) {
-                        } else if (selected.modVer == "custom") {
+                        if (selected.modVer == "custom") {
+                            // Also when a bundle is already picked: this is the way to change it.
                             showCustomFileDialog = true
-                        } else {
-                            selectedVersion = selected
-                            useCustomFiles = false
-                            addLog("Selected version ${selected.modVer}", LogType.INFO)
+                        } else if (selected.entry != null) {
+                            val picked = versionData.firstOrNull { it.entry == selected.entry } ?: selected
+                            choices.selectedVersion = picked
+                            choices.useCustomFiles = false
+                            addLog("Selected version ${picked.modVer}", LogType.INFO)
                         }
+                        // Else it is the custom bundle that is already in use.
                     },
-                    isEnabled = !isInstalling && !isCloning,
+                    isEnabled = !isBusy,
                     modifier = Modifier.fillMaxWidth(),
                     label = "Select a Grindr version",
                     customOption = "Use Custom Files..."
@@ -360,7 +476,8 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
 
             ConsoleOutput(
                 logEntries = logEntries,
-                modifier = Modifier.weight(0.5f),
+                // A list inside a scrolling page needs a fixed height.
+                modifier = if (scrolls) Modifier.height(200.dp) else Modifier.weight(0.5f),
                 onClear = {
                     logEntries.clear()
                     addLog("Successfully cleared logs!", LogType.SUCCESS)
@@ -374,28 +491,8 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 OutlinedButton(
-                    onClick = {
-                        val keepVersion = selectedVersion?.entry?.versionCode?.toString()
-                        ManagerProcess.scope.launch {
-                            try {
-                                withContext(Dispatchers.IO) {
-                                    StorageUtils.cleanupOldInstallationFiles(
-                                        appContext, true, keepVersion
-                                    )
-                                }
-                                addLog(
-                                    "Cleaned up old installation files",
-                                    LogType.SUCCESS
-                                )
-                            } catch (e: Exception) {
-                                addLog(
-                                    "Failed to clean up: ${e.localizedMessage}",
-                                    LogType.ERROR
-                                )
-                            }
-                        }
-                    },
-                    enabled = !isInstalling && !isCloning,
+                    onClick = { startCleanUp(appContext, selectedVersion) },
+                    enabled = !isBusy,
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.primary,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(
@@ -414,27 +511,19 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
 
                 Button(
                     onClick = {
-                        if (installationSuccessful) {
-                            launchGrindr(context)
+                        if (InstallJobState.isBusy) return@Button
+                        if (useCustomFiles && customBundleUri != null) {
+                            startCustomInstallation()
+                        } else if (selectedVersion == null) {
+                            showToast(context, "Please select a version first")
                         } else {
-                            if (useCustomFiles && customBundleUri != null) {
-                                startCustomInstallation()
-                            } else {
-                                if (selectedVersion == null) {
-                                    showToast(context, "Please select a version first")
-                                    return@Button
-                                }
-
-                                startInstallation(
-                                    selectedVersion!!,
-                                    appContext,
-                                    print
-                                )
+                            startOrAsk(selectedVersion) {
+                                startInstallation(selectedVersion, appContext, print)
                             }
                         }
                     },
-                    enabled = ((selectedVersion != null || (useCustomFiles && customBundleUri != null)) ||
-                            installationSuccessful) && !isInstalling && !isCloning,
+                    enabled = (selectedVersion != null || (useCustomFiles && customBundleUri != null)) &&
+                            !isBusy,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -448,24 +537,32 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = if (isInstalling) {
-                            "Installing..."
-                        } else if (installationSuccessful) {
-                            "Open Grindr"
-                        } else {
-                            "Install"
-                        },
+                        text = if (isInstalling) "Installing..." else "Install",
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 }
             }
 
-            if (isGrindrInstalled(context)) {
+            if (AppCloneUtils.isGrindrInstalled(context)) {
+                if (installationSuccessful && !isInstalling) {
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Button(
+                        onClick = { launchGrindr(context) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Open Grindr",
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Button(
                     onClick = { showCloneDialog = true },
-                    enabled = !isInstalling && !isCloning,
+                    enabled = !isBusy,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -487,6 +584,10 @@ fun InstallPage(context: Activity, innerPadding: PaddingValues, viewModel: Insta
     }
 }
 
+/** The entry as the version picker shows it: versions that won't start once patched say so. */
+private fun Data.forPicker(): Data =
+    if (entry?.startsWhenPatched == false) copy(modVer = "$modVer (Can't start when patched)") else this
+
 @Composable
 fun LoadingScreen() {
     Box(
@@ -506,13 +607,6 @@ fun LoadingScreen() {
                 "Loading available versions...",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                "If loading appears stuck, please force close the app and try again.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
             )
         }
     }
@@ -544,7 +638,7 @@ fun ErrorScreen(errorMessage: String, onRetry: () -> Unit) {
 }
 
 /**
- * Builds an [Installation] off the main thread (it may create the signing key).
+ * Builds an [Installation] off the main thread (it reads and makes files).
  * [entry] is the server version to install; `null` for the custom install.
  */
 private suspend fun createInstallation(
@@ -552,7 +646,7 @@ private suspend fun createInstallation(
     version: String,
     entry: IndexEntry?,
 ): Installation = withContext(Dispatchers.IO) {
-    val mapsApiKey = (Config.get("maps_api_key", "") as String).ifBlank { null }
+    val mapsApiKey = (Config.get("maps_api_key", "") as String).trim().ifBlank { null }
     Installation(appContext, version, entry, mapsApiKey, onBundleRefused = {
         mainHandler.post { InstallJobState.versionListStale = true }
     })
@@ -563,7 +657,9 @@ private fun startInstallation(
     appContext: Context,
     print: Print
 ) {
+    if (InstallJobState.isBusy) return
     InstallJobState.isInstalling = true
+    InstallJobState.installationSuccessful = false
 
     addLog("Starting installation of ${version.modVer}...", LogType.INFO)
 
@@ -590,32 +686,77 @@ private fun startInstallation(
             throw e
         } catch (e: Throwable) {
             handleInstallationError(e, appContext)
-            InstallJobState.installationSuccessful = false
         } finally {
             InstallJobState.isInstalling = false
         }
     }
 }
 
-private suspend fun createTempFileFromUri(context: Context, uri: Uri, filename: String): File {
-    return withContext(Dispatchers.IO) {
-        val tempFile = File(context.filesDir, filename)
+private fun startCleanUp(appContext: Context, selectedVersion: Data?) {
+    if (InstallJobState.isBusy) return
+    InstallJobState.isCleaning = true
+
+    // The picked version stays: installing it again then needs no new download.
+    val keep = selectedVersion?.entry
+    ManagerProcess.scope.launch {
+        try {
+            val (freed, kept) = withContext(Dispatchers.IO) {
+                val code = keep?.versionCode?.toString()
+                val freed = StorageUtils.cleanupOldInstallationFiles(appContext, code)
+                freed to (code != null && File(StorageUtils.installFolder(appContext), "grindr-$code.zip").isFile)
+            }
+            val result = if (freed > 0) "Freed ${maxOf(1L, freed / (1024 * 1024))} MB" else "Nothing to clean up"
+            addLog(result, LogType.SUCCESS)
+            if (kept) addLog("Kept the Grindr ${keep?.versionName} download", LogType.INFO)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            addLog("Failed to clean up: ${e.localizedMessage}", LogType.ERROR)
+        } finally {
+            InstallJobState.isCleaning = false
+        }
+    }
+}
+
+/**
+ * Copies the picked bundle into the install folder, which is never backed up: a big file in the normal
+ * folder would keep Android from backing up the signing key next to it.
+ */
+private suspend fun copyCustomBundle(context: Context, uri: Uri): File = withContext(Dispatchers.IO) {
+    // Leftovers of an install that was cut off would count as used space.
+    StorageUtils.clearWorkFiles(context)
+    val folder = StorageUtils.installFolder(context)
+    val copy = File(folder, "grindr-custom.zip")
+    copy.delete()
+
+    val size = try {
+        context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+    } catch (_: Exception) {
+        -1L // Not every file app can tell.
+    }
+    if (size > 0) CheckStorageSpaceStep.requireSpaceFor(size, folder)
+
+    try {
         context.contentResolver.openInputStream(uri)?.use { inputStream ->
-            tempFile.outputStream().use { outputStream ->
+            copy.outputStream().use { outputStream ->
                 inputStream.copyTo(outputStream)
             }
-        } ?: throw IOException("Failed to open input stream for URI: $uri")
-        tempFile
+        } ?: throw IOException("Couldn't open the picked file")
+    } catch (e: Throwable) {
+        copy.delete()
+        throw if (isStorageFull(e)) NotEnoughSpace() else e
     }
+    copy
 }
 
 private fun handleInstallationError(e: Throwable, context: Context) {
     val errorMessage = "ERROR: ${e.localizedMessage ?: "Unknown error"}"
     addLog(errorMessage, LogType.ERROR)
 
-    if (errorMessage.contains("INCOMPATIBLE") || e.message?.contains("INCOMPATIBLE") == true) {
+    val uninstallReason = uninstallReasonFor(errorMessage)
+    if (uninstallReason != null) {
         // Shared state: the current screen (even a recreated one) shows the dialog.
-        mainHandler.post { MainActivity.showUninstallDialog.value = true }
+        mainHandler.post { MainActivity.uninstallReason.value = uninstallReason }
     } else {
         showToast(context, "Installation failed: ${e.localizedMessage}")
     }
@@ -658,13 +799,11 @@ private fun launchGrindr(context: Context) {
     }
 }
 
-private fun isGrindrInstalled(context: Context): Boolean {
-    return try {
-        context.packageManager.getPackageInfo(GRINDR_PACKAGE_NAME, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
-    }
+/** The version code of [packageName] on this phone, or null when it isn't installed. */
+private fun installedVersionCode(context: Context, packageName: String): Long? = try {
+    PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(packageName, 0))
+} catch (_: PackageManager.NameNotFoundException) {
+    null
 }
 
 /**

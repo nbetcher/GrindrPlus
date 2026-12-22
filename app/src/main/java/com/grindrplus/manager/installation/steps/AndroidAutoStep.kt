@@ -7,6 +7,7 @@ import com.reandroid.apk.ApkModule
 import com.reandroid.archive.ByteInputSource
 import com.reandroid.arsc.chunk.xml.ResXmlDocument
 import com.reandroid.arsc.value.ValueType
+import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -25,7 +26,9 @@ class AndroidAutoStep(private val unzipFolder: File) : BaseStep() {
     override suspend fun doExecute(context: Context, print: Print) {
         try {
             print(if (declare(unzipFolder)) "Grindr now tells Android Auto it can read messages" else "Already there")
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
             print("Couldn't add Android Auto support, going on without it: ${e.message}")
         }
     }

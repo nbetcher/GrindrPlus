@@ -4,6 +4,7 @@ import com.grindrplus.core.connections.HumanDelay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
@@ -13,7 +14,7 @@ class TaskScheduler(private val scope: CoroutineScope) {
 
     /**
      * Runs [action] after a jittered [initialDelayMs], then again after a jittered [intervalMs]
-     * each time. Periodic tasks make account traffic, so both waits use [HumanDelay].
+     * (at least a minute, whatever the settings say) each time. Periodic tasks make account traffic, so both waits use [HumanDelay].
      */
     fun periodic(
         name: String,
@@ -34,10 +35,11 @@ class TaskScheduler(private val scope: CoroutineScope) {
                     Logger.e("$name failed: ${e.message}", LogSource.MODULE)
                     Logger.writeRaw(e.stackTraceToString())
                 }
-                HumanDelay.pause("task.$name.interval", intervalMs)
+                HumanDelay.pause("task.$name.interval", intervalMs.coerceAtLeast(MIN_INTERVAL_MS))
             }
         }
-        runningJobs[name] = job
+        // Never two under one name: the one replaced would run on with nothing left to stop it.
+        runningJobs.put(name, job)?.cancel()
         return job
     }
 
@@ -51,10 +53,11 @@ class TaskScheduler(private val scope: CoroutineScope) {
                 Logger.e("$name failed: ${e.message}", LogSource.MODULE)
                 Logger.writeRaw(e.stackTraceToString())
             } finally {
-                runningJobs.remove(name)
+                runningJobs.remove(name, coroutineContext.job) // Not the one that replaced this.
             }
         }
-        runningJobs[name] = job
+        // Never two under one name: the one replaced would run on with nothing left to stop it.
+        runningJobs.put(name, job)?.cancel()
         return job
     }
 
@@ -84,10 +87,11 @@ class TaskScheduler(private val scope: CoroutineScope) {
                     }
                 }
             } finally {
-                runningJobs.remove(name)
+                runningJobs.remove(name, coroutineContext.job) // Not the one that replaced this.
             }
         }
-        runningJobs[name] = job
+        // Never two under one name: the one replaced would run on with nothing left to stop it.
+        runningJobs.put(name, job)?.cancel()
         return job
     }
 
@@ -103,5 +107,9 @@ class TaskScheduler(private val scope: CoroutineScope) {
     fun cancelAllTasks() {
         runningJobs.values.forEach { it.cancel() }
         runningJobs.clear()
+    }
+
+    private companion object {
+        const val MIN_INTERVAL_MS = 60_000L
     }
 }

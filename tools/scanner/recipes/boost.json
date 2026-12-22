@@ -1,62 +1,6 @@
 {
   "recipes": [
     {
-      "key": "anchor.g1.homeRestartCollector",
-      "kind": "class",
-      "note": "Collector inside the HomeActivity coroutine the mod switches off",
-      "where": [
-        {
-          "implements": "kotlinx.coroutines.flow.FlowCollector"
-        },
-        {
-          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
-        },
-        {
-          "string": "postRestartAnimationHandler"
-        },
-        {
-          "not": {
-            "calls": "androidx.compose.ui.platform.ComposeView#setContent(kotlin.jvm.functions.Function2)void"
-          }
-        }
-      ]
-    },
-    {
-      "key": "anchor.g1.homeRestartCollectorInit",
-      "kind": "method",
-      "owner": "anchor.g1.homeRestartCollector",
-      "where": [
-        {
-          "name": "<init>"
-        }
-      ]
-    },
-    {
-      "key": "anchor.g1.homeRestartLambdaInner",
-      "kind": "class",
-      "where": [
-        {
-          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
-        },
-        {
-          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
-        },
-        {
-          "calls": "anchor.g1.homeRestartCollectorInit"
-        }
-      ]
-    },
-    {
-      "key": "anchor.g1.homeRestartLambdaInnerInit",
-      "kind": "method",
-      "owner": "anchor.g1.homeRestartLambdaInner",
-      "where": [
-        {
-          "name": "<init>"
-        }
-      ]
-    },
-    {
       "key": "boost.drawerProfileUiState",
       "kind": "class",
       "where": [
@@ -506,25 +450,6 @@
       "where": [
         {
           "name": "com.grindrapp.android.home.presentation.model.HomeScreenBottomNavigationUiModel"
-        }
-      ]
-    },
-    {
-      "key": "home.tooltipLambda",
-      "kind": "class",
-      "note": "The HomeActivity coroutine (started in onCreate) that runs the after-restart animation",
-      "where": [
-        {
-          "extends": "kotlin.coroutines.jvm.internal.SuspendLambda"
-        },
-        {
-          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
-        },
-        {
-          "calls": "anchor.g1.homeRestartLambdaInnerInit"
-        },
-        {
-          "calls": "androidx.lifecycle.RepeatOnLifecycleKt#repeatOnLifecycle(androidx.lifecycle.Lifecycle,androidx.lifecycle.Lifecycle$State,kotlin.jvm.functions.Function2,kotlin.coroutines.Continuation)java.lang.Object"
         }
       ]
     }

@@ -3,8 +3,12 @@ package com.grindrplus.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.view.View
+import android.widget.ScrollView
 import android.widget.Toast
+import androidx.appcompat.widget.AppCompatTextView
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.Constants
@@ -27,10 +31,36 @@ object Utils {
         }
     }
 
+    /** Android refuses to take over about 1 MB from an app, and answers with an exception. */
+    private const val MAX_COPIED = 200_000
+
     fun copyToClipboard(label: String, text: String) {
-        val clipboard = GrindrPlus.context.getSystemService(ClipboardManager::class.java)
-        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-        GrindrPlus.showToast(Toast.LENGTH_LONG, "$label copied to clipboard.")
+        val message = try {
+            val clipboard = GrindrPlus.context.getSystemService(ClipboardManager::class.java)
+            clipboard.setPrimaryClip(ClipData.newPlainText(label, text.take(MAX_COPIED)))
+            if (text.length > MAX_COPIED) {
+                "Only the first part was copied: the text is too long"
+            } else {
+                "$label copied to clipboard."
+            }
+        } catch (t: Throwable) {
+            Logger.e("Copying failed: ${t.message}")
+            "Couldn't copy"
+        }
+        GrindrPlus.showToast(Toast.LENGTH_LONG, message)
+    }
+
+    /** The text of a result window. A window's own view doesn't scroll by itself. */
+    fun scrollingText(context: Context, text: String): View {
+        val textView = AppCompatTextView(context)
+        textView.text = text
+        textView.textSize = 14f
+        textView.setTextColor(Color.WHITE)
+        textView.setTextIsSelectable(true)
+        return ScrollView(context).apply {
+            setPadding(60, 40, 60, 40)
+            addView(textView)
+        }
     }
 
     private const val DEFAULT_DATE_FORMAT = "yyyy-MM-dd"

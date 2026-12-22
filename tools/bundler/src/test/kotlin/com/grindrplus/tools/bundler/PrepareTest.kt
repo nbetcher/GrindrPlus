@@ -46,13 +46,20 @@ class PrepareTest {
         override fun fetch(workDir: File): BundleFile = error("must not download")
     }
 
-    /** A name table; [coreStatus] is the status of its second core name (`resolved` gives a usable table). */
+    /**
+     * A name table; [coreStatus] and [coreVia] are the status and source of its second core name (`resolved` gives a
+     * usable table), [core] its list of core names (null leaves the list out).
+     */
     private fun table(
         revision: Int = 1,
         versionCode: Long = code,
         versionName: String = "26.0.1",
         coreStatus: String = "resolved",
+        coreVia: String = "recipe",
+        core: List<String>? = listOf("albums.service", "usersession.userSession"),
     ): File {
+        val features = mutableMapOf("Some feature" to listOf("feature.only"))
+        if (core != null) features["core"] = core
         val json = mapOf(
             "entries" to mapOf(
                 "albums.service" to mapOf("kind" to "class", "status" to "resolved", "value" to "tk.a", "via" to "manual"),
@@ -60,14 +67,11 @@ class PrepareTest {
                     "kind" to "class",
                     "status" to coreStatus,
                     "value" to if (coreStatus == "resolved") "tk.u" else "",
-                    "via" to "recipe",
+                    "via" to coreVia,
                 ),
                 "feature.only" to mapOf("kind" to "class", "status" to "unresolved", "value" to "", "via" to "recipe"),
             ),
-            "features" to mapOf(
-                "core" to listOf("albums.service", "usersession.userSession"),
-                "Some feature" to listOf("feature.only"),
-            ),
+            "features" to features,
             "grindr" to mapOf("certSha1" to Grindr.CERT_SHA1, "versionCode" to versionCode, "versionName" to versionName),
             "revision" to revision,
             "scanner" to "0.1.0",
@@ -139,6 +143,20 @@ class PrepareTest {
             )
             assertTrue(out.list()!!.isEmpty())
         }
+    }
+
+    @Test
+    fun tableWithoutCoreNamesIsRefused() {
+        for (core in listOf(null, emptyList<String>())) {
+            val e = assertThrows(BundleRejected::class.java) { prepare(NeverSource(), table(core = core)) }
+            assertEquals("149389.json doesn't list the names the mod needs to start", e.message)
+        }
+    }
+
+    @Test
+    fun nameFoundBySimilarityIsRefused() {
+        val e = assertThrows(BundleRejected::class.java) { prepare(NeverSource(), table(coreVia = "fingerprint")) }
+        assertEquals("149389.json has a name found only by similarity: usersession.userSession", e.message)
     }
 
     @Test

@@ -39,9 +39,30 @@ private val SPOOFED_VERSION_NAME = Regex("""^\d+(\.\d+)*$""")
 internal fun isValidSpoofedVersionName(name: String?): Boolean =
     name != null && SPOOFED_VERSION_NAME.matches(name.trim())
 
-/** Orders news by message id as a number (text order puts "10" before "9"). */
-internal fun sortNewsById(messages: List<GPlusMessage>): List<GPlusMessage> =
-    messages.sortedWith(compareBy<GPlusMessage> { it.id.trim().toLongOrNull() ?: Long.MIN_VALUE }.thenBy { it.id })
+/**
+ * Orders news by date, then by message id as a number (text order puts "10" before "9").
+ * Ids alone don't do: another news channel starts counting from 1 again.
+ */
+internal fun sortNews(messages: List<GPlusMessage>): List<GPlusMessage> =
+    messages.sortedWith(
+        compareBy<GPlusMessage> { it.timestamp }
+            .thenBy { it.id.trim().toLongOrNull() ?: Long.MIN_VALUE }
+            .thenBy { it.id }
+    )
+
+/**
+ * True when the last entry of [sorted] is news compared with [storedId], the id of the newest
+ * entry at the last check. When that entry was removed since, only a higher number counts as
+ * newer, so the entry before it isn't announced again. Nothing is news on the very first check.
+ */
+internal fun hasNewerNews(sorted: List<GPlusMessage>, storedId: String): Boolean {
+    val latest = sorted.lastOrNull()?.id ?: return false
+    if (storedId.isBlank() || latest == storedId) return false
+    if (sorted.any { it.id == storedId }) return true
+    val latestNumber = latest.trim().toLongOrNull() ?: return true
+    val storedNumber = storedId.trim().toLongOrNull() ?: return true
+    return latestNumber > storedNumber
+}
 
 fun isNetworkAvailable(context: Context): Boolean {
     val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -51,13 +72,18 @@ fun isNetworkAvailable(context: Context): Boolean {
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 }
 
-suspend fun fetchNotifs(context: Context) {
-    if (fetchMutex.isLocked) return
-    
-    fetchMutex.withLock {
+/**
+ * Reads the news list. With [notify] a new entry also gives a notification; without it (the News
+ * page is open) the entry just counts as seen. Returns false when the list couldn't be read.
+ */
+suspend fun fetchNotifs(context: Context, notify: Boolean = true): Boolean {
+    // The page waits for a running check; a second background check isn't needed.
+    if (notify && fetchMutex.isLocked) return false
+
+    return fetchMutex.withLock {
         withContext(Dispatchers.IO) {
             // avoids spam
-            if (!isNetworkAvailable(context)) return@withContext
+            if (!isNetworkAvailable(context)) return@withContext false
 
             val client = OkHttpClient.Builder()
                 .callTimeout(30.seconds.toJavaDuration()).build()
@@ -85,26 +111,30 @@ suspend fun fetchNotifs(context: Context) {
                                 )
                             }
                             .filterNot { it.content.isBlank() }
-                            .let { sortNewsById(it) }
+                            .let { sortNews(it) }
                     
-                    val msg = tgMessages.value.lastOrNull() ?: return@use
+                    val msg = tgMessages.value.lastOrNull() ?: return@use true
 
                     if (!Config.isConfigLoaded) {
                         Logger.w("fetchNotifs: config not loaded, skipping notification to avoid spam")
-                        return@use
+                        return@use true
                     }
 
                     Config.put("last_news_fetch_ms", System.currentTimeMillis())
 
-                    if (Config.get("last_push_id", "").toString() != msg.id) {
-                        Config.put("last_push_id", msg.id)
+                    val storedId = Config.get("last_push_id", "").toString()
+                    val isNew = hasNewerNews(tgMessages.value, storedId)
+                    if (isNew || storedId.isBlank()) Config.put("last_push_id", msg.id)
+                    if (isNew && notify) {
                         if (msg.content.contains("#push"))
                             sendNotification(context, msg.content.replace("#push", "").trim())
                         else sendNotification(context)
                     }
+                    true
                 }
             } catch (e: Exception) {
                 Logger.e("fetchNotifs: Failed to fetch notifications: ${e.message}")
+                false
             }
         }
     }

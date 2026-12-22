@@ -1,7 +1,5 @@
 package com.grindrplus.manager.utils
 
-import android.Manifest
-import com.grindrplus.core.Constants
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import pxb.android.axml.AxmlReader
 import pxb.android.axml.AxmlVisitor
@@ -11,9 +9,7 @@ import pxb.android.axml.NodeVisitor
 // Taken by https://github.com/revenge-mod/revenge-manager/blob/main/app/src/main/java/app/revenge/manager/installer/util/ManifestPatcher.kt
 object ManifestPatcher {
     private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
-    private const val USES_CLEARTEXT_TRAFFIC = "usesCleartextTraffic"
     private const val DEBUGGABLE = "debuggable"
-    private const val REQUEST_LEGACY_EXTERNAL_STORAGE = "requestLegacyExternalStorage"
     private const val LABEL = "label"
     private const val PACKAGE = "package"
     private const val COMPILE_SDK_VERSION = "compileSdkVersion"
@@ -40,24 +36,8 @@ object ManifestPatcher {
                         COMPILE_SDK_VERSION_CODENAME to "6.0-2438415"
                     )
                 ) {
-                    private var addExternalStoragePerm = false
-
                     override fun child(ns: String?, name: String): NodeVisitor {
                         val nv = super.child(ns, name)
-
-                        // Add MANAGE_EXTERNAL_STORAGE when necessary
-                        if (addExternalStoragePerm) {
-                            super
-                                .child(null, "uses-permission")
-                                .attr(
-                                    ANDROID_NAMESPACE,
-                                    "name",
-                                    android.R.attr.name,
-                                    TYPE_STRING,
-                                    Manifest.permission.MANAGE_EXTERNAL_STORAGE
-                                )
-                            addExternalStoragePerm = false
-                        }
 
                         return when (name) {
                             "permission" -> object : NodeVisitor(nv) {
@@ -121,11 +101,6 @@ object ManifestPatcher {
                                     if (name != "maxSdkVersion") {
                                         super.attr(ns, name, resourceId, type, value)
                                     }
-
-                                    // Set the add external storage permission to be added after WRITE_EXTERNAL_STORAGE (which is after read)
-                                    if (name == "name" && value == Manifest.permission.READ_EXTERNAL_STORAGE) {
-                                        addExternalStoragePerm = true
-                                    }
                                 }
                             }
 
@@ -133,14 +108,14 @@ object ManifestPatcher {
                                 nv,
                                 mapOf(
                                     LABEL to appName,
-                                    DEBUGGABLE to debuggable,
-                                    USES_CLEARTEXT_TRAFFIC to true,
-                                    REQUEST_LEGACY_EXTERNAL_STORAGE to true
+                                    DEBUGGABLE to debuggable
                                 )
                             ) {
                                 private var addDebuggable = debuggable
-                                private var addLegacyStorage = true
-                                private var addUseClearTextTraffic = true
+
+                                // Grindr's own label, as the manifest has it (a reference to a text).
+                                private var appLabelType = 0
+                                private var appLabel: Any? = null
 
                                 override fun attr(
                                     ns: String?,
@@ -149,12 +124,12 @@ object ManifestPatcher {
                                     type: Int,
                                     value: Any?,
                                 ) {
+                                    if (name == LABEL) {
+                                        appLabelType = type
+                                        appLabel = value
+                                    }
                                     super.attr(ns, name, resourceId, type, value)
-                                    if (name == REQUEST_LEGACY_EXTERNAL_STORAGE) addLegacyStorage =
-                                        false
                                     if (name == DEBUGGABLE) addDebuggable = false
-                                    if (name == USES_CLEARTEXT_TRAFFIC) addUseClearTextTraffic =
-                                        false
                                 }
 
                                 override fun child(ns: String?, name: String): NodeVisitor {
@@ -169,7 +144,9 @@ object ManifestPatcher {
                                                 type: Int,
                                                 value: Any?,
                                             ) {
-                                                if (name == "label") {
+                                                // The other labels belong to the discreet icons
+                                                // (Calculator, Camera...) and must stay.
+                                                if (name == LABEL && type == appLabelType && value == appLabel) {
                                                     super.attr(ns, name, resourceId, TYPE_STRING, appName)
                                                 } else {
                                                     super.attr(ns, name, resourceId, type, value)
@@ -207,24 +184,10 @@ object ManifestPatcher {
                                 }
 
                                 override fun end() {
-                                    if (addLegacyStorage) super.attr(
-                                        ANDROID_NAMESPACE,
-                                        REQUEST_LEGACY_EXTERNAL_STORAGE,
-                                        android.R.attr.requestLegacyExternalStorage,
-                                        TYPE_INT_BOOLEAN,
-                                        1
-                                    )
                                     if (addDebuggable) super.attr(
                                         ANDROID_NAMESPACE,
                                         DEBUGGABLE,
                                         android.R.attr.debuggable,
-                                        TYPE_INT_BOOLEAN,
-                                        1
-                                    )
-                                    if (addUseClearTextTraffic) super.attr(
-                                        ANDROID_NAMESPACE,
-                                        USES_CLEARTEXT_TRAFFIC,
-                                        android.R.attr.usesCleartextTraffic,
                                         TYPE_INT_BOOLEAN,
                                         1
                                     )

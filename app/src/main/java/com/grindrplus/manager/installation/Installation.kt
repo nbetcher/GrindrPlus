@@ -2,6 +2,7 @@ package com.grindrplus.manager.installation
 
 import android.content.Context
 import android.widget.Toast
+import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.core.grindr.NameTableLoader
 import com.grindrplus.manager.installation.steps.AndroidAutoStep
 import com.grindrplus.manager.installation.steps.ApplyMapsApiKeyStep
@@ -10,6 +11,7 @@ import com.grindrplus.manager.installation.steps.BakeDelaySeedStep
 import com.grindrplus.manager.installation.steps.BakeNameTableStep
 import com.grindrplus.manager.installation.steps.CapTargetSdkStep
 import com.grindrplus.manager.installation.steps.DelaySeedStore
+import com.grindrplus.manager.installation.steps.CheckAndroidVersionStep
 import com.grindrplus.manager.installation.steps.CheckStorageSpaceStep
 import com.grindrplus.manager.installation.steps.CloneGrindrStep
 import com.grindrplus.manager.installation.steps.ExtractBundleStep
@@ -19,6 +21,7 @@ import com.grindrplus.manager.installation.steps.PatchApkStep
 import com.grindrplus.manager.installation.steps.SelectSplitsStep
 import com.grindrplus.manager.installation.steps.ServerDownloadStep
 import com.grindrplus.manager.installation.steps.SignClonedGrindrApk
+import com.grindrplus.manager.installation.steps.SigningKeyStep
 import com.grindrplus.manager.installation.steps.TakeVerifiedApksStep
 import com.grindrplus.manager.server.IndexEntry
 import com.grindrplus.manager.server.VerifiedBundle
@@ -64,8 +67,14 @@ class Installation(
     private val installStep = InstallApkStep(outputDir)
     private val delaySeedStore = DelaySeedStore(context)
 
+    /** What can be checked before anything is downloaded. [patched] is false for a clone without LSPatch. */
+    private fun firstSteps(targetPackage: String = GRINDR_PACKAGE_NAME, patched: Boolean = true): List<Step> = listOf(
+        CheckAndroidVersionStep(unzipFolder = null, patched = patched),
+        SigningKeyStep(keyStoreUtils, targetPackage),
+    )
+
     /** Download from the server, check it, take this app as the mod, keep only this phone's parts. */
-    private fun serverSteps(): List<Step> {
+    private fun serverSteps(patched: Boolean = true): List<Step> {
         val serverEntry = entry
             ?: throw IOException("Pick a Grindr version from your server first")
         verifiedBundle = null
@@ -81,19 +90,20 @@ class Installation(
             OwnModStep(modFile),
             TakeVerifiedApksStep(unzipFolder) { verifiedBundle },
             SelectSplitsStep(unzipFolder),
+            CheckAndroidVersionStep(unzipFolder, patched),
         )
     }
 
     private fun serverTable(): String? = verifiedBundle?.tableJson
 
     suspend fun install(print: Print) = performOperation(
-        steps = serverSteps() + listOf(
+        steps = firstSteps() + serverSteps() + listOf(
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             AndroidAutoStep(unzipFolder),
             BakeNameTableStep(unzipFolder, ::serverTable),
             BakeDelaySeedStep(unzipFolder, delaySeedStore),
             CapTargetSdkStep(unzipFolder),
-            PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
+            PatchApkStep(unzipFolder, outputDir, modFile, { keyStoreUtils.keyStore }),
             installStep
         ),
         operationName = "install-$version",
@@ -107,7 +117,7 @@ class Installation(
         embedLSpatch: Boolean,
         print: Print,
     ) = performOperation(
-        steps = serverSteps() + listOf(
+        steps = firstSteps(packageName, embedLSpatch) + serverSteps(embedLSpatch) + listOf(
             CloneGrindrStep(
                 folder = unzipFolder,
                 packageName = packageName,
@@ -123,7 +133,7 @@ class Installation(
             CapTargetSdkStep(unzipFolder),
             SignClonedGrindrApk(keyStoreUtils, unzipFolder),
             PatchApkStep(unzipFolder, outputDir, modFile,
-                keyStoreUtils.keyStore, embedLSpatch),
+                { keyStoreUtils.keyStore }, embedLSpatch, debuggable),
             installStep
         ),
         operationName = "clone",
@@ -135,11 +145,12 @@ class Installation(
         bundleFile: File,
         print: Print
     ) = performOperation(
-        steps = listOf(
+        steps = firstSteps() + listOf(
             CheckStorageSpaceStep(folder, bundleFile),
             OwnModStep(modFile),
             ExtractBundleStep(bundleFile, unzipFolder),
             SelectSplitsStep(unzipFolder),
+            CheckAndroidVersionStep(unzipFolder, patched = true),
             ApplyMapsApiKeyStep(unzipFolder, mapsApiKey),
             AndroidAutoStep(unzipFolder),
             BakeNameTableStep(unzipFolder) {
@@ -148,7 +159,7 @@ class Installation(
             },
             BakeDelaySeedStep(unzipFolder, delaySeedStore),
             CapTargetSdkStep(unzipFolder),
-            PatchApkStep(unzipFolder, outputDir, modFile, keyStoreUtils.keyStore),
+            PatchApkStep(unzipFolder, outputDir, modFile, { keyStoreUtils.keyStore }),
             InstallApkStep(outputDir)
         ),
         operationName = "custom_install",
@@ -162,6 +173,9 @@ class Installation(
         print: Print,
     ) = try {
         withContext(Dispatchers.IO) {
+            // What an install that was cut off left behind; the space check then counts it as free.
+            StorageUtils.clearWorkFiles(context)
+
             for (step in steps) {
                 print("Executing step: ${step.name}")
 
@@ -172,6 +186,7 @@ class Installation(
                 print("Step ${step.name} completed in ${time / 1000} seconds")
             }
 
+            StorageUtils.clearWorkFiles(context)
             onSuccess()
         }
     } catch (e: CancellationException) {
@@ -179,7 +194,7 @@ class Installation(
         showToast("$operationName was cancelled")
         removeVerifiedFolder()
         throw e
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         val errorMsg = "$operationName failed: ${e.localizedMessage}"
         print(errorMsg)
         showToast(errorMsg)
@@ -198,13 +213,10 @@ class Installation(
 
     private fun cleanupOnFailure() {
         try {
-            unzipFolder.listFiles()?.forEach { it.delete() }
-            outputDir.listFiles()?.forEach { it.delete() }
-
             removeVerifiedFolder()
+            StorageUtils.clearWorkFiles(context)
 
             if (bundleFile.exists() && bundleFile.length() <= 100) bundleFile.delete()
-            if (modFile.exists() && modFile.length() <= 100) modFile.delete()
         } catch (_: Exception) {
         }
     }

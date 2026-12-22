@@ -7,6 +7,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 
 class ConversationSnapshotTest {
     @get:Rule
@@ -73,6 +74,18 @@ class ConversationSnapshotTest {
         val saved = Snapshot(setOf(2L, 3L), setOf(2L), mapOf(2L to "Two", 3L to "Three"), owner = 1L, retry = setOf(2L))
         val updated = saved.withoutPartners(setOf(2L))
         assertEquals(Snapshot(setOf(3L), setOf(2L), mapOf(3L to "Three"), owner = 1L, retry = emptySet()), updated)
+    }
+
+    @Test
+    fun store_damagedFileIsNothingSaved() {
+        val file = File(tempFolder.root, "partners.json").apply { writeText("{\"partners\":[1") }
+        assertNull(SnapshotStore(file).read())
+    }
+
+    @Test(expected = IOException::class)
+    fun store_unreadableFileIsNotNothingSaved() {
+        // A folder in the file's place can't be read as one.
+        SnapshotStore(tempFolder.newFolder("partners.json")).read()
     }
 
     @Test

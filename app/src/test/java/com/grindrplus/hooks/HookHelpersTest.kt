@@ -1,5 +1,6 @@
 package com.grindrplus.hooks
 
+import com.grindrplus.persistence.model.TeleportLocationEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -40,32 +41,91 @@ class HookHelpersTest {
     // ---- LocationSpoofer: SpoofedCoordinates ----
 
     @Test
-    fun coordinates_emptyForcedFallsBackToTeleport() {
-        assertEquals("40.7,-74.0", SpoofedCoordinates.pick("", "40.7,-74.0"))
-        assertEquals("40.7,-74.0", SpoofedCoordinates.pick("  ", "40.7,-74.0"))
-        assertEquals("40.7,-74.0", SpoofedCoordinates.pick(null, "40.7,-74.0"))
+    fun coordinates_parse() {
+        assertEquals(Place(40.7, -74.0), SpoofedCoordinates.parse("40.7,-74.0"))
+        assertEquals(Place(40.7, -74.0), SpoofedCoordinates.parse(" 40.7, -74.0 "))
+        assertNull(SpoofedCoordinates.parse(null))
+        assertNull(SpoofedCoordinates.parse(""))
+        assertNull(SpoofedCoordinates.parse("200.0,10.0"))
+        assertNull(SpoofedCoordinates.parse("NaN,10.0"))
+        assertNull(SpoofedCoordinates.parse("1,2,3"))
+    }
+
+    // ---- LocationSpoofer: whose position it is ----
+
+    @Test
+    fun provider_onlyGrindrsOwnPlacesAreLeftAlone() {
+        assertTrue(isGrindrMadeProvider("city", "city", "map"))
+        assertTrue(isGrindrMadeProvider("map", "city", "map"))
+        for (provider in listOf("gps", "fused", "network", "something new", "", null)) {
+            assertFalse(isGrindrMadeProvider(provider, "city", "map"))
+        }
     }
 
     @Test
-    fun coordinates_forcedWinsWhenSet() {
-        assertEquals("1.0,2.0", SpoofedCoordinates.pick("1.0,2.0", "40.7,-74.0"))
+    fun provider_withoutTheNamesEverythingStaysSpoofed() {
+        assertFalse(isGrindrMadeProvider("city", null, null))
+        assertFalse(isGrindrMadeProvider(null, null, null))
+    }
+
+    // ---- LocationSpoofer: TeleportRow ----
+
+    private val paris = TeleportLocationEntity("Paris", 48.85, 2.35)
+    private val home = TeleportLocationEntity("Home", 1.0, 2.0)
+
+    @Test
+    fun row_placeWithoutNameIsFoundByItsCoordinates() {
+        assertEquals(TeleportRow.Saved(paris), TeleportRow.pick(listOf(home, paris), Place(48.85, 2.35), ""))
     }
 
     @Test
-    fun coordinates_noneSetIsEmpty() {
-        assertEquals("", SpoofedCoordinates.pick("", ""))
-        assertEquals("", SpoofedCoordinates.pick(null, null))
+    fun row_sameCoordinatesPreferTheStoredName() {
+        val twin = TeleportLocationEntity("Hotel", 48.85, 2.35)
+        assertEquals(TeleportRow.Saved(twin), TeleportRow.pick(listOf(paris, twin), Place(48.85, 2.35), "Hotel"))
     }
 
     @Test
-    fun coordinates_rangeCheck() {
-        assertTrue(SpoofedCoordinates.isValid(-33.8688, 151.2093))
-        assertTrue(SpoofedCoordinates.isValid(90.0, 180.0))
-        assertTrue(SpoofedCoordinates.isValid(-90.0, -180.0))
-        assertFalse(SpoofedCoordinates.isValid(151.2093, -33.8688))
-        assertFalse(SpoofedCoordinates.isValid(0.0, 180.5))
-        assertFalse(SpoofedCoordinates.isValid(Double.NaN, 0.0))
-        assertFalse(SpoofedCoordinates.isValid(0.0, Double.POSITIVE_INFINITY))
+    fun row_unsavedPlaceIsShownAsCurrent() {
+        assertEquals(
+            TeleportRow.Unsaved(Place(48.86, 2.36), "Paris"),
+            TeleportRow.pick(listOf(home, paris), Place(48.86, 2.36), "Paris")
+        )
+        // The place in use was deleted from the list.
+        assertEquals(
+            TeleportRow.Unsaved(Place(48.85, 2.35), ""),
+            TeleportRow.pick(emptyList(), Place(48.85, 2.35), "")
+        )
+    }
+
+    @Test
+    fun row_leftoverNameWithoutAPlaceIsOff() {
+        assertEquals(TeleportRow.Off, TeleportRow.pick(listOf(paris), null, "Paris"))
+    }
+
+    @Test
+    fun row_justAddedPlaceWins() {
+        assertEquals(
+            TeleportRow.Saved(home),
+            TeleportRow.pick(listOf(paris, home), Place(48.85, 2.35), "Paris", "Home")
+        )
+    }
+
+    // ---- LocationSpoofer: ForcedLocation ----
+
+    @Test
+    fun forcedOff_saysWhatIsUsedNow() {
+        assertEquals(
+            "Forced location is off. Grindr uses your real location.",
+            ForcedLocation.offMessage(null, "Paris")
+        )
+        assertEquals(
+            "Forced location is off. Teleport is on: Paris.",
+            ForcedLocation.offMessage(Place(1.0, 2.0), "Paris")
+        )
+        assertEquals(
+            "Forced location is off. Teleport is on: 1.0, 2.0.",
+            ForcedLocation.offMessage(Place(1.0, 2.0), "")
+        )
     }
 
     // ---- StatusDialog: RestartCleanup ----

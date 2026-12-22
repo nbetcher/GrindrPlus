@@ -1,5 +1,6 @@
 package com.grindrplus.manager.server
 
+import com.grindrplus.tools.common.BundleRejected
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -10,8 +11,11 @@ import org.json.JSONException
 import java.io.File
 import java.io.IOException
 
-/** Talking to the server went wrong. The message is plain language and is shown as is. */
-class ServerException(message: String) : IOException(message)
+/**
+ * Talking to the server went wrong. The message is plain language and is shown as is.
+ * [notFound]: the server answered that it doesn't have the file.
+ */
+class ServerException(message: String, val notFound: Boolean = false) : IOException(message)
 
 /**
  * Lists and downloads published Grindr bundles from the public Grindr server over HTTPS.
@@ -35,12 +39,12 @@ class ServerClient(
         val index = try {
             fetchSmall(INDEX)
         } catch (e: ServerException) {
-            throw if (e.message == NOT_FOUND) ServerException(NO_LIST) else e
+            throw if (e.notFound) ServerException(NO_LIST) else e
         }
         val signature = try {
             fetchSmall(INDEX_SIGNATURE)
         } catch (e: ServerException) {
-            throw if (e.message == NOT_FOUND) ServerException(IndexSignature.NOT_VERIFIED) else e
+            throw if (e.notFound) ServerException(IndexSignature.NOT_VERIFIED) else e
         }
         try {
             indexKey.verify(index, signature)
@@ -81,7 +85,9 @@ class ServerClient(
 
     /**
      * Downloads [entry] to [dest]. Writes a temporary file next to [dest] and renames it only
-     * once the whole file has arrived. [onProgress] gets (bytes so far, total bytes).
+     * once the whole file has arrived. [onProgress] gets (bytes so far, total bytes). Throws
+     * [BundleRejected] as soon as the size doesn't fit the version list, so a wrong answer
+     * can't fill the phone, and [NotEnoughSpace] when the phone is full.
      */
     suspend fun download(entry: IndexEntry, dest: File, onProgress: (Long, Long) -> Unit) {
         withContext(Dispatchers.IO) {
@@ -91,7 +97,9 @@ class ServerClient(
             try {
                 execute(entry.file).use { response ->
                     val body = response.body ?: throw ServerException(DOWNLOAD_FAILED)
-                    val total = body.contentLength().takeIf { it >= 0 } ?: entry.size
+                    val total = entry.size
+                    // Below 0: the size isn't known beforehand.
+                    if (body.contentLength() >= 0 && body.contentLength() != total) throw BundleRejected(WRONG_SIZE)
                     var done = 0L
                     onProgress(0L, total)
                     body.byteStream().use { input ->
@@ -101,6 +109,7 @@ class ServerClient(
                                 coroutineContext.ensureActive()
                                 val n = input.read(buffer)
                                 if (n < 0) break
+                                if (done + n > total) throw BundleRejected(WRONG_SIZE)
                                 output.write(buffer, 0, n)
                                 done += n
                                 onProgress(done, total)
@@ -115,7 +124,7 @@ class ServerClient(
                 throw e
             } catch (e: IOException) {
                 temp.delete()
-                throw ServerException(DOWNLOAD_FAILED)
+                throw if (isStorageFull(e)) NotEnoughSpace() else ServerException(DOWNLOAD_FAILED)
             } catch (e: Throwable) {
                 temp.delete()
                 throw e
@@ -153,7 +162,8 @@ class ServerClient(
                     404 -> NOT_FOUND
                     in 300..399 -> NOT_SECURE
                     else -> "The server had a problem (error $code). Try again later."
-                }
+                },
+                notFound = code == 404,
             )
         }
         return response
@@ -175,6 +185,7 @@ class ServerClient(
         private const val NOT_FOUND = "The server does not have that file"
         private const val UNREADABLE_LIST = "The server's version list could not be read"
         private const val DOWNLOAD_FAILED = "The download stopped before it finished. Try again."
+        private const val WRONG_SIZE = "The download is damaged; try again"
         private const val CANNOT_SAVE = "Could not save the download on this phone"
 
         /** Joins the address and a path with exactly one "/". */

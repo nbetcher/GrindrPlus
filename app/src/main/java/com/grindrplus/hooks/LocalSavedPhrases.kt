@@ -9,6 +9,7 @@ import com.grindrplus.utils.RetrofitUtils
 import com.grindrplus.utils.RetrofitUtils.isDELETE
 import com.grindrplus.utils.RetrofitUtils.isGET
 import com.grindrplus.utils.RetrofitUtils.isPOST
+import com.grindrplus.utils.grindrUnit
 import com.grindrplus.core.*
 import de.robv.android.xposed.XposedHelpers.getObjectField
 import kotlinx.coroutines.Dispatchers
@@ -64,6 +65,8 @@ class LocalSavedPhrases : Hook(
         createSuccess: Constructor<*>
     ): Any {
         val savedPhraseConstructor = findClass(addSavedPhraseResponse).constructors.first()
+        // Grindr's own "done" value: it doesn't accept the mod's.
+        val unit: Any = grindrUnit(GrindrPlus.classLoader) ?: Unit
 
         val invocationHandler = Proxy.getInvocationHandler(originalService)
 
@@ -97,7 +100,7 @@ class LocalSavedPhrases : Hook(
                         val index = id.toLongOrNull() ?: getCurrentPhraseIndex()
                         deletePhrase(index)
                         logs("Deleted local phrase ID: $index")
-                        createSuccess.newInstance(Unit)
+                        createSuccess.newInstance(unit)
                     }
                 }
 
@@ -116,7 +119,7 @@ class LocalSavedPhrases : Hook(
                                 System.currentTimeMillis()
                             )
                         }
-                        createSuccess.newInstance(Unit)
+                        createSuccess.newInstance(unit)
                     }
                 }
 

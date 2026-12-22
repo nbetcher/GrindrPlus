@@ -136,12 +136,16 @@ class IndexSigningTest {
     fun placeholderPublicKeyIsRefusedPlainly() {
         val index = index()
         val sig = signWith(newKey(), index)
-        val placeholder = File("../../tools/release/index-signing.pub.pem").takeIf { it.isFile }
-            ?: write("placeholder.pem", "PLACEHOLDER: not added yet\n")
-        if (!placeholder.readText().contains("PLACEHOLDER")) return // the real key is in place
-        val r = cli("index-verify", "--index", index.path, "--sig", sig.path, "--pub", placeholder.path)
-        assertEquals(EXIT_ERROR, r.code)
-        assertEquals("The index-signing public key hasn't been added yet", r.err.trim())
+        val placeholders = listOf(
+            "PLACEHOLDER: not added yet\n",
+            "-----BEGIN PUBLIC KEY-----\nPLACEHOLDER\n-----END PUBLIC KEY-----\n",
+        )
+        for (text in placeholders) {
+            val placeholder = write("placeholder.pem", text)
+            val r = cli("index-verify", "--index", index.path, "--sig", sig.path, "--pub", placeholder.path)
+            assertEquals(EXIT_ERROR, r.code)
+            assertEquals("The index-signing public key hasn't been added yet", r.err.trim())
+        }
     }
 
     @Test

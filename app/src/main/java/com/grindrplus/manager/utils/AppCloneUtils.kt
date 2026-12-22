@@ -2,20 +2,22 @@ package com.grindrplus.manager.utils
 
 import android.content.Context
 import android.content.pm.PackageManager
+import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import timber.log.Timber
 import com.grindrplus.manager.installation.steps.numberToWords
 
 object AppCloneUtils {
     const val MAX_CLONES = 5
     const val GRINDR_PACKAGE_PREFIX = "com.grindrapp.android."
-    const val GRINDR_PACKAGE_NAME = "com.grindr"
 
     /**
      * Check if Grindr is installed on the device
      */
-    fun isGrindrInstalled(context: Context): Boolean {
+    fun isGrindrInstalled(context: Context): Boolean = isInstalled(context, GRINDR_PACKAGE_NAME)
+
+    fun isInstalled(context: Context, packageName: String): Boolean {
         return try {
-            context.packageManager.getPackageInfo(GRINDR_PACKAGE_NAME, 0)
+            context.packageManager.getPackageInfo(packageName, 0)
             true
         } catch (e: PackageManager.NameNotFoundException) {
             false
@@ -62,11 +64,4 @@ object AppCloneUtils {
      * (no spaces, hyphens, empty parts or leading/trailing dots).
      */
     fun isValidPackageSuffix(suffix: String): Boolean = PACKAGE_SUFFIX_PATTERN.matches(suffix)
-
-    /**
-     * Check if maximum number of clones is reached
-     */
-    fun hasReachedMaxClones(context: Context): Boolean {
-        return getExistingClones(context).size >= MAX_CLONES
-    }
 }

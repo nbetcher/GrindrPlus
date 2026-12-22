@@ -13,9 +13,17 @@ import com.grindrplus.utils.hook
 import kotlin.time.Duration.Companion.minutes
 
 class OnlineIndicator : Hook(
-    "Online indicator",
+    NAME,
     "Customize online indicator duration"
 ) {
+    companion object {
+        /** The hook's name; also its on/off key in the config (Config.isHookEnabled). */
+        const val NAME = "Online indicator"
+
+        /** Grindr's flag that makes the server's "online until" time decide instead of the time last seen. */
+        const val ONLINE_UNTIL_FLAG = "online-until-updates"
+    }
+
     // Names are read when the hook starts: the name table may not be installed when the hook is created.
     val utils get() = GrindrNames.name(K.PRESENCE_ONLINE_INDICATOR_UTILS) // search for ' <= 600000;'
     val isFeatureFlagEnabled get() = GrindrNames.name(K.FEATURE_FLAGS_IS_ENABLED) // search for 'implements IsFeatureFlagEnabled'
@@ -24,19 +32,39 @@ class OnlineIndicator : Hook(
         val savedDurationMinutes = Config.get("online_indicator", 3).toString().toInt()
         val savedDurationMillis = savedDurationMinutes.minutes.inWholeMilliseconds
 
+        var known = false
         if (GrindrNames.has(K.PRESENCE_ONLINE_INDICATOR_UTILS)
             && GrindrNames.has(K.PRESENCE_ONLINE_INDICATOR_UTILS_SHOULD_SHOW_ONLINE_INDICATOR)
             && GrindrNames.has(K.PRESENCE_ONLINE_INDICATOR_UTILS_SHOULD_SHOW_ONLINE_INDICATOR_LAST_SEEN)) {
+            known = true
             findClass(utils) // shouldShowOnlineIndicator()
                 .hook(GrindrNames.name(K.PRESENCE_ONLINE_INDICATOR_UTILS_SHOULD_SHOW_ONLINE_INDICATOR), HookStage.BEFORE) { param ->
                     val lastSeen = param.arg<Long>(GrindrNames.arg(K.PRESENCE_ONLINE_INDICATOR_UTILS_SHOULD_SHOW_ONLINE_INDICATOR_LAST_SEEN))
                     param.setResult(System.currentTimeMillis() - lastSeen <= savedDurationMillis)
                 }
-        } else if (GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK)
-            && GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE)
-            && GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_ONLINE_UNTIL)) {
-            hookOnlineUntilCheck(savedDurationMillis)
-        } else {
+        }
+        // Several lists (the new grid, albums) ask an "online until" check directly, whatever the flag below says.
+        // 26.0.1 has the simple one (only the time), newer Grindr the one that also gets the profile id.
+        for (check in listOf(
+            UntilCheck(
+                K.PRESENCE_ONLINE_UNTIL_SIMPLE,
+                K.PRESENCE_ONLINE_UNTIL_SIMPLE_IS_ONLINE,
+                K.PRESENCE_ONLINE_UNTIL_SIMPLE_IS_ONLINE_ONLINE_UNTIL,
+                null
+            ),
+            UntilCheck(
+                K.PRESENCE_ONLINE_UNTIL_CHECK,
+                K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE,
+                K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_ONLINE_UNTIL,
+                K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_PROFILE_ID
+            ),
+        )) {
+            if (listOf(check.classKey, check.methodKey, check.untilKey).all { GrindrNames.has(it) }) {
+                known = true
+                hookOnlineUntilCheck(check, savedDurationMillis)
+            }
+        }
+        if (!known) {
             logi("Skipping online-indicator duration override: the presence utility was redesigned on this Grindr version")
         }
 
@@ -47,7 +75,7 @@ class OnlineIndicator : Hook(
                     val a = param.args()[GrindrNames.arg(K.FEATURE_FLAGS_IS_ENABLED_CHECK_FLAG)]
                     val flagKey = a!!.javaClass.getMethod(GrindrNames.name(K.FEATURE_FLAGS_FLAG_GET_KEY)).invoke(a)
 
-                    if (flagKey == "online-until-updates")
+                    if (flagKey == ONLINE_UNTIL_FLAG)
                         param.setResult(false)
                 }
         }
@@ -73,23 +101,30 @@ class OnlineIndicator : Hook(
     private fun ownProfileId(): Long? {
         val text = GrindrPlus.myProfileId
         val known = ownId
-        if (known != null && known.text === text) return known.id
+        if (known != null && known.text == text) return known.id
         return OwnId(text, text.toLongOrNull()).also { ownId = it }.id
     }
 
+    /** The name-table keys of one "online until" check; [profileIdKey] only where the check gets the profile id. */
+    private class UntilCheck(
+        val classKey: String,
+        val methodKey: String,
+        val untilKey: String,
+        val profileIdKey: String?
+    )
+
     /**
-     * Newer Grindr: the server sends an "online until" time and one check compares it with the clock. Move that
+     * The server sends an "online until" time and one check compares it with the clock. Move that
      * cut-off so someone shows as online for the set number of minutes after they were last active.
      */
-    private fun hookOnlineUntilCheck(savedDurationMillis: Long) {
-        val untilArg = GrindrNames.arg(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_ONLINE_UNTIL)
-        val idArg = if (GrindrNames.has(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_PROFILE_ID))
-            GrindrNames.arg(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE_PROFILE_ID) else null
+    private fun hookOnlineUntilCheck(check: UntilCheck, savedDurationMillis: Long) {
+        val untilArg = GrindrNames.arg(check.untilKey)
+        val idArg = check.profileIdKey?.takeIf { GrindrNames.has(it) }?.let { GrindrNames.arg(it) }
         if (idArg == null)
             logi("Online indicator: the profile id input was not found, so your own profile also follows the set duration")
         var failed = false
-        findClass(GrindrNames.name(K.PRESENCE_ONLINE_UNTIL_CHECK))
-            .hook(GrindrNames.name(K.PRESENCE_ONLINE_UNTIL_CHECK_IS_ONLINE), HookStage.BEFORE) { param ->
+        findClass(GrindrNames.name(check.classKey))
+            .hook(GrindrNames.name(check.methodKey), HookStage.BEFORE) { param ->
                 try {
                     // Only the yes/no check itself is answered (another method may share its short name).
                     if (!param.returns(Boolean::class.javaPrimitiveType!!)) return@hook

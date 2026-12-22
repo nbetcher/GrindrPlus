@@ -23,9 +23,10 @@ import androidx.compose.ui.unit.dp
 data class TaskLogFilters(
     val showSuccess: Boolean = true,
     val showFailures: Boolean = true,
-    val timeRange: FilterTimeRange = FilterTimeRange.ALL_TIME,
-    val isActive: Boolean = false
-)
+    val timeRange: FilterTimeRange = FilterTimeRange.ALL_TIME
+) {
+    val isActive: Boolean get() = this != TaskLogFilters()
+}
 
 @Composable
 fun TaskFilterPanel(
@@ -120,8 +121,7 @@ fun TaskFilterPanel(
                             selected = filters.showSuccess,
                             onClick = {
                                 onFiltersChanged(filters.copy(
-                                    showSuccess = !filters.showSuccess,
-                                    isActive = true
+                                    showSuccess = !filters.showSuccess
                                 ))
                             },
                             label = { Text("Success") },
@@ -139,8 +139,7 @@ fun TaskFilterPanel(
                             selected = filters.showFailures,
                             onClick = {
                                 onFiltersChanged(filters.copy(
-                                    showFailures = !filters.showFailures,
-                                    isActive = true
+                                    showFailures = !filters.showFailures
                                 ))
                             },
                             label = { Text("Failures") },
@@ -169,8 +168,7 @@ fun TaskFilterPanel(
                         selectedRange = filters.timeRange,
                         onRangeSelected = { range ->
                             onFiltersChanged(filters.copy(
-                                timeRange = range,
-                                isActive = true
+                                timeRange = range
                             ))
                         }
                     )

@@ -112,6 +112,22 @@ class SuspendRewriteRegistryTest {
     }
 
     @Test
+    fun cancelledCallIsNotRewritten() {
+        // What a coroutine resumes with when the call was cancelled or crashed.
+        val failure = Class.forName("kotlin.Result\$Failure")
+            .getConstructor(Throwable::class.java)
+            .newInstance(java.util.concurrent.CancellationException())
+        val registry = SuspendRewriteRegistry()
+        val continuation = Any()
+        registry.track(continuation, isSuspended) {
+            registry.attach(continuation) { "rewritten" }
+            suspended
+        }
+        assertSame(failure, registry.onResume(continuation, failure))
+        assertFalse(registry.isTracked(continuation))
+    }
+
+    @Test
     fun nullResumeValuePassesThrough() {
         val registry = SuspendRewriteRegistry()
         val continuation = Any()

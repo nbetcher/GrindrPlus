@@ -197,11 +197,54 @@ class FingerprintTest {
         assertTrue(entry.note, entry.note.contains("its type is now long instead of int"))
     }
 
+    /** A class with nothing but one field, which has no toString label and no constructor store. */
+    private fun holder(className: String, type: String, field: String = "f") =
+        ".class public L$className;\n.super Ljava/lang/Object;\n\n.field public $field:$type\n"
+
+    /** `k.thing.member` in version 2, after version 1 pinned it to [name] in [before]. */
+    private fun memberInVersion2(kind: String, before: String, name: String, after: String): ResolvedEntry {
+        val catalog = EngineFixtures.catalog("k.thing" to "class", "k.thing.member" to kind)
+        val v1 = EngineFixtures.run(
+            EngineFixtures.index(before),
+            catalog,
+            emptyList(),
+            listOf(EngineFixtures.pin("k.thing", "q.h"), EngineFixtures.pin("k.thing.member", name)),
+        )
+        assertTrue(v1.fingerprints.byKey.containsKey("k.thing.member"))
+        return EngineFixtures.run(
+            EngineFixtures.index(after),
+            catalog,
+            emptyList(),
+            listOf(EngineFixtures.pin("k.thing", "r.h")),
+            v1.fingerprints,
+        ).entries.getValue("k.thing.member")
+    }
+
+    @Test
+    fun scrambledFieldWithOnlyItsTypeIsNotFound() {
+        // the only int field of the new class: 100% alike, but it could mean anything
+        val entry = memberInVersion2("field", holder("q/h", "I"), "f", holder("r/h", "I"))
+        assertEquals("unresolved", entry.status)
+        assertEquals("", entry.value)
+        assertTrue(entry.note, entry.note.contains("only its type matches"))
+    }
+
+    @Test
+    fun scrambledMethodWithOnlyItsSignatureIsNotFound() {
+        val entry = memberInVersion2("method", lookAlike("q/h", "m", "I", texts = 0), "m", lookAlike("r/h", "n", "I", texts = 0))
+        assertEquals("unresolved", entry.status)
+        assertTrue(entry.note, entry.note.contains("only its type matches"))
+    }
+
+    @Test
+    fun readableFieldNameIsStillEvidence() {
+        val entry = memberInVersion2("field", holder("q/h", "I", "albumId"), "albumId", holder("r/h", "I", "albumId"))
+        assertEquals(ResolvedEntry("field", "albumId", "resolved", "fingerprint"), entry)
+    }
+
     @Test
     fun fieldWithOnlyItsNameLeftIsNotChanged() {
-        // a short-named field with no toString label and no constructor store: apart from its type, only its
-        // scrambled name shape (`*`) is left, which proves nothing
-        fun holder(className: String, type: String) = ".class public L$className;\n.super Ljava/lang/Object;\n\n.field public f:$type\n"
+        // apart from its type, only the field's scrambled name shape (`*`) is left, which proves nothing
         val catalog = EngineFixtures.catalog("k.thing" to "class", "k.thing.value" to "field")
         val v1 = EngineFixtures.run(
             EngineFixtures.index(holder("q/h", "I")),

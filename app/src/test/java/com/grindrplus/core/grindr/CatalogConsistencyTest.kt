@@ -180,7 +180,8 @@ class CatalogConsistencyTest {
         assertEquals(149389L, grindr.getLong("versionCode"))
         assertEquals("26.0.1", grindr.getString("versionName"))
         assertEquals("823f5a17c33b16b4775480b31607e7df35d67af8", grindr.getString("certSha1"))
-        assertEquals(1, table.getInt("schema"))
+        // Format 2: it has hand-set texts (the Location provider names), which older builds can't read.
+        assertEquals(2, table.getInt("schema"))
     }
 
     @Test

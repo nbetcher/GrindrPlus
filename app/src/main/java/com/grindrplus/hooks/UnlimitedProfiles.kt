@@ -94,7 +94,19 @@ class UnlimitedProfiles : Hook(
         ) {
             hookProfileClick()
         } else {
-            logi("Skipping \"disable profile swipe\": not in this Grindr version")
+            logi("Skipping \"disable profile swipe\" on the old grid: not in this Grindr version")
+        }
+
+        if (listOf(
+                K.BROWSE_NEW_GRID_FRAGMENT,
+                K.BROWSE_NEW_GRID_FRAGMENT_OPEN_PROFILE,
+                K.BROWSE_NEW_GRID_FRAGMENT_OPEN_PROFILE_PROFILE_ID,
+                K.BROWSE_NEW_GRID_FRAGMENT_OPEN_PROFILE_PROFILE_IDS,
+            ).all { GrindrNames.has(it) }
+        ) {
+            hookNewGridProfileClick()
+        } else {
+            logi("Skipping \"disable profile swipe\" on the new grid: not available on this Grindr version")
         }
     }
 
@@ -211,6 +223,20 @@ class UnlimitedProfiles : Hook(
             )
             param.setResult(transformedFlow)
         }
+    }
+
+    /** The new grid opens a profile together with the list you can swipe through: leave only that profile in it. */
+    private fun hookNewGridProfileClick() {
+        val idArg = GrindrNames.arg(K.BROWSE_NEW_GRID_FRAGMENT_OPEN_PROFILE_PROFILE_ID)
+        val listArg = GrindrNames.arg(K.BROWSE_NEW_GRID_FRAGMENT_OPEN_PROFILE_PROFILE_IDS)
+        findClass(GrindrNames.name(K.BROWSE_NEW_GRID_FRAGMENT))
+            .hook(GrindrNames.name(K.BROWSE_NEW_GRID_FRAGMENT_OPEN_PROFILE), HookStage.BEFORE) { param ->
+                if (!(Config.get("disable_profile_swipe", false) as Boolean)) return@hook
+                // Another method may share the short name: only the one with these inputs is changed.
+                val profileId = param.args().getOrNull(idArg) as? String ?: return@hook
+                if (param.args().getOrNull(listArg) !is List<*>) return@hook
+                param.setArg(listArg, arrayListOf(profileId))
+            }
     }
 
     private fun hookProfileClick() {

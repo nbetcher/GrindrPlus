@@ -1,16 +1,21 @@
 package com.grindrplus.hooks
 
+import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.BlendMode
 import android.graphics.BlendModeColorFilter
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.location.Location
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.InputType
 import android.view.View
 import android.widget.Button
@@ -25,9 +30,13 @@ import android.widget.Toast
 import androidx.core.graphics.toColorInt
 import androidx.core.view.children
 import com.grindrplus.GrindrPlus
+import com.grindrplus.commands.isValidCoordinate
+import com.grindrplus.commands.parseCoordinates
 import com.grindrplus.core.Config
+import com.grindrplus.core.Logger
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
+import com.grindrplus.core.loge
 import com.grindrplus.core.logw
 import com.grindrplus.persistence.model.TeleportLocationEntity
 import com.grindrplus.ui.Utils
@@ -38,23 +47,35 @@ import com.grindrplus.utils.hookConstructor
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.lang.ref.WeakReference
 import java.lang.reflect.Proxy
 
 class LocationSpoofer : Hook(
-    "Location spoofer",
+    NAME,
     "Spoof your location"
 ) {
+    companion object {
+        /** The hook's name; also its on/off key in the config (Config.isHookEnabled). */
+        const val NAME = "Location spoofer"
+    }
+
     private val location = "android.location.Location"
     // Read when the hook starts: the name table may not be installed when the hook is created.
     private val chatBottomToolbar get() = GrindrNames.name(K.CHAT_CHAT_BOTTOM_TOOLBAR)
-    private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
-    var gpsLocationLatitude: Double = 0.0
-    var gpsLocationLongitude: Double = 0.0
+    // Nothing thrown in these coroutines may reach Grindr's main thread uncaught.
+    private val coroutineScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, t ->
+            loge("Teleport window failed: ${t.message}")
+            GrindrPlus.showToast(Toast.LENGTH_LONG, "Something went wrong with the teleport window")
+        }
+    )
 
     /**
      * Whether the Google Maps "Pick on map" picker can be built. Its classes are present on 26.0.1 but gone
@@ -87,29 +108,25 @@ class LocationSpoofer : Hook(
         }
 
         locationClass.hook("getLatitude", HookStage.AFTER) { param ->
-            val gpsLatitude = param.getResult() as Double?
-            if (gpsLatitude != null)
-                gpsLocationLatitude = gpsLatitude;
-
-            SpoofedCoordinates.active().takeIf {
-                it.isNotEmpty()
-            }?.split(",")?.firstOrNull()
-                ?.toDoubleOrNull()?.let {
-                    param.setResult(it)
-                }
+            PositionSpoof.spoofFor(param.thisObject() as Location, readsLatitude = true)
+                ?.let { param.setResult(it.latitude) }
         }
 
         locationClass.hook("getLongitude", HookStage.AFTER) { param ->
-            val gpsLongitude = param.getResult() as Double?
-            if (gpsLongitude != null)
-                gpsLocationLongitude = gpsLongitude;
+            PositionSpoof.spoofFor(param.thisObject() as Location, readsLatitude = false)
+                ?.let { param.setResult(it.longitude) }
+        }
 
-            SpoofedCoordinates.active().takeIf {
-                it.isNotEmpty()
-            }?.split(",")?.lastOrNull()
-                ?.toDoubleOrNull()?.let {
-                    param.setResult(it)
-                }
+        // Android measures from the object's own numbers, not through the two getters above.
+        locationClass.hook("distanceTo", HookStage.BEFORE) { param ->
+            val other = param.args().getOrNull(0) as? Location ?: return@hook
+            PositionSpoof.distance(param.thisObject() as Location, other)?.let { param.setResult(it) }
+        }
+
+        // Only the button needs this name; without it the position is still spoofed and /tp still works.
+        if (!GrindrNames.has(K.CHAT_CHAT_BOTTOM_TOOLBAR)) {
+            logw("The teleport button is left out: the chat bar wasn't found on this Grindr version")
+            return
         }
 
         findClass(chatBottomToolbar).hookConstructor(HookStage.AFTER) { param ->
@@ -182,7 +199,7 @@ class LocationSpoofer : Hook(
 
     private fun manageLocationsDialog(context: Context) {
         coroutineScope.launch {
-            var locations: List<TeleportLocationEntity>
+            var locations: List<TeleportLocationEntity> = emptyList()
 
             val locationDialogView = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -216,9 +233,13 @@ class LocationSpoofer : Hook(
             
             suspend fun refreshLocations(newSelectedLocatioName: String = "") {
                 locations = getLocations()
-                val selectedLocationName = newSelectedLocatioName.ifEmpty {
-                    Config.get("current_location_name", "") as String
-                }
+                // Chosen by the place in use, not by its name: a place set with /tp may have no saved name.
+                val row = TeleportRow.pick(
+                    locations,
+                    SpoofedCoordinates.teleport(),
+                    Config.get("current_location_name", "") as String,
+                    newSelectedLocatioName
+                )
 
                 withContext(Dispatchers.Main) {
                     radioGroup.clearCheck()
@@ -244,10 +265,21 @@ class LocationSpoofer : Hook(
                             id = View.generateViewId()
                             tag = location
                         }
-                        if (location.name == selectedLocationName)
+                        if (row is TeleportRow.Saved && location == row.location)
                             selectedLocationViewId = radioButton.id
 
                         radioGroup.addView(radioButton)
+                    }
+
+                    if (row is TeleportRow.Unsaved) {
+                        val currentRadioButton = RadioButton(context).apply {
+                            layoutParams = radioButtonLayoutParams
+                            text = "Current: ${row.name.ifEmpty { row.place.toString() }}"
+                            id = View.generateViewId()
+                            tag = TeleportLocationEntity(row.name, row.place.latitude, row.place.longitude)
+                        }
+                        radioGroup.addView(currentRadioButton)
+                        selectedLocationViewId = currentRadioButton.id
                     }
 
                     radioGroup.check(selectedLocationViewId)
@@ -327,8 +359,14 @@ class LocationSpoofer : Hook(
                         return@setOnClickListener
                     }
 
-                    val coordinates = location.let { "${it.latitude}, ${it.longitude}" }
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$coordinates")))
+                    val coordinates = "${location.latitude},${location.longitude}"
+                    try {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("geo:$coordinates?q=$coordinates"))
+                        )
+                    } catch (_: ActivityNotFoundException) {
+                        GrindrPlus.showToast(Toast.LENGTH_SHORT, "No maps app found")
+                    }
                 }
             }
 
@@ -342,6 +380,11 @@ class LocationSpoofer : Hook(
 
                     if (location == null) {
                         GrindrPlus.showToast(Toast.LENGTH_SHORT, "No location selected")
+                        return@setOnClickListener
+                    }
+
+                    if (location !in locations) {
+                        GrindrPlus.showToast(Toast.LENGTH_SHORT, "This place isn't saved")
                         return@setOnClickListener
                     }
 
@@ -378,20 +421,43 @@ class LocationSpoofer : Hook(
             fun teleport() {
                 val location = getSelectedLocation()
 
-                if (location == null) {
-                    Config.put("current_location", "")
-                    Config.put("current_location_name", "")
-                    FlushSession.refresh()
-                    GrindrPlus.showToast(Toast.LENGTH_SHORT, "Teleporting stopped")
+                // Older versions could save such a place. It can't be used, so what is on now stays on.
+                if (location != null && !isValidCoordinate(location.latitude, location.longitude)) {
+                    GrindrPlus.showToast(Toast.LENGTH_LONG, "This place isn't valid. Delete it and add it again.")
                     return
                 }
 
-                val coordinates = location.let { "${it.latitude}, ${it.longitude}" }
-                Config.put("current_location", coordinates)
-                Config.put("current_location_name", location.name)
+                fun store() {
+                    Config.put(
+                        "current_location",
+                        if (location == null) "" else "${location.latitude}, ${location.longitude}"
+                    )
+                    Config.put("current_location_name", location?.name.orEmpty())
+                }
+
+                if (SpoofedCoordinates.forced() != null) {
+                    // The choice is stored before the forced location goes, so the real position is not
+                    // used for a moment in between.
+                    ForcedLocation.askToTurnOff(context) {
+                        store()
+                        ForcedLocation.turnOff()
+                    }
+                    return
+                }
+
+                // The row already in use (or "teleport off" while it is off): nothing to change.
+                if (location?.let { Place(it.latitude, it.longitude) } == SpoofedCoordinates.teleport()) return
+
+                store()
                 FlushSession.refresh()
-                GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleported to ${location.name}")
+                GrindrPlus.showToast(
+                    Toast.LENGTH_LONG,
+                    if (location == null) "Teleporting stopped" else "Teleported to ${location.name}"
+                )
             }
+
+            // The screen may have been closed while the saved places were being read.
+            if (context.isScreenGone()) return@launch
 
             AlertDialog.Builder(context).apply {
                 setTitle("Teleport Locations")
@@ -472,13 +538,14 @@ class LocationSpoofer : Hook(
                 bottomMargin = 16
             }
             setOnClickListener {
-                if (gpsLocationLatitude == 0.0 || gpsLocationLongitude == 0.0) {
+                val real = readRealPosition()
+                if (real == null) {
                     GrindrPlus.showToast(Toast.LENGTH_SHORT, "Unable to load GPS location")
                     return@setOnClickListener
                 }
 
-                inputLatitude.setText(gpsLocationLatitude.toString())
-                inputLongitude.setText(gpsLocationLongitude.toString())
+                inputLatitude.setText(real.latitude.toString())
+                inputLongitude.setText(real.longitude.toString())
             }
         }
 
@@ -493,25 +560,15 @@ class LocationSpoofer : Hook(
                 bottomMargin = 16
             }
             setOnClickListener {
-                val spoofedCoords = SpoofedCoordinates.active()
-                    .takeIf { it.isNotEmpty() }
-                    ?.split(",")
+                val spoofed = SpoofedCoordinates.active()
 
-                if (spoofedCoords == null || spoofedCoords.size != 2) {
+                if (spoofed == null) {
                     GrindrPlus.showToast(Toast.LENGTH_SHORT, "No spoofed location active")
                     return@setOnClickListener
                 }
 
-                val lat = spoofedCoords[0].trim().toDoubleOrNull()
-                val lon = spoofedCoords[1].trim().toDoubleOrNull()
-
-                if (lat == null || lon == null) {
-                    GrindrPlus.showToast(Toast.LENGTH_SHORT, "Invalid spoofed coordinates")
-                    return@setOnClickListener
-                }
-
-                inputLatitude.setText(lat.toString())
-                inputLongitude.setText(lon.toString())
+                inputLatitude.setText(spoofed.latitude.toString())
+                inputLongitude.setText(spoofed.longitude.toString())
 
                 val locationName = (Config.get("current_location_name", "") as String)
                     .takeIf { it.isNotEmpty() }
@@ -532,11 +589,18 @@ class LocationSpoofer : Hook(
                 bottomMargin = 16
             }
             setOnClickListener {
-                val initialLat = inputLatitude.text.toString().toDoubleOrNull() ?: gpsLocationLatitude
-                val initialLng = inputLongitude.text.toString().toDoubleOrNull() ?: gpsLocationLongitude
-                mapsLocationPickerDialog(context, initialLat, initialLng) { tle ->
-                    inputLatitude.setText(tle.latitude.toString())
-                    inputLongitude.setText(tle.longitude.toString())
+                // Throwable, not Exception: Xposed reflection failures are Errors.
+                try {
+                    val real = readRealPosition()
+                    val initialLat = inputLatitude.text.toString().toDoubleOrNull() ?: real?.latitude ?: 0.0
+                    val initialLng = inputLongitude.text.toString().toDoubleOrNull() ?: real?.longitude ?: 0.0
+                    mapsLocationPickerDialog(context, initialLat, initialLng) { tle ->
+                        inputLatitude.setText(tle.latitude.toString())
+                        inputLongitude.setText(tle.longitude.toString())
+                    }
+                } catch (t: Throwable) {
+                    loge("The map picker couldn't be opened: ${t.message}")
+                    GrindrPlus.showToast(Toast.LENGTH_LONG, "The map isn't available on this phone")
                 }
             }
         }
@@ -560,7 +624,7 @@ class LocationSpoofer : Hook(
                 return false
             }
 
-            if (!SpoofedCoordinates.isValid(lat, lon)) {
+            if (!isValidCoordinate(lat, lon)) {
                 GrindrPlus.showToast(
                     Toast.LENGTH_LONG,
                     "Latitude must be between -90 and 90, longitude between -180 and 180"
@@ -593,7 +657,7 @@ class LocationSpoofer : Hook(
             val dialog = show()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 coroutineScope.launch {
-                    if (saveLocation())
+                    if (saveLocation() && !context.isScreenGone())
                         dialog.dismiss()
                 }
             }
@@ -602,8 +666,39 @@ class LocationSpoofer : Hook(
 
     private fun mapsLocationPickerDialog(
         context: Context,
-        initialLat: Double = gpsLocationLatitude,
-        initialLng: Double = gpsLocationLongitude,
+        initialLat: Double,
+        initialLng: Double,
+        onLocationPicked: (TeleportLocationEntity) -> Unit
+    ) {
+        // create google maps mapView
+        val mapViewConstructor = findClass(GrindrNames.name(K.LIB_GMS_MAP_VIEW)).getConstructor(Context::class.java)
+        val mapView = mapViewConstructor.newInstance(context) as View
+        try {
+            callMethod(mapView, "onCreate", arrayOf(Bundle::class.java), null)
+            callMethod(mapView, "onResume")
+            showMapPicker(context, mapView, initialLat, initialLng, onLocationPicked)
+        } catch (t: Throwable) {
+            closeMap(mapView)
+            throw t
+        }
+    }
+
+    /** Shuts a map view down, so it doesn't stay active and in memory once its dialog is gone. */
+    private fun closeMap(mapView: View) {
+        for (step in listOf("onPause", "onDestroy")) {
+            try {
+                callMethod(mapView, step)
+            } catch (t: Throwable) {
+                logw("Couldn't close the map ($step): ${t.message}")
+            }
+        }
+    }
+
+    private fun showMapPicker(
+        context: Context,
+        mapView: View,
+        initialLat: Double,
+        initialLng: Double,
         onLocationPicked: (TeleportLocationEntity) -> Unit
     ) {
         var selectedLatLng: Any? = null
@@ -617,12 +712,6 @@ class LocationSpoofer : Hook(
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         }
-
-        // create google maps mapView
-        val mapViewConstructor = findClass(GrindrNames.name(K.LIB_GMS_MAP_VIEW)).getConstructor(Context::class.java)
-        val mapView = mapViewConstructor.newInstance(context) as View
-        callMethod(mapView, "onCreate", arrayOf(Bundle::class.java), null)
-        callMethod(mapView, "onResume")
 
         mapView.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -649,23 +738,19 @@ class LocationSpoofer : Hook(
             arrayOf(findClass(GrindrNames.name(K.LIB_GMS_ON_MAP_CLICK_LISTENER)))
         ) { _, method, args ->
 
-            if (method.name == "onMapClick") {
-                selectedLatLng = args?.get(0)  // Any
+            // Runs on Grindr's main thread: nothing may be thrown out of here.
+            try {
+                if (method.name == "onMapClick") {
+                    selectedLatLng = args?.get(0)  // Any
 
-                if (marker != null)
-                    callMethod(marker, "setPosition", selectedLatLng)
+                    if (marker != null)
+                        callMethod(marker, "setPosition", selectedLatLng)
+                }
+            } catch (t: Throwable) {
+                loge("Map click failed: ${t.message}")
             }
             null
         }
-
-        // create camera update to zoom the map to initial location
-        val cameraUpdateFactoryClass = findClass(GrindrNames.name(K.LIB_GMS_CAMERA_UPDATE_FACTORY))
-        val cameraUpdate = XposedHelpers.callStaticMethod(
-            cameraUpdateFactoryClass,
-            "newLatLngZoom",
-            selectedLatLng,
-            14f   // zoom level
-        )
 
         // implement OnMapReadyCallback via proxy
         val onMapReadyListener = Proxy.newProxyInstance(
@@ -673,16 +758,30 @@ class LocationSpoofer : Hook(
             arrayOf(findClass(GrindrNames.name(K.LIB_GMS_ON_MAP_READY_CALLBACK)))
         ) { _, method, args ->
 
-            if (method.name == "onMapReady") {
-                val googleMap = args?.get(0)
-                marker = callMethod(
-                    googleMap,
-                    "addMarker",
-                    markerOptions
-                )
+            // Runs on Grindr's main thread: nothing may be thrown out of here.
+            try {
+                if (method.name == "onMapReady") {
+                    val googleMap = args?.get(0)
+                    marker = callMethod(
+                        googleMap,
+                        "addMarker",
+                        markerOptions
+                    )
 
-                callMethod(googleMap, "setOnMapClickListener", onMapClickListener)
-                callMethod(googleMap, "moveCamera", cameraUpdate)
+                    callMethod(googleMap, "setOnMapClickListener", onMapClickListener)
+
+                    // Zoom to the start point. Only possible once the map is ready: before that, or without
+                    // Google Play services, this part of the map library isn't set up and throws.
+                    val cameraUpdate = XposedHelpers.callStaticMethod(
+                        findClass(GrindrNames.name(K.LIB_GMS_CAMERA_UPDATE_FACTORY)),
+                        "newLatLngZoom",
+                        selectedLatLng,
+                        14f   // zoom level
+                    )
+                    callMethod(googleMap, "moveCamera", cameraUpdate)
+                }
+            } catch (t: Throwable) {
+                loge("Setting up the map failed: ${t.message}")
             }
             null
         }
@@ -697,6 +796,7 @@ class LocationSpoofer : Hook(
             setPositiveButton("OK", null)
 
             val dialog = show()
+            dialog.setOnDismissListener { closeMap(mapView) }
             // set listener here instead of in setPositiveButton to be able to prevent the dialog from closing
             // setPositiveButton listener always closes it
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -732,19 +832,207 @@ class LocationSpoofer : Hook(
     }
 }
 
-/** The location the spoofer sends, and checks for coordinates the user types in. */
+/** True when the screen this context belongs to is closed or closing: a dialog can't be shown or closed on it. */
+private fun Context.isScreenGone(): Boolean {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current.isFinishing || current.isDestroyed
+        current = current.baseContext
+    }
+    return false
+}
+
+/** A position on the map. */
+internal data class Place(val latitude: Double, val longitude: Double) {
+    override fun toString(): String = "$latitude, $longitude"
+}
+
+/**
+ * The places the spoofer uses instead of the phone's position. The forced location (from the manager's
+ * `<package>.location` file) always wins over teleport. A stored text that is no valid place counts as not set.
+ */
 internal object SpoofedCoordinates {
-    /** `"lat,lon"` to send instead of the real location, or "" for none. */
-    fun active(): String = pick(
-        Config.get("forced_coordinates", "") as? String,
-        Config.get("current_location", "") as? String,
+    /** Reads "lat,lon"; null when it isn't two numbers in range. */
+    fun parse(text: String?): Place? =
+        text?.let { parseCoordinates(it) }?.let { (latitude, longitude) -> Place(latitude, longitude) }
+
+    /** The forced location, or null when none is set. */
+    fun forced(): Place? = parse(Config.get("forced_coordinates", "") as? String)
+
+    /** The teleport place, or null when teleport is off. */
+    fun teleport(): Place? = parse(Config.get("current_location", "") as? String)
+
+    /** The place used instead of the phone's position, or null for none. */
+    fun active(): Place? = forced() ?: teleport()
+
+    /** [active] as Grindr sees it: with the location spoofer switched off nothing replaces the real position. */
+    fun inUse(): Place? = active().takeIf { Config.isHookEnabled(LocationSpoofer.NAME) }
+}
+
+/** Decides for one Android Location object whether it stands for the phone's position, and what to say instead. */
+internal object PositionSpoof {
+    /** Longest time between the two getter calls of one read of a position. */
+    private const val SAME_READ_MS = 250L
+
+    /** Set on a thread while the mod itself reads the values an object really holds. */
+    private val readingReal = ThreadLocal<Boolean>()
+
+    /** What the first getter of a read was answered with ([place] null: Grindr's own value). */
+    private class Choice(
+        val location: WeakReference<Location>,
+        val readsLatitude: Boolean,
+        val place: Place?,
+        val at: Long
     )
 
-    /** Forced coordinates win, but an empty (cleared) value counts as not set. */
-    fun pick(forced: String?, current: String?): String =
-        forced?.trim().orEmpty().ifEmpty { current?.trim().orEmpty() }
+    private val lastChoice = ThreadLocal<Choice>()
 
-    fun isValid(latitude: Double, longitude: Double): Boolean =
-        latitude.isFinite() && longitude.isFinite() &&
-            latitude in -90.0..90.0 && longitude in -180.0..180.0
+    /**
+     * The place to answer with for [location], or null to leave Grindr's value.
+     *
+     * Grindr reads latitude and longitude one after the other. The second getter gets the same answer as the
+     * first, so a change of settings in between can't give half of one place and half of another.
+     */
+    fun spoofFor(location: Location, readsLatitude: Boolean): Place? {
+        if (readingReal.get() == true) return null
+        val now = SystemClock.elapsedRealtime()
+        val previous: Choice? = lastChoice.get()
+        if (previous != null && previous.location.get() === location &&
+            previous.readsLatitude != readsLatitude && now - previous.at <= SAME_READ_MS
+        ) {
+            lastChoice.remove()
+            return previous.place
+        }
+        val place = if (isGrindrMade(location)) null else SpoofedCoordinates.active()
+        lastChoice.set(Choice(WeakReference(location), readsLatitude, place, now))
+        return place
+    }
+
+    /**
+     * The distance in meters between a place Grindr made and the spoofed position, or null to leave Grindr's value
+     * (nothing is spoofed, or the two objects are not one made place and one position of the phone).
+     */
+    fun distance(from: Location, to: Location): Float? {
+        if (readingReal.get() == true) return null
+        val fromIsMade = isMadeToMeasure(from)
+        if (fromIsMade == isMadeToMeasure(to)) return null
+        val phone = SpoofedCoordinates.active() ?: return null
+        val made = if (fromIsMade) from else to
+        val place = readReal { Place(made.latitude, made.longitude) }
+        val result = FloatArray(1)
+        Location.distanceBetween(phone.latitude, phone.longitude, place.latitude, place.longitude, result)
+        return result[0]
+    }
+
+    /** Runs [block] with the values the objects really hold. */
+    fun <T> readReal(block: () -> T): T {
+        readingReal.set(true)
+        try {
+            return block()
+        } finally {
+            readingReal.remove()
+        }
+    }
+
+    private fun isGrindrMade(location: Location): Boolean = isGrindrMadeProvider(
+        location.provider,
+        nameOrNull(K.LOCATION_EXPLORE_PROVIDER),
+        nameOrNull(K.LOCATION_MAP_PROVIDER)
+    )
+
+    /**
+     * Grindr also makes places with an empty provider, only to measure to them. Those count here but not for the
+     * getters: what a getter answers may be sent to the server.
+     */
+    private fun isMadeToMeasure(location: Location): Boolean =
+        location.provider.isNullOrEmpty() || isGrindrMade(location)
+
+    private fun nameOrNull(key: String): String? = if (GrindrNames.has(key)) GrindrNames.name(key) else null
+}
+
+/**
+ * True when [provider] is one Grindr gives to a place it chose itself (the Explore city, a place on the map). Every
+ * other provider, unknown ones included, counts as the phone's position, so a mistake can't give the real one away.
+ */
+internal fun isGrindrMadeProvider(provider: String?, exploreName: String?, mapName: String?): Boolean =
+    !provider.isNullOrEmpty() && (provider == exploreName || provider == mapName)
+
+/** The phone's own last position as Grindr keeps it, or null when it isn't known. */
+internal fun readRealPosition(): Place? {
+    if (!GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER) ||
+        !GrindrNames.has(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
+    ) return null
+    return try {
+        val provider = GrindrPlus.instanceManager.getInstance<Any>(GrindrPlus.grindrLocationProvider)
+            ?: return null
+        val location = getObjectField(
+            provider, GrindrNames.name(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
+        ) as? Location ?: return null
+        PositionSpoof.readReal { Place(location.latitude, location.longitude) }
+            .takeIf { isValidCoordinate(it.latitude, it.longitude) }
+    } catch (t: Throwable) {
+        Logger.w("Couldn't read the GPS location: ${t.message}")
+        null
+    }
+}
+
+/** Turning the forced location off, for the Teleport window and /tp. */
+internal object ForcedLocation {
+    /** Explains that a forced location is on. [onTurnOff] runs when the user chooses to turn it off. */
+    fun askToTurnOff(context: Context, onTurnOff: () -> Unit) {
+        val forced = SpoofedCoordinates.forced() ?: return
+        if (context.isScreenGone()) return
+        AlertDialog.Builder(context)
+            .setTitle("Forced location is on")
+            .setMessage("Grindr uses the forced location ($forced). Teleport has no effect until you turn it off.")
+            .setPositiveButton("OK", null)
+            .setNegativeButton("Turn off") { _, _ -> onTurnOff() }
+            .show()
+    }
+
+    /** Turns it off without a word. Store what comes instead first, or the real position is used for a moment. */
+    fun clear() {
+        Config.put("forced_coordinates", "")
+        GrindrPlus.managerLink.deleteForcedLocation(GrindrPlus.packageName)
+    }
+
+    /** Turns it off, says what is used now, and lets Grindr tell its server. */
+    fun turnOff() {
+        clear()
+        GrindrPlus.showToast(Toast.LENGTH_LONG, offMessage())
+        FlushSession.refresh()
+    }
+
+    /** What to tell the user once the forced location is off. */
+    fun offMessage(): String =
+        offMessage(SpoofedCoordinates.inUse(), Config.get("current_location_name", "") as? String)
+
+    fun offMessage(active: Place?, name: String?): String =
+        if (active == null) "Forced location is off. Grindr uses your real location."
+        else "Forced location is off. Teleport is on: ${name.orEmpty().ifEmpty { active.toString() }}."
+}
+
+/** The row the Teleport window shows as chosen. */
+internal sealed interface TeleportRow {
+    object Off : TeleportRow
+    data class Saved(val location: TeleportLocationEntity) : TeleportRow
+
+    /** Teleport is on for a place that isn't saved; [name] is what was typed for it, or empty. */
+    data class Unsaved(val place: Place, val name: String) : TeleportRow
+
+    companion object {
+        /** [active] is the teleport place in use, [name] the name stored with it, [justAdded] a place saved just now. */
+        fun pick(
+            saved: List<TeleportLocationEntity>,
+            active: Place?,
+            name: String,
+            justAdded: String = ""
+        ): TeleportRow {
+            if (justAdded.isNotEmpty()) saved.firstOrNull { it.name == justAdded }?.let { return Saved(it) }
+            if (active == null) return Off
+            val same = saved.filter { it.latitude == active.latitude && it.longitude == active.longitude }
+            val match = same.firstOrNull { it.name == name } ?: same.firstOrNull()
+            return if (match != null) Saved(match) else Unsaved(active, name)
+        }
+    }
 }

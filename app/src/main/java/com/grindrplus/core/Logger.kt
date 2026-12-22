@@ -76,11 +76,12 @@ object Logger {
         log(message, LogLevel.SUCCESS, source ?: getDefaultSource(), subName)
 
     fun log(
-        message: String,
+        text: String,
         level: LogLevel = LogLevel.INFO,
         source: LogSource = LogSource.UNKNOWN,
         subName: String? = null
     ) {
+        val message = hideJsonText(text)
         val priorityChar = when(level) {
             LogLevel.DEBUG -> "V"
             LogLevel.INFO -> "I"
@@ -120,7 +121,7 @@ object Logger {
         return "$prefix: $message"
     }
 
-    fun writeRaw(content: String) = sendRaw(content)
+    fun writeRaw(content: String) = sendRaw(hideJsonText(content))
 
     // Log lines keep the "P/timestamp/source: message" form the manager's log screen reads,
     // so they travel as raw lines.
@@ -152,6 +153,25 @@ object Logger {
                 Timber.tag(TAG).e("Failed to clear logs in bridge service: ${e.message}")
             }
         }
+    }
+
+    // Android's JSON errors repeat their whole input: "<reason> at character N of <everything>" and
+    // "Value <everything> of type X cannot be converted to Y". Stack trace lines after it are kept.
+    private val jsonTextAfterPosition = Regex("( at character \\d+ of )[\\s\\S]*?(?=\\n\\tat |\\z)")
+    private val jsonTextOfWrongType =
+        Regex("Value [\\s\\S]*?( (?:at \\S+ )?of type \\S+ cannot be converted to )")
+
+    /**
+     * Leaves the input out of Android's JSON error texts. A damaged settings file or server answer
+     * would otherwise land in the log as a whole, with keys, places and other people's profiles.
+     */
+    internal fun hideJsonText(text: String): String {
+        var result = text
+        if (" at character " in result) result = jsonTextAfterPosition.replace(result, "$1(text left out)")
+        if (" cannot be converted to " in result) {
+            result = jsonTextOfWrongType.replace(result, "Value (left out)$1")
+        }
+        return result
     }
 
     /** Cuts [content] to [MAX_RAW_LOG_CHARS], saying how much was left out. */

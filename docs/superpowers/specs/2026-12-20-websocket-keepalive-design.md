@@ -1,6 +1,7 @@
 # Keep Alive WebSocket — configurable, jittered background lifetime — design
 
-Date: 2026-12-20.
+Date: 2026-12-20. **Changed 2026-12-21:** the hook was redesigned. The parts marked "Changed 2026-12-21" below are
+how it works now; where another part still speaks of SafeDK, `disconnect()` or reconnecting, those parts count.
 
 ## Intent
 
@@ -44,6 +45,9 @@ user's day-to-day. Because socket lifetime is a behavioural signal, the duration
 - The settings UI has a reusable framework (`Setting`/`SettingGroup`/`SettingsViewModel`, rendered by
   `SettingsScreen.kt`): `SwitchSetting`, `TextSetting` with `KeyboardType.Number` + a `validator`, etc. It has **no
   help/tooltip affordance** today.
+
+**Changed 2026-12-21:** the hook is registered, and it no longer touches SafeDK or any disconnect call. The remarks
+above about both describe the old hook.
 
 ## Goals
 
@@ -91,13 +95,12 @@ hard part (SafeDK background spoofing + disconnect prevention + reconnect) and i
 confirm each hooked method still matches on 26.0.1, and add the time-box. Rejected: a rewrite — throws away working,
 version-gated code for no benefit.
 
-**Expiry behaviour** — *chosen: trigger Grindr's own disconnect once.* Grindr's `WebSocketConnectionManagerImpl`
-drops the chat socket by calling `WebSocketClientImpl.disconnect()` reactively when the app is backgrounded, and
-that call is **edge-triggered** — the hook already swallowed the one Grindr fired on backgrounding, so by the
-deadline there is no fresh disconnect to let through. At the deadline we therefore invoke Grindr's own
-`disconnect()` once (its normal disconnection path, not a forced OkHttp socket kill) for a deterministic drop.
-Rejected: staying fully passive — the socket could linger well past the window (battery + a longer-lived
-fingerprint). Rejected: force-closing the raw socket — fights Grindr and is un-graceful.
+**Expiry behaviour** — *changed 2026-12-21; chosen: hold back Grindr's own "app went to the background" step, then let
+it run.* Grindr's app observer (`network.webSocketAppObserver`) gets `onStop` when Grindr leaves the screen. The hook
+holds that one step back, so Grindr still counts as in front for its connection. When the time is up the held step runs
+once and Grindr disconnects its own way. Rejected: the first version of this design (swallowing `disconnect()`,
+reconnecting from the mod, SafeDK hooks) — it worked against Grindr's own connection handling. Rejected: force-closing
+the raw socket — fights Grindr and is un-graceful.
 
 **Randomization** — *chosen: reuse `DelaySeed` + `HumanDelay` (hidden seed, Gaussian), clamped to ±10%.* Rejected:
 the originally-proposed Android-ID seed + uniform band — Android ID is readable by Grindr (so the "random" value is
@@ -113,20 +116,18 @@ any universal constant.
   the loop uses — the builder adds a per-hook default or sets it explicitly.
 - `HookGate` already leaves it off on versions whose table lacks the names; keep that path.
 
-### 2. Time-boxed keep-alive
-- Detect **foreground ↔ background** for Grindr's process (app-level foreground/background, e.g. via a process
-  lifecycle observer and/or the SafeDK `onActivityStopped`/`isInBackground` hooks the hook already installs).
-- **Scope every intervention to the open window and genuine background.** While the window is open, the
-  disconnect-prevention + auto-reconnect **and** the SafeDK foreground-spoofing are active; outside it (expired, or
-  genuinely foreground) none run, so the app reports its true lifecycle and carries no constant foreground mask —
-  the quieter fingerprint.
-- On entering background, **open a window**: compute the jittered duration (below) and record a deadline. Every
-  intervention is gated on an "is the window open" flag (`now < deadline`).
-- At the deadline, **close the window**: stop preventing disconnects, stop scheduling reconnects, release the
-  SafeDK spoofing, and **invoke Grindr's own `WebSocketClientImpl.disconnect()` once** so the socket drops
-  deterministically via Grindr's normal path. (Grindr's reactive disconnect is edge-triggered, so it will not
-  re-fire on its own — a passive wait would leave the socket lingering.)
-- Returning to the **foreground cancels/resets** the window (socket is wanted anyway).
+### 2. Time-boxed keep-alive (changed 2026-12-21)
+- The only thing touched is Grindr's app observer (`network.webSocketAppObserver`): its `onStop` is held back when
+  Grindr leaves the screen. Grindr then refreshes its login, waits for a network and reconnects by itself. Closing by
+  the server, logout, ban, lost network and a new login are never blocked.
+- The time is the chosen minutes (default 30), changed at random by at most 10% and measured with `elapsedRealtime`.
+  A handler timer ends it while the phone is awake, an `AlarmManager` window alarm while it sleeps (then up to 10
+  minutes late).
+- At the end the held `onStop` runs once, and Grindr disconnects its own way.
+- Back in front: the held step is dropped, nothing else happens.
+- No SafeDK hooks, no disconnect or close hooks, no reconnecting by the mod.
+- Off by default. An older saved "on" from before the redesign is reset once.
+- Known limit: Android may freeze Grindr in the background, which ends the connection sooner. Needs a phone check.
 
 ### 3. Duration config
 - A per-package setting, minutes, default **30**, e.g. `websocket_keep_alive_minutes`, read via `Config.get`.

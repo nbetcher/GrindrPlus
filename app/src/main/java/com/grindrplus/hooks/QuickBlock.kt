@@ -4,6 +4,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
 import com.grindrplus.GrindrPlus
+import com.grindrplus.commands.LeftoverResets
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.ui.Utils.getId
@@ -58,13 +59,17 @@ class QuickBlock : Hook(
         }
     }
 
-    /** The mod's server line exists and takes calls now (not stopped or backing off). */
+    /**
+     * The mod's server line would send the block at once. If it had to wait, closing Grindr would lose it,
+     * and Grindr's own block was already cancelled by then.
+     */
     private fun canSendNow(): Boolean =
-        GrindrPlus.isServerLineReady && GrindrPlus.serverLine.isAccepting
+        GrindrPlus.isServerLineReady && GrindrPlus.serverLine.canSendAtOnce
 
     private fun blockUser(profileId: String) {
         GrindrPlus.showToast(Toast.LENGTH_SHORT, "Blocking user…")
         GrindrPlus.executeAsync {
+            LeftoverResets.forget(GrindrPlus.myProfileId, profileId)
             val success = GrindrPlus.httpClient.blockUser(profileId)
             GrindrPlus.showToast(
                 Toast.LENGTH_LONG,

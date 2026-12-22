@@ -1,6 +1,5 @@
 package com.grindrplus.manager.ui
 
-import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,12 +45,12 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
@@ -67,10 +66,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.grindrplus.core.Config
 import com.grindrplus.manager.settings.ApiKeyTestDialog
 import com.grindrplus.manager.settings.ButtonSetting
 import com.grindrplus.manager.settings.KeyboardType
@@ -82,16 +79,10 @@ import com.grindrplus.manager.settings.TextSetting
 import com.grindrplus.manager.settings.TextSettingWithButtons
 import com.grindrplus.manager.settings.TriStateSetting
 import com.grindrplus.manager.settings.FeatureState
-import com.grindrplus.manager.settings.SERVER_GROUP_ID
-import com.grindrplus.manager.settings.SERVER_TEST_ID
 import com.grindrplus.manager.settings.rememberViewModel
-import com.grindrplus.manager.settings.settingChangedMessage
 import com.grindrplus.manager.ui.components.PackageSelector
 import com.grindrplus.manager.utils.FileOperationHandler
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import com.grindrplus.manager.utils.openLink
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,7 +92,8 @@ fun SettingsScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val settingGroups by viewModel.settingGroups.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val availablePackages by viewModel.availablePackages.collectAsState()
+    val currentPackage by viewModel.currentPackage.collectAsState()
     var showAboutDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -137,9 +129,7 @@ fun SettingsScreen(
         AboutDialog(
             onDismiss = { showAboutDialog = false },
             onViewSourceCode = {
-                val intent =
-                    Intent(Intent.ACTION_VIEW, com.grindrplus.core.Constants.REPO_URL.toUri())
-                context.startActivity(intent)
+                openLink(context, com.grindrplus.core.Constants.REPO_URL)
             }
         )
     }
@@ -148,14 +138,8 @@ fun SettingsScreen(
         ResetSettingsDialog(
             onDismiss = { showResetDialog = false },
             onConfirm = {
-                scope.launch {
-                    Config.writeRemoteConfig(JSONObject())
-                    val packageManager = context.packageManager
-                    val intent = packageManager.getLaunchIntentForPackage(context.packageName)
-                    intent?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    context.startActivity(intent)
-                    android.os.Process.killProcess(android.os.Process.myPid())
-                }
+                showResetDialog = false
+                viewModel.resetSettings()
             }
         )
     }
@@ -170,9 +154,18 @@ fun SettingsScreen(
         )
     }
 
+    val message by viewModel.message.collectAsState()
+    LaunchedEffect(message) {
+        message?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.messageShown(it)
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        // Above the navigation bar, which is drawn over this page.
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = 80.dp)) },
         topBar = {
             TopAppBar(
                 title = { Text("Settings") },
@@ -203,26 +196,7 @@ fun SettingsScreen(
                                 text = { Text("Export settings") },
                                 onClick = {
                                     expanded = false
-                                    scope.launch {
-                                        val result = withContext(Dispatchers.IO) { Config.readRemoteConfig() }
-
-                                        if (result == null || result.length() == 0) {
-                                            snackbarHostState.showSnackbar("Nothing to export: settings couldn't be read")
-                                            return@launch
-                                        }
-
-                                        // Report only once a file was chosen and written.
-                                        FileOperationHandler.exportFile(
-                                            "grindrplus_settings.json",
-                                            result.toString(4)
-                                        ) { written ->
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar(
-                                                    if (written) "Settings exported" else "Settings not exported"
-                                                )
-                                            }
-                                        }
-                                    }
+                                    viewModel.exportSettings()
                                 }
                             )
 
@@ -230,22 +204,10 @@ fun SettingsScreen(
                                 text = { Text("Import settings") },
                                 onClick = {
                                     expanded = false
-                                    try {
-                                        FileOperationHandler.importFile(
-                                            arrayOf("application/json")
-                                        ) {
-                                            Config.writeRemoteConfig(JSONObject(it))
-                                            viewModel.loadSettings()
-
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar("Settings imported successfully")
-                                            }
-                                        }
-                                    } catch (e: Exception) {
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar("Failed to import settings: ${e.message}")
-                                        }
-                                    }
+                                    // Older Android doesn't know the type of .json files.
+                                    FileOperationHandler.importFile(
+                                        arrayOf("application/json", "application/octet-stream", "text/plain")
+                                    ) { viewModel.importSettings(it) }
                                 }
                             )
 
@@ -297,9 +259,9 @@ fun SettingsScreen(
             ) {
                 item {
                     PackageSelector(
-                        onPackageSelected = { packageName ->
-                            viewModel.loadSettings()
-                        }
+                        packages = availablePackages,
+                        selectedPackage = currentPackage,
+                        onPackageSelected = viewModel::selectPackage
                     )
                 }
 
@@ -307,15 +269,7 @@ fun SettingsScreen(
                     item {
                         SettingGroupSection(
                             group = group,
-                            onSettingChanged = {
-                                scope.launch {
-                                    // Server settings live on the phone and are always saved straight away.
-                                    snackbarHostState.showSnackbar(
-                                        if (group.id == SERVER_GROUP_ID) "Setting updated"
-                                        else settingChangedMessage(Config.source)
-                                    )
-                                }
-                            }
+                            onSettingChanged = { viewModel.settingChanged(group.id) }
                         )
                     }
                 }
@@ -450,11 +404,7 @@ fun AboutDialog(
                                     color = MaterialTheme.colorScheme.primary
                                 ),
                                 modifier = Modifier.clickable {
-                                    val intent = Intent(
-                                        Intent.ACTION_VIEW,
-                                        "https://github.com/R0rt1z2".toUri()
-                                    )
-                                    context.startActivity(intent)
+                                    openLink(context, "https://github.com/R0rt1z2")
                                 }
                             )
 
@@ -469,11 +419,7 @@ fun AboutDialog(
                                     color = MaterialTheme.colorScheme.primary
                                 ),
                                 modifier = Modifier.clickable {
-                                    val intent = Intent(
-                                        Intent.ACTION_VIEW,
-                                        "https://github.com/Rattlyy".toUri()
-                                    )
-                                    context.startActivity(intent)
+                                    openLink(context, "https://github.com/Rattlyy")
                                 }
                             )
                         }
@@ -778,12 +724,19 @@ fun ImprovedTextSetting(
     setting: TextSetting,
     onChanged: () -> Unit,
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
-    var text by remember(setting.value) { mutableStateOf(setting.value) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var showHelp by remember { mutableStateOf(false) }
     // Passwords are never shown: dots in the field, a fixed row of dots in the summary.
     val isPassword = setting.keyboardType == KeyboardType.Password
+    // Kept when the screen is rebuilt or the row scrolls away, except a password. The stored value
+    // is part of the text's key: text typed over another value (before an import, or for another
+    // app) must not come back.
+    var isExpanded by rememberSaveable(key = "setting_open_${setting.id}") { mutableStateOf(false) }
+    var text by if (isPassword) {
+        remember(setting.value) { mutableStateOf(setting.value) }
+    } else {
+        rememberSaveable(setting.value, key = "setting_text_${setting.id}=${setting.value}") { mutableStateOf(setting.value) }
+    }
+    val errorMessage = if (text == setting.value) null else setting.validator?.invoke(text)
+    var showHelp by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -843,7 +796,7 @@ fun ImprovedTextSetting(
                     )
                 }
 
-                if (text.isNotBlank() && !isExpanded) {
+                if (setting.value.isNotBlank() && !isExpanded) {
                     Surface(
                         modifier = Modifier
                             .padding(top = 8.dp)
@@ -852,7 +805,7 @@ fun ImprovedTextSetting(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
                         Text(
-                            text = if (isPassword) "••••••••" else text,
+                            text = if (isPassword) "••••••••" else setting.value,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(8.dp),
@@ -885,7 +838,6 @@ fun ImprovedTextSetting(
                     value = text,
                     onValueChange = { value ->
                         text = value
-                        errorMessage = setting.validator?.invoke(value)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
@@ -893,7 +845,7 @@ fun ImprovedTextSetting(
                     supportingText = {
                         if (errorMessage != null) {
                             Text(
-                                text = errorMessage!!,
+                                text = errorMessage,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
@@ -958,6 +910,7 @@ fun ImprovedTextSetting(
                 ) {
                     Button(
                         onClick = {
+                            text = setting.value
                             isExpanded = false
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -1000,11 +953,18 @@ fun ImprovedTextSettingWithButtons(
     setting: TextSettingWithButtons,
     onChanged: () -> Unit,
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
-    var text by remember(setting.value) { mutableStateOf(setting.value) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
     // Passwords are never shown: dots in the field, a fixed row of dots in the summary.
     val isPassword = setting.keyboardType == KeyboardType.Password
+    // Kept when the screen is rebuilt or the row scrolls away, except a password. The stored value
+    // is part of the text's key: text typed over another value (before an import, or for another
+    // app) must not come back.
+    var isExpanded by rememberSaveable(key = "setting_open_${setting.id}") { mutableStateOf(false) }
+    var text by if (isPassword) {
+        remember(setting.value) { mutableStateOf(setting.value) }
+    } else {
+        rememberSaveable(setting.value, key = "setting_text_${setting.id}=${setting.value}") { mutableStateOf(setting.value) }
+    }
+    val errorMessage = if (text == setting.value) null else setting.validator?.invoke(text)
 
     Column(
         modifier = Modifier
@@ -1035,7 +995,7 @@ fun ImprovedTextSettingWithButtons(
                     )
                 }
 
-                if (text.isNotBlank() && !isExpanded) {
+                if (setting.value.isNotBlank() && !isExpanded) {
                     Surface(
                         modifier = Modifier
                             .padding(top = 8.dp)
@@ -1044,7 +1004,7 @@ fun ImprovedTextSettingWithButtons(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
                         Text(
-                            text = if (isPassword) "••••••••" else text,
+                            text = if (isPassword) "••••••••" else setting.value,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(8.dp),
@@ -1077,7 +1037,6 @@ fun ImprovedTextSettingWithButtons(
                     value = text,
                     onValueChange = { value ->
                         text = value
-                        errorMessage = setting.validator?.invoke(value)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
@@ -1085,7 +1044,7 @@ fun ImprovedTextSettingWithButtons(
                     supportingText = {
                         if (errorMessage != null) {
                             Text(
-                                text = errorMessage!!,
+                                text = errorMessage,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
@@ -1153,7 +1112,7 @@ fun ImprovedTextSettingWithButtons(
                             setting.buttons.forEach { buttonAction ->
                                 Button(
                                     onClick = {
-                                        val result = buttonAction.action()
+                                        val result = buttonAction.action(text)
                                         if (result != null) {
                                             text = result
                                         }
@@ -1175,6 +1134,7 @@ fun ImprovedTextSettingWithButtons(
                     ) {
                         Button(
                             onClick = {
+                                text = setting.value
                                 isExpanded = false
                             },
                             colors = ButtonDefaults.buttonColors(
@@ -1237,7 +1197,7 @@ fun ImprovedButtonSetting(setting: ButtonSetting) {
             ),
             modifier = Modifier.padding(start = 16.dp)
         ) {
-            Text(if (setting.id == SERVER_TEST_ID) "Test" else "Open")
+            Text(setting.buttonLabel)
         }
     }
 }

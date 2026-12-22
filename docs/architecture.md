@@ -34,15 +34,19 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   the features whose keys are missing; `core` keys missing → whole mod off. Keys marked `optional` never switch a
   feature off (their code guards with `GrindrNames.has`). **Either groups** let a feature be satisfied by the 26.0.1
   name *or* its 26.28.0 replacement (e.g. a removed getter vs the field Grindr now reads directly).
-- **Schema 2.** Tables that need this round's new code (either-groups picking a non-first member, or text entries)
-  are stamped `schema: 2`; older builds refuse them, so an old build can never run a 26.28.0 table.
+- **Schema 2.** Tables that need newer code (either-groups picking a non-first member, or text entries) are stamped
+  `schema: 2`; older builds refuse them, so an old build can never run a 26.28.0 table. The 26.0.1 table is schema 2
+  as well, because it holds two hand-set texts (`location.exploreProvider`, `location.mapProvider`): builds made
+  before schema 2 must be updated.
 - **Version-specific code paths.** Code picks the old or new path by which names the table resolves, so 26.0.1 runs
   exactly as before. Examples: the bundled-SQLite database path (26.28.0 swapped Grindr's database engine; the mod
   talks to Grindr's own natives, only on the pinned files, one connection at a time — never a second SQLite copy),
   the roles header (see §6), startup guards (`Guard.step`) so a missing name before startup can't stop the mod.
-- **Status.** On 26.28.0, core and every feature run, including the nine that were rebuilt for it: Chat terminal,
+- **Status.** On 26.28.0 the names for core and most features are found. Some features are switched off there, among
+  them Profile details, Quick block, Quick reply from notifications and Unlock Explorer; the full list is under
+  "Switched off on this version" in `tools/scanner/data/201109/report.md`. Nine were rebuilt for it: Chat terminal,
   Expiring media, Disable boosting, Disable shuffle, Notification alerts, the old-version upgrade dialog, video
-  calls, Online indicator and the Assignments interceptor (built-in tables: 26.0.1 revision 5, 26.28.0 revision 3).
+  calls, Online indicator and the Assignments interceptor.
   Three of them only partly:
   - Disable boosting hides what still exists (Grindr removed the radar boost button and the side menu).
   - Online indicator moves the cut-off only (its flag and "Online now" parts are gone in Grindr).
@@ -60,7 +64,8 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   `recipe/Conditions.kt`). A recipe resolves only on exactly one match; unsure means unresolved.
 - **Pins** (`tools/scanner/data/<code>/pins.json`) are names set by hand, always cross-checked; `pin-only` keys
   are always hand-set. **Fingerprints** allow a strict similarity fallback, but shipped tables never use it.
-- Output per version: `table.json`, `fingerprints.json` (texts hashed, no Grindr strings), `report.md`.
+- Output per version: `table.json`, `fingerprints.json` (texts hashed, no Grindr strings), `report.md`. The report
+  also lists each found method whose class has more methods with the same name (a hook by name attaches to all).
 - Proof: `BaselineRecipesTest` requires every recipe to give exactly the 26.0.1 name on the reference bundle.
 
 ## 4. The bundle tool (`tools/bundler`) and publishing
@@ -73,13 +78,17 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
   table = new revision = new file name (the server caches non-JSON files for days).
 - **Server layout** (`/grindr/`): `index.json` (schema 2: versions with name, code, tableRevision, file, size,
   SHA-256), `index.sig.json` (Ed25519 signature over the exact index bytes, with keyId), the zips.
-- **Workflows:** `grindr-scan.yml` (daily: new version → fetch, check, scan → PR; draft with a plain title if
-  startup names are missing; uploads nothing). `grindr-publish.yml` (on merge of a table change, or by hand):
-  1. *prepare* — no secrets; runs apkeep + `bundler prepare`; refuses tables missing startup names; zips kept in
-     the Actions cache (never artifacts);
+- **Workflows:** `grindr-scan.yml` (daily: version newer than the newest finished table → fetch, check, scan → PR;
+  draft with a plain title if startup names are missing; publishes nothing). The scan job can only read the repo; a
+  second job, which runs nothing downloaded, opens the PR. Names found only by similarity are hints in the PR text,
+  never in the table. `grindr-publish.yml` (on merge of a table change, or by hand) first runs the table tests, then:
+  1. *prepare* — no secrets; runs apkeep + `bundler prepare`; skips tables missing startup names and
+     versions that can't start when patched (201109 and newer, unless ticked by hand); zips kept in the Actions cache
+     (never artifacts), deleted after the upload, or after a day when the run failed;
   2. *sign* — environment `index-signing`, secret `INDEX_SIGNING_KEY` only; verifies the current server index,
-     adds entries, signs;
-  3. *upload* — environment `production`, secret `DEPLOY_SSH_KEY` only; re-verifies signature + sizes + hashes;
+     adds entries, signs. A missing index stops the run unless "First publish" was ticked;
+  3. *upload* — environment `production`, secret `DEPLOY_SSH_KEY` only; re-verifies signature + sizes + hashes, and
+     that the server's index is still the one the sign job read;
      one atomic `tar … grindr | ssh deploy@grindrplus.v6.rocks` with the pinned host key.
   No job holds both keys; the apkeep job holds neither. Actions pinned to commit SHAs.
 - Server facts and one-time setup: `docs/server-setup.md`.
@@ -95,6 +104,28 @@ This describes the fork `nbetcher/GrindrPlus`, branch `connection-layer` (local,
 - Release signing of the manager itself: Nick's keystore on his PC (password window in Gradle).
 
 ## 6. Connection layer and behaviour features
+- Settings changed inside Grindr are saved in the outbox file (`files/grindrplus_outbox.jsonl`) and laid on top of the
+  saved copy at every start, until the manager has them. A change waiting there wins over one made to the same setting
+  in the manager in the meantime.
+- `IBridgeService.getBridgeVersion()` (now 2; 0 = older manager): new AIDL calls go at the end and raise the number,
+  and the mod checks it before using them.
+- `core/GrindrSession.kt` is the one way to ask Grindr for the logged-in profile id and login token.
+- "Reset local database on next start" runs once per wish: `reset_database_request` (a number from the manager) is
+  compared with `files/grindrplus_reset_done`.
+- **Feature flags** are only changed while "Feature granting" is on.
+- **Profile pages:** the forced "ExplicitImages" flag makes Grindr's page builder wait for a server request on every
+  draw. `hooks/profile/ExplicitImagesSetting.kt` gives the value Grindr already holds first and loads the settings once
+  per account in the background. Grindr makes a new settings repository per screen, so all of an account's
+  repositories share one value holder. `hooks/profile/SlowPages.kt` (always on) logs which step a page waits at when it is
+  still empty after 8 s.
+- **Refused messages** (`hooks/chat/SendErrors.kt`, always on): when the server refuses a message sent over the live
+  connection, a toast says why. Information only; at most one profile lookup per person per 10 minutes. Grindr's Retry
+  reuses the message's ref: refused again later, it is explained again.
+- **A profile that can't be loaded:** `hooks/profile/ProfileFailures.kt` notes why Grindr's lookup failed, so "may have
+  blocked you" is only said when the server answered without the profile, not when there was no connection.
+- **Keep Alive WebSocket** (off by default): when Grindr leaves the screen, the mod holds back only the "app went to
+  the background" step of Grindr's own connection watcher, for the chosen minutes (±10%). Grindr keeps the connection
+  itself; at the end the held step runs and Grindr disconnects its own way. The mod never closes or reopens anything.
 - Manager link (AIDL bridge), outbox, paced server-call line (`ServerCallLine`), caller lock, analytics removed,
   block alerts.
 - **HumanDelay** (`core/connections/HumanDelay.kt`): every wait has a steady per-install, per-place pace with
@@ -125,7 +156,8 @@ Nick sees; never ask Nick to verify Grindr internals (independent reviewers do t
   the nine rebuilt features (list in the redesigned-features design, "Phone checks"), and the grid (loads at once,
   sorted, far blocks pushed down, no repeats after refresh or coming back).
 - Nick's one-time setup before the first publish (`docs/server-setup.md`), then push with his OK.
-- R8 obfuscation for release builds (undecided).
+- Release builds stay without R8: the mod's classes are called by reflection from inside Grindr, and the bundled
+  LSPatch jar makes R8 fail.
 - Known small gap: a background grid read already sent isn't stopped when its round ends.
 - 26.0.1 table revision 6: 14 names taken from the original code were removed because they don't exist in 26.0.1.
   None was doing anything there: SafeDK, "teleporting", one ad event and the album "is valid" check are gone from

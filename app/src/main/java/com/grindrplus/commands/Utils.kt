@@ -1,12 +1,12 @@
 package com.grindrplus.commands
 
 import android.app.AlertDialog
-import android.graphics.Color
-import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.widget.AppCompatTextView
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
+import com.grindrplus.hooks.StatusWindow
+import com.grindrplus.ui.Utils.copyToClipboard
+import com.grindrplus.ui.Utils.scrollingText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,11 +41,11 @@ class Utils(
     }
 
     /**
-     * Runs [args] with stderr merged into stdout. Stops it after [SHELL_TIMEOUT_MS] and keeps
+     * Runs [args] as one line in the phone's shell, with stderr merged into stdout. Stops it after [SHELL_TIMEOUT_MS] and keeps
      * at most [SHELL_MAX_OUTPUT] characters of output.
      */
     private fun runShell(args: List<String>): String {
-        val process = ProcessBuilder(args).redirectErrorStream(true).start()
+        val process = ProcessBuilder("/system/bin/sh", "-c", args.joinToString(" ")).redirectErrorStream(true).start()
         val output = StringBuilder()
         var truncated = false
 
@@ -88,39 +88,23 @@ class Utils(
 
     private fun showOutput(text: String) {
         GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
-            val dialogView = LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(60, 40, 60, 40)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            }
-
-            val textView = AppCompatTextView(activity).apply {
-                this.text = text
-                textSize = 14f
-                setTextColor(Color.WHITE)
-                setPadding(20, 20, 20, 20)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    setMargins(0, 20, 0, 0)
-                }
-            }
-
-            dialogView.addView(textView)
-
             AlertDialog.Builder(activity)
                 .setTitle("Output")
-                .setView(dialogView)
+                .setView(scrollingText(activity, text))
                 .setPositiveButton("Close") { dialog, _ ->
                     dialog.dismiss()
+                }
+                .setNegativeButton("Copy") { _, _ ->
+                    copyToClipboard("Output", text)
                 }
                 .create()
                 .show()
         }
+    }
+
+    @Command("status", help = "Show whether GrindrPlus is working")
+    fun status(args: List<String>) {
+        GrindrPlus.runOnMainThreadWithCurrentActivity { activity -> StatusWindow.show(activity) }
     }
 
     @Command("prefix", help = "Change the command prefix (default: /)")

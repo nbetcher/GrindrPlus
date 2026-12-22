@@ -145,45 +145,36 @@ class BridgeClient(private val context: Context) {
         }
     }
 
-    /** Sends settings changes ([com.grindrplus.core.ConfigPatch] format) to apply to the current file. */
+    /**
+     * Sends settings changes ([com.grindrplus.core.ConfigPatch] format) to apply to the current file.
+     * Throws when they weren't saved.
+     */
     fun applyConfigPatch(patch: JSONArray) {
-        val service = bridgeService ?: run {
-            Logger.w("Cannot change settings, service not bound", LogSource.BRIDGE)
-            return
-        }
-
-        try {
-            service.applyConfigPatch(patch.toString())
-        } catch (e: Exception) {
-            Logger.e("Error changing settings: ${e.message}", LogSource.BRIDGE)
-        }
+        val service = bridgeService ?: throw IllegalStateException("Not connected")
+        service.applyConfigPatch(patch.toString())
     }
 
-    /** Replaces ALL settings (Reset / Import). Ordinary changes use [applyConfigPatch]. */
+    /**
+     * Replaces ALL settings (Reset / Import). Ordinary changes use [applyConfigPatch].
+     * Throws when they weren't saved.
+     */
     fun setConfig(config: JSONObject) {
-        val service = bridgeService ?: run {
-            Logger.w("Cannot set config, service not bound", LogSource.BRIDGE)
-            return
-        }
-
-        try {
-            service.setConfig(config.toString(4))
-        } catch (e: Exception) {
-            Logger.e("Error setting config: ${e.message}", LogSource.BRIDGE)
-        }
+        val service = bridgeService ?: throw IllegalStateException("Not connected")
+        service.setConfig(config.toString(4))
     }
 
-    fun getBlockEvents(): JSONArray {
+    /** `null` when the list can't be read right now (not "nothing recorded"). */
+    fun getBlockEvents(): JSONArray? {
         val service = bridgeService ?: run {
             Logger.w("Cannot get block events, service not bound", LogSource.BRIDGE)
-            return JSONArray()
+            return null
         }
 
         return try {
-            service.blockEvents?.let { JSONArray(it) } ?: JSONArray()
+            service.blockEvents?.let { JSONArray(it) }
         } catch (e: Exception) {
             Logger.e("Error getting block events: ${e.message}", LogSource.BRIDGE)
-            JSONArray()
+            null
         }
     }
 
@@ -200,17 +191,18 @@ class BridgeClient(private val context: Context) {
         }
     }
 
-    fun getTaskRuns(): JSONArray {
+    /** `null` when the list can't be read right now (not "nothing recorded"). */
+    fun getTaskRuns(): JSONArray? {
         val service = bridgeService ?: run {
             Logger.w("Cannot get task runs, service not bound", LogSource.BRIDGE)
-            return JSONArray()
+            return null
         }
 
         return try {
-            service.taskRuns?.let { JSONArray(it) } ?: JSONArray()
+            service.taskRuns?.let { JSONArray(it) }
         } catch (e: Exception) {
             Logger.e("Error getting task runs: ${e.message}", LogSource.BRIDGE)
-            JSONArray()
+            null
         }
     }
 
@@ -227,17 +219,18 @@ class BridgeClient(private val context: Context) {
         }
     }
 
-    /** Asks the running Grindr app [packageName] to run [taskId] now. */
-    fun requestTaskRun(packageName: String, taskId: String) {
+    /** Asks the running Grindr app [packageName] to run [taskId] now; `false` when it didn't get through. */
+    fun requestTaskRun(packageName: String, taskId: String): Boolean {
         val service = bridgeService ?: run {
             Logger.w("Cannot request task run, service not bound", LogSource.BRIDGE)
-            return
+            return false
         }
 
-        try {
+        return try {
             service.requestTaskRun(packageName, taskId)
         } catch (e: Exception) {
             Logger.e("Error requesting task run: ${e.message}", LogSource.BRIDGE)
+            false
         }
     }
 }

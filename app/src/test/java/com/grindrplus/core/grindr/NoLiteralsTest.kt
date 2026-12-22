@@ -11,7 +11,8 @@ import com.grindrplus.core.grindr.K
  * No Grindr name may be written into the mod's code: every one goes through [GrindrNames] and a [K]
  * key. Reads the Kotlin sources of the mod (unit tests run with the `app` module folder as working
  * directory) and lists every string literal that looks like an obfuscated Grindr class, every
- * `com.grindrapp.android.` class name, and every one- or two-letter name given to a reflection call.
+ * `com.grindrapp.android.` class name, every one- or two-letter name given to a reflection call
+ * and every short name without a package given to a class look-up.
  */
 class NoLiteralsTest {
     private val sourceRoot = File("src/main/java/com/grindrplus")
@@ -25,11 +26,20 @@ class NoLiteralsTest {
     private val obfuscatedClass =
         Regex("^[a-z][a-z0-9]{0,3}(\\.[a-zA-Z0-9]{1,4})+(\\$[a-zA-Z0-9]{1,4})*$")
 
+    /** The calls that look a class up by name. */
+    private val classLookUps = setOf("findClass", "loadClass")
+
     /** The reflection calls whose name argument must not be a short literal. */
-    private val reflectionCall =
-        Regex("\\b(?:hook|callMethod|callStaticMethod|getObjectField|setObjectField|findField)\\s*\\(")
+    private val reflectionCall = Regex(
+        "\\b(hook|callMethod|callStaticMethod|getObjectField|setObjectField|findField|" +
+            "getBooleanField|getLongField|getIntField|findMethodExact|getDeclaredMethod|getDeclaredField|" +
+            classLookUps.joinToString("|") + ")\\s*\\("
+    )
 
     private val shortLiteral = Regex("^\"([A-Za-z]{1,2})\"$")
+
+    /** A class without a package, as newer Grindr versions name them: `wq6`, `zcz`. */
+    private val shortClassLiteral = Regex("^\"([a-z][a-z0-9]{0,3})\"$")
 
     /** The finder must look through nested calls in the first argument, not only plain names. */
     @Test
@@ -45,6 +55,22 @@ class NoLiteralsTest {
         assertEquals(emptyList<String>(), found("getObjectField(f(g(\"q\")), name)"))
         assertEquals(emptyList<String>(), found("hook(\"create\", HookStage.AFTER)"))
         assertEquals(emptyList<String>(), found("callMethod(a, lookup(key))"))
+    }
+
+    @Test
+    fun shortNameFinderCoversClassLookUpsAndTypedFields() {
+        fun found(code: String) = findShortNameArguments(code).map { it.second }
+
+        assertEquals(listOf("wq6"), found("findClass(\"wq6\")"))
+        assertEquals(listOf("zcz"), found("GrindrPlus.loadClass(\"zcz\")"))
+        assertEquals(listOf("a"), found("getBooleanField(x, \"a\")"))
+        assertEquals(listOf("b"), found("getLongField(x, \"b\")"))
+        assertEquals(listOf("c"), found("getIntField(x, \"c\")"))
+        assertEquals(listOf("d"), found("findMethodExact(cls, \"d\", String::class.java)"))
+        assertEquals(listOf("e"), found("cls.getDeclaredMethod(\"e\")"))
+        assertEquals(listOf("f"), found("cls.getDeclaredField(\"f\")"))
+        assertEquals(emptyList<String>(), found("findClass(\"kotlin.Unit\")"))
+        assertEquals(emptyList<String>(), found("cls.getDeclaredField(\"map\")"))
     }
 
     private class Literal(val line: Int, val value: String)
@@ -89,8 +115,9 @@ class NoLiteralsTest {
 
     /**
      * Finds calls of [reflectionCall] in [code] whose first or second argument is a one- or two-letter
-     * string literal; returns the offset of each call and the literal. Arguments are split at commas
-     * outside nested parentheses, brackets, braces and strings, so any call can be used as an argument.
+     * string literal (for a class look-up: up to four characters); returns the offset of each call and the
+     * literal. Arguments are split at commas outside nested parentheses, brackets, braces and strings, so any
+     * call can be used as an argument.
      */
     private fun findShortNameArguments(code: String): List<Pair<Int, String>> {
         val found = ArrayList<Pair<Int, String>>()
@@ -122,8 +149,9 @@ class NoLiteralsTest {
                 p++
             }
             arguments.add(current.toString())
+            val literal = if (match.groupValues[1] in classLookUps) shortClassLiteral else shortLiteral
             for (argument in arguments.take(2)) {
-                shortLiteral.find(argument.trim())?.let { found.add(match.range.first to it.groupValues[1]) }
+                literal.find(argument.trim())?.let { found.add(match.range.first to it.groupValues[1]) }
             }
         }
         return found

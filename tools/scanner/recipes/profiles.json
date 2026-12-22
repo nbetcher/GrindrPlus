@@ -1,6 +1,26 @@
 {
   "recipes": [
     {
+      "key": "anchor.explicitImages.repository.load",
+      "kind": "method",
+      "owner": "explicitImages.repository",
+      "where": [
+        {
+          "string": "loadGrindrSettings failure : "
+        }
+      ]
+    },
+    {
+      "key": "anchor.explicitImages.repository.update",
+      "kind": "method",
+      "owner": "explicitImages.repository",
+      "where": [
+        {
+          "string": "Failed to update viewRightNowNsfw setting"
+        }
+      ]
+    },
+    {
       "key": "anchor.g2.cacheState.items",
       "kind": "field",
       "owner": "cascade.cacheState",
@@ -59,6 +79,71 @@
       "where": [
         {
           "toStringLabel": "profile="
+        }
+      ]
+    },
+    {
+      "key": "browse.newGridFragment",
+      "kind": "class",
+      "where": [
+        {
+          "string": "cascade_fragment_v2"
+        },
+        {
+          "hasMethod": {
+            "params": [
+              "android.view.LayoutInflater",
+              "android.view.ViewGroup",
+              "android.os.Bundle"
+            ],
+            "returns": "android.view.View"
+          }
+        }
+      ]
+    },
+    {
+      "key": "browse.newGridFragment.openProfile",
+      "kind": "method",
+      "owner": "browse.newGridFragment",
+      "where": [
+        {
+          "params": [
+            {
+              "key": "browse.newGridFragment"
+            },
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.List"
+          ]
+        },
+        {
+          "returns": "void"
+        },
+        {
+          "calls": "com.grindrapp.android.ui.profileV2.model.ProfilesActivityIntentGenerator#setCascadeSessionId(java.lang.String)void"
+        }
+      ]
+    },
+    {
+      "key": "browse.newGridFragment.openProfile.profileId",
+      "kind": "arg",
+      "method": "browse.newGridFragment.openProfile",
+      "where": [
+        {
+          "position": 1
+        },
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
+      "key": "browse.newGridFragment.openProfile.profileIds",
+      "kind": "arg",
+      "method": "browse.newGridFragment.openProfile",
+      "where": [
+        {
+          "type": "java.util.List"
         }
       ]
     },
@@ -342,6 +427,94 @@
       ]
     },
     {
+      "key": "ctor.explicitImages.settings.viewRightNowNsfw",
+      "kind": "arg",
+      "owner": "explicitImages.settings",
+      "method": "<init>",
+      "where": [
+        {
+          "toStringLabel": "viewRightNowNsfw="
+        }
+      ]
+    },
+    {
+      "key": "explicitImages.load",
+      "kind": "class",
+      "where": [
+        {
+          "extends": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+        },
+        {
+          "calls": "anchor.explicitImages.repository.load"
+        }
+      ]
+    },
+    {
+      "key": "explicitImages.repository",
+      "kind": "class",
+      "where": [
+        {
+          "string": "loadGrindrSettings failure : "
+        }
+      ]
+    },
+    {
+      "key": "explicitImages.repository.known",
+      "kind": "field",
+      "owner": "explicitImages.repository",
+      "where": [
+        {
+          "type": "kotlinx.coroutines.flow.MutableStateFlow"
+        },
+        {
+          "readBy": "anchor.explicitImages.repository.update"
+        }
+      ]
+    },
+    {
+      "key": "explicitImages.settings",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.GrindrSettings"
+        }
+      ]
+    },
+    {
+      "key": "explicitImages.useCase",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.rightnow.domain.usecase.GetExplicitImagesSettingUseCase"
+        }
+      ]
+    },
+    {
+      "key": "explicitImages.useCase.flow",
+      "kind": "method",
+      "owner": "explicitImages.useCase",
+      "where": [
+        {
+          "paramCount": 0
+        },
+        {
+          "not": {
+            "name": "<init>"
+          }
+        }
+      ]
+    },
+    {
+      "key": "explicitImages.useCase.repository",
+      "kind": "field",
+      "owner": "explicitImages.useCase",
+      "where": [
+        {
+          "storedByConstructor": true
+        }
+      ]
+    },
+    {
       "key": "home.homeActivity",
       "kind": "readable",
       "where": [
@@ -360,12 +533,44 @@
       ]
     },
     {
+      "key": "lib.kotlinx.flowKt.first",
+      "kind": "method",
+      "owner": "lib.kotlinx.flowKt",
+      "where": [
+        {
+          "name": "first"
+        },
+        {
+          "params": [
+            "kotlinx.coroutines.flow.Flow",
+            "kotlin.coroutines.Continuation"
+          ]
+        }
+      ]
+    },
+    {
       "key": "lib.kotlinx.flowKt.mapLatest",
       "kind": "method",
       "owner": "lib.kotlinx.flowKt",
       "where": [
         {
           "name": "mapLatest"
+        },
+        {
+          "params": [
+            "kotlinx.coroutines.flow.Flow",
+            "kotlin.jvm.functions.Function2"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "lib.kotlinx.flowKt.onStart",
+      "kind": "method",
+      "owner": "lib.kotlinx.flowKt",
+      "where": [
+        {
+          "name": "onStart"
         },
         {
           "params": [

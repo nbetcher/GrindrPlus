@@ -50,7 +50,8 @@ object CallerGate {
 
     /**
      * Checks the current binder caller and throws [SecurityException] if it isn't allowed.
-     * With [ownUidOnly], only the manager's own process passes.
+     * With [ownUidOnly], only the manager's own process passes. When the check itself fails it
+     * throws [IllegalStateException] instead ("try again"), and nothing is remembered.
      */
     fun enforce(context: Context, ownUidOnly: Boolean = false) {
         val uid = Binder.getCallingUid()
@@ -69,7 +70,7 @@ object CallerGate {
                 decide(context, uid)
             } finally {
                 Binder.restoreCallingIdentity(identity)
-            }
+            } ?: throw IllegalStateException("Couldn't check the caller, try again")
             decisions[uid] = Decision(decision, now)
             decision
         }
@@ -86,11 +87,14 @@ object CallerGate {
         return context.packageManager.getPackagesForUid(uid)?.toList().orEmpty()
     }
 
-    private fun decide(context: Context, uid: Int): Boolean {
+    /** `null` when it couldn't be checked: that must not count as a refusal. */
+    private fun decide(context: Context, uid: Int): Boolean? {
         return try {
             val pm = context.packageManager
             val packages = pm.getPackagesForUid(uid)?.toList().orEmpty()
-            val certs = packages.flatMap { certSha1s(pm, it) }.toSet()
+            if (packages.isEmpty()) return null
+            val certsByPackage = packages.associateWith { certSha1s(pm, it) }
+            val certs = certsByPackage.values.flatMap { it.orEmpty() }.toSet()
             val allowedPackages = setOf(Constants.GRINDR_PACKAGE_NAME) +
                     AppCloneUtils.getExistingClones(context)
             val keyStore = KeyStoreUtils(context)
@@ -100,6 +104,13 @@ object CallerGate {
             }
             val installedByManager = packages.any { pkg ->
                 pkg in allowedPackages && installerOf(pm, pkg) == context.packageName
+            }
+
+            if (!installedByManager &&
+                packages.any { it in allowedPackages && certsByPackage[it] == null }
+            ) {
+                Timber.tag(TAG).w("Could not read the certificates of caller uid=$uid")
+                return null
             }
 
             isAllowed(false, packages, certs, allowedPackages, trusted, installedByManager).also { allowed ->
@@ -113,7 +124,7 @@ object CallerGate {
             }
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Could not check caller uid=$uid")
-            false
+            null
         }
     }
 
@@ -130,13 +141,14 @@ object CallerGate {
         null
     }
 
+    /** `null` when they can't be read. */
     @SuppressLint("PackageManagerGetSignatures")
     @Suppress("DEPRECATION")
-    private fun certSha1s(pm: PackageManager, packageName: String): List<String> {
+    internal fun certSha1s(pm: PackageManager, packageName: String): List<String>? {
         return try {
             val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 val info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-                val signingInfo = info.signingInfo ?: return emptyList()
+                val signingInfo = info.signingInfo ?: return null
                 if (signingInfo.hasMultipleSigners()) {
                     signingInfo.apkContentsSigners
                 } else {
@@ -147,7 +159,7 @@ object CallerGate {
             }
             signatures.orEmpty().map { sha1Hex(it.toByteArray()) }
         } catch (_: Exception) {
-            emptyList()
+            null
         }
     }
 

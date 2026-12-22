@@ -23,13 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grindrplus.manager.tasks.TaskErrorExplainer
+import com.grindrplus.manager.tasks.TaskHealth
 import com.grindrplus.manager.tasks.TaskRunEvent
 import com.grindrplus.manager.tasks.TaskRunViewModel
 import com.grindrplus.manager.ui.components.TaskFilterPanel
 import com.grindrplus.manager.ui.components.TaskLogFilters
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -45,13 +48,18 @@ fun TasksScreen(innerPadding: PaddingValues) {
     val filteredEvents by viewModel.filteredEvents.collectAsState()
     val taskHealthScores by viewModel.taskHealthScores.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val loadFailed by viewModel.loadFailed.collectAsState()
 
     var showDeleteDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        viewModel.loadRuns()
+    // Also when the app comes back to the front: there may be new entries, and "24h" moved on.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.loadRuns(activity)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     if (showDeleteDialog) {
@@ -62,7 +70,7 @@ fun TasksScreen(innerPadding: PaddingValues) {
             confirmButton = {
                 Button(
                     onClick = {
-                        viewModel.clearRuns()
+                        viewModel.clearRuns(activity)
                         showDeleteDialog = false
                     },
                     colors = ButtonDefaults.buttonColors(
@@ -90,12 +98,8 @@ fun TasksScreen(innerPadding: PaddingValues) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    onClick = {
-                        viewModel.exportRunsToFile(activity)
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Saving task runs JSON file...")
-                        }
-                    }
+                    onClick = { viewModel.exportRunsToFile(activity) },
+                    enabled = !(loadFailed && events.isEmpty())
                 ) {
                     Icon(
                         imageVector = Icons.Default.Download,
@@ -144,10 +148,11 @@ fun TasksScreen(innerPadding: PaddingValues) {
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = if (filters.isActive && events.isNotEmpty())
-                                "No runs match your filters"
-                            else
-                                "No task runs recorded yet",
+                            text = when {
+                                events.isNotEmpty() -> "No runs match your filters"
+                                loadFailed -> "Couldn't load the history"
+                                else -> "No task runs recorded yet"
+                            },
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -158,6 +163,11 @@ fun TasksScreen(innerPadding: PaddingValues) {
                                 onClick = { viewModel.updateFilters(TaskLogFilters()) }
                             ) {
                                 Text("Reset Filters")
+                            }
+                        } else if (events.isEmpty() && loadFailed) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(onClick = { viewModel.loadRuns(activity) }) {
+                                Text("Try again")
                             }
                         }
                     }
@@ -173,8 +183,8 @@ fun TasksScreen(innerPadding: PaddingValues) {
                                     contentPadding = PaddingValues(bottom = 12.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    items(taskHealthScores.toList()) { (taskId, score) ->
-                                        TaskHealthCard(taskId = taskId, score = score)
+                                    items(taskHealthScores) { health ->
+                                        TaskHealthCard(health)
                                     }
                                 }
                             }
@@ -224,13 +234,6 @@ fun TasksScreen(innerPadding: PaddingValues) {
                 }
             }
         }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 8.dp)
-        )
     }
 }
 
@@ -291,6 +294,14 @@ fun TaskRunItem(event: TaskRunEvent) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    cloneLabel(event.packageName)?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
                 }
 
                 Column(
@@ -357,7 +368,8 @@ fun TaskRunItem(event: TaskRunEvent) {
 }
 
 @Composable
-fun TaskHealthCard(taskId: String, score: Float) {
+fun TaskHealthCard(health: TaskHealth) {
+    val score = health.score
     val scorePercentage = (score * 100).toInt()
     val color = when {
         score >= 0.8f -> MaterialTheme.colorScheme.primary
@@ -373,7 +385,14 @@ fun TaskHealthCard(taskId: String, score: Float) {
             modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = taskId, style = MaterialTheme.typography.labelMedium)
+            Text(text = health.taskId, style = MaterialTheme.typography.labelMedium)
+            cloneLabel(health.packageName)?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Box(contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(

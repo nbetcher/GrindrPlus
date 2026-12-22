@@ -1,5 +1,6 @@
 package com.grindrplus.core.http
 
+import com.grindrplus.core.GrindrSession
 import com.grindrplus.core.Logger
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.grindr.GrindrNames
@@ -14,6 +15,9 @@ import java.util.TimeZone
 import okhttp3.Request.Builder
 import java.net.SocketTimeoutException
 
+/** An address's path for the log. Profile ids are hidden; the part after "?" (which can hold a location) is never logged. */
+internal fun loggablePath(path: String): String = path.replace(Regex("\\d{5,}"), "#")
+
 class Interceptor(
     private val userSession: Any,
     private val userAgent: Any,
@@ -27,12 +31,7 @@ class Interceptor(
         val builder: Builder = originalRequest.newBuilder()
 
         if (isLoggedIn) {
-            val authTokenFlow = authTokenFlow()
-            val authToken = if (authTokenFlow != null) {
-                invokeMethodSafe(authTokenFlow, "getValue") as? String ?: ""
-            } else {
-                ""
-            }
+            val authToken = GrindrSession.loginToken(userSession).orEmpty()
 
             val roles = rolesString()
 
@@ -72,19 +71,7 @@ class Interceptor(
     }
 
     /**
-     * The login-token flow: through its getter on older Grindr, straight from the field where newer
-     * Grindr removed the getter. On 26.0.1 the getter key is resolved, so this calls it exactly as before.
-     */
-    private fun authTokenFlow(): Any? = when {
-        GrindrNames.has(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW) ->
-            invokeMethodSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW))
-        GrindrNames.has(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW_FIELD) ->
-            getFieldSafe(userSession, GrindrNames.name(K.USERSESSION_USER_SESSION_AUTH_TOKEN_FLOW_FIELD))
-        else -> null
-    }
-
-    /**
-     * The roles text, the same way: getter first, then the field where the getter is gone. On 26.0.1 the
+     * The roles text: through its getter on older Grindr, straight from the field where the getter is gone. On 26.0.1 the
      * Enable-unlimited hook on the getter already makes this return the empty list, so 26.0.1 is unchanged.
      * Where the getter is gone (26.28.0) and Enable unlimited is on, the field holds the faked roles, so this
      * sends the empty list instead (the same thing the 26.0.1 getter hook gives). "On" is the feature's own
@@ -152,10 +139,10 @@ class Interceptor(
             modifyRequest(request)
         } catch (t: Throwable) {
             Logger.e("Failed to prepare request: ${t.message}", LogSource.HTTP)
-            throw IOException("Failed to prepare request to ${request.url.encodedPath}", t)
+            throw IOException("Failed to prepare request to ${loggablePath(request.url.encodedPath)}", t)
         }
 
-        Logger.d("Intercepting request to: ${request.url}", LogSource.HTTP)
+        Logger.d("Intercepting request: ${request.method} ${loggablePath(request.url.encodedPath)}", LogSource.HTTP)
         return try {
             chain.proceed(modifiedRequest)
         } catch (e: IOException) {

@@ -5,12 +5,12 @@ import com.grindrplus.manager.installation.BaseStep
 import com.grindrplus.manager.installation.Print
 import com.grindrplus.manager.server.BundleVerifier
 import com.grindrplus.manager.server.IndexEntry
+import com.grindrplus.manager.server.NotEnoughSpace
 import com.grindrplus.manager.server.ServerClient
 import com.grindrplus.manager.server.ServerException
 import com.grindrplus.manager.server.ServerSettings
 import com.grindrplus.manager.server.VerifiedBundle
 import com.grindrplus.manager.ui.HttpClient
-import com.grindrplus.manager.utils.StorageUtils
 import com.grindrplus.tools.common.ApkFacts
 import com.grindrplus.tools.common.BundleRejected
 import kotlinx.coroutines.CancellationException
@@ -22,8 +22,8 @@ import java.io.IOException
  * The checked files are unpacked into their own folder under [workDir], inside the install folder
  * (never the private files folder root, which holds the signing key); [onVerified] gets them.
  * Any failure stops the install with a plain message and removes the unpacked folder.
- * [onRefused] runs when the check refuses the download (for example after the server
- * published a corrected copy), so the version list can be read again.
+ * [onRefused] runs when the check refuses the download or the server no longer has it (for
+ * example after it published a corrected copy), so the version list can be read again.
  */
 class ServerDownloadStep(
     private val entry: IndexEntry,
@@ -40,7 +40,7 @@ class ServerDownloadStep(
                 print("Grindr ${entry.versionName} is already downloaded")
             } else {
                 bundleFile.delete()
-                checkSpace(bundleFile.absoluteFile.parentFile ?: workDir)
+                CheckStorageSpaceStep.requireSpaceFor(entry.size, bundleFile.absoluteFile.parentFile ?: workDir)
                 val client = ServerClient(ServerSettings(context), HttpClient.instance)
                 var lastPercent = -1
                 client.download(entry, bundleFile) { done, total ->
@@ -64,36 +64,29 @@ class ServerDownloadStep(
             // A refused download is useless: remove it so the next try downloads it again.
             cleanUp()
             bundleFile.delete()
-            try {
-                onRefused()
-            } catch (_: Exception) {
-                // Reading the list again is only a convenience.
-            }
-            throw IOException(e.message ?: GENERIC)
+            refreshList()
+            throw IOException(e.message ?: GENERIC, e)
         } catch (e: ServerException) {
             cleanUp()
-            throw IOException(e.message ?: GENERIC)
+            if (e.notFound) refreshList()
+            throw IOException(e.message ?: GENERIC, e)
         } catch (e: NotEnoughSpace) {
             cleanUp()
-            throw IOException(e.message)
+            throw IOException(e.message, e)
         } catch (e: Exception) {
             cleanUp()
             print("Details: ${e.javaClass.simpleName}: ${e.message.orEmpty().take(200)}")
-            throw IOException(GENERIC)
+            throw IOException(GENERIC, e)
         }
     }
 
-    private fun checkSpace(folder: File) {
-        val needed = CheckStorageSpaceStep.requiredFreeBytes(entry.size) + entry.size
-        val available = StorageUtils.getAvailableSpace(folder)
-        if (available < needed) {
-            val missingMb = (needed - available + MB - 1) / MB
-            throw NotEnoughSpace("Not enough free space. Free up about $missingMb MB and try again.")
+    private fun refreshList() {
+        try {
+            onRefused()
+        } catch (_: Exception) {
+            // Reading the list again is only a convenience.
         }
     }
-
-    /** The phone lacks room for the download; its message is shown as is. */
-    private class NotEnoughSpace(message: String) : IOException(message)
 
     private fun cleanUp() {
         BundleVerifier.folderFor(workDir, entry.versionCode).deleteRecursively()
@@ -101,7 +94,6 @@ class ServerDownloadStep(
 
     private companion object {
         const val GENERIC = "Something went wrong while getting Grindr. Try again."
-        const val MB = 1024L * 1024L
     }
 }
 

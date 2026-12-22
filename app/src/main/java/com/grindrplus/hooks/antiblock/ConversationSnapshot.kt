@@ -1,8 +1,10 @@
 package com.grindrplus.hooks.antiblock
 
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -84,10 +86,15 @@ data class Snapshot(
 }
 
 class SnapshotStore(private val file: File) {
+    /**
+     * The saved state, or null when there is none or it is damaged. Throws [IOException] when the file can't be
+     * read now: that must not look like "nothing saved", or the next write would replace it.
+     */
     fun read(): Snapshot? {
+        if (!file.exists()) return null
+        val text = file.readText()
         return try {
-            if (!file.exists()) return null
-            val json = JSONObject(file.readText())
+            val json = JSONObject(text)
             val names = mutableMapOf<Long, String>()
             json.optJSONObject("names")?.let { obj ->
                 obj.keys().forEach { key ->
@@ -101,7 +108,7 @@ class SnapshotStore(private val file: File) {
                 owner = json.opt("owner")?.toString()?.toLongOrNull(),
                 retry = json.optJSONArray("retry").toLongSet(),
             )
-        } catch (_: Exception) {
+        } catch (_: JSONException) {
             null
         }
     }

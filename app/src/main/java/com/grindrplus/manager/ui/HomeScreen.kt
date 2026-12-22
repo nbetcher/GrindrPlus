@@ -1,6 +1,5 @@
 package com.grindrplus.manager.ui
 
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,9 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.grindrplus.manager.utils.openLink
 import dev.jeziellago.compose.markdowntext.MarkdownText
 
 @Composable
@@ -128,21 +127,14 @@ fun HomeScreen(innerPadding: PaddingValues, viewModel: HomeViewModel = viewModel
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(viewModel.contributors.size) { index ->
-                        val (login, avatarUrl) = viewModel.contributors.entries.elementAt(viewModel.contributors.size - index - 1)
+                        val (login, avatarUrl) = viewModel.contributors[index]
                         AsyncImage(
                             model = avatarUrl,
                             contentDescription = "Avatar of $login",
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(CircleShape)
-                                .clickable {
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        "https://github.com/$login".toUri()
-                                    ).also { intent ->
-                                        context.startActivity(intent)
-                                    }
-                                },
+                                .clickable { openLink(context, "https://github.com/$login") },
                             contentScale = ContentScale.Crop
                         )
                     }

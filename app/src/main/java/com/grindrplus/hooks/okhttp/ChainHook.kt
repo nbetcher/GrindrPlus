@@ -122,9 +122,10 @@ object ChainHook {
                     dumpMode -> {
                         logi("=== RAW DUMP: $path ===")
                         Logger.writeRaw("--- RAW_DUMP_START $path ---")
-                        Logger.writeRaw(original)
+                        Logger.writeRaw(DumpText.withoutSecrets(original))
                         Logger.writeRaw("--- RAW_DUMP_END $path ---")
-                        original
+                        // Dumping must not change which flags Grindr gets.
+                        if (path in paths.assignments) tools.modifyAssignments(original, path) else original
                     }
                     else -> tools.modifyAssignments(original, path)
                 }

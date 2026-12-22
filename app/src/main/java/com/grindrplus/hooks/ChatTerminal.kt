@@ -6,6 +6,7 @@ import com.grindrplus.core.Config
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.loge
+import com.grindrplus.core.logw
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.grindrUnit
@@ -21,9 +22,35 @@ class ChatTerminal : Hook(
     private val chatMessageHandler get() = GrindrNames.name(K.CHAT_MESSAGE_HANDLER) // search for '(chatMessageMetaData, "chatMessageMetaData")'
 
     override fun init() {
-        if (GrindrNames.has(K.CHAT_MESSAGE_HANDLER_SEND_MESSAGE)) { initOld(); return }
-        initTyped()
+        // By every name a path reads: with one missing it would fail halfway and the command would be sent as text.
+        when {
+            oldPathKeys.all { GrindrNames.has(it) } -> initOld()
+            typedPathKeys.all { GrindrNames.has(it) } -> initTyped()
+            else -> logw("Chat terminal is off: this Grindr version's chat names weren't all found")
+        }
     }
+
+    private val oldPathKeys get() = listOf(
+        K.CHAT_MESSAGE_HANDLER,
+        K.CHAT_MESSAGE_HANDLER_SEND_MESSAGE,
+        K.CHAT_MESSAGE_HANDLER_SEND_MESSAGE_META_DATA,
+        K.CHAT_MESSAGE_META_DATA_CHAT_MESSAGE,
+        K.CHAT_CHAT_MESSAGE_CONTENT,
+        K.CHAT_MESSAGE_CONTENT_SENDER,
+        K.CHAT_MESSAGE_CONTENT_RECIPIENT,
+        K.CHAT_MESSAGE_CONTENT_BODY,
+    )
+
+    private val typedPathKeys get() = listOf(
+        K.CHAT_OUTGOING_MESSAGE_SENDER,
+        K.CHAT_OUTGOING_MESSAGE_SENDER_SEND,
+        K.CHAT_OUTGOING_MESSAGE_SENDER_SEND_MESSAGE,
+        K.CHAT_OUTGOING_MESSAGE_CONTENT,
+        K.CHAT_OUTGOING_MESSAGE_CONTENT_BODY,
+        K.CHAT_OUTGOING_MESSAGE_BODY_TEXT,
+        K.CHAT_OUTGOING_MESSAGE_SENDER_ID,
+        K.CHAT_OUTGOING_MESSAGE_RECIPIENT_ID,
+    )
 
     // 26.0.1: today's hook, unchanged.
     private fun initOld() {

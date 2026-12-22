@@ -7,24 +7,29 @@ import com.grindrplus.core.grindr.K
 import com.grindrplus.persistence.model.AlbumContentEntity
 import com.grindrplus.persistence.model.AlbumEntity
 import de.robv.android.xposed.XposedHelpers.getObjectField
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.lang.Long.parseLong
 
-// SimpleDateFormat is not thread-safe: one instance per thread.
-private val dateFormat = object : ThreadLocal<SimpleDateFormat>() {
-    override fun initialValue() = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
-}
-
-private fun formatNow(): String = dateFormat.get()!!.format(Date())
+// Positions of the inputs of Grindr's full Album, AlbumBrief and AlbumBody (26.0.1) constructors, as used by the
+// album hook and below.
+const val ALBUM_INPUTS = 20
+const val ALBUM_PROFILE_ID_INPUT = 1
+const val ALBUM_IS_SHAREABLE_INPUT = 11
+const val ALBUM_BRIEF_INPUTS = 8
+const val ALBUM_BRIEF_VIEWABLE_INPUT = 4
+const val ALBUM_BODY_INPUTS = 13
+const val ALBUM_BODY_ALBUM_ID_INPUT = 0
+const val ALBUM_BODY_OWNER_ID_INPUT = 1
+const val ALBUM_BODY_HAS_PHOTO_INPUT = 4
+const val ALBUM_BODY_HAS_VIDEO_INPUT = 5
+const val ALBUM_BODY_VIEWABLE_INPUT = 6
+const val ALBUM_BODY_VIEWABLE_UNTIL_INPUT = 11
 
 // Looked up when used: the name table is installed after this file is loaded.
 private val ALBUM_CLASS get() = GrindrNames.name(K.ALBUMS_ALBUM)
 private val ALBUM_BRIEF_CLASS get() = GrindrNames.name(K.ALBUMS_ALBUM_BRIEF)
 private val ALBUM_CONTENT_CLASS get() = GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM)
 
-fun Any.asAlbumToAlbumEntity(): AlbumEntity {
+/** Null when the album can't be read: it must not be saved under a made-up ID. */
+fun Any.asAlbumToAlbumEntity(): AlbumEntity? {
     return try {
         val id = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_ALBUM_ID)) as Long
         val name = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_ALBUM_NAME)) as String?
@@ -41,53 +46,12 @@ fun Any.asAlbumToAlbumEntity(): AlbumEntity {
         )
     } catch (e: Throwable) {
         Logger.e("Error converting Album to AlbumEntity: ${e.message}")
-        val currentTime = formatNow()
-        AlbumEntity(
-            id = System.currentTimeMillis(),
-            albumName = "Unknown Album",
-            createdAt = currentTime,
-            profileId = 0L,
-            updatedAt = currentTime
-        )
+        null
     }
 }
 
-fun Any.asAlbumBriefToAlbumEntity(): AlbumEntity {
-    return try {
-        val id = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_ALBUM_ID)) as Long
-        val profileIdObj = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_PROFILE_ID))
-
-        val profileId = when (profileIdObj) {
-            is String -> parseLong(profileIdObj)
-            is Long -> profileIdObj
-            else -> 0L
-        }
-
-        val name = try { getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_ALBUM_NAME)) as String? } catch (_: Throwable) { null }
-        val createdAt = try { getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_CREATED_AT)) as String } catch (_: Throwable) { "" }
-        val updatedAt = try { getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_BRIEF_UPDATED_AT)) as String } catch (_: Throwable) { "" }
-
-        AlbumEntity(
-            id = id,
-            albumName = name,
-            createdAt = createdAt,
-            profileId = profileId,
-            updatedAt = updatedAt
-        )
-    } catch (e: Throwable) {
-        Logger.e("Error converting AlbumBrief to AlbumEntity: ${e.message}")
-        val currentTime = formatNow()
-        AlbumEntity(
-            id = System.currentTimeMillis(),
-            albumName = "Unknown Album",
-            createdAt = currentTime,
-            profileId = 0L,
-            updatedAt = currentTime
-        )
-    }
-}
-
-fun Any.toAlbumContentEntity(albumId: Long): AlbumContentEntity {
+/** Null when the item can't be read. [position] is its place in the album. */
+fun Any.toAlbumContentEntity(albumId: Long, position: Int): AlbumContentEntity? {
     return try {
         val id = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_CONTENT_ID)) as Long
         val contentType = getObjectField(this, GrindrNames.name(K.ALBUMS_ALBUM_CONTENT_ITEM_CONTENT_TYPE)) as String?
@@ -101,62 +65,12 @@ fun Any.toAlbumContentEntity(albumId: Long): AlbumContentEntity {
             contentType = contentType,
             coverUrl = coverUrl,
             thumbUrl = thumbUrl,
-            url = url
+            url = url,
+            position = position
         )
     } catch (e: Throwable) {
         Logger.e("Error converting AlbumContent to AlbumContentEntity: ${e.message}")
-        AlbumContentEntity(
-            id = System.currentTimeMillis() + albumId,
-            albumId = albumId,
-            contentType = "unknown",
-            coverUrl = null,
-            thumbUrl = null,
-            url = null
-        )
-    }
-}
-
-fun AlbumEntity.toGrindrAlbum(dbContent: List<AlbumContentEntity>): Any {
-    try {
-        val albumConstructor = GrindrPlus.loadClass(ALBUM_CLASS).constructors.first()
-        return albumConstructor.newInstance(
-            id, // albumId
-            profileId, // profileId
-            0, // sharedCount
-            dbContent.map { it.toGrindrAlbumContent() }, // content
-            false, // isSelected
-            false, // isPromoAlbum
-            null, // promoAlbumName
-            null, // promoAlbumProfileImage
-            null, // promoAlbumData
-            false, // hasUnseenContent
-            true, // albumViewable
-            true, // isShareable
-            Long.MAX_VALUE, // viewableUntil
-            albumName, // albumName
-            0, // albumNumber
-            0, // totalAlbumsShared
-            null, // contentCount
-            createdAt, // createdAt
-            updatedAt, // updatedAt
-            emptyList<Any>() // sharedWithProfileIds
-        )
-    } catch (e: Throwable) {
-        Logger.e("Error creating Album instance: ${e.message}")
-        Logger.writeRaw(e.stackTraceToString())
-
-        try {
-            val albumClass = GrindrPlus.loadClass(ALBUM_CLASS)
-            val constructors = albumClass.constructors
-            Logger.d("Available constructors for Album: ${constructors.size}")
-            constructors.forEachIndexed { index, constructor ->
-                Logger.d("Constructor $index: ${constructor.parameterTypes.joinToString()}")
-            }
-        } catch (e2: Throwable) {
-            Logger.e("Failed to inspect Album constructors: ${e2.message}")
-        }
-
-        throw e
+        null
     }
 }
 

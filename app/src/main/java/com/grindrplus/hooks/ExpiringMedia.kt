@@ -1,5 +1,6 @@
 package com.grindrplus.hooks
 
+import android.os.SystemClock
 import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
@@ -39,15 +40,24 @@ class ExpiringMedia : Hook(
     private val expiringStatusResponse get() = GrindrNames.name(K.CHAT_EXPIRING_PHOTO_STATUS_RESPONSE)
 
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val filePathCache = ConcurrentHashMap<Long, String>()
-    private val downloadsInFlight: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+
+    /** A photo and a video may have the same id. */
+    private data class MediaKey(val type: MediaType, val id: Long)
+
+    private val filePathCache = ConcurrentHashMap<MediaKey, String>()
+    private val downloadsInFlight: MutableSet<MediaKey> = ConcurrentHashMap.newKeySet()
+    private val failedDownloads = FailedDownloads<MediaKey>(TimeUnit.MINUTES.toMillis(10))
 
     override fun init() {
-        if (GrindrNames.has(K.CHAT_EXPIRING_IMAGE_BODY_GET_URL)) { initOld(); return }
-        initChatV2()
+        // Only a complete set of names: half of the hooks would show media that then can't be opened.
+        when {
+            OLD_CHAT_NAMES.all { GrindrNames.has(it) } -> initOld()
+            NEW_CHAT_NAMES.all { GrindrNames.has(it) } -> initChatV2()
+            else -> loge("Expiring media is off: this Grindr version's names weren't found")
+        }
     }
 
-    // 26.0.1: today's hooks, unchanged.
+    // 26.0.1.
     private fun initOld() {
         findClass(expiringImageBodyUiData)
             .hook(GrindrNames.name(K.CHAT_EXPIRING_IMAGE_BODY_UI_DATA_HAS_VIEWS_REMAINING), HookStage.BEFORE) { param ->
@@ -66,6 +76,11 @@ class ExpiringMedia : Hook(
 
         findClass(expiringVideoBody)
             .hook(GrindrNames.name(K.CHAT_EXPIRING_VIDEO_BODY_GET_MAX_VIEWS), HookStage.BEFORE) { param ->
+                // No media id yet: the user's own video that wasn't sent. Grindr reads its view limit here
+                // to send it again, so that limit must stay. The same when the id can't be read.
+                runCatching {
+                    getObjectField(param.thisObject(), GrindrNames.name(K.CHAT_EXPIRING_VIDEO_BODY_MEDIA_ID))
+                }.getOrNull() ?: return@hook
                 param.setResult(Int.MAX_VALUE)
             }
 
@@ -300,37 +315,51 @@ class ExpiringMedia : Hook(
 
     /** The saved copy's file:// address, or null when there is none yet. */
     private fun savedCopy(mediaId: Long, mediaType: MediaType): String? {
-        filePathCache[mediaId]?.let { return it }
+        // Without a proper id all such items would share one file.
+        if (mediaId <= 0) return null
+        val key = MediaKey(mediaType, mediaId)
+        filePathCache[key]?.let { return it }
         // Only complete files exist under the final name (downloads go through a temp file).
-        return MediaUtils.getMediaFileUrl(mediaId, mediaType)?.also { filePathCache[mediaId] = it }
+        return MediaUtils.getMediaFileUrl(mediaId, mediaType)?.also { filePathCache[key] = it }
     }
 
     /**
-     * The saved copy's file:// address if there is one. Otherwise starts saving [url] (one download per media at
-     * a time) and returns null, so Grindr keeps its own link. Same rules as [handleGetUrl].
+     * The saved copy's file:// address if there is one. Otherwise starts saving [url] and returns null, so
+     * Grindr keeps its own link.
      */
     private fun savedOrSave(mediaId: Long, url: String?, mediaType: MediaType): String? {
-        val mediaTypeStr = if (mediaType == MediaType.IMAGE) "photo" else "video"
+        if (mediaId <= 0) return null
         savedCopy(mediaId, mediaType)?.let { path ->
-            logd("Using saved $mediaTypeStr: $path")
+            logd("Using saved ${if (mediaType == MediaType.IMAGE) "photo" else "video"}: $path")
             return path
         }
 
-        if (url.isNullOrEmpty() || url.startsWith("file://")) return null
-        // Grindr builds the same data many times: one download per media at a time.
-        if (!downloadsInFlight.add(mediaId)) return null
+        if (!url.isNullOrEmpty() && !url.startsWith("file://")) startSaving(MediaKey(mediaType, mediaId), url)
+        return null
+    }
 
+    /**
+     * Saves [url] in the background. Grindr builds the same data many times: one download per media at a
+     * time, and a link that failed isn't asked for again right away.
+     */
+    private fun startSaving(key: MediaKey, url: String) {
+        if (!failedDownloads.mayTry(key, url, SystemClock.elapsedRealtime())) return
+        if (!downloadsInFlight.add(key)) return
+
+        val isImage = key.type == MediaType.IMAGE
+        val mediaTypeStr = if (isImage) "photo" else "video"
         coroutineScope.launch {
             try {
                 logd("Downloading $mediaTypeStr from URL: ${url.take(50)}...")
-                val fileExtension = if (mediaType == MediaType.IMAGE) "jpg" else "mp4"
-                MediaUtils.downloadMediaToFile(url, mediaId, mediaType, fileExtension).fold(
+                MediaUtils.downloadMediaToFile(url, key.id, key.type, if (isImage) "jpg" else "mp4").fold(
                     onSuccess = { filePath ->
-                        logi("Saved $mediaTypeStr permanently for mediaId: $mediaId")
-                        filePathCache[mediaId] = filePath
+                        logi("Saved $mediaTypeStr permanently for mediaId: ${key.id}")
+                        filePathCache[key] = filePath
+                        failedDownloads.onSuccess(key)
                     },
                     onFailure = { error ->
                         loge("Failed to save $mediaTypeStr: ${error.message}")
+                        failedDownloads.onFailure(key, url, SystemClock.elapsedRealtime())
                     }
                 )
             } catch (e: CancellationException) {
@@ -339,10 +368,9 @@ class ExpiringMedia : Hook(
                 loge("Error processing expiring $mediaTypeStr: ${t.message}")
                 Logger.writeRaw(t.stackTraceToString())
             } finally {
-                downloadsInFlight.remove(mediaId)
+                downloadsInFlight.remove(key)
             }
         }
-        return null
     }
 
     private fun handleGetUrl(param: HookAdapter<*>, mediaType: MediaType) {
@@ -353,49 +381,47 @@ class ExpiringMedia : Hook(
         val urlField = GrindrNames.name(
             if (isImage) K.CHAT_EXPIRING_IMAGE_BODY_URL else K.CHAT_EXPIRING_VIDEO_BODY_URL
         )
-        val mediaId = getObjectField(param.thisObject(), mediaIdField) as Long
+        // Null while an own video is still being sent.
+        val mediaId = getObjectField(param.thisObject(), mediaIdField) as? Long ?: return
         val originalUrl = getObjectField(param.thisObject(), urlField)?.toString()
-        val mediaTypeStr = if (mediaType == MediaType.IMAGE) "photo" else "video"
+        savedOrSave(mediaId, originalUrl, mediaType)?.let { param.setResult(it) }
+    }
 
-        filePathCache[mediaId]?.let { cachedPath ->
-            logd("Using cached $mediaTypeStr path: $cachedPath")
-            param.setResult(cachedPath)
-            return
-        }
+    private companion object {
+        /** Every name the 26.0.1 hooks read. */
+        private val OLD_CHAT_NAMES = listOf(
+            K.CHAT_EXPIRING_IMAGE_BODY,
+            K.CHAT_EXPIRING_IMAGE_BODY_GET_URL,
+            K.CHAT_EXPIRING_IMAGE_BODY_GET_DURATION,
+            K.CHAT_EXPIRING_IMAGE_BODY_GET_VIEWS_REMAINING,
+            K.CHAT_EXPIRING_IMAGE_BODY_MEDIA_ID,
+            K.CHAT_EXPIRING_IMAGE_BODY_URL,
+            K.CHAT_EXPIRING_IMAGE_BODY_UI_DATA,
+            K.CHAT_EXPIRING_IMAGE_BODY_UI_DATA_HAS_VIEWS_REMAINING,
+            K.CHAT_EXPIRING_VIDEO_BODY,
+            K.CHAT_EXPIRING_VIDEO_BODY_GET_MAX_VIEWS,
+            K.CHAT_EXPIRING_VIDEO_BODY_GET_VIEWS_REMAINING,
+            K.CHAT_EXPIRING_VIDEO_BODY_GET_URL,
+            K.CHAT_EXPIRING_VIDEO_BODY_MEDIA_ID,
+            K.CHAT_EXPIRING_VIDEO_BODY_URL,
+            K.CHAT_EXPIRING_PHOTO_STATUS_RESPONSE,
+            K.CHAT_EXPIRING_PHOTO_STATUS_RESPONSE_GET_AVAILABLE,
+            K.CHAT_EXPIRING_PHOTO_STATUS_RESPONSE_GET_TOTAL,
+        )
 
-        // Only complete files exist under the final name (downloads go through a temp file).
-        MediaUtils.getMediaFileUrl(mediaId, mediaType)?.let { existingFilePath ->
-            logd("Using existing saved $mediaTypeStr: $existingFilePath")
-            filePathCache[mediaId] = existingFilePath
-            param.setResult(existingFilePath)
-            return
-        }
-
-        if (originalUrl.isNullOrEmpty() || originalUrl.startsWith("file://")) return
-        // Grindr reads the URL many times while binding: one download per media at a time.
-        if (!downloadsInFlight.add(mediaId)) return
-
-        coroutineScope.launch {
-            try {
-                logd("Downloading $mediaTypeStr from URL: ${originalUrl.take(50)}...")
-                val fileExtension = if (mediaType == MediaType.IMAGE) "jpg" else "mp4"
-                MediaUtils.downloadMediaToFile(originalUrl, mediaId, mediaType, fileExtension).fold(
-                    onSuccess = { filePath ->
-                        logi("Saved $mediaTypeStr permanently for mediaId: $mediaId")
-                        filePathCache[mediaId] = filePath
-                    },
-                    onFailure = { error ->
-                        loge("Failed to save $mediaTypeStr: ${error.message}")
-                    }
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (t: Throwable) {
-                loge("Error processing expiring $mediaTypeStr: ${t.message}")
-                Logger.writeRaw(t.stackTraceToString())
-            } finally {
-                downloadsInFlight.remove(mediaId)
-            }
-        }
+        /** Every name the newer chat's hooks can't do without. */
+        private val NEW_CHAT_NAMES = listOf(
+            K.CHAT_EXPIRING_IMAGE_BUBBLE_MAPPER,
+            K.CHAT_EXPIRING_IMAGE_BUBBLE_MAPPER_MAP,
+            K.CHAT_EXPIRING_VIDEO_BUBBLE_MAPPER,
+            K.CHAT_EXPIRING_VIDEO_BUBBLE_MAPPER_MAP,
+            K.CHAT_MESSAGE_WITH_BODY_BODY,
+            K.CHAT_MESSAGE_BODY_VIEWS_REMAINING,
+            K.CTOR_EXPIRING_IMAGE_METADATA_VIEWING_DURATION,
+            K.CTOR_EXPIRING_IMAGE_METADATA_SIGNED_URL,
+            K.CHAT_VIDEO_PLAYBACK_METADATA,
+            K.CTOR_VIDEO_PLAYBACK_METADATA_MEDIA_ID,
+            K.CTOR_VIDEO_PLAYBACK_METADATA_SIGNED_URL,
+        )
     }
 }

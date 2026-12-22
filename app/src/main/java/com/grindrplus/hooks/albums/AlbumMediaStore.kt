@@ -111,6 +111,17 @@ class AlbumMediaStore(
             ?.toSet()
             .orEmpty()
 
+    /** Albums with at least one saved [part] ("full" or "thumb"). */
+    fun albumIdsWith(part: String): Set<Long> =
+        root.listFiles()
+            ?.filter { dir -> dir.isDirectory && dir.listFiles()?.any { it.name.endsWith(".$part") && isSavedMedia(it) } == true }
+            ?.mapNotNull { it.name.toLongOrNull() }
+            ?.toSet()
+            .orEmpty()
+
+    /** True when there is a folder for this album. Cheap: no files are listed. */
+    fun hasFolder(albumId: Long): Boolean = File(root, albumId.toString()).isDirectory
+
     fun purge(albumId: Long) {
         synchronized(lock) {
             File(root, albumId.toString()).deleteRecursively()

@@ -15,7 +15,9 @@ if (Test-Path -LiteralPath (Join-Path $studioJava 'bin\java.exe')) { $env:JAVA_H
 Push-Location $repo
 try {
     Write-Host '>> Building the release. A window will ask for the keystore password.'
-    & .\gradlew.bat --no-daemon '-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8' assembleRelease
+    # The process that held the password ends 10 seconds after the build (--no-daemon has hung on this PC).
+    # Its odd memory size keeps Gradle from using a process left over from another build, which stays for hours.
+    & .\gradlew.bat '-Dorg.gradle.daemon.idletimeout=10000' '-Dorg.gradle.jvmargs=-Xmx4097m -Dfile.encoding=UTF-8' assembleRelease
     $code = $LASTEXITCODE
 } finally {
     Pop-Location

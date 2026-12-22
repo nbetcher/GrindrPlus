@@ -1,145 +1,259 @@
 package com.grindrplus.manager.utils
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.core.Logger
+import com.grindrplus.manager.ManagerProcess
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
+/** Folder names of log exports in the cache; "Clear Logs" removes everything starting with this. */
+private const val LOG_EXPORT_PREFIX = "log_export"
+private const val REPORTS_FOLDER = "logs"
+private const val MAX_IMPORT_BYTES = 5 * 1024 * 1024
+
+/**
+ * Saves and opens files the user picks. Everything but reading and writing runs on the main
+ * thread. The screen behind the picker may have been rebuilt when a result arrives, so callbacks
+ * must not rely on it (use a view model or a Toast on the application context).
+ */
 object FileOperationHandler {
-    lateinit var activity: ComponentActivity
+    private lateinit var appContext: Context
 
     private lateinit var importFileLauncher: ActivityResultLauncher<Array<String>>
     private lateinit var exportFileLauncher: ActivityResultLauncher<String>
     private lateinit var exportZipLauncher: ActivityResultLauncher<String>
 
-    fun init(activity: ComponentActivity) {
-        this.activity = activity
-        this.importFileLauncher =
-            FileOperationHandler.activity.registerForActivityResult(
-                ActivityResultContracts.OpenDocument()
-            ) { uri ->
-                uri?.let { readFromFile(it) }
-            }
+    /** One export waiting for the user to pick a file. [discard] removes what it left behind. */
+    private class PendingExport(
+        val write: (OutputStream) -> Unit,
+        val discard: () -> Unit,
+        val onDone: (Boolean) -> Unit
+    )
 
-        this.exportFileLauncher =
-            FileOperationHandler.activity.registerForActivityResult(
-                ActivityResultContracts.CreateDocument("application/json")
-            ) { uri ->
-                if (uri != null) {
-                    writeToFile(uri)
-                } else {
-                    // No file chosen: nothing was written.
-                    pendingExportContent = null
-                    onExportDone?.invoke(false)
-                    onExportDone = null
-                }
-            }
+    private var pendingFile: PendingExport? = null
+    private var pendingZip: PendingExport? = null
+    private var pendingImport: ((Result<String>) -> Unit)? = null
 
-        this.exportZipLauncher =
-            FileOperationHandler.activity.registerForActivityResult(
-                ActivityResultContracts.CreateDocument("application/zip")
-            ) { uri ->
-                uri?.let { writeZipToFile(it) }
-            }
+    /**
+     * Call from onCreate. [freshStart] is true when the screen isn't being restored: a picker
+     * opened before is gone then, and what waited for it must not block later exports.
+     */
+    fun init(activity: ComponentActivity, freshStart: Boolean) {
+        appContext = activity.applicationContext
+
+        if (freshStart) {
+            pendingFile?.discard?.invoke()
+            pendingZip?.discard?.invoke()
+            pendingFile = null
+            pendingZip = null
+            pendingImport = null
+        }
+
+        // Keep this order: results after a rotation are matched by it.
+        importFileLauncher = activity.registerForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            val onResult = pendingImport
+            pendingImport = null
+            if (uri != null) finishImport(uri, onResult)
+        }
+
+        exportFileLauncher = activity.registerForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json")
+        ) { uri ->
+            val export = pendingFile
+            pendingFile = null
+            finishExport(uri, export)
+        }
+
+        exportZipLauncher = activity.registerForActivityResult(
+            ActivityResultContracts.CreateDocument("application/zip")
+        ) { uri ->
+            val export = pendingZip
+            pendingZip = null
+            finishExport(uri, export)
+        }
     }
-
-    private var pendingExportContent: String? = null
-    private var pendingExportZipFile: File? = null
-    private var onImportComplete: ((String) -> Unit)? = null
-    private var onExportDone: ((Boolean) -> Unit)? = null
 
     /**
      * Asks the user where to save [content], then writes it. [onDone] gets true only once the
-     * file was written; false when no file was chosen or writing failed.
+     * file was written; false when no file was chosen or writing failed. Ignored while another
+     * export is still waiting for its file.
      */
-    fun exportFile(filename: String, content: String, onDone: ((Boolean) -> Unit)? = null) {
-        pendingExportContent = content
-        onExportDone = onDone
-        exportFileLauncher.launch(filename)
-    }
-
-    fun exportZipFile(filename: String, zipFile: File) {
-        pendingExportZipFile = zipFile
-        exportZipLauncher.launch(filename)
-    }
-
-    fun importFile(mimeTypes: Array<String>, onComplete: (String) -> Unit) {
-        onImportComplete = onComplete
-        importFileLauncher.launch(mimeTypes)
-    }
-
-    private fun writeToFile(uri: android.net.Uri) {
-        var written = false
-        try {
-            val content = pendingExportContent ?: return
-            activity.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                outputStream.write(content.toByteArray())
-                written = true
-            }
-        } catch (e: Exception) {
-            Logger.apply {
-                e("Failed to write file: ${e.message}")
-                writeRaw(e.stackTraceToString())
-            }
-        } finally {
-            pendingExportContent = null
-            val done = onExportDone
-            onExportDone = null
-            done?.invoke(written)
+    fun exportFile(filename: String, content: String, onDone: (Boolean) -> Unit) {
+        if (pendingFile != null) return
+        val export = PendingExport(
+            write = { it.write(content.toByteArray()) },
+            discard = {},
+            onDone = onDone
+        )
+        pendingFile = export
+        if (!launchPicker { exportFileLauncher.launch(filename) }) {
+            pendingFile = null
+            onDone(false)
         }
     }
 
-    private fun writeZipToFile(uri: android.net.Uri) {
-        try {
-            val zipFile = pendingExportZipFile ?: return
-            activity.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                zipFile.inputStream().use { input ->
-                    input.copyTo(outputStream)
+    /** Same as [exportFile] for a ZIP from [createLogsZip], which is removed afterwards. */
+    fun exportZipFile(filename: String, zipFile: File, onDone: (Boolean) -> Unit) {
+        if (pendingZip != null) {
+            deleteLogExport(zipFile)
+            return
+        }
+        val export = PendingExport(
+            write = { output -> zipFile.inputStream().use { it.copyTo(output) } },
+            discard = { deleteLogExport(zipFile) },
+            onDone = onDone
+        )
+        pendingZip = export
+        if (!launchPicker { exportZipLauncher.launch(filename) }) {
+            pendingZip = null
+            export.discard()
+            onDone(false)
+        }
+    }
+
+    /**
+     * Lets the user pick a file and hands over its text, or the error that stopped it.
+     * [onResult] isn't called when no file is chosen.
+     */
+    fun importFile(mimeTypes: Array<String>, onResult: (Result<String>) -> Unit) {
+        pendingImport = onResult
+        if (!launchPicker { importFileLauncher.launch(mimeTypes) }) {
+            pendingImport = null
+            onResult(Result.failure(IOException("No file picker on this phone")))
+        }
+    }
+
+    /** False when the picker can't open, for example because the Files app is switched off. */
+    private fun launchPicker(launch: () -> Unit): Boolean = try {
+        launch()
+        true
+    } catch (e: ActivityNotFoundException) {
+        Logger.e("No file picker: ${e.message}")
+        false
+    } catch (e: IllegalStateException) {
+        Logger.e("Couldn't open the file picker: ${e.message}")
+        false
+    }
+
+    private fun finishExport(uri: Uri?, export: PendingExport?) {
+        if (export == null) {
+            // Android closed the app while the picker was open: what to save is gone.
+            if (uri == null) return
+            ManagerProcess.scope.launch {
+                withContext(Dispatchers.IO) { removeIfEmpty(uri) }
+                toast("Not saved: the app was closed in between. Please export again.")
+            }
+            return
+        }
+        ManagerProcess.scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                val ok = uri != null && save(uri, export.write)
+                export.discard()
+                ok
+            }
+            export.onDone(saved)
+        }
+    }
+
+    private fun finishImport(uri: Uri, onResult: ((Result<String>) -> Unit)?) {
+        if (onResult == null) {
+            toast("Not imported. Please try again.")
+            return
+        }
+        ManagerProcess.scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    val input = appContext.contentResolver.openInputStream(uri)
+                        ?: throw IOException("The storage app gave no file")
+                    Result.success(input.use { readTextUpTo(it, MAX_IMPORT_BYTES) })
+                } catch (e: Exception) {
+                    Logger.e("Failed to read file: ${e.message}")
+                    Logger.writeRaw(e.stackTraceToString())
+                    Result.failure(e)
                 }
             }
-            zipFile.delete()
-        } catch (e: Exception) {
-            Logger.apply {
-                e("Failed to write zip file: ${e.message}")
-                writeRaw(e.stackTraceToString())
-            }
-        } finally {
-            pendingExportZipFile = null
+            onResult(result)
         }
     }
 
-    private fun readFromFile(uri: android.net.Uri) {
-        try {
-            activity.contentResolver.openInputStream(uri)?.use { inputStream ->
-                val content = inputStream.bufferedReader().use { it.readText() }
-                onImportComplete?.invoke(content)
+    private fun save(uri: Uri, write: (OutputStream) -> Unit): Boolean = try {
+        openForWriting(uri).use(write)
+        true
+    } catch (e: Exception) {
+        Logger.e("Failed to write file: ${e.message}")
+        Logger.writeRaw(e.stackTraceToString())
+        removeIfEmpty(uri)
+        false
+    }
+
+    /** Opens [uri] so that nothing of a longer old file stays behind the new content. */
+    private fun openForWriting(uri: Uri): OutputStream {
+        val resolver = appContext.contentResolver
+        val stream = try {
+            resolver.openOutputStream(uri, "wt")
+        } catch (_: Exception) {
+            // Some storage apps don't know "wt".
+            resolver.openOutputStream(uri, "w")?.also {
+                runCatching { (it as? FileOutputStream)?.channel?.truncate(0) }
             }
-        } catch (e: Exception) {
-            Logger.apply {
-                e("Failed to read file: ${e.message}")
-                writeRaw(e.stackTraceToString())
+        }
+        return stream ?: throw IOException("The storage app gave no file")
+    }
+
+    /**
+     * Removes the file the picker created when nothing was written to it. Only when it is known
+     * to be empty: the user may have picked an older backup.
+     */
+    private fun removeIfEmpty(uri: Uri) {
+        runCatching {
+            val resolver = appContext.contentResolver
+            val size = resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
             }
+            if (size == 0L) DocumentsContract.deleteDocument(resolver, uri)
         }
     }
 
+    /** Removes the folder [createLogsZip] made for [zipFile]. */
+    private fun deleteLogExport(zipFile: File) {
+        zipFile.parentFile
+            ?.takeIf { it.name.startsWith(LOG_EXPORT_PREFIX) }
+            ?.deleteRecursively()
+    }
+
+    private fun toast(text: String) =
+        Toast.makeText(appContext, text, Toast.LENGTH_LONG).show()
+
+    /** Packs the logs into a ZIP in a folder of its own; null when that failed. */
     suspend fun createLogsZip(context: Context): File? = withContext(Dispatchers.IO) {
+        val tempDir = File(context.cacheDir, "${LOG_EXPORT_PREFIX}_${System.nanoTime()}")
         try {
-            val tempDir = File(context.cacheDir, "log_export")
             tempDir.mkdirs()
 
-            val zipFile = File(context.cacheDir, "grindrplus_logs.zip")
-            if (zipFile.exists()) zipFile.delete()
+            val zipFile = File(tempDir, "grindrplus_logs.zip")
 
             val deviceInfoFile = File(tempDir, "device_info.json")
 
@@ -225,9 +339,23 @@ object FileOperationHandler {
             }
 
             logFiles.add(deviceInfoFile)
+
+            // Reports of failed installs (see ErrorHandler).
+            val reportsCopy = File(tempDir, REPORTS_FOLDER)
+            File(context.getExternalFilesDir(null), REPORTS_FOLDER)
+                .listFiles { file -> file.name.startsWith("grindrplus_log_") && file.name.endsWith(".txt") }
+                .orEmpty()
+                .sortedByDescending { it.lastModified() }
+                .take(6)
+                .forEach { report ->
+                    // Old reports are removed now and then; one missing doesn't matter.
+                    runCatching { report.copyTo(File(reportsCopy, report.name)) }
+                        .onSuccess { logFiles.add(it) }
+                }
+
             ZipOutputStream(FileOutputStream(zipFile)).use { zipOut ->
                 logFiles.forEach { file ->
-                    val entry = ZipEntry(file.name)
+                    val entry = ZipEntry(file.relativeTo(tempDir).invariantSeparatorsPath)
                     zipOut.putNextEntry(entry)
 
                     file.inputStream().use { input ->
@@ -238,9 +366,11 @@ object FileOperationHandler {
                 }
             }
 
-            tempDir.deleteRecursively()
+            // Only the ZIP is still needed; it goes with its folder after the export.
+            logFiles.forEach { it.delete() }
             return@withContext zipFile
         } catch (e: Exception) {
+            tempDir.deleteRecursively()
             Logger.apply {
                 e("Failed to create logs zip: ${e.message}")
                 writeRaw(e.stackTraceToString())
@@ -248,4 +378,17 @@ object FileOperationHandler {
             return@withContext null
         }
     }
+}
+
+/** Reads [input] as UTF-8 text; fails when it holds more than [maxBytes]. */
+internal fun readTextUpTo(input: InputStream, maxBytes: Int): String {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        if (output.size() + count > maxBytes) throw IOException("The file is too big")
+        output.write(buffer, 0, count)
+    }
+    return output.toByteArray().toString(Charsets.UTF_8)
 }

@@ -55,6 +55,12 @@
       "value": "a"
     },
     {
+      "by": "26.28.0 bytecode (2026-12-21)",
+      "key": "network.webSocketAppObserver",
+      "reason": "Same steps as 26.0.1's j10.h: onStop logs 'App has been backgrounded' (text in f0z), cancels cdz's waiting job and sets its in-front flag to false; onStart sets it to true",
+      "value": "zcz"
+    },
+    {
       "by": "lead check + independent review (2026-12-18)",
       "key": "profile.referrerType.unifiedCascade",
       "reason": "Enum constant of o3q (profile.referrerType, found by recipe). Evidence 1: o3q's static setup builds this constant with the referrer text unified_cascade, the same text 26.0.1's UNIFIED_CASCADE carries. Evidence 2: it is constant number 0 on both versions, and the constants after it keep 26.0.1's order (nearby, explore, inbox, fresh, tag_search, unknown, album, chat, profile_multi_screen, viewed_me). Grindr renamed the constants to this mixed-case style on 26.28.0, so the old name-based recipe can't find it.",

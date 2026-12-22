@@ -8,15 +8,16 @@ import com.grindrplus.GrindrPlus
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.Utils
-import com.grindrplus.core.Utils.calculateBMI
-import com.grindrplus.core.Utils.h2n
-import com.grindrplus.core.Utils.w2n
+import com.grindrplus.core.Utils.bmiFrom
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logi
 import com.grindrplus.core.logw
+import com.grindrplus.hooks.profile.ProfileFailures
+import com.grindrplus.hooks.profile.profileNotLoadedText
 import com.grindrplus.ui.Utils.copyToClipboard
 import com.grindrplus.ui.Utils.formatEpochSeconds
+import com.grindrplus.utils.Guard
 import com.grindrplus.utils.Hook
 import com.grindrplus.utils.HookStage
 import com.grindrplus.utils.hook
@@ -77,11 +78,12 @@ class ProfileDetails : Hook(
 
             for (profile in profileList) {
                 val profileId = callMethod(profile, GrindrNames.name(K.BLOCK_BLOCKED_PROFILE_GET_PROFILE_ID)) as String
-                val displayName =
-                    (callMethod(profile, GrindrNames.name(K.BLOCK_BLOCKED_PROFILE_GET_DISPLAY_NAME)) as? String)
-                        ?.takeIf { it.isNotEmpty() }
-                        ?.let { "$it ($profileId)" } ?: profileId
-                setObjectField(profile, GrindrNames.name(K.BLOCK_BLOCKED_PROFILE_DISPLAY_NAME), displayName)
+                val name = callMethod(profile, GrindrNames.name(K.BLOCK_BLOCKED_PROFILE_GET_DISPLAY_NAME)) as? String
+                // Grindr passes the same profiles again when the list changes, so the ID may be there already.
+                val displayName = BlockedNames.withId(name, profileId)
+                if (displayName != name) {
+                    setObjectField(profile, GrindrNames.name(K.BLOCK_BLOCKED_PROFILE_DISPLAY_NAME), displayName)
+                }
             }
         }
 
@@ -90,16 +92,16 @@ class ProfileDetails : Hook(
                 getObjectField(param.thisObject(), GrindrNames.name(K.BLOCK_BLOCKED_PROFILE_VIEW_HOLDER_NAME_TEXT)) as TextView
 
             textView.setOnLongClickListener {
-                val text = textView.text.toString()
-                val profileId = if ("(" in text && ")" in text)
-                    text.substringAfter("(").substringBefore(")")
-                else text
+                val profileId = BlockedNames.idFrom(textView.text.toString())
+                    ?: return@setOnLongClickListener false
 
                 copyToClipboard("Profile ID", profileId)
                 GrindrPlus.showToast(Toast.LENGTH_LONG, "Profile ID: $profileId")
                 true
             }
         }
+
+        Guard.step("noting why a profile can't be loaded", ::logw) { ProfileFailures.start() }
 
         findClass(profileBarView).hook(GrindrNames.name(K.PROFILE_PROFILE_BAR_VIEW_SET_PROFILE), HookStage.BEFORE) { param ->
             val barProfile = param.arg<Any>(GrindrNames.arg(K.PROFILE_PROFILE_BAR_VIEW_SET_PROFILE_PROFILE))
@@ -111,10 +113,24 @@ class ProfileDetails : Hook(
 
             if (profileId in boostedProfiles) {
                 val lastSeen = callMethod(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_GET_LAST_SEEN_TEXT))
-                setObjectField(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_LAST_SEEN_TEXT), "$lastSeen (Boosting)")
+                setObjectField(
+                    barProfile,
+                    GrindrNames.name(K.PROFILE_BAR_PROFILE_LAST_SEEN_TEXT),
+                    withBoostingMark(lastSeen?.toString())
+                )
             }
 
-            val displayName = callMethod(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_GET_DISPLAY_NAME)) ?: profileId
+            val grindrName = callMethod(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_GET_DISPLAY_NAME))
+            val notLoaded = isEmptyProfile(grindrName?.toString(), profileId) && lookupFailed(barProfile)
+            if (notLoaded) {
+                setObjectField(
+                    barProfile,
+                    GrindrNames.name(K.PROFILE_BAR_PROFILE_LAST_SEEN_TEXT),
+                    profileNotLoadedText(ProfileFailures.of(profileId))
+                )
+            }
+
+            val displayName = if (notLoaded) profileId else grindrName ?: profileId
             setObjectField(barProfile, GrindrNames.name(K.PROFILE_BAR_PROFILE_DISPLAY_NAME), displayName)
 
             val viewBinding = getObjectField(param.thisObject(), GrindrNames.name(K.PROFILE_PROFILE_BAR_VIEW_BINDING))
@@ -215,30 +231,60 @@ class ProfileDetails : Hook(
                 val height = callMethod(param.thisObject(), GrindrNames.name(K.PROFILE_PROFILE_VIEW_STATE_GET_HEIGHT))
 
                 if (weight != null && height != null) {
-                    val BMI =
-                        calculateBMI(
-                            "kg" in weight.toString(),
-                            w2n("kg" in weight.toString(), weight.toString()),
-                            h2n("kg" in weight.toString(), height.toString())
-                        )
                     if (Config.get("do_gui_safety_checks", true) as Boolean) {
                         if (weight.toString().contains("(")) {
                             logw("BMI details are already present?")
                             return@hook
                         }
                     }
-                    param.setResult(
-                        "$weight - ${String.format("%.1f", BMI)} (${
-                            mapOf(
-                                "Underweight" to 18.5,
-                                "Normal weight" to 24.9,
-                                "Overweight" to 29.9,
-                                "Obese" to Double.MAX_VALUE
-                            ).entries.first { it.value > BMI }.key
-                        })"
-                    )
+                    val bmi = bmiFrom(weight.toString(), height.toString()) ?: return@hook
+                    val label = bmiLabel(bmi) ?: return@hook
+                    param.setResult("$weight - ${String.format("%.1f", bmi)} ($label)")
                 }
             }
         }
     }
+
+    /** Grindr's lookup of this profile failed. False when this Grindr version has no name for that. */
+    private fun lookupFailed(profile: Any): Boolean {
+        if (!GrindrNames.has(K.PROFILE_PROFILE_VIEW_STATE_GET_FETCH_STATE) || !GrindrNames.has(K.PROFILE_FETCH_STATE_ERROR)) return false
+        val state = runCatching { callMethod(profile, GrindrNames.name(K.PROFILE_PROFILE_VIEW_STATE_GET_FETCH_STATE)) }.getOrNull()
+        return state?.javaClass?.name == GrindrNames.name(K.PROFILE_FETCH_STATE_ERROR)
+    }
+}
+
+/** True for Grindr's empty stand-in for a profile it doesn't have (its name may already be the ID set here). */
+internal fun isEmptyProfile(name: String?, profileId: String): Boolean = name.isNullOrBlank() || name == profileId
+
+/** The names in the blocked list, with the profile ID behind them. */
+internal object BlockedNames {
+    private val trailingId = Regex("\\((\\d+)\\)$")
+
+    /** [name] with " (id)" behind it, once; just the ID when there is no name. */
+    fun withId(name: String?, id: String): String = when {
+        name.isNullOrEmpty() -> id
+        name == id || name.endsWith(" ($id)") -> name
+        else -> "$name ($id)"
+    }
+
+    /** The profile ID in a text made by [withId], or null when there is none. */
+    fun idFrom(text: String): String? =
+        trailingId.find(text)?.groupValues?.get(1)
+            ?: text.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+}
+
+/** The "last seen" text of a boosting profile. Grindr may fill the same profile again, so the mark is added once. */
+internal fun withBoostingMark(lastSeen: String?): String = when {
+    lastSeen.isNullOrBlank() -> "Boosting"
+    lastSeen == "Boosting" || lastSeen.endsWith("(Boosting)") -> lastSeen
+    else -> "$lastSeen (Boosting)"
+}
+
+/** The usual name for a BMI, or null when it isn't a real number (a height of 0). */
+internal fun bmiLabel(bmi: Double): String? = when {
+    !bmi.isFinite() -> null
+    bmi < 18.5 -> "Underweight"
+    bmi < 25.0 -> "Normal weight"
+    bmi < 30.0 -> "Overweight"
+    else -> "Obese"
 }

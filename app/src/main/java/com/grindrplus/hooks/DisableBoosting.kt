@@ -14,9 +14,14 @@ import java.lang.reflect.Field
 import java.lang.reflect.Modifier
 
 class DisableBoosting : Hook(
-    "Disable boosting",
+    NAME,
     "Get rid of all upsells related to boosting"
 ) {
+    companion object {
+        /** The hook's name; also its on/off key in the config (Config.isHookEnabled). */
+        const val NAME = "Disable boosting"
+    }
+
     private val drawerProfileUiState get() = GrindrNames.name(K.BOOST_DRAWER_PROFILE_UI_STATE) // search for 'DrawerProfileUiState(showBoostMeButton='
     private val radarUiModel get() = GrindrNames.name(K.BOOST_RADAR_UI_MODEL) // search for 'RadarUiModel(boostButton='
     private val fabUiModel get() = GrindrNames.name(K.BOOST_FAB_UI_MODEL)
@@ -115,22 +120,6 @@ class DisableBoosting : Hook(
     			param.setArg(routesIndex, newRouteList)
     		}
         } else logi("Store tab is not removed on this Grindr version")
-
-        if (GrindrNames.has(K.HOME_TOOLTIP_LAMBDA)) {
-            // the two anonymous functions that get called to invoke the annoying tooltip
-            // respectively: showRadarTooltip.<anonymous> and showTapsAndViewedMePopup
-            // search for:
-            //   ???     - 'com.grindrapp.android.ui.home.HomeActivity$showTapsAndViewedMePopup$1$1'
-            //   ???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous> (HomeActivity.kt'
-            //   ???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous>.<anonymous> (HomeActivity.kt'
-    		//   "Il.w0" - 'com.grindrapp.android.ui.home.HomeActivity$subscribeForBoostRedeem$1'
-    		// TODO find the showTapsAndViewedMePopup in 25.20.0
-            listOf(GrindrNames.name(K.HOME_TOOLTIP_LAMBDA)).forEach {
-                findClass(it).hook("invoke", HookStage.BEFORE) { param ->
-                    param.setResult(null)
-                }
-            }
-        } else logi("Boost restart animation not found in this Grindr version, skipping that part")
 
         hideStoreTabRows()
     }

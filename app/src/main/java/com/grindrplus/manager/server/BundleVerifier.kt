@@ -45,15 +45,18 @@ object BundleVerifier {
     /**
      * Verifies [zip] against its index [entry] and unpacks it into [folderFor] (`workDir/verify-<versionCode>`).
      * Only that child folder is emptied and written; nothing else in [workDir] is touched.
-     * The zip itself must not be inside that child folder. Every failure is a [BundleRejected].
+     * The zip itself must not be inside that child folder. Every failure is a [BundleRejected], except a full
+     * phone ([NotEnoughSpace]): that says nothing about the download.
      */
     fun verify(zip: File, entry: IndexEntry, workDir: File, officialSha1: String = Grindr.CERT_SHA1): VerifiedBundle =
         try {
             verifyInto(zip, entry, folderFor(workDir, entry.versionCode), officialSha1)
         } catch (e: BundleRejected) {
             throw e
+        } catch (e: NotEnoughSpace) {
+            throw e
         } catch (e: Exception) {
-            throw BundleRejected(DAMAGED)
+            throw if (isStorageFull(e)) NotEnoughSpace() else BundleRejected(DAMAGED)
         }
 
     private fun verifyInto(zip: File, entry: IndexEntry, folder: File, officialSha1: String): VerifiedBundle {
@@ -156,7 +159,7 @@ object BundleVerifier {
                 }
             }
         } catch (e: IOException) {
-            throw BundleRejected(DAMAGED)
+            throw if (isStorageFull(e)) NotEnoughSpace() else BundleRejected(DAMAGED)
         }
         return out
     }

@@ -9,8 +9,9 @@ import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
 import com.grindrplus.core.logd
 import com.grindrplus.core.loge
-
 import com.grindrplus.core.logw
+import com.grindrplus.hooks.Place
+import com.grindrplus.hooks.SpoofedCoordinates
 import com.grindrplus.utils.Task
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
@@ -21,7 +22,7 @@ class AlwaysOnline :
         id = "Always Online",
         description = "Keeps you online by periodically fetching cascade. May be blocked by Android doze/battery or OEM background limits, and can stop working if your Grindr session/token expires (re-open Grindr to refresh).",
         initialDelayMillis = 5 * 1000,
-        intervalMillis = (Config.get("always_online_interval_mins", 15) as Number).toLong() * 60 * 1000
+        intervalMillis = (Config.get("always_online_interval_mins", 15) as Number).toLong().coerceIn(1, 1440) * 60_000
     ) {
     override val enabledByDefault: Boolean = false
 
@@ -64,37 +65,26 @@ class AlwaysOnline :
                 grindrLocationProviderInstance,
                 GrindrNames.name(K.LOCATION_GRINDR_LOCATION_PROVIDER_LAST_LOCATION)
             )
-            val latitude: Double
-            val longitude: Double
-
-            if (location != null) {
-                latitude = callMethod(location, "getLatitude") as Double
-                longitude = callMethod(location, "getLongitude") as Double
-            } else {
-                // app does not have Location access permissions or something else
-                // for task to work anyway we can fall back to spoofed coordinates (if present) from Config.
-                // An empty forced_coordinates means "not set": fall back to the teleport location.
-                val coords = fallbackCoordinates()
-
-                if (coords != null) {
-                    latitude = coords.first
-                    longitude = coords.second
-                    val locationName = (Config.get("current_location_name", "") as String)
-                        .takeIf { it.isNotEmpty() }
-                    logd("Run #$runNumber: using fallback location ${locationName ?: "($latitude, $longitude)"}")
-                } else {
-                    lastRunTime = System.currentTimeMillis()
-                    lastRunSuccess = false
-                    lastError = "Location unavailable due to Android's standby or permission restrictions" +
-                            " (and we found no spoofed location to fallback into)"
-                    logw("Run #$runNumber skipped: $lastError")
-                    return false
-                }
+            val place = currentPlace(location)
+            if (place == null) {
+                lastRunTime = System.currentTimeMillis()
+                lastRunSuccess = false
+                lastError = "Location unavailable due to Android's standby or permission restrictions" +
+                        " (and we found no spoofed location to fallback into)"
+                logw("Run #$runNumber skipped: $lastError")
+                return false
             }
-            val geoHash = coordsToGeoHash(latitude, longitude)
+            if (location == null) logd("Run #$runNumber: using the saved location")
 
-            logd("Run #$runNumber: fetching cascade for geoHash $geoHash")
-            val result = GrindrPlus.httpClient.fetchCascade(geoHash, priority = priority)
+            logd("Run #$runNumber: fetching cascade")
+            val result = GrindrPlus.httpClient.fetchCascade(
+                // Asked again when the call goes out, so it never carries the place from before a teleport.
+                nearbyGeoHash = {
+                    val now = currentPlace(location) ?: place
+                    coordsToGeoHash(now.latitude, now.longitude)
+                },
+                priority = priority
+            )
 
             lastRunTime = System.currentTimeMillis()
             if (result.has("items")) {
@@ -120,15 +110,17 @@ class AlwaysOnline :
         }
     }
 
-    /** Forced coordinates if set (non-blank), else the teleport location; null if neither is valid. */
-    private fun fallbackCoordinates(): Pair<Double, Double>? {
-        val forced = (Config.get("forced_coordinates", "") as? String).orEmpty()
-        val text = forced.ifBlank { (Config.get("current_location", "") as? String).orEmpty() }
-        val parts = text.split(",").map { it.trim() }
-        if (parts.size != 2) return null
-        val lat = parts[0].toDoubleOrNull() ?: return null
-        val lon = parts[1].toDoubleOrNull() ?: return null
-        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
-        return lat to lon
-    }
+    /**
+     * Where Grindr takes you to be: its last position ([location]), read through the location spoofer. Without one
+     * (no location permission, for example) the spoofed place, so the task works anyway; null when there is none.
+     */
+    private fun currentPlace(location: Any?): Place? =
+        if (location != null) {
+            Place(
+                callMethod(location, "getLatitude") as Double,
+                callMethod(location, "getLongitude") as Double
+            )
+        } else {
+            SpoofedCoordinates.active()
+        }
 }

@@ -73,10 +73,21 @@ object ChatNotification {
     /** Where [incoming] already is in [history] (the same message can arrive twice), or -1. */
     fun positionOf(history: List<ChatLine>, incoming: ChatLine): Int = history.indexOfFirst { same(it, incoming) }
 
-    /** Positions in [lines] to show: everything except a message that is already there. */
+    /**
+     * Positions in [lines] to show: everything except a message that is already there. A line of one format stands
+     * for at most one line of the other, so the same short text sent twice stays two messages.
+     */
     fun withoutRepeats(lines: List<ChatLine>): List<Int> {
         val kept = ArrayList<Int>()
-        for (i in lines.indices) if (kept.none { same(lines[it], lines[i]) }) kept += i
+        // For a kept line, the same message in the other format.
+        val pairedWith = HashMap<Int, ChatLine>()
+        for (i in lines.indices) {
+            val line = lines[i]
+            fun repeats(other: ChatLine) = (other.messageId == null) == (line.messageId == null) && same(other, line)
+            if (kept.any { repeats(lines[it]) || pairedWith[it]?.let(::repeats) == true }) continue
+            val otherFormat = kept.firstOrNull { it !in pairedWith && same(lines[it], line) }
+            if (otherFormat != null) pairedWith[otherFormat] = line else kept += i
+        }
         return kept
     }
 
@@ -130,12 +141,21 @@ class ReplyTracker {
     /**
      * Grindr posted the "you replied" update showing [text]. Belongs to the oldest waiting reply with that text, or,
      * when Grindr shows it differently, to the oldest one waiting. Ignored when no reply is being sent.
+     * With [exact], [text] is what was really sent, so another text means another message (one typed in the chat);
+     * only when it couldn't be read (empty) is the oldest one taken.
      */
     @Synchronized
-    fun confirm(conversationId: String, text: String) {
+    fun confirm(conversationId: String, text: String, exact: Boolean = false) {
         val waiting = running.filter { it.conversationId == conversationId && !it.confirmed }
-        (waiting.firstOrNull { it.text == text } ?: waiting.firstOrNull())?.confirmed = true
+        val match = waiting.firstOrNull { it.text == text }
+            ?: if (exact && text.isNotEmpty()) waiting.firstOrNull { it.text.trim() == text.trim() }
+            else waiting.firstOrNull()
+        match?.confirmed = true
     }
+
+    /** True while a reply to [conversationId] is being sent. */
+    @Synchronized
+    fun isRunning(conversationId: String): Boolean = running.any { it.conversationId == conversationId }
 
     /** [reply] finished. True when it was confirmed. */
     @Synchronized

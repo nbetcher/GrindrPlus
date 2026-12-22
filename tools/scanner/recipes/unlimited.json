@@ -276,25 +276,6 @@
       ]
     },
     {
-      "key": "binding.homeActivity",
-      "kind": "class",
-      "note": "Lazy view binding of HomeActivity; it binds the persistent ad banner inside",
-      "where": [
-        {
-          "implements": "kotlin.jvm.functions.Function0"
-        },
-        {
-          "hasFieldType": "com.grindrapp.android.ui.home.HomeActivity"
-        },
-        {
-          "calls": "ads.persistentBannerContainer.bind"
-        },
-        {
-          "calls": "android.view.LayoutInflater#inflate(int,android.view.ViewGroup,boolean)android.view.View"
-        }
-      ]
-    },
-    {
       "key": "binding.profileTagCascadeFragment",
       "kind": "class",
       "where": [
@@ -627,6 +608,56 @@
         {
           "position": 1
         },
+        {
+          "type": "java.lang.Long"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineUntilSimple",
+      "kind": "class",
+      "where": [
+        {
+          "hasMethod": {
+            "params": [
+              "java.lang.Long"
+            ],
+            "returns": "boolean"
+          }
+        },
+        {
+          "calls": "java.lang.System#currentTimeMillis()long"
+        },
+        {
+          "not": {
+            "inPackage": "com.facebook.internal"
+          }
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineUntilSimple.isOnline",
+      "kind": "method",
+      "owner": "presence.onlineUntilSimple",
+      "where": [
+        {
+          "params": [
+            "java.lang.Long"
+          ]
+        },
+        {
+          "returns": "boolean"
+        },
+        {
+          "calls": "java.lang.System#currentTimeMillis()long"
+        }
+      ]
+    },
+    {
+      "key": "presence.onlineUntilSimple.isOnline.onlineUntil",
+      "kind": "arg",
+      "method": "presence.onlineUntilSimple.isOnline",
+      "where": [
         {
           "type": "java.lang.Long"
         }

@@ -1,6 +1,6 @@
 # Copies new posts from a Telegram channel into news.json on master; the manager shows them as news.
-# Needs the TELEGRAM_BOT_TOKEN secret (a bot that is a member of the channel). Without it every run stops at once
-# and changes nothing.
+# Needs the TELEGRAM_BOT_TOKEN secret (a bot that is a member of the channel) and the TELEGRAM_NEWS_CHANNEL_ID
+# variable (that channel's number). Without them every run stops at once and changes nothing.
 name: Fetch News from Telegram and dump to a json
 
 on:
@@ -28,6 +28,7 @@ jobs:
         id: fetch
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          NEWS_CHANNEL_ID: ${{ vars.TELEGRAM_NEWS_CHANNEL_ID }}
         run: |
           set -euo pipefail
           if [[ -z "$TELEGRAM_BOT_TOKEN" ]]; then
@@ -35,10 +36,17 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Anyone can add the bot to a channel of their own, so only the named channel's posts count.
+          if [[ ! "$NEWS_CHANNEL_ID" =~ ^-?[0-9]+$ ]]; then
+            echo "::warning::The TELEGRAM_NEWS_CHANNEL_ID variable isn't set to the news channel's number, so no news was fetched."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           curl -fsS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?offset=-20" > "$RUNNER_TEMP/updates.json"
-          jq '[(.result // [])[]
-                  | select(.channel_post != null)
+          jq --arg chat "$NEWS_CHANNEL_ID" '[(.result // [])[]
+                  | select(.channel_post != null and (.channel_post.chat.id | tostring) == $chat)
                   | {
+                      chat_id: .channel_post.chat.id,
                       message_id: .channel_post.message_id,
                       text: .channel_post.text,
                       date: .channel_post.date
@@ -49,7 +57,9 @@ jobs:
               (.[1] // []) as $old
             | (.[0] // []) as $new
             | ($old + $new)
-            | unique_by(.message_id)
+            # Each channel counts from 1, so a number alone does not tell two posts apart. The app sorts the same way.
+            | unique_by([.chat_id // 0, .message_id])
+            | sort_by([.date, .message_id])
           ' - news.json > news.tmp.json
           mv news.tmp.json news.json
           echo "skip=false" >> "$GITHUB_OUTPUT"

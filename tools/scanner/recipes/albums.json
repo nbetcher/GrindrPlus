@@ -225,34 +225,6 @@
       ]
     },
     {
-      "key": "albums.albumBrief.content",
-      "kind": "field",
-      "owner": "albums.albumBrief",
-      "where": [
-        {
-          "toStringLabel": "content="
-        },
-        {
-          "type": {
-            "key": "albums.albumContentItem"
-          }
-        }
-      ]
-    },
-    {
-      "key": "albums.albumBrief.profileId",
-      "kind": "field",
-      "owner": "albums.albumBrief",
-      "where": [
-        {
-          "toStringLabel": "profileId="
-        },
-        {
-          "type": "java.lang.String"
-        }
-      ]
-    },
-    {
       "key": "albums.albumClickEvent",
       "kind": "readable",
       "where": [
@@ -373,28 +345,6 @@
         },
         {
           "type": "java.lang.String"
-        }
-      ]
-    },
-    {
-      "key": "albums.albumsList",
-      "kind": "readable",
-      "where": [
-        {
-          "name": "com.grindrapp.android.model.AlbumsList"
-        }
-      ]
-    },
-    {
-      "key": "albums.albumsList.albums",
-      "kind": "field",
-      "owner": "albums.albumsList",
-      "where": [
-        {
-          "toStringLabel": "albums="
-        },
-        {
-          "type": "java.util.List"
         }
       ]
     },
@@ -659,6 +609,41 @@
         },
         {
           "type": "java.util.List"
+        }
+      ]
+    },
+    {
+      "key": "albums.profileAlbumStatus",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.model.albums.ProfileAlbumStatus"
+        }
+      ]
+    },
+    {
+      "key": "albums.profileAlbumStatus.hasSharedWithMe",
+      "kind": "field",
+      "owner": "albums.profileAlbumStatus",
+      "where": [
+        {
+          "toStringLabel": "hasSharedWithMe="
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "albums.profileAlbumStatus.profileId",
+      "kind": "field",
+      "owner": "albums.profileAlbumStatus",
+      "where": [
+        {
+          "toStringLabel": "profileId="
+        },
+        {
+          "type": "java.lang.String"
         }
       ]
     },

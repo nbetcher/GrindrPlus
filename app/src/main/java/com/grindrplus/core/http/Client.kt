@@ -2,9 +2,11 @@ package com.grindrplus.core.http
 
 import android.content.ContentValues
 import com.grindrplus.BuildConfig
+import com.grindrplus.GrindrPlus
 import com.grindrplus.core.DatabaseHelper
 import com.grindrplus.core.LogSource
 import com.grindrplus.core.Logger
+import com.grindrplus.core.PeopleLists.isProfileId
 import com.grindrplus.core.connections.CallOutcome
 import com.grindrplus.core.connections.CallPriority
 import com.grindrplus.core.connections.ServerCallLine
@@ -14,6 +16,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.*
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
 
@@ -24,12 +27,59 @@ import com.grindrplus.hooks.unsafeSslContext
 sealed class ProfileLookup {
     data class Visible(val displayName: String) : ProfileLookup()
 
-    /** HTTP 200 with an empty `profiles` array, or 403/404. */
+    /** HTTP 200 with an empty `profiles` array, 404, or 403 in Grindr's own error form. */
     object NotVisible : ProfileLookup()
 
     /** Anything else, including a dropped call. */
     object Unknown : ProfileLookup()
 }
+
+/**
+ * What the server's answer to a profile lookup means. A 403 counts only when it carries a JSON object, as Grindr's own
+ * errors do: a web page from something in front of the server says nothing about this person.
+ */
+internal fun profileLookup(code: Int, body: String?): ProfileLookup = when (code) {
+    404 -> ProfileLookup.NotVisible
+    403 -> if (jsonObjectOrNull(body) != null) ProfileLookup.NotVisible else ProfileLookup.Unknown
+    200 -> {
+        val profiles = jsonObjectOrNull(body)?.optJSONArray("profiles")
+        when {
+            profiles == null -> ProfileLookup.Unknown
+            profiles.length() == 0 -> ProfileLookup.NotVisible
+            else -> profiles.optJSONObject(0)?.let { profile ->
+                ProfileLookup.Visible(profile.optString("displayName", "").takeIf { it != "null" }.orEmpty())
+            } ?: ProfileLookup.Unknown
+        }
+    }
+    else -> ProfileLookup.Unknown
+}
+
+/** The ids in the server's block list, or null when the answer isn't one. An empty set means nobody is blocked. */
+internal fun blockedIds(body: String?): Set<Long>? {
+    val blocking = jsonObjectOrNull(body)?.optJSONArray("blocking") ?: return null
+    val ids = LinkedHashSet<Long>()
+    for (i in 0 until blocking.length()) {
+        // An entry that can't be read makes the whole list unusable: someone would be missing from it.
+        ids += blocking.optJSONObject(i)?.optLong("profileId")?.takeIf { it > 0 } ?: return null
+    }
+    return ids
+}
+
+/**
+ * True when something decided while [before] was logged in must not be done any more, because [now] is somebody else.
+ * An empty id means logged out or not known, which says nothing.
+ */
+internal fun isOtherAccount(before: String, now: String): Boolean =
+    before.isNotEmpty() && now.isNotEmpty() && before != now
+
+private fun jsonObjectOrNull(body: String?): JSONObject? = try {
+    JSONObject(body.orEmpty())
+} catch (_: JSONException) {
+    null
+}
+
+/** The user's favorites as (id, note, phone number). [notesRead] is false when the notes couldn't be read. */
+class FavoriteList(val people: List<Triple<String, String, String>>, val notesRead: Boolean)
 
 /**
  * The mod's own calls to Grindr's servers. Every call goes through [line], so these
@@ -47,6 +97,11 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
                     this.sslSocketFactory(unsafeSslContext.socketFactory, unsafeTrustManager)
             }
             .build()
+
+    companion object {
+        /** The longest note Grindr accepts. */
+        const val MAX_NOTE_LENGTH = 250
+    }
 
     private class Reply(val code: Int, val isSuccessful: Boolean, val body: String?)
 
@@ -92,6 +147,8 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
     /**
      * Runs one request on the line and reports whether it succeeded. A dropped call or a
      * thrown request counts as failure. [beforeSend] runs right before the request goes out.
+     * A call can wait for minutes, and a new login lets it go: it is never sent for another account than the one it
+     * was made for.
      */
     private suspend fun simpleCall(
         what: String,
@@ -101,7 +158,9 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
         headers: Map<String, String>? = null,
         beforeSend: () -> Unit = {}
     ): Boolean {
+        val account = GrindrPlus.myProfileId
         val reply = line.call(CallPriority.USER) {
+            if (isOtherAccount(account, GrindrPlus.myProfileId)) throw IOException("another account is logged in now")
             beforeSend()
             val reply = exchange(url, method, headers, body)
             CallOutcome(reply.code, reply)
@@ -113,16 +172,25 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
                 false
             }
             !reply.isSuccessful -> {
-                Logger.w("Failed to $what: HTTP ${reply.code} ${reply.body?.take(200).orEmpty()}", LogSource.HTTP)
+                Logger.w("Failed to $what: HTTP ${reply.code}", LogSource.HTTP)
+                Logger.d("Answer: ${reply.body?.take(200).orEmpty()}", LogSource.HTTP)
                 false
             }
             else -> true
         }
     }
 
+    /** An id goes into the address, where anything but digits could turn it into another call. */
+    private fun refuses(profileId: String): Boolean {
+        if (isProfileId(profileId)) return false
+        Logger.w("Not a profile ID, nothing was sent", LogSource.HTTP)
+        return true
+    }
+
     suspend fun blockUser(profileId: String, reflectInDb: Boolean = true): Boolean {
+        if (refuses(profileId)) return false
         val ok = simpleCall(
-            "block user $profileId",
+            "block a user",
             "https://grindr.mobi/v3/me/blocks/$profileId",
             "POST",
             beforeSend = { OwnActions.noteBlockChange(profileId) }
@@ -152,8 +220,9 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
     }
 
     suspend fun unblockUser(profileId: String, reflectInDb: Boolean = true): Boolean {
+        if (refuses(profileId)) return false
         val ok = simpleCall(
-            "unblock user $profileId",
+            "unblock a user",
             "https://grindr.mobi/v3/me/blocks/$profileId",
             "DELETE",
             beforeSend = { OwnActions.noteBlockChange(profileId) }
@@ -178,8 +247,9 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
     }
 
     suspend fun favorite(profileId: String, reflectInDb: Boolean = true): Boolean {
+        if (refuses(profileId)) return false
         val ok = simpleCall(
-            "favorite user $profileId",
+            "favorite a user",
             "https://grindr.mobi/v3/me/favorites/$profileId",
             "POST"
         )
@@ -204,8 +274,9 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
     }
 
     suspend fun unfavorite(profileId: String, reflectInDb: Boolean = true): Boolean {
+        if (refuses(profileId)) return false
         val ok = simpleCall(
-            "unfavorite user $profileId",
+            "unfavorite a user",
             "https://grindr.mobi/v3/me/favorites/$profileId",
             "DELETE"
         )
@@ -240,13 +311,14 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
     }
 
     suspend fun reportUser(profileId: String, reason: String): Boolean {
+        if (refuses(profileId)) return false
         val body = JSONObject()
             .put("reason", reason)
             .put("comment", "")
             .put("locations", JSONArray().put("CHAT_MESSAGE"))
             .toString()
         return simpleCall(
-            "report user $profileId",
+            "report a user",
             "https://grindr.mobi/v3.1/flags/$profileId",
             "POST",
             body = body.toRequestBody(),
@@ -254,10 +326,11 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
         )
     }
 
-    /** Fails (returns false) without sending when [notes] is over 250 characters. */
+    /** Fails (returns false) without sending when [notes] is over [MAX_NOTE_LENGTH] characters. */
     suspend fun addProfileNote(profileId: String, notes: String, phoneNumber: String): Boolean {
-        if (notes.length > 250) {
-            Logger.w("Note for $profileId is too long (${notes.length} > 250)", LogSource.HTTP)
+        if (refuses(profileId)) return false
+        if (notes.length > MAX_NOTE_LENGTH) {
+            Logger.w("A note is too long (${notes.length} > $MAX_NOTE_LENGTH)", LogSource.HTTP)
             return false
         }
 
@@ -267,7 +340,7 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
             .toString()
 
         val ok = simpleCall(
-            "add note for $profileId",
+            "add a note",
             "https://grindr.mobi/v1/favorites/notes/$profileId",
             "PUT",
             body = body.toRequestBody(),
@@ -315,10 +388,11 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
 
     /**
      * Throws [IOException] when the call fails or the line drops it. Background calls share
-     * the dedupe key `"cascade"`.
+     * the dedupe key `"cascade"`. [nearbyGeoHash] is asked when the call really goes out: it may wait
+     * in line for minutes, and a teleport started meanwhile must count.
      */
     suspend fun fetchCascade(
-        nearbyGeoHash: String,
+        nearbyGeoHash: () -> String,
         onlineOnly: Boolean = false,
         photoOnly: Boolean = false,
         faceOnly: Boolean = false,
@@ -331,8 +405,8 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
         hot: Boolean = false,
         priority: CallPriority = CallPriority.BACKGROUND
     ): JSONObject {
-        val url = buildString {
-            append("https://grindr.mobi/v4/cascade?nearbyGeoHash=$nearbyGeoHash")
+        fun url() = buildString {
+            append("https://grindr.mobi/v4/cascade?nearbyGeoHash=${nearbyGeoHash()}")
             append("&onlineOnly=$onlineOnly")
             append("&photoOnly=$photoOnly")
             append("&faceOnly=$faceOnly")
@@ -347,82 +421,64 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
 
         val dedupeKey = if (priority == CallPriority.BACKGROUND) "cascade" else null
         val reply = line.call(priority, dedupeKey) {
-            val reply = exchange(url, "GET")
+            val reply = exchange(url(), "GET")
             CallOutcome(reply.code, reply)
         } ?: throw IOException("Cascade call got no answer (network error, or the server line dropped it)")
 
         if (!reply.isSuccessful) {
-            val errorBody = reply.body?.take(200).orEmpty()
-            throw IOException("HTTP ${reply.code}${if (errorBody.isNotEmpty()) " — $errorBody" else ""}")
+            Logger.d("Cascade answer: ${reply.body?.take(200).orEmpty()}", LogSource.HTTP)
+            throw IOException("HTTP ${reply.code}")
         }
         val responseBody = reply.body
         return if (responseBody.isNullOrEmpty()) JSONObject() else JSONObject(responseBody)
     }
 
-    suspend fun getBlocks(): List<String> {
-        val body = fetchBody("https://grindr.mobi/v3.1/me/blocks", "get blocks") ?: return emptyList()
-        return try {
-            val blockingArray = JSONObject(body).optJSONArray("blocking") ?: return emptyList()
-            val blockedProfileIds = mutableListOf<String>()
-            for (i in 0 until blockingArray.length()) {
-                val blockingJson = blockingArray.getJSONObject(i)
-                val profileId = blockingJson.optLong("profileId")
-                blockedProfileIds.add(profileId.toString())
+    /** Everyone this account blocked, or null when the list couldn't be loaded. */
+    suspend fun getBlocks(): List<String>? = blockedIdsOrNull(CallPriority.USER)?.map(Long::toString)
+
+    /** The server's block list (blocks made anywhere), or null when it gave no usable answer. */
+    suspend fun blockedIdsOrNull(priority: CallPriority): Set<Long>? {
+        val body = fetchBody("https://grindr.mobi/v3.1/me/blocks", "get blocks", priority) ?: return null
+        return blockedIds(body)
+            ?: run {
+                Logger.w("Failed to get blocks: the answer has no block list", LogSource.HTTP)
+                null
             }
-            blockedProfileIds
-        } catch (e: Exception) {
-            Logger.e("Failed to get blocks: ${e.message}")
+    }
+
+    /** The user's favorites, or null when the list couldn't be loaded. */
+    suspend fun getFavorites(): FavoriteList? {
+        val body = fetchBody("https://grindr.mobi/v6/favorites", "get favorites") ?: return null
+        return try {
+            val favoritesArray = JSONObject(body).getJSONArray("favorites")
+            val notes = readNotes()
+            val people = (0 until favoritesArray.length()).map { i ->
+                val profileId = favoritesArray.getJSONObject(i).getString("profileId")
+                val (note, phoneNumber) = notes?.get(profileId) ?: ("" to "")
+                Triple(profileId, note, phoneNumber)
+            }
+            FavoriteList(people, notesRead = notes != null)
+        } catch (e: JSONException) {
+            Logger.e("Failed to get favorites: the answer can't be read", LogSource.HTTP)
             Logger.writeRaw(e.stackTraceToString())
-            emptyList()
+            null
         }
     }
 
-    suspend fun getFavorites(): List<Triple<String, String, String>> {
-        val body = fetchBody("https://grindr.mobi/v6/favorites", "get favorites") ?: return emptyList()
-        return try {
-            val favoritesArray = JSONObject(body).optJSONArray("favorites") ?: return emptyList()
-            withContext(Dispatchers.IO) {
-                val favoriteProfileIds = mutableListOf<Triple<String, String, String>>()
-                for (i in 0 until favoritesArray.length()) {
-                    val favoriteJson = favoritesArray.getJSONObject(i)
-                    val profileId = favoriteJson.optString("profileId")
-
-                    val note = try {
-                        DatabaseHelper.query(
-                            "SELECT note FROM ${DatabaseHelper.notesTable()} WHERE profile_id = ?",
-                            arrayOf(profileId),
-                            DatabaseHelper.Place.NOTES
-                        ).firstOrNull()?.get("note") as? String ?: ""
-                    } catch (e: Exception) {
-                        Logger.apply {
-                            log("Failed to fetch note for profileId $profileId: ${e.message}")
-                            writeRaw(e.stackTraceToString())
-                        }
-                        ""
-                    }
-
-                    val phoneNumber = try {
-                        DatabaseHelper.query(
-                            "SELECT phone_number FROM ${DatabaseHelper.notesTable()} WHERE profile_id = ?",
-                            arrayOf(profileId),
-                            DatabaseHelper.Place.NOTES
-                        ).firstOrNull()?.get("phone_number") as? String ?: ""
-                    } catch (e: Exception) {
-                        Logger.apply {
-                            log("Failed to fetch phone number for profileId $profileId: ${e.message}")
-                            writeRaw(e.stackTraceToString())
-                        }
-                        ""
-                    }
-
-                    favoriteProfileIds.add(Triple(profileId, note, phoneNumber))
-                }
-                favoriteProfileIds
+    /** Note and phone number of everyone who has one, by profile id. Null when Grindr's database can't be read. */
+    private suspend fun readNotes(): Map<String, Pair<String, String>>? = withContext(Dispatchers.IO) {
+        try {
+            DatabaseHelper.query(
+                "SELECT profile_id, note, phone_number FROM ${DatabaseHelper.notesTable()}",
+                place = DatabaseHelper.Place.NOTES
+            ).associate { row ->
+                row["profile_id"].toString() to
+                    ((row["note"] as? String).orEmpty() to (row["phone_number"] as? String).orEmpty())
             }
         } catch (e: Exception) {
-            Logger.e("Failed to get favorites: ${e.message}")
+            Logger.e("Failed to read the notes: ${e.message}")
             Logger.writeRaw(e.stackTraceToString())
-            emptyList()
+            null
         }
     }
 
@@ -446,8 +502,7 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
     }
 
     /**
-     * Looks up another user's profile. [ProfileLookup.NotVisible] means HTTP 200 with an empty
-     * `profiles` array, or 403/404; everything else that isn't a profile is [ProfileLookup.Unknown].
+     * Looks up another user's profile. See [profileLookup] for what each answer means.
      */
     suspend fun getProfile(profileId: String, priority: CallPriority): ProfileLookup {
         val reply = line.call(priority, "profile:$profileId") {
@@ -455,30 +510,20 @@ class Client(interceptor: Interceptor, private val line: ServerCallLine) {
             CallOutcome(reply.code, reply)
         } ?: return ProfileLookup.Unknown
 
-        return when {
-            reply.code == 403 || reply.code == 404 -> ProfileLookup.NotVisible
-            reply.code != 200 -> ProfileLookup.Unknown
-            else -> try {
-                val profilesArray = JSONObject(reply.body.orEmpty()).optJSONArray("profiles")
-                when {
-                    profilesArray == null -> ProfileLookup.Unknown
-                    profilesArray.length() == 0 -> ProfileLookup.NotVisible
-                    else -> {
-                        val displayName = profilesArray.getJSONObject(0).optString("displayName", "")
-                            .takeIf { it != "null" }.orEmpty()
-                        ProfileLookup.Visible(displayName)
-                    }
-                }
-            } catch (e: Exception) {
-                Logger.w("Failed to parse profile $profileId: ${e.message}", LogSource.HTTP)
-                ProfileLookup.Unknown
-            }
+        if (reply.code != 200) {
+            val form = if (jsonObjectOrNull(reply.body) != null) "JSON" else "not JSON"
+            Logger.d("Profile lookup answered HTTP ${reply.code} ($form)", LogSource.HTTP)
         }
+        return profileLookup(reply.code, reply.body)
     }
 
-    /** USER-priority GET that returns the body on success, or `null`. */
-    private suspend fun fetchBody(url: String, what: String): String? {
-        val reply = line.call(CallPriority.USER) {
+    /** GET that returns the body on success, or `null`. */
+    private suspend fun fetchBody(
+        url: String,
+        what: String,
+        priority: CallPriority = CallPriority.USER
+    ): String? {
+        val reply = line.call(priority) {
             val reply = exchange(url, "GET")
             CallOutcome(reply.code, reply)
         }

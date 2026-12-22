@@ -1,5 +1,6 @@
 package com.grindrplus.hooks
 
+import android.content.Context
 import android.content.ContextWrapper
 import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.utils.Guard
@@ -8,6 +9,7 @@ import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.callbacks.XC_LoadPackage
+import java.io.File
 
 private const val packageSignature = "823f5a17c33b16b4775480b31607e7df35d67af8"
 private const val firebaseInstallationServiceClient =
@@ -60,8 +62,8 @@ fun spoofSignatures(param: XC_LoadPackage.LoadPackageParam) {
     // Override the Facebook SDK to always handle the login using the web browser, which does not perform
     // signature checks.
     //
-    // Always return 0 (no Intent was launched) as the result of trying to authorize with the Facebook app to
-    // make the login fallback to a web browser window.
+    // Always return 0 (no Intent was launched) instead of trying to authorize with the Facebook app, to
+    // make the login fallback to a web browser window. The original must not run: it already opens the app.
     //
     Guard.step("com.facebook.login.KatanaProxyLoginMethodHandler#tryAuthorize", log) {
         findAndHookMethod(
@@ -70,7 +72,7 @@ fun spoofSignatures(param: XC_LoadPackage.LoadPackageParam) {
             "tryAuthorize",
             XposedHelpers.findClass("com.facebook.login.LoginClient\$Request", param.classLoader),
             object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam<*>) {
+                override fun beforeHookedMethod(param: MethodHookParam<*>) {
                     param.result = 0
                 }
             }
@@ -78,6 +80,28 @@ fun spoofSignatures(param: XC_LoadPackage.LoadPackageParam) {
     }
 
     if (param.packageName != GRINDR_PACKAGE_NAME) {
+        val clonePackage = param.packageName
+
+        // Grindr's ban appeal asks for its file provider by a fixed name, but a clone's provider is named after the
+        // clone. Only the whole fixed name is replaced: a clone's own provider name starts the same way.
+        Guard.step("androidx.core.content.FileProvider#getUriForFile", log) {
+            findAndHookMethod(
+                "androidx.core.content.FileProvider",
+                param.classLoader,
+                "getUriForFile",
+                Context::class.java,
+                String::class.java, // authority
+                File::class.java,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam<*>) {
+                        if (param.args[1] == "$GRINDR_PACKAGE_NAME.fileprovider") {
+                            param.args[1] = "$clonePackage.fileprovider"
+                        }
+                    }
+                }
+            )
+        }
+
         fun isFirebaseInstallationServiceClient() = Thread.currentThread().stackTrace.any {
             it.className.startsWith("com.google.firebase.installations.remote.FirebaseInstallationServiceClient")
         }

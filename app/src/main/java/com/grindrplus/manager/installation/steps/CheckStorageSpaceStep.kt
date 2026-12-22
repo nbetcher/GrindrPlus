@@ -5,6 +5,7 @@ import android.content.Context
 import com.grindrplus.core.Logger
 import com.grindrplus.manager.installation.BaseStep
 import com.grindrplus.manager.installation.Print
+import com.grindrplus.manager.server.NotEnoughSpace
 import com.grindrplus.manager.utils.StorageUtils
 import java.io.File
 import java.io.IOException
@@ -30,6 +31,18 @@ class CheckStorageSpaceStep(
             val needed = if (bundleBytes > Long.MAX_VALUE / 3) Long.MAX_VALUE else bundleBytes * 3
             return maxOf(MIN_FREE_BYTES, needed)
         }
+
+        /** Throws [NotEnoughSpace] when [folder] has no room to save a bundle of [bundleBytes] and install it. */
+        fun requireSpaceFor(bundleBytes: Long, folder: File) {
+            val needed = requiredFreeBytes(bundleBytes) + bundleBytes
+            val available = StorageUtils.getAvailableSpace(folder)
+            if (available < needed) {
+                val missingMb = (needed - available + MB - 1) / MB
+                throw NotEnoughSpace("Not enough free space. Free up about $missingMb MB and try again.")
+            }
+        }
+
+        private const val MB = 1024L * 1024L
     }
 
     override suspend fun doExecute(

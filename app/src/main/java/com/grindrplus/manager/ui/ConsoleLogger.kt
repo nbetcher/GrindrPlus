@@ -2,12 +2,12 @@ package com.grindrplus.manager.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -27,10 +27,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.draw.clip
 import androidx.core.content.ContextCompat.getSystemService
 import com.grindrplus.manager.ui.components.UploadLogsDialog
-import com.grindrplus.manager.utils.uploadAndShare
-import kotlinx.coroutines.CancellationException
+import com.grindrplus.manager.utils.LogUpload
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @Composable
@@ -43,40 +41,21 @@ fun ConsoleOutput(
     val context = LocalContext.current
     var showCopiedToast by remember { mutableStateOf(false) }
     val logs = logEntries.joinToString("\n") { it.message }
-    var uploadingLogs by remember { mutableStateOf(false) }
     var showUploadConfirm by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     if (showUploadConfirm) {
         UploadLogsDialog(
             onDismiss = { showUploadConfirm = false },
             onConfirm = {
                 showUploadConfirm = false
-                if (uploadingLogs) return@UploadLogsDialog
-                uploadingLogs = true
-                scope.launch {
-                    try {
-                        Toast.makeText(context, "Uploading logs...", Toast.LENGTH_SHORT).show()
-                        uploadAndShare(logs, context)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Throwable) {
-                        Toast.makeText(
-                            context,
-                            "Couldn't upload logs: ${e.message ?: "no connection"}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                    delay(1000) // Prevent from spamming upload button
-                }.invokeOnCompletion {
-                    uploadingLogs = false // should be always invoked
-                }
+                LogUpload.start(context) { logs }
             }
         )
     }
 
+    val followEnd by rememberFollowEnd(listState)
     LaunchedEffect(logEntries.size) {
-        if (logEntries.isNotEmpty()) {
+        if (followEnd && logEntries.isNotEmpty()) {
             listState.animateScrollToItem(logEntries.size - 1)
         }
     }
@@ -127,7 +106,7 @@ fun ConsoleOutput(
 
                 IconButton(
                     onClick = {
-                        if (uploadingLogs) return@IconButton
+                        if (LogUpload.isRunning) return@IconButton
                         showUploadConfirm = true
                     }
                 ) {
@@ -190,6 +169,27 @@ fun ConsoleOutput(
             }
         }
     }
+}
+
+/**
+ * True while a log list should jump to new lines. Dragging the list turns it off, so the user can
+ * read older lines in peace; coming back to the end turns it on again.
+ */
+@Composable
+internal fun rememberFollowEnd(listState: LazyListState): State<Boolean> {
+    val follow = remember(listState) { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { interaction ->
+            if (interaction is DragInteraction.Start) follow.value = false
+        }
+    }
+    LaunchedEffect(listState) {
+        // Only the end of a movement counts: new lines below don't move the list.
+        snapshotFlow { listState.isScrollInProgress }.collect { moving ->
+            if (!moving && !listState.canScrollForward) follow.value = true
+        }
+    }
+    return follow
 }
 
 @Composable

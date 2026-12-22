@@ -101,7 +101,8 @@ object : X509TrustManager {
     override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
 }
 
-val unsafeSslContext: SSLContext = SSLContext.getInstance("TLSv1.3").apply {
+// "TLS" and not "TLSv1.3": Android 8 and 9 don't know that name.
+val unsafeSslContext: SSLContext = SSLContext.getInstance("TLS").apply {
     val trustAlLCerts = arrayOf<TrustManager>(unsafeTrustManager)
     this.init(null, trustAlLCerts, SecureRandom())
 }

@@ -46,6 +46,7 @@ class FlushSession : Hook("Flush session", "Allows instant session refresh after
             val useCases = refreshSessionUseCases
             if (useCases == null) {
                 Logger.e("FlushSession: RefreshSessionUseCases not captured yet.")
+                showNotRefreshed()
                 return
             }
 
@@ -59,16 +60,23 @@ class FlushSession : Hook("Flush session", "Allows instant session refresh after
                     ) as Boolean
 
                     Logger.i("FlushSession: refresh result=$result")
-                    GrindrPlus.showToast(Toast.LENGTH_SHORT, "Session flushed!")
+                    if (!result) showNotRefreshed()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (t: Throwable) {
                     // XposedHelpers wraps Grindr's own errors in Errors (InvocationTargetError),
                     // which a catch of Exception would let through to crash Grindr.
                     Logger.e("FlushSession: failed — ${t.cause?.message ?: t.message}")
+                    showNotRefreshed()
                 }
             }
         }
+
+        /** Only a failure is reported here: the caller already says what was changed. */
+        private fun showNotRefreshed() = GrindrPlus.showToast(
+            Toast.LENGTH_LONG,
+            "Grindr couldn't be refreshed yet. Pull down on the grid to use the new place."
+        )
     }
 
     override fun init() {

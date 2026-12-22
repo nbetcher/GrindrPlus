@@ -1,17 +1,19 @@
 package com.grindrplus.commands
 
-import android.app.AlertDialog
 import android.location.Address
 import android.location.Geocoder
 import android.os.Build
 import android.widget.Toast
 import com.grindrplus.GrindrPlus
-import com.grindrplus.GrindrPlus.packageName
 import com.grindrplus.core.Config
 import com.grindrplus.core.Logger
 import com.grindrplus.core.Utils.coordsToGeoHash
 import com.grindrplus.core.grindr.GrindrNames
 import com.grindrplus.core.grindr.K
+import com.grindrplus.hooks.FlushSession
+import com.grindrplus.hooks.ForcedLocation
+import com.grindrplus.hooks.LocationSpoofer
+import com.grindrplus.hooks.SpoofedCoordinates
 import com.grindrplus.persistence.model.TeleportLocationEntity
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.getObjectField
@@ -37,6 +39,24 @@ internal fun parseCoordinates(text: String): Pair<Double, Double>? {
     return if (isValidCoordinate(lat, lon)) lat to lon else null
 }
 
+/** What the words after a command mean as coordinates. */
+internal sealed interface CoordinateInput {
+    data class Valid(val lat: Double, val lon: Double) : CoordinateInput
+    object OutOfRange : CoordinateInput
+    /** Not two numbers: a place name or an address. */
+    object NotCoordinates : CoordinateInput
+}
+
+/** Reads "lat,lon", "lat, lon" and "lat lon". The words were split at spaces, so they are joined again first. */
+internal fun readCoordinates(words: List<String>): CoordinateInput {
+    val text = words.joinToString(" ").trim()
+    val parts = if ("," in text) text.split(",").map { it.trim() } else text.split(Regex("\\s+"))
+    if (parts.size != 2) return CoordinateInput.NotCoordinates
+    val lat = parts[0].toDoubleOrNull() ?: return CoordinateInput.NotCoordinates
+    val lon = parts[1].toDoubleOrNull() ?: return CoordinateInput.NotCoordinates
+    return if (isValidCoordinate(lat, lon)) CoordinateInput.Valid(lat, lon) else CoordinateInput.OutOfRange
+}
+
 class Location(recipient: String, sender: String) : CommandModule("Location", recipient, sender) {
     // Nothing thrown in these coroutines may reach Grindr's main thread uncaught.
     private val coroutineScope = CoroutineScope(
@@ -48,30 +68,20 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
 
     @Command(name = "teleport", aliases = ["tp"], help = "Teleport to a location")
     fun teleport(args: List<String>) {
+        val turnsOff = args.isEmpty() || (args.size == 1 && args[0] == "off")
+
         /**
-         * If the user is currently used forced coordinates, don't allow teleportation.
+         * A forced location wins over teleport, so offer to turn it off first. Not while the location
+         * spoofer is off: then Grindr gets the real position, and saying otherwise would be wrong.
          */
-        if (Config.get("forced_coordinates", "") as String != "") {
+        if (SpoofedCoordinates.forced() != null && Config.isHookEnabled(LocationSpoofer.NAME)) {
             GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
-                AlertDialog.Builder(activity)
-                    .setTitle("Teleportation disabled")
-                    .setMessage(
-                        "GrindrPlus is currently using forced coordinates. " +
-                                "Please disable it to use teleportation."
-                    )
-                    .setPositiveButton("OK", null)
-                    .setNegativeButton("Disable") { _, _ ->
-                        Config.put("forced_coordinates", "")
-                        GrindrPlus.managerLink.deleteForcedLocation(packageName)
-                        GrindrPlus.showToast(
-                            Toast.LENGTH_LONG,
-                            "Forced coordinates disabled"
-                        )
-                    }
-                    .show()
+                ForcedLocation.askToTurnOff(activity) {
+                    if (turnsOff) ForcedLocation.turnOff() else teleportTo(args, clearForced = true)
+                }
             }
 
-            return;
+            return
         }
 
         /**
@@ -80,14 +90,20 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
          */
         if (args.isEmpty()) {
             val status = (Config.get("current_location", "") as String).isEmpty()
-            if (!status) {
-                Config.put("current_location", "")
-                return GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleportation disabled")
-            }
+            if (!status) return teleportOff()
 
             return GrindrPlus.showToast(Toast.LENGTH_LONG, "Please provide a location")
         }
 
+        if (turnsOff) return teleportOff()
+        teleportTo(args, clearForced = false)
+    }
+
+    /**
+     * Teleports to what [args] name. With [clearForced] the forced location goes too, but only once the new
+     * place is stored: it stays on when the place isn't found, so the real position is never used in between.
+     */
+    private fun teleportTo(args: List<String>, clearForced: Boolean) {
         /**
          * If the user has provided arguments, try to teleport to the location. We currently support
          * different formats for the location:
@@ -96,23 +112,11 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
          * - "lat lon" (e.g. "37.7749 -122.4194") for latitude and longitude.
          * - "city, country" (e.g. "San Francisco, United States") for city and country.
          */
-        when {
-            args.size == 1 && args[0] == "off" -> {
-                Config.put("current_location", "")
-                Config.put("current_location_name", "")
-                return GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleportation disabled")
-            }
-            args.size == 1 && args[0].contains(",") -> {
-                val (lat, lon) = parseCoordinates(args[0])
-                    ?: return GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
-                if (teleportToCoordinates(lat, lon)) Config.put("current_location_name", "")
-            }
-            args.size == 2 && args.all { arg -> arg.toDoubleOrNull() != null } -> {
-                val (lat, lon) = parseCoordinates("${args[0]},${args[1]}")
-                    ?: return GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
-                if (teleportToCoordinates(lat, lon)) Config.put("current_location_name", "")
-            }
-            else -> {
+        when (val input = readCoordinates(args)) {
+            is CoordinateInput.Valid ->
+                if (teleportToCoordinates(input.lat, input.lon, clearForced)) Config.put("current_location_name", "")
+            CoordinateInput.OutOfRange -> GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
+            CoordinateInput.NotCoordinates -> {
                 /**
                  * If we reached this point, the user has provided a name of a city. In this case,
                  * it could be either a saved location or an actual city.
@@ -127,7 +131,7 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                              */
                             ?: getLocationFromGeocoder(locationName)
                         if (location != null) {
-                            if (teleportToCoordinates(location.first, location.second)) {
+                            if (teleportToCoordinates(location.first, location.second, clearForced)) {
                                 Config.put("current_location_name", locationName)
                             }
                         } else {
@@ -140,12 +144,20 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                         GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleport failed")
                     }
                 }
-                return
             }
         }
     }
 
-    @Command(name = "save", aliases = ["sv"], help = "Save the current location")
+    /** Stops teleporting and lets Grindr tell its server right away, as the Teleport window does. */
+    private fun teleportOff() {
+        Config.put("current_location", "")
+        Config.put("current_location_name", "")
+        GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleportation disabled")
+        FlushSession.refresh()
+    }
+
+    @Command(name = "save", aliases = ["sv"], help = "Save a place: save <name> [address or coordinates]. " +
+            "Without a place it saves where you are now. The name is one word")
     fun save(args: List<String>) {
         if (args.isEmpty()) {
             GrindrPlus.showToast(Toast.LENGTH_LONG, "Please provide a name for the location")
@@ -159,22 +171,25 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
                 val location =
                     when {
                         args.size == 1 -> {
-                            val currentAppliedLocation = Config.get("current_location", "") as String
-                            if (currentAppliedLocation.isEmpty() && !isGpsAvailable()) {
+                            // Where Grindr takes you to be: a forced location comes before teleport here too.
+                            val spoofed = SpoofedCoordinates.inUse()
+                            if (spoofed == null && !isGpsAvailable()) {
                                 GrindrPlus.showToast(Toast.LENGTH_LONG, NOT_AVAILABLE)
                                 return@launch
                             }
-                            currentAppliedLocation.ifEmpty { getGpsLocation() }
+                            spoofed?.toString() ?: getGpsLocation()
                         }
-                        args.size == 2 && args[1].contains(",") -> args[1]
-                        args.size == 3 &&
-                                args[1].toDoubleOrNull() != null &&
-                                args[2].toDoubleOrNull() != null -> "${args[1]},${args[2]}"
-                        args.size > 1 ->
-                            getLocationFromGeocoder(args.drop(1).joinToString(" "))?.let {
-                                "${it.first},${it.second}"
+                        else -> when (val input = readCoordinates(args.drop(1))) {
+                            is CoordinateInput.Valid -> "${input.lat},${input.lon}"
+                            CoordinateInput.OutOfRange -> {
+                                GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
+                                return@launch
                             }
-                        else -> ""
+                            CoordinateInput.NotCoordinates ->
+                                getLocationFromGeocoder(args.drop(1).joinToString(" "))?.let {
+                                    "${it.first},${it.second}"
+                                }
+                        }
                     }
 
                 if (!location.isNullOrEmpty()) {
@@ -187,10 +202,10 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
 
                             if (existingLocation != null) {
                                 updateLocation(name, lat, lon)
-                                GrindrPlus.showToast(Toast.LENGTH_LONG, "Successfully updated $name")
+                                GrindrPlus.showToast(Toast.LENGTH_LONG, "Updated \"$name\": $lat, $lon")
                             } else {
                                 addLocation(name, lat, lon)
-                                GrindrPlus.showToast(Toast.LENGTH_LONG, "Successfully saved $name")
+                                GrindrPlus.showToast(Toast.LENGTH_LONG, "Saved \"$name\": $lat, $lon")
                             }
                         } catch (e: CancellationException) {
                             throw e
@@ -356,7 +371,14 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
     }
 
     /** Returns false (and changes nothing) when the coordinates are invalid. */
-    private fun teleportToCoordinates(lat: Double, lon: Double, silent: Boolean = false): Boolean {
+    private fun teleportToCoordinates(lat: Double, lon: Double, clearForced: Boolean): Boolean {
+        if (!Config.isHookEnabled(LocationSpoofer.NAME)) {
+            GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                "Turn on \"${LocationSpoofer.NAME}\" in GrindrPlus first, then restart Grindr"
+            )
+            return false
+        }
         if (!isValidCoordinate(lat, lon)) {
             GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
             return false
@@ -365,11 +387,12 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
         val geohash = try {
             coordsToGeoHash(lat, lon)
         } catch (t: Throwable) {
-            Logger.e("Couldn't compute geohash for $lat,$lon: ${t.message}")
+            Logger.e("Couldn't compute the geohash: ${t.message}")
             GrindrPlus.showToast(Toast.LENGTH_LONG, INVALID_COORDINATES)
             return false
         }
         Config.put("current_location", "$lat,$lon")
+        if (clearForced) ForcedLocation.clear()
 
         GrindrPlus.executeAsync {
             val success = GrindrPlus.httpClient.updateLocation(geohash)
@@ -379,8 +402,7 @@ class Location(recipient: String, sender: String) : CommandModule("Location", re
             )
         }
 
-        if (!silent)
-            GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleported to $lat, $lon")
+        GrindrPlus.showToast(Toast.LENGTH_LONG, "Teleported to $lat, $lon")
         return true
     }
 

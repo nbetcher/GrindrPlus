@@ -38,18 +38,22 @@ data class LineTimings(
  * - 429/5xx back off (jittered, doubling up to the max).
  * - 401 pauses the line (jittered, starting at [LineTimings.authPauseStartMs] and doubling up
  *   to [LineTimings.authPauseMaxMs]); queued BACKGROUND calls are dropped, USER calls wait.
- *   When the pause ends one call goes out as a probe. [resume] ends the pause at once.
+ *   When the pause ends one call goes out as a probe. [resume], or a login token other than the
+ *   refused one, ends the pause at once.
  * - A request that throws (network error, no HTTP answer) is a failed call: normal spacing,
  *   no back-off.
  *
- * [call] returns `null` when the call was dropped or the request threw.
+ * [call] returns `null` when the call was dropped or the request threw. A caller that is cancelled while its
+ * call still waits takes the call out of the line, unless it has a dedupe key (others may be waiting for it).
  */
 class ServerCallLine(
     private val scope: CoroutineScope,
     private val timings: LineTimings = LineTimings(),
     // Monotonic: a change to the phone's clock must not stall or rush the line.
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
-    private val random: Random = Random.Default
+    private val random: Random = Random.Default,
+    /** Grindr's current login token (null when none). Only compared in memory, to notice a new login. */
+    private val loginToken: () -> String? = { null }
 ) {
     private class Entry(
         var priority: CallPriority,
@@ -58,6 +62,10 @@ class ServerCallLine(
         val request: suspend () -> CallOutcome<*>,
         val result: CompletableDeferred<Any?> = CompletableDeferred()
     )
+
+    private companion object {
+        const val TOKEN_CHECK_MS = 5_000L
+    }
 
     private val lock = Any()
     private val pending = ArrayList<Entry>()
@@ -74,6 +82,9 @@ class ServerCallLine(
     private var authPausedUntil = createdAt
     private var authPaused = false
     private var currentAuthPauseMs = 0L
+    /** The login token the server refused with the last 401. */
+    private var refusedToken: String? = null
+    private var running = false
 
     init {
         scope.launch { runWorker() }
@@ -84,21 +95,54 @@ class ServerCallLine(
      * not backing off after a 429/5xx.
      */
     val isAccepting: Boolean
-        get() = synchronized(lock) {
-            val now = clock()
-            now >= authPausedUntil && now >= backoffUntil
+        get() {
+            resumeOnNewLogin()
+            return synchronized(lock) {
+                val now = clock()
+                now >= authPausedUntil && now >= backoffUntil
+            }
+        }
+
+    /**
+     * True when a new USER call would go out right now: the start-up hold is over, nothing is queued or
+     * running, and no wait of any kind is left. The queue lives only in memory, so a call that has to wait
+     * is lost when Grindr is closed.
+     */
+    val canSendAtOnce: Boolean
+        get() {
+            resumeOnNewLogin()
+            return synchronized(lock) {
+                val now = clock()
+                val holdOver = settled.isCompleted || now >= createdAt + timings.startupHoldMs
+                holdOver && pending.isEmpty() && !running &&
+                    now >= nextAllowedAt && now >= authPausedUntil && now >= backoffUntil
+            }
         }
 
     /** True while the line is paused because the server answered 401. */
     val isPausedForAuth: Boolean
-        get() = synchronized(lock) { authPaused && clock() < authPausedUntil }
+        get() {
+            resumeOnNewLogin()
+            return pausedForAuth()
+        }
+
+    private fun pausedForAuth(): Boolean = synchronized(lock) { authPaused && clock() < authPausedUntil }
+
+    /** Ends a 401 pause once Grindr has another login token than the one that was refused. */
+    private fun resumeOnNewLogin() {
+        if (!pausedForAuth()) return
+        val token = loginToken()
+        if (!token.isNullOrEmpty() && token != synchronized(lock) { refusedToken }) resume()
+    }
 
     suspend fun <T> call(
         priority: CallPriority,
         dedupeKey: String? = null,
         request: suspend () -> CallOutcome<T>
     ): T? {
+        resumeOnNewLogin()
         val result: CompletableDeferred<Any?>
+        val own: Entry?
         synchronized(lock) {
             val now = clock()
             if (priority == CallPriority.BACKGROUND && (now < backoffUntil || now < authPausedUntil)) {
@@ -113,17 +157,25 @@ class ServerCallLine(
                     existing.priority = CallPriority.USER
                 }
                 result = existing.result
+                own = null
             } else {
                 val entry = Entry(priority, dedupeKey, now, request)
                 pending.add(entry)
                 dedupeKey?.let { byKey[it] = entry }
                 result = entry.result
+                own = entry
             }
         }
         wake.trySend(Unit)
 
+        val value = try {
+            result.await()
+        } catch (e: CancellationException) {
+            if (own != null && dedupeKey == null) synchronized(lock) { pending.remove(own) }
+            throw e
+        }
         @Suppress("UNCHECKED_CAST")
-        return result.await() as T?
+        return value as T?
     }
 
     /** Grindr's own first grid load came back: end the startup hold early. */
@@ -154,11 +206,14 @@ class ServerCallLine(
                 }
 
                 awaitStartupHold()
+                resumeOnNewLogin()
 
                 val wait = synchronized(lock) { maxOf(nextAllowedAt, authPausedUntil) } - clock()
                 if (wait > 0) {
                     // Woken early by [resume] or a new call: just look again.
-                    withTimeoutOrNull(wait) { wake.receive() }
+                    // During a 401 pause, look at the login token every few seconds too.
+                    val step = if (pausedForAuth()) minOf(wait, TOKEN_CHECK_MS) else wait
+                    withTimeoutOrNull(step) { wake.receive() }
                     continue
                 }
 
@@ -201,7 +256,10 @@ class ServerCallLine(
 
             val picked = pending.firstOrNull { it.priority == CallPriority.USER }
                 ?: pending.firstOrNull()
-            picked?.let { pending.remove(it) }
+            picked?.let {
+                pending.remove(it)
+                running = true
+            }
             picked
         }
         dropped.forEach { it.result.complete(null) }
@@ -209,10 +267,15 @@ class ServerCallLine(
     }
 
     private suspend fun execute(entry: Entry) {
+        // Read before sending: by the time a 401 comes back Grindr may already have a new one.
+        val token = loginToken()
         val outcome = try {
             entry.request()
         } catch (e: CancellationException) {
-            synchronized(lock) { forgetKey(entry) }
+            synchronized(lock) {
+                running = false
+                forgetKey(entry)
+            }
             entry.result.complete(null)
             throw e
         } catch (t: Throwable) {
@@ -224,6 +287,7 @@ class ServerCallLine(
         val dropped = mutableListOf<Entry>()
         var pauseMs = 0L
         synchronized(lock) {
+            running = false
             forgetKey(entry)
             val now = clock()
             when {
@@ -235,6 +299,7 @@ class ServerCallLine(
                     }
                     pauseMs = HumanDelay.jitter("serverCall.authPause", currentAuthPauseMs, random)
                     authPaused = true
+                    refusedToken = token
                     authPausedUntil = now + pauseMs
                     nextAllowedAt = now + HumanDelay.jitter("serverCall.space", timings.spacingMs, random)
                     dropped.addAll(dropBackground())

@@ -3,7 +3,6 @@ package com.grindrplus.manager.server
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters
 import org.bouncycastle.crypto.signers.Ed25519Signer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -161,11 +160,7 @@ class IndexSignatureTest {
 
     @Test
     fun builtInKeyLoads() {
-        // Either the committed key or, while it is a placeholder, a checker that refuses everything.
-        val builtIn = IndexSignature.builtIn
-        assertNotNull(builtIn)
-        if (builtIn.keyId == null) {
-            assertEquals(IndexSignature.NO_KEY, refusal(builtIn, index, sigJson(ByteArray(64), "0".repeat(16))))
-        }
+        // The id of the key in tools/release/index-signing.pub.pem. Change it only together with that key.
+        assertEquals("56eadfca529b192d", IndexSignature.builtIn.keyId)
     }
 }

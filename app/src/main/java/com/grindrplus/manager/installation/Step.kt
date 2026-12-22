@@ -1,6 +1,7 @@
 package com.grindrplus.manager.installation
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -19,9 +20,11 @@ abstract class BaseStep : Step {
                 doExecute(context, print)
             }
             print("===== COMPLETED: $name =====")
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
             print("===== FAILED: $name =====")
-            throw IOException("$name failed: ${e.localizedMessage}")
+            throw IOException("$name failed: ${e.localizedMessage ?: e.javaClass.simpleName}", e)
         }
     }
 

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Backups on Android 11 and older. Everything is backed up as before, except the Grindr server
-    settings (address, user name and password), which stay on this phone only.
+    Backups on Android 11 and older. Everything is backed up, except the Grindr server's address,
+    which stays on this phone only, and the log files: they are private and could push the backup
+    over its 25 MB limit, and then nothing at all is backed up.
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="grindr_server.xml" />
+    <exclude domain="external" path="grindrplus.log" />
+    <exclude domain="external" path="grindrplus.log.bak" />
+    <exclude domain="external" path="logs" />
 </full-backup-content>

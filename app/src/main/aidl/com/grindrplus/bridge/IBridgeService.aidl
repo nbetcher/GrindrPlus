@@ -23,7 +23,8 @@ interface IBridgeService {
                                     String channelName, String channelDescription,
                                     in String[] actionLabels, in String[] actionIntents, in String[] actionData);
     void registerModuleCallback(String packageName, IModuleCallback callback);
-    void requestTaskRun(String packageName, String taskId);
+    // Only the manager itself calls this. True when a running Grindr got the request.
+    boolean requestTaskRun(String packageName, String taskId);
 
     // Added at the end so modules built before them (embedded in an older patched Grindr)
     // keep calling the methods above with the same transaction numbers.
@@ -33,4 +34,9 @@ interface IBridgeService {
     // Same as logBlockEvent / logTaskRun, with the time the event happened.
     void logBlockEventAt(String profileId, String displayName, boolean isBlock, String packageName, long occurredAt);
     void logTaskRunAt(String taskId, boolean success, String error, long durationMs, long occurredAt);
+
+    // Which calls this manager knows. A manager from before this call answers 0: Android ignores a call
+    // the other side doesn't know, without an error. Every later addition raises the number, and the
+    // module checks it before using the new call.
+    int getBridgeVersion();
 }

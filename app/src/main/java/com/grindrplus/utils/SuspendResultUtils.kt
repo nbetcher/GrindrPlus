@@ -149,6 +149,9 @@ internal class SuspendRewriteRegistry {
             entry.resumed = true
             entry.rewrite
         } ?: return value
-        return if (value == null) value else rewrite(value)
+        // A cancelled or crashed call resumes with kotlin.Result.Failure: no answer, so nothing to rewrite.
+        // Compared by name because Grindr has its own copy of Kotlin.
+        if (value == null || value.javaClass.name == "kotlin.Result\$Failure") return value
+        return rewrite(value)
     }
 }

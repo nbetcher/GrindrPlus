@@ -1,51 +1,50 @@
+# By hand: takes the main APK (base.apk) out of a Grindr bundle at an address you give, and keeps it for a day as a
+# download on this run's page. In a public repository every signed-in GitHub user can download it from there.
 name: Extract and Upload base APK
 
 on:
   workflow_dispatch:
     inputs:
       bundle_url:
-        description: "URL to the bundle"
+        description: "Address of the bundle (https://...)"
         required: true
-        default: ""
+        type: string
+
+# Needs nothing from the repository.
+permissions: {}
 
 jobs:
   extract-and-upload:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v3
+      - name: Download the bundle
+        env:
+          # Through the environment, never pasted into the script: the address is only ever text.
+          BUNDLE_URL: ${{ inputs.bundle_url }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$BUNDLE_URL" =~ ^https://[^[:space:]]+$ ]]; then
+            echo "::error::The address must start with https://"
+            exit 1
+          fi
+          curl -fsSL --proto '=https' --proto-redir '=https' --globoff --max-time 900 \
+            -o "$RUNNER_TEMP/bundle.zip" --url "$BUNDLE_URL"
 
-    - name: Create working directory
-      run: mkdir extracted_bundle
+      - name: Take out base.apk
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          if ! unzip -o -j "$RUNNER_TEMP/bundle.zip" base.apk -d "$RUNNER_TEMP/out"; then
+            echo "::error::This file isn't a bundle with a base.apk in it."
+            exit 1
+          fi
 
-    - name: Download bundle
-      run: |
-        echo "Downloading bundle from ${{ github.event.inputs.bundle_url }}"
-        curl -L -o extracted_bundle/bundle.zip "${{ github.event.inputs.bundle_url }}"
-
-    - name: Extract bundle
-      run: |
-        unzip extracted_bundle/bundle.zip -d extracted_bundle
-
-    - name: List extracted files
-      run: |
-        echo "Contents of the extracted folder:"
-        ls extracted_bundle
-
-    - name: Locate and upload base APK
-      run: |
-        if [ -f extracted_bundle/base.apk ]; then
-          echo "base.apk found. Preparing to upload..."
-        else
-          echo "base.apk not found. Make sure the bundle contains this file."
-          exit 1
-        fi
-      shell: bash
-
-    - name: Upload base APK
-      if: success()
-      uses: actions/upload-artifact@v3
-      with:
-        name: base.apk
-        path: extracted_bundle/base.apk
+      - name: Upload base APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: base.apk
+          path: ${{ runner.temp }}/out/base.apk
+          retention-days: 1
+          if-no-files-found: error

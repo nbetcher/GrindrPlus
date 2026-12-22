@@ -611,49 +611,6 @@
     },
     {
       "hint": "",
-      "key": "albums.albumBrief.albumName",
-      "kind": "field",
-      "optional": true,
-      "owners": [
-        "Unlimited albums"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "albums.albumBrief.content",
-      "kind": "field",
-      "owners": [
-        "Unlimited albums"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "albums.albumBrief.createdAt",
-      "kind": "field",
-      "optional": true,
-      "owners": [
-        "Unlimited albums"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "albums.albumBrief.profileId",
-      "kind": "field",
-      "owners": [
-        "Unlimited albums"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "albums.albumBrief.updatedAt",
-      "kind": "field",
-      "optional": true,
-      "owners": [
-        "Unlimited albums"
-      ]
-    },
-    {
-      "hint": "",
       "key": "albums.albumClickEvent",
       "kind": "readable",
       "owners": [
@@ -727,22 +684,6 @@
     {
       "hint": "",
       "key": "albums.albumContentItem.url",
-      "kind": "field",
-      "owners": [
-        "Unlimited albums"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "albums.albumsList",
-      "kind": "readable",
-      "owners": [
-        "Unlimited albums"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "albums.albumsList.albums",
       "kind": "field",
       "owners": [
         "Unlimited albums"
@@ -936,6 +877,33 @@
       "hint": "the paywall picture list field of the paywalled album (label paywallUrls=); older versions read it through getPaywallUrls",
       "key": "albums.paywalledAlbum.paywallUrls",
       "kind": "field",
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "whether a person has albums and shares any with you (answer of POST /v2/albums/shares)",
+      "key": "albums.profileAlbumStatus",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "printed as hasSharedWithMe=",
+      "key": "albums.profileAlbumStatus.hasSharedWithMe",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Unlimited albums"
+      ]
+    },
+    {
+      "hint": "the person's profile id as text (printed as profileId=)",
+      "key": "albums.profileAlbumStatus.profileId",
+      "kind": "field",
+      "optional": true,
       "owners": [
         "Unlimited albums"
       ]
@@ -1164,15 +1132,6 @@
       ]
     },
     {
-      "hint": "search for 'ViewBindings.findChildViewById(inflate, R.id.activity_home_content);'",
-      "key": "binding.homeActivity",
-      "kind": "class",
-      "optional": true,
-      "owners": [
-        "Enable unlimited"
-      ]
-    },
-    {
       "hint": "search for 'bind(Landroid/view/View;)Lcom/grindrapp/android/databinding/ProfileTagCascadeFragmentBinding;'",
       "key": "binding.profileTagCascadeFragment",
       "kind": "class",
@@ -1229,7 +1188,7 @@
       ]
     },
     {
-      "hint": "pin-only: same shape as another view holder class; only the class it sits in tells them apart",
+      "hint": "pin-only: same shape as another view holder class; only the class it sits in tells them apart; the row that shows a blocked person's name, not the 'Unblock all' row",
       "key": "block.blockedProfileViewHolder",
       "kind": "class",
       "owners": [
@@ -1505,6 +1464,42 @@
       ]
     },
     {
+      "hint": "the new grid's fragment; search for 'cascade_fragment_v2'",
+      "key": "browse.newGridFragment",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "static: opens a profile from the new grid (fragment, profile id, grid session id, profile ids to swipe through)",
+      "key": "browse.newGridFragment.openProfile",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "the profile id input of browse.newGridFragment.openProfile",
+      "key": "browse.newGridFragment.openProfile.profileId",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "the list of profile ids you can swipe through",
+      "key": "browse.newGridFragment.openProfile.profileIds",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Unlimited profiles"
+      ]
+    },
+    {
       "hint": "pin-only: same shape as another lambda class; only its debug label 'ServerDrivenCascadeViewModel$onProfileClicked$1' tells them apart",
       "key": "browse.onProfileClickedLambda",
       "kind": "class",
@@ -1743,6 +1738,7 @@
       "hint": "a grid profile's data (ProfileItemData)",
       "key": "cascade.profileData",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
       ]
@@ -1760,6 +1756,7 @@
       "hint": "a full profile tile in a grid page (CascadeItem$Profile)",
       "key": "cascade.profileItem",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
       ]
@@ -1768,6 +1765,7 @@
       "hint": "the profile tile's data (printed as data=)",
       "key": "cascade.profileItem.data",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
       ]
@@ -1776,6 +1774,7 @@
       "hint": "one page of the grid as Grindr reads it (CascadeResponse)",
       "key": "cascade.response",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
       ]
@@ -1784,6 +1783,7 @@
       "hint": "the page's item list (CascadeResponse prints it as items=)",
       "key": "cascade.response.items",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
       ]
@@ -1792,6 +1792,7 @@
       "hint": "the next page number, empty on the last page (printed as nextPage=)",
       "key": "cascade.response.nextPage",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
       ]
@@ -1800,6 +1801,7 @@
       "hint": "true when the server shuffled the page (printed as shuffled=)",
       "key": "cascade.response.shuffled",
       "kind": "field",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
       ]
@@ -1808,8 +1810,27 @@
       "hint": "the Retrofit grid service: the only one with the GET v4/cascade web address (dn.a on 26.0.1)",
       "key": "cascade.service",
       "kind": "class",
+      "optional": true,
       "owners": [
         "Sort grid by distance"
+      ]
+    },
+    {
+      "hint": "search for 'WebSocket send error. Received '",
+      "key": "chat.acknowledgement",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Send errors"
+      ]
+    },
+    {
+      "hint": "called when the server answered a sent message with 400 or more",
+      "key": "chat.acknowledgement.refused",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Send errors"
       ]
     },
     {
@@ -1848,6 +1869,7 @@
       "hint": "",
       "key": "chat.chatBottomToolbar",
       "kind": "readable",
+      "optional": true,
       "owners": [
         "Location spoofer"
       ]
@@ -2517,6 +2539,15 @@
     },
     {
       "hint": "",
+      "key": "ctor.explicitImages.settings.viewRightNowNsfw",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "",
       "key": "ctor.homeScreenBottomNavigationUiModel.routes",
       "kind": "arg",
       "optional": true,
@@ -2662,6 +2693,69 @@
       ]
     },
     {
+      "hint": "the saved state of the account settings request; its invokeSuspend gets the server's answer",
+      "key": "explicitImages.load",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "search for 'loadGrindrSettings failure : '",
+      "key": "explicitImages.repository",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the state flow the 'viewRightNowNsfw' update writes",
+      "key": "explicitImages.repository.known",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the account settings model",
+      "key": "explicitImages.settings",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "gives the 'show explicit Right Now images' setting as a flow",
+      "key": "explicitImages.useCase",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the one method of explicitImages.useCase, returns the mapped flow",
+      "key": "explicitImages.useCase.flow",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
+      "hint": "the settings repository explicitImages.useCase asks",
+      "key": "explicitImages.useCase.repository",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Feature granting"
+      ]
+    },
+    {
       "hint": "",
       "key": "featureFlags.flag.getKey",
       "kind": "method",
@@ -2725,15 +2819,6 @@
       "kind": "readable",
       "owners": [
         "Favorites and blocks import"
-      ]
-    },
-    {
-      "hint": "search for:\n???     - 'com.grindrapp.android.ui.home.HomeActivity$showTapsAndViewedMePopup$1$1'\n???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous> (HomeActivity.kt'\n???     - 'com.grindrapp.android.ui.home.HomeActivity.showTapsAndViewedMePopup.<anonymous>.<anonymous> (HomeActivity.kt'\n\"Il.w0\" - 'com.grindrapp.android.ui.home.HomeActivity$subscribeForBoostRedeem$1'",
-      "key": "home.tooltipLambda",
-      "kind": "class",
-      "optional": true,
-      "owners": [
-        "Disable boosting"
       ]
     },
     {
@@ -2829,7 +2914,17 @@
       "kind": "class",
       "optional": true,
       "owners": [
+        "Feature granting",
         "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "the first flow helper of lib.kotlinx.flowKt (first on 26.0.1)",
+      "key": "lib.kotlinx.flowKt.first",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Feature granting"
       ]
     },
     {
@@ -2839,6 +2934,15 @@
       "optional": true,
       "owners": [
         "Unlimited profiles"
+      ]
+    },
+    {
+      "hint": "the onStart flow helper of lib.kotlinx.flowKt (onStart on 26.0.1)",
+      "key": "lib.kotlinx.flowKt.onStart",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Feature granting"
       ]
     },
     {
@@ -3047,8 +3151,10 @@
       "hint": "Grindr's okhttp Request (okhttp3.Request on 26.0.1); prints Request{method=",
       "key": "lib.okhttp.request",
       "kind": "class",
+      "optional": true,
       "owners": [
-        "Assignments interceptor"
+        "Assignments interceptor",
+        "Enable unlimited"
       ]
     },
     {
@@ -3245,6 +3351,15 @@
       ]
     },
     {
+      "hint": "pin-only: provider name Grindr gives the Location of a city picked in Explore (new Location(...) in ExploreCascadeArgs on 26.0.1)",
+      "key": "location.exploreProvider",
+      "kind": "text",
+      "optional": true,
+      "owners": [
+        "Location spoofer"
+      ]
+    },
+    {
       "hint": "search for 'system settings insufficient for location request, attempting to resolve'",
       "key": "location.grindrLocationProvider",
       "kind": "class",
@@ -3261,6 +3376,33 @@
       "owners": [
         "Always Online",
         "Location command"
+      ]
+    },
+    {
+      "hint": "pin-only: provider name Grindr gives the Location of a place on the Explore or Roam map",
+      "key": "location.mapProvider",
+      "kind": "text",
+      "optional": true,
+      "owners": [
+        "Location spoofer"
+      ]
+    },
+    {
+      "hint": "a failed call: the network error as its cause, or the server's status",
+      "key": "network.httpError",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "the HTTP status in network.httpError",
+      "key": "network.httpError.status",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Profile details"
       ]
     },
     {
@@ -3328,65 +3470,26 @@
       ]
     },
     {
-      "hint": "",
-      "key": "network.webSocketClientImpl",
+      "hint": "Grindr's error when the server doesn't answer",
+      "key": "network.serverUnreachableFailure",
       "kind": "readable",
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "network.webSocketClientImpl.authToken",
-      "kind": "field",
       "optional": true,
       "owners": [
-        "Keep Alive WebSocket"
+        "Unlimited albums"
       ]
     },
     {
-      "hint": "",
-      "key": "network.webSocketClientImpl.close",
-      "kind": "method",
+      "hint": "Grindr's error when there is no network at all",
+      "key": "network.unavailableFailure",
+      "kind": "readable",
+      "optional": true,
       "owners": [
-        "Keep Alive WebSocket"
+        "Unlimited albums"
       ]
     },
     {
-      "hint": "",
-      "key": "network.webSocketClientImpl.close.code",
-      "kind": "arg",
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "network.webSocketClientImpl.close.reason",
-      "kind": "arg",
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "network.webSocketClientImpl.connect",
-      "kind": "method",
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "network.webSocketClientImpl.disconnect",
-      "kind": "method",
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "network.webSocketFactory",
+      "hint": "the lifecycle observer that tells Grindr's connection manager the app went to the background (onStop) or came back (onStart); search for 'App has been backgrounded'",
+      "key": "network.webSocketAppObserver",
       "kind": "class",
       "owners": [
         "Keep Alive WebSocket"
@@ -3394,18 +3497,11 @@
     },
     {
       "hint": "",
-      "key": "network.webSocketFactory.create",
-      "kind": "method",
+      "key": "network.webSocketClientImpl",
+      "kind": "readable",
+      "optional": true,
       "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "network.webSocketFactory.create.url",
-      "kind": "arg",
-      "owners": [
-        "Keep Alive WebSocket"
+        "Assignments interceptor"
       ]
     },
     {
@@ -3594,6 +3690,33 @@
       ]
     },
     {
+      "hint": "the online check of the new grid and other lists: one (Long online-until time) -> boolean method that reads the clock",
+      "key": "presence.onlineUntilSimple",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "takes (Long online-until time), returns boolean",
+      "key": "presence.onlineUntilSimple.isOnline",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
+      "hint": "the online-until time input of presence.onlineUntilSimple.isOnline",
+      "key": "presence.onlineUntilSimple.isOnline.onlineUntil",
+      "kind": "arg",
+      "optional": true,
+      "owners": [
+        "Online indicator"
+      ]
+    },
+    {
       "hint": "",
       "key": "presence.profileUtilsV2",
       "kind": "readable",
@@ -3766,6 +3889,24 @@
       ]
     },
     {
+      "hint": "the saved state of the page content builder",
+      "key": "profile.contentBuilder",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Profile pages"
+      ]
+    },
+    {
+      "hint": "the step the page content builder waits at",
+      "key": "profile.contentBuilder.step",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Profile pages"
+      ]
+    },
+    {
       "hint": "",
       "key": "profile.distanceUtils",
       "kind": "readable",
@@ -3803,6 +3944,33 @@
       "kind": "arg",
       "owners": [
         "Profile details"
+      ]
+    },
+    {
+      "hint": "Grindr's lookup of the profile failed or found nothing",
+      "key": "profile.fetchState.error",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Profile details"
+      ]
+    },
+    {
+      "hint": "search for 'ProfileItem(profileId='",
+      "key": "profile.pageItem",
+      "kind": "class",
+      "optional": true,
+      "owners": [
+        "Profile pages"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.pageItem.profileId",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Profile pages"
       ]
     },
     {
@@ -4013,6 +4181,24 @@
       ]
     },
     {
+      "hint": "binds a page to its item: cancels the old job and starts a new one",
+      "key": "profile.profileViewHolderBinder.bindPage",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Profile pages"
+      ]
+    },
+    {
+      "hint": "the profile the page last got content for",
+      "key": "profile.profileViewHolderBinder.filledProfileId",
+      "kind": "field",
+      "optional": true,
+      "owners": [
+        "Profile pages"
+      ]
+    },
+    {
       "hint": "",
       "key": "profile.profileViewState",
       "kind": "readable",
@@ -4021,6 +4207,15 @@
         "Enable unlimited",
         "Profile details",
         "Unlock Explorer"
+      ]
+    },
+    {
+      "hint": "",
+      "key": "profile.profileViewState.getFetchState",
+      "kind": "method",
+      "optional": true,
+      "owners": [
+        "Profile details"
       ]
     },
     {
@@ -4115,6 +4310,15 @@
       "kind": "readable",
       "owners": [
         "Profile views"
+      ]
+    },
+    {
+      "hint": "made for every failed profile lookup, with the profile ids and the cause",
+      "key": "profile.unavailable",
+      "kind": "readable",
+      "optional": true,
+      "owners": [
+        "Profile details"
       ]
     },
     {
@@ -4354,60 +4558,6 @@
       "kind": "method",
       "owners": [
         "Disable updates"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "thirdParty.safeDkBackgroundListener.onForeground",
-      "kind": "method",
-      "optional": true,
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "thirdParty.safeDkLifecycleManager",
-      "kind": "class",
-      "optional": true,
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "thirdParty.safeDkLifecycleManager.identifyBackground",
-      "kind": "method",
-      "optional": true,
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "thirdParty.safeDkLifecycleManager.isBackgroundFlag",
-      "kind": "field",
-      "optional": true,
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "thirdParty.safeDkLifecycleManager.setBackground",
-      "kind": "method",
-      "optional": true,
-      "owners": [
-        "Keep Alive WebSocket"
-      ]
-    },
-    {
-      "hint": "",
-      "key": "thirdParty.safeDkLifecycleManager.setBackground.isBackground",
-      "kind": "arg",
-      "optional": true,
-      "owners": [
-        "Keep Alive WebSocket"
       ]
     },
     {

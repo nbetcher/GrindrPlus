@@ -2,7 +2,9 @@ package com.grindrplus.manager.settings
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.os.Process
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -12,10 +14,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grindrplus.GrindrPlus
+import com.grindrplus.hooks.FeatureGranting
 import com.grindrplus.hooks.WebSocketAlive
 import com.grindrplus.core.BridgeSettingsBackend
 import com.grindrplus.core.Config
+import com.grindrplus.core.Constants.GRINDR_PACKAGE_NAME
 import com.grindrplus.core.FeatureDefinitions
+import com.grindrplus.core.LogSource
+import com.grindrplus.core.Logger
 import com.grindrplus.core.SettingsSource
 import com.grindrplus.manager.fetchRemoteSpoof
 import com.grindrplus.manager.server.ServerClient
@@ -23,10 +29,21 @@ import com.grindrplus.manager.server.ServerException
 import com.grindrplus.manager.server.ServerSettings
 import com.grindrplus.manager.settings.SettingsUtils.testMapsApiKey
 import com.grindrplus.manager.ui.HttpClient
+import com.grindrplus.manager.ui.isInstallOrCloneRunning
+import com.grindrplus.manager.utils.AppCloneUtils
 import com.grindrplus.manager.utils.AppIconManager
+import com.grindrplus.manager.utils.FileOperationHandler
+import com.grindrplus.utils.HookManager
+import com.grindrplus.utils.TaskManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 @SuppressLint("StaticFieldLeak")
 class SettingsViewModel(
@@ -34,7 +51,7 @@ class SettingsViewModel(
 ) : ViewModel() {
     private val hookHideList = setOf(
         "Status Dialog",
-        "Feature granting",
+        FeatureGranting.NAME,
     )
 
     private val _settingGroups = MutableStateFlow<List<SettingGroup>>(emptyList())
@@ -57,6 +74,24 @@ class SettingsViewModel(
 
     private val _apiKeyTestLoading = MutableStateFlow(false)
     val apiKeyTestLoading: StateFlow<Boolean> = _apiKeyTestLoading
+
+    /** Text for the message bar; the screen calls [messageShown] once it was shown. */
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message
+
+    fun messageShown(text: String) {
+        _message.compareAndSet(text, null)
+    }
+
+    /** The Grindr apps on this phone that have settings, and the one these settings are for. */
+    private val _availablePackages = MutableStateFlow<List<String>>(emptyList())
+    val availablePackages: StateFlow<List<String>> = _availablePackages
+
+    private val _currentPackage = MutableStateFlow(Config.getCurrentPackage())
+    val currentPackage: StateFlow<String> = _currentPackage
+
+    /** Set when a switch already said itself that it couldn't be changed. */
+    private var changeRefused = false
 
     fun dismissApiKeyTestDialog() {
         _showApiKeyTestDialog.value = false
@@ -99,8 +134,9 @@ class SettingsViewModel(
             }
         ),
         ButtonSetting(
-            id = SERVER_TEST_ID,
+            id = "grindr_server_test",
             title = "Test connection",
+            buttonLabel = "Test",
             onClick = {
                 viewModelScope.launch {
                     Toast.makeText(context, "Testing connection…", Toast.LENGTH_SHORT).show()
@@ -123,42 +159,180 @@ class SettingsViewModel(
         loadSettings()
     }
 
-    fun loadSettings() {
+    /** Shows the settings of another Grindr app. */
+    fun selectPackage(packageName: String) {
+        Config.setCurrentPackage(packageName)
+        _currentPackage.value = packageName
+        loadSettings()
+    }
+
+    /** Tells the user what became of a change in the group [groupId]. */
+    fun settingChanged(groupId: String) {
+        if (changeRefused) {
+            changeRefused = false
+            return
+        }
+        // Server settings live on the phone and are always saved straight away.
+        if (groupId == SERVER_GROUP_ID) {
+            _message.value = "Setting updated"
+            return
+        }
+        val saved = Config.lastChangeSaved
+        _message.value = settingChangedMessage(Config.source, saved, usedByGrindr = groupId != MANAGER_GROUP_ID)
+        // Show again what is really stored.
+        if (!saved && Config.source == SettingsSource.LIVE) loadSettings()
+    }
+
+    fun exportSettings() {
+        viewModelScope.launch {
+            val settings = withContext(Dispatchers.IO) { Config.readRemoteConfig() }
+            if (settings == null || settings.length() == 0) {
+                _message.value = "Nothing to export: settings couldn't be read"
+                return@launch
+            }
+            // Report only once a file was chosen and written.
+            FileOperationHandler.exportFile("grindrplus_settings.json", settings.toString(4)) { written ->
+                _message.value = if (written) "Settings exported" else "Settings not exported"
+            }
+        }
+    }
+
+    /** Replaces all settings with the picked [file], if it really holds our settings. */
+    fun importSettings(file: Result<String>) {
+        // Android closed this page behind the file picker: nothing started here would run.
+        if (!viewModelScope.isActive) {
+            Toast.makeText(context, "Not imported. Please try again.", Toast.LENGTH_LONG).show()
+            return
+        }
+        viewModelScope.launch {
+            val problem = withContext(Dispatchers.IO) { storeImport(file) }
+            if (problem != null) {
+                _message.value = problem
+                return@launch
+            }
+
+            // Reads them back, brings older files up to date and adds what the file doesn't have.
+            loadSettings().join()
+            _message.value = "Settings imported"
+
+            // Last: turning the disguise on closes this screen.
+            if (Config.source == SettingsSource.LIVE) {
+                AppIconManager(context).matchSetting(Config.get("discreet_icon", false) as Boolean)
+            }
+        }
+    }
+
+    /** Stores the settings in [file]; returns what to tell the user when that didn't work. */
+    private fun storeImport(file: Result<String>): String? {
+        val text = file.getOrNull() ?: return "Not imported: this file can't be read"
+        return when (val check = checkImportedSettings(text)) {
+            is ImportCheck.Refused -> check.message
+            is ImportCheck.Ok ->
+                if (Config.writeRemoteConfig(check.settings)) null
+                else "Not imported: couldn't save. Your old settings are still in use"
+        }
+    }
+
+    /** Puts all settings back to their defaults and restarts the manager. */
+    fun resetSettings() {
+        if (isInstallOrCloneRunning()) {
+            _message.value = "An install is running. Try again when it's done"
+            return
+        }
+        viewModelScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                Config.writeRemoteConfig(JSONObject()).also { if (it) serverSettings.resetAddress() }
+            }
+            if (!saved) {
+                _message.value = "Not reset: couldn't save. Your settings are unchanged"
+                return@launch
+            }
+
+            // Before the restart, so it uses the right launcher entry.
+            AppIconManager(context).matchSetting(false)
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { intent ->
+                context.startActivity(
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+            }
+            Process.killProcess(Process.myPid())
+        }
+    }
+
+    private fun setCamouflage(enabled: Boolean) {
+        // Without loaded settings the choice can't be stored, so the icon must not change either.
+        if (Config.source != SettingsSource.LIVE) {
+            loadSettings()
+            return
+        }
+        if (!AppIconManager(context).matchSetting(enabled)) {
+            changeRefused = true
+            _message.value = "Couldn't change the app icon"
+            loadSettings()
+            return
+        }
+        Config.put("discreet_icon", enabled)
+    }
+
+    fun loadSettings(): Job =
         viewModelScope.launch {
             if (isInitialLoad) {
                 _isLoading.value = true
             }
 
             try {
-                Config.initialize(Config.getCurrentPackage(), BridgeSettingsBackend(GrindrPlus.bridgeClient))
-                val hooks = Config.getHooksSettings()
-                val hookSettings = hooks
-                    .filterNot { (hookName, _) -> hookName in hookHideList }
-                    .map { (hookName, pair) ->
+                val packages = withContext(Dispatchers.IO) {
+                    // The clone picked here may have been removed from the phone since.
+                    val chosen = Config.getCurrentPackage()
+                    val gone = chosen != GRINDR_PACKAGE_NAME && !AppCloneUtils.isInstalled(context, chosen)
+                    Config.initialize(
+                        if (gone) GRINDR_PACKAGE_NAME else null,
+                        BridgeSettingsBackend(GrindrPlus.bridgeClient)
+                    )
+                    // Adds what these settings don't have yet (another app, an older file).
+                    HookManager().registerHooks(false)
+                    TaskManager().registerTasks(false)
+                    Config.getAvailablePackages(context)
+                }
+                _availablePackages.value = packages
+                _currentPackage.value = Config.getCurrentPackage()
+
+                // From the code, not from the file: that may hold old names and descriptions.
+                val hookSettings = HookManager.createHooks()
+                    .filterNot { it.hookName in hookHideList }
+                    .map { hook ->
                         SwitchSetting(
-                            id = hookName,
-                            title = hookName,
-                            description = pair.first,
-                            isChecked = pair.second,
-                            onCheckedChange = { viewModelScope.launch { Config.setHookEnabled(hookName, it) } }
+                            id = hook.hookName,
+                            title = hook.hookName,
+                            description = hook.hookDesc,
+                            isChecked = Config.isHookEnabled(hook.hookName),
+                            onCheckedChange = {
+                                viewModelScope.launch { Config.setHookEnabled(hook.hookName, it) }
+                            }
                         )
                     }
 
-                val tasks = Config.getTasksSettings()
-                val taskSettings = tasks.map { (taskId, pair) ->
+                val tasks = TaskManager.createTasks().associate { it.id to it.description }
+                val taskSettings = tasks.map { (taskId, description) ->
                     SwitchSetting(
                         id = taskId,
                         title = taskId,
-                        description = pair.first,
-                        isChecked = pair.second,
+                        description = description,
+                        isChecked = Config.isTaskEnabled(taskId),
                             onCheckedChange = { viewModelScope.launch { Config.setTaskEnabled(taskId, it) } }
                     )
                 } + tasks.map { (taskId, _) ->
                     ButtonSetting(
                         id = "trigger_${taskId.lowercase().replace(" ", "_")}",
                         title = "Trigger $taskId Now",
+                        buttonLabel = "Run",
                         onClick = {
-                            GrindrPlus.bridgeClient.requestTaskRun(Config.getCurrentPackage(), taskId)
+                            val asked = GrindrPlus.bridgeClient.requestTaskRun(Config.getCurrentPackage(), taskId)
+                            Toast.makeText(
+                                context,
+                                if (asked) "Asked Grindr to run it" else "Open Grindr first, then try again",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     )
                 } + listOf(
@@ -209,7 +383,7 @@ class SettingsViewModel(
                         id = "spoofed_version_name",
                         title = "Spoofed Version Name",
                         description = "Simulate a specific Grindr version (default: 26.9.1). Clear to disable spoofing. " +
-                                "Overwritten by the server while auto-update is on.",
+                                "Overwritten by the server while auto-update is on. Needs \"Disable updates\" to be on.",
                         value = Config.get("spoofed_version_name", "26.9.1") as String,
                         onValueChange = {
                             val trimmed = it.trim()
@@ -223,13 +397,16 @@ class SettingsViewModel(
                         description = "Version code corresponding to the name (default: 163471).",
                         value = Config.get("spoofed_version_code", "163471") as String,
                         onValueChange = {
-                            viewModelScope.launch { Config.put("spoofed_version_code", it) }
+                            val trimmed = it.trim()
+                            viewModelScope.launch { Config.put("spoofed_version_code", trimmed) }
                         },
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Number,
+                        validator = ::validateSpoofedVersionCode
                     ),
                     ButtonSetting(
                         id = "refresh_spoofed_version",
                         title = "Fetch latest spoofed version",
+                        buttonLabel = "Fetch",
                         onClick = {
                             viewModelScope.launch {
                                 Toast.makeText(context, "Fetching latest spoofed version…", Toast.LENGTH_SHORT).show()
@@ -316,25 +493,10 @@ class SettingsViewModel(
                             viewModelScope.launch { Config.put("show_bmi_in_profile", it) }
                         }
                     ),
-                    TextSetting(
-                        id = "favorites_grid_columns",
-                        title = "Favorites grid columns",
-                        description = "Number of columns in the favorites grid (default: 3)",
-                        value = Config.get("favorites_grid_columns", 3).toString(),
-                        onValueChange = {
-                            val value = it.toIntOrNull() ?: 3
-                            viewModelScope.launch { Config.put("favorites_grid_columns", value) }
-                        },
-                        keyboardType = KeyboardType.Number,
-                        validator = { input ->
-                            val value = input.toIntOrNull()
-                            if (value == null || value <= 0) "Number of columns must be a positive number" else null
-                        }
-                    ),
                     TextSettingWithButtons(
                         id = "android_device_id",
                         title = "Android Device ID",
-                        description = "Change the Android Device ID",
+                        description = "Change the Android Device ID. Needs \"Ban management\" to be on.",
                         value = Config.get("android_device_id", "") as String,
                         onValueChange = {
                             viewModelScope.launch { Config.put("android_device_id", it) }
@@ -351,8 +513,7 @@ class SettingsViewModel(
                             ButtonAction("Generate") {
                                 val uuid = java.util.UUID.randomUUID()
                                 val newDeviceId = uuid.toString().replace("-", "").substring(0, 16)
-                                Config.put("android_device_id", newDeviceId)
-                                Toast.makeText(context, "New device ID generated", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "New ID filled in. Press Save to use it.", Toast.LENGTH_SHORT).show()
                                 newDeviceId
                             }
                         )
@@ -374,15 +535,6 @@ class SettingsViewModel(
                         isChecked = Config.get("enable_vip_flag", false) as Boolean,
                         onCheckedChange = {
                             viewModelScope.launch { Config.put("enable_vip_flag", it) }
-                        }
-                    ),
-                    SwitchSetting(
-                        id = "enable_interest_section",
-                        title = "Enable Interest Section",
-                        description = "Show interests section on profiles",
-                        isChecked = Config.get("enable_interest_section", true) as Boolean,
-                        onCheckedChange = {
-                            viewModelScope.launch { Config.put("enable_interest_section", it) }
                         }
                     ),
                     SwitchSetting(
@@ -424,10 +576,15 @@ class SettingsViewModel(
                     SwitchSetting(
                         id = "reset_database",
                         title = "Reset local database on next start",
-                        description = "Will delete all local data on next app start",
+                        description = "Deletes saved places, phrases, saved photos and videos, album copies " +
+                                "and the block-check list the next time Grindr starts",
                         isChecked = Config.get("reset_database", false) as Boolean,
                         onCheckedChange = {
-                            viewModelScope.launch { Config.put("reset_database", it) }
+                            viewModelScope.launch {
+                                // Tells this request from earlier ones, so each one runs only once.
+                                if (it) Config.put("reset_database_request", System.currentTimeMillis())
+                                Config.put("reset_database", it)
+                            }
                         }
                     ),
                     SwitchSetting(
@@ -463,12 +620,12 @@ class SettingsViewModel(
                         description = "Use a custom Maps API Key when using Grindr Plus with LSPatch",
                         value = Config.get("maps_api_key", "") as String,
                         onValueChange = {
-                            viewModelScope.launch { Config.put("maps_api_key", it) }
+                            viewModelScope.launch { Config.put("maps_api_key", it.trim()) }
                         },
                         validator = { null },
                         buttons = listOf(
-                            ButtonAction("Test") {
-                                val apiKey = Config.get("maps_api_key", "") as String
+                            ButtonAction("Test") { typed ->
+                                val apiKey = typed.trim()
                                 if (apiKey.isBlank()) {
                                     Toast.makeText(context, "Please enter an API key first", Toast.LENGTH_SHORT).show()
                                 } else {
@@ -486,22 +643,10 @@ class SettingsViewModel(
                     SwitchSetting(
                         id = "discreet_icon",
                         title = "Camouflage app",
-                        description = "Hide the app icon and use a different name",
-                        isChecked = Config.get("discreet_icon", false) as Boolean,
-                        onCheckedChange = {
-                            viewModelScope.launch {
-                                Config.put("discreet_icon", it)
-
-                                val appIconManager = AppIconManager(context)
-                                appIconManager.changeAppIcon(if (it) AppIconManager.DISCREET_ICON else AppIconManager.DEFAULT_ICON)
-
-                                Toast.makeText(
-                                    context,
-                                    "App icon changed. It may take a moment to update.",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                        }
+                        description = "Hide the app icon and use a different name. " +
+                                "To get back in, type 53 × = in the calculator.",
+                        isChecked = Config.get("discreet_icon", AppIconManager(context).isDisguised()) as Boolean,
+                        onCheckedChange = ::setCamouflage
                     ),
                     SwitchSetting(
                         id = "disable_permission_checks",
@@ -514,7 +659,7 @@ class SettingsViewModel(
                     )
                 )
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     managerSettings += SwitchSetting(
                         id = "material_you",
                         title = "Enable dynamic colors",
@@ -526,7 +671,7 @@ class SettingsViewModel(
                     )
                 }
 
-                val featureGrantingEnabled = hooks["Feature granting"]?.second ?: true
+                val featureGrantingEnabled = Config.isHookEnabled(FeatureGranting.NAME)
 
                 val featureGrantingToggle = SwitchSetting(
                     id = "hook_feature_granting",
@@ -535,7 +680,7 @@ class SettingsViewModel(
                     isChecked = featureGrantingEnabled,
                     onCheckedChange = {
                         viewModelScope.launch {
-                            Config.setHookEnabled("Feature granting", it)
+                            Config.setHookEnabled(FeatureGranting.NAME, it)
                             loadSettings()
                         }
                     }
@@ -599,7 +744,7 @@ class SettingsViewModel(
                         collapsable = false
                     ),
                     SettingGroup(
-                        id = "manager",
+                        id = MANAGER_GROUP_ID,
                         title = "Manager Settings",
                         settings = managerSettings,
                         collapsable = false
@@ -619,25 +764,31 @@ class SettingsViewModel(
                         isDisabled = !featureGrantingEnabled
                     ),
                 )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The page must stay usable: Import and Reset are what repairs the settings.
+                Logger.e("Failed to show the settings: ${e.message}", LogSource.MANAGER)
+                Logger.writeRaw(e.stackTraceToString())
+                _message.value = "Couldn't show the settings"
             } finally {
                 _isLoading.value = false
                 isInitialLoad = false
             }
         }
-    }
 }
 
 /** The "Grindr server" group: saved on the phone straight away, not in the shared settings. */
 const val SERVER_GROUP_ID = "grindr_server"
 
-/** The "Test connection" button; the screen labels its button "Test". */
-const val SERVER_TEST_ID = "grindr_server_test"
+/** The manager's own settings: Grindr doesn't use them. */
+private const val MANAGER_GROUP_ID = "manager"
 
 class SettingsViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
-            return SettingsViewModel(context) as T
+            return SettingsViewModel(context.applicationContext) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

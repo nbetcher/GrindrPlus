@@ -1,56 +1,37 @@
 package com.grindrplus.manager.utils
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.widget.Toast
 import com.android.apksig.ApkSigner
-import org.bouncycastle.asn1.x500.X500Name
-import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo
-import org.bouncycastle.cert.X509v3CertificateBuilder
-import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
-import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
+import com.grindrplus.core.connections.writeFileAtomically
+import timber.log.Timber
 import java.io.File
 import java.io.IOException
-import java.math.BigInteger
-import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.MessageDigest
-import java.security.PrivateKey
-import java.security.SecureRandom
-import java.security.cert.Certificate
-import java.security.cert.X509Certificate
-import java.util.Date
-import java.util.Locale
 
-class KeyStoreUtils(private val context: Context) {
-    // In filesDir, not cacheDir: Android or the user may empty the cache at any time, and a new
-    // key makes every update of the installed Grindr fail and the manager refuse it.
-    private val keyStoreFile = File(context.filesDir, "keystore.jks")
-    private val legacyKeyStoreFile = File(context.cacheDir, "keystore.jks")
+class KeyStoreUtils(context: Context) {
+    private val keyFiles = SigningKeyFiles(context.filesDir, context.cacheDir)
 
     // Lives in filesDir so the record survives the user clearing the manager's cache.
     private val knownKeysFile = File(context.filesDir, "known_signing_keys.txt")
 
     init {
-        migrateLegacyKeystore()
+        moveOldKey()
     }
 
     /** Moves a keystore left in the cache folder by older versions (once). */
-    private fun migrateLegacyKeystore() {
+    private fun moveOldKey() {
         synchronized(fileLock) {
-            if (keyStoreFile.exists() || !legacyKeyStoreFile.exists()) return
+            if (keyFiles.file.exists()) return
             try {
-                keyStoreFile.parentFile?.mkdirs()
-                if (!legacyKeyStoreFile.renameTo(keyStoreFile)) {
-                    legacyKeyStoreFile.copyTo(keyStoreFile, overwrite = false)
-                    legacyKeyStoreFile.delete()
-                }
-            } catch (_: Exception) {
+                keyFiles.moveOldKey()
+            } catch (e: Exception) {
                 // Left in place; tried again next time.
+                Timber.tag(TAG).w("Couldn't move the old signing key: ${e.javaClass.simpleName}")
                 return
             }
         }
-        certificateSha1()?.let { recordCertificateSha1s(listOf(it)) }
+        recordCurrentKey()
     }
 
     /**
@@ -58,25 +39,31 @@ class KeyStoreUtils(private val context: Context) {
      * signed with an older key stay trusted after the keystore is recreated.
      */
     fun knownCertificateSha1s(): Set<String> {
+        recordCurrentKey()
+        return readKnown().orEmpty()
+    }
+
+    private fun recordCurrentKey() {
         certificateSha1()?.let { recordCertificateSha1s(listOf(it)) }
-        return readKnown()
     }
 
     /** Adds [sha1s] (lowercase hex, no colons) to the record of trusted signing certificates. */
     fun recordCertificateSha1s(sha1s: Collection<String>) {
         synchronized(fileLock) {
-            val known = readKnown().toMutableSet()
+            // Can't be read right now: writing would drop every key recorded before.
+            val known = (readKnown() ?: return).toMutableSet()
             val added = sha1s.map { it.trim().lowercase() }.filter { it.isNotEmpty() && known.add(it) }
             if (added.isEmpty()) return
             try {
-                knownKeysFile.writeText(known.joinToString("\n", postfix = "\n"))
+                writeFileAtomically(knownKeysFile, known.joinToString("\n", postfix = "\n"), sync = true)
             } catch (_: Exception) {
                 // Still trusted for this call; recorded next time.
             }
         }
     }
 
-    private fun readKnown(): Set<String> = synchronized(fileLock) {
+    /** The recorded keys; null when the file is there but can't be read. */
+    private fun readKnown(): Set<String>? = synchronized(fileLock) {
         try {
             if (knownKeysFile.exists()) {
                 knownKeysFile.readLines().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
@@ -84,126 +71,56 @@ class KeyStoreUtils(private val context: Context) {
                 emptySet()
             }
         } catch (_: Exception) {
-            emptySet()
+            null
         }
     }
 
-    val keyStore by lazy {
-        keyStoreFile.also {
-            if (!it.exists()) {
-                try {
-                    newKeystore(it)
-                } catch (e: Exception) {
-                    Toast.makeText(context, "Failed to create keystore: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-                    throw e
-                }
-            }
-            // Record the key whenever it is created or used, not only when Grindr first calls in.
-            certificateSha1()?.let { sha1 -> recordCertificateSha1s(listOf(sha1)) }
-        }
+    /**
+     * Makes sure there is a working signing key, making one when there is none yet. Slow then: not for the
+     * main thread. Returns true when a damaged key had to be replaced by a new one (the damaged file is kept).
+     */
+    fun openOrCreateKey(): Boolean {
+        val replaced = synchronized(fileLock) { keyFiles.openOrCreate() }
+        // Record the key whenever it is created or used, not only when Grindr first calls in.
+        recordCurrentKey()
+        return replaced
     }
+
+    /** The file with a working signing key, see [openOrCreateKey]. */
+    val keyStore: File
+        get() {
+            openOrCreateKey()
+            return keyFiles.file
+        }
 
     private val signerConfig: ApkSigner.SignerConfig by lazy {
-        val keyStore = KeyStore.getInstance(KeyStore.getDefaultType())
-
-        this.keyStore.inputStream().use { stream ->
-            keyStore.load(stream, null)
-        }
-
-        val alias = keyStore.aliases().nextElement()
-        val certificate = keyStore.getCertificate(alias) as X509Certificate
+        val key = synchronized(fileLock) { keyFiles.open(keyStore) }
+            ?: throw IOException("The signing key can't be used")
 
         ApkSigner.SignerConfig.Builder(
             "GrindrPlus",
-            keyStore.getKey(alias, "password".toCharArray()) as PrivateKey,
-            listOf(certificate)
+            key.privateKey,
+            listOf(key.publicKey)
         ).build()
     }
 
     /**
-     * SHA-1 of the signing certificate (lowercase hex, no colons), or `null` when no keystore
+     * SHA-1 of the signing certificate (lowercase hex, no colons), or `null` when no usable keystore
      * exists yet. Never creates a keystore.
      */
     fun certificateSha1(): String? {
-        if (!keyStoreFile.exists()) return null
+        if (!keyFiles.file.exists()) return null
         return try {
             val store = KeyStore.getInstance(KeyStore.getDefaultType())
-            keyStoreFile.inputStream().use { stream -> store.load(stream, null) }
+            keyFiles.file.inputStream().use { stream ->
+                store.load(stream, SigningKeyFiles.PASSWORD.toCharArray())
+            }
             val alias = store.aliases().toList().firstOrNull() ?: return null
             val certificate = store.getCertificate(alias) ?: return null
             MessageDigest.getInstance("SHA-1").digest(certificate.encoded)
                 .joinToString("") { "%02x".format(it) }
         } catch (_: Exception) {
             null
-        }
-    }
-
-    /**
-     * Creates a new keystore file with a self-signed certificate for APK signing
-     *
-     * @param out The output keystore file
-     * @throws Exception If keystore creation fails
-     */
-
-    @SuppressLint("NewApi")
-    fun newKeystore(out: File) {
-        try {
-            val key = createKey()
-
-            KeyStore.getInstance(KeyStore.getDefaultType()).apply {
-                load(null, "password".toCharArray())
-                setKeyEntry(
-                    "alias",
-                    key.privateKey,
-                    "password".toCharArray(),
-                    arrayOf<Certificate>(key.publicKey)
-                )
-                store(out.outputStream(), "password".toCharArray())
-            }
-        } catch (e: Exception) {
-            if (out.exists()) out.delete()
-            throw IOException("Failed to create keystore: ${e.localizedMessage}", e)
-        }
-    }
-
-    /**
-     * Creates a key pair for signing APKs
-     */
-    private fun createKey(): KeySet {
-        try {
-            var serialNumber: BigInteger
-
-            do serialNumber = SecureRandom().nextInt().toBigInteger()
-            while (serialNumber < BigInteger.ZERO)
-
-            val x500Name = X500Name("CN=GrindrPlus")
-            val pair = KeyPairGenerator.getInstance("RSA").run {
-                initialize(2048)
-                generateKeyPair()
-            }
-
-            // Valid for 30 years
-            val notBefore = Date(System.currentTimeMillis() - 1000L * 60L * 60L * 24L * 30L)
-            val notAfter = Date(System.currentTimeMillis() + 1000L * 60L * 60L * 24L * 366L * 30L)
-
-            val builder = X509v3CertificateBuilder(
-                x500Name,
-                serialNumber,
-                notBefore,
-                notAfter,
-                Locale.ENGLISH,
-                x500Name,
-                SubjectPublicKeyInfo.getInstance(pair.public.encoded)
-            )
-
-            val signer = JcaContentSignerBuilder("SHA256withRSA").build(pair.private)
-
-            return KeySet(
-                JcaX509CertificateConverter().getCertificate(builder.build(signer)),
-                pair.private
-            )
-        } catch (e: Exception) {
-            throw IOException("Failed to create signing key: ${e.localizedMessage}", e)
         }
     }
 
@@ -217,11 +134,10 @@ class KeyStoreUtils(private val context: Context) {
             .build()
             .sign()
     }
+
+    private companion object {
+        const val TAG = "KeyStoreUtils"
+    }
 }
 
 private val fileLock = Any()
-
-/**
- * Data class to hold a key pair for APK signing
- */
-class KeySet(val publicKey: X509Certificate, val privateKey: PrivateKey)

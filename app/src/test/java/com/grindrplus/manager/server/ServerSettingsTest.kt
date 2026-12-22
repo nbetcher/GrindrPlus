@@ -124,4 +124,17 @@ class ServerSettingsTest {
 
         assertFalse(prefs.contains(ServerSettings.KEY_PASSWORD))
     }
+
+    @Test
+    fun resetAddressGoesBackToDefaultAtOnce() {
+        val prefs = FakePrefs()
+        val settings = ServerSettings(prefs)
+        settings.baseUrl = "https://example.org/grindr/"
+        val commitsBefore = prefs.commits
+
+        settings.resetAddress()
+
+        assertEquals(ServerSettings.DEFAULT_ADDRESS, settings.baseUrl)
+        assertEquals(commitsBefore + 1, prefs.commits)
+    }
 }

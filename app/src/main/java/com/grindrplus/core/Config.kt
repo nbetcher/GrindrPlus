@@ -20,9 +20,19 @@ interface SettingsBackend {
     fun load(): Pair<JSONObject?, SettingsSource>
     fun savePatch(patch: JSONArray)
     fun replaceAll(json: JSONObject)
+
+    /** `true` when [savePatch] keeps a change safe by itself until it can be delivered. */
+    val keepsChanges: Boolean get() = false
+
+    /** Changes kept that way, not delivered yet; they belong on top of whatever [load] gives. */
+    fun pendingChanges(): JSONArray = JSONArray()
 }
 
-/** Grindr side: live from the manager when connected, else the saved copy, else defaults. */
+/**
+ * Grindr side: live from the manager when connected, else the saved copy, else defaults. Changes
+ * wait in the link's outbox, on disk, so they survive the manager being away and Grindr closing.
+ * A change waiting there wins over one made to the same setting in the manager in the meantime.
+ */
 class ManagerSettingsBackend(private val link: ManagerLink) : SettingsBackend {
     override fun load(): Pair<JSONObject?, SettingsSource> {
         link.liveSettings()?.let { return it to SettingsSource.LIVE }
@@ -31,6 +41,10 @@ class ManagerSettingsBackend(private val link: ManagerLink) : SettingsBackend {
     }
 
     override fun savePatch(patch: JSONArray) = link.sendSettingsPatch(patch)
+
+    override val keepsChanges: Boolean get() = true
+
+    override fun pendingChanges(): JSONArray = link.pendingSettings()
 
     override fun replaceAll(json: JSONObject) =
         link.sendSettingsPatch(JSONArray().put(ConfigPatch.set(emptyList(), json)))
@@ -166,10 +180,14 @@ object Config {
     private var backend: SettingsBackend = NoSettingsBackend
 
     /**
-     * Changes made while the settings weren't live. They are kept (not dropped) and, once live
-     * settings load, applied on top of them and sent as one patch.
+     * Changes made while the settings weren't live, for a backend that doesn't keep them itself
+     * (see [SettingsBackend.keepsChanges]). Once live settings load they are applied on top of
+     * them and sent as one patch.
      */
     private var unsentChanges = JSONArray()
+
+    /** Changes collected by [inOneSave]; null outside it. Lock held. */
+    private var collected: JSONArray? = null
 
     @Volatile
     var source: SettingsSource = SettingsSource.DEFAULTS
@@ -178,6 +196,19 @@ object Config {
     val isConfigLoaded: Boolean
         get() = source == SettingsSource.LIVE
 
+    /** Whether the last change sent to the backend was taken. Changes kept until later don't count. */
+    @Volatile
+    var lastChangeSaved: Boolean = true
+        private set
+
+    /**
+     * Hooks that were stored as on by default while they didn't do anything yet, with the text they
+     * had then. An entry still holding that text was never the user's own choice.
+     */
+    private val OUTDATED_HOOK_TEXTS = mapOf(
+        "Keep Alive WebSocket" to "Prevents WebSocket disconnections when app goes to background. Causes battery drain, use with caution."
+    )
+
     private var currentPackageName = Constants.GRINDR_PACKAGE_NAME
     private val GLOBAL_SETTINGS = listOf(
         "first_launch", "analytics", "discreet_icon", "material_you", "debug_mode",
@@ -185,7 +216,7 @@ object Config {
         "last_push_id", "last_news_fetch_ms", "news_fetch_interval_hours",
         "gplus_version_code",
         "spoofed_version_name", "spoofed_version_code",
-        "auto_update_spoof", "last_spoof_fetch_ms"
+        "auto_update_spoof", "last_spoof_fetch_ms", "calculator_first_launch"
     )
 
     private const val UPGRADE_MIGRATION_BELOW = 501
@@ -196,6 +227,8 @@ object Config {
         }
 
         this.backend = backend
+        // Asked before loading: one delivered in between is then in the loaded settings already.
+        val pending = pendingChanges(backend)
         val (loaded, loadedSource) = try {
             backend.load()
         } catch (e: Exception) {
@@ -208,20 +241,19 @@ object Config {
         }
 
         if (loaded != null && loadedSource != SettingsSource.DEFAULTS) {
-            useSettings(loaded, loadedSource)
+            useSettings(loaded, loadedSource, pending)
         } else {
-            useSettings(JSONObject(), SettingsSource.DEFAULTS)
+            useSettings(JSONObject(), SettingsSource.DEFAULTS, pending)
         }
 
         when (source) {
             SettingsSource.LIVE -> {}
             SettingsSource.SAVED_COPY ->
-                Logger.w("Manager not connected yet. Using the saved copy of the settings; changes stay local until it connects.", LogSource.MANAGER)
+                Logger.w("Manager not connected yet. Using the saved copy of the settings; changes are sent once it connects.", LogSource.MANAGER)
             SettingsSource.DEFAULTS ->
-                Logger.w("No settings available yet. Using defaults; changes stay local until the manager connects.", LogSource.MANAGER)
+                Logger.w("No settings available yet. Using defaults; changes are sent once the manager connects.", LogSource.MANAGER)
         }
 
-        migrateToMultiCloneFormat()
         migrateOnUpgrade()
     }
 
@@ -235,6 +267,7 @@ object Config {
         if (source == SettingsSource.LIVE) return false
 
         // The manager call happens before taking the lock: readers never wait on it.
+        val pending = pendingChanges(backend)
         val (loaded, loadedSource) = try {
             backend.load()
         } catch (e: Exception) {
@@ -245,20 +278,41 @@ object Config {
 
         synchronized(lock) {
             if (source == SettingsSource.LIVE) return false
-            useSettings(loaded, SettingsSource.LIVE)
+            useSettings(loaded, SettingsSource.LIVE, pending)
             Logger.i("Switched to live settings from the manager", LogSource.MANAGER)
 
-            migrateToMultiCloneFormat()
             migrateOnUpgrade()
         }
         return true
     }
 
-    /** Takes [loaded] as the settings in use, with the changes not yet sent applied on top. */
-    private fun useSettings(loaded: JSONObject, loadedSource: SettingsSource) {
+    private fun pendingChanges(backend: SettingsBackend): JSONArray = try {
+        backend.pendingChanges()
+    } catch (e: Exception) {
+        Logger.e("Failed to read the changes not sent yet: ${e.message}", LogSource.MANAGER)
+        JSONArray()
+    }
+
+    /**
+     * Takes [loaded] as the settings in use, with the changes not yet delivered applied on top:
+     * [pending] (taken before loading), then those made since. Lock held.
+     */
+    private fun useSettings(loaded: JSONObject, loadedSource: SettingsSource, pending: JSONArray) {
+        // Before the changes go on top: they would create "clones", and the old settings would
+        // then never be moved into it.
+        val migration = moveToCloneFormat(loaded)
+
+        ConfigPatch.apply(loaded, pending)
+        ConfigPatch.apply(loaded, pendingChanges(backend))
+        ConfigPatch.apply(loaded, unsentChanges)
         localConfig = loaded
-        ConfigPatch.apply(localConfig, unsentChanges)
         source = loadedSource
+
+        // Only worth telling the manager when it is about its own settings, not a copy or defaults.
+        if (loadedSource == SettingsSource.LIVE) {
+            if (migration.length() > 0) sendPatch(migration)
+            ensurePackageExists(currentPackageName)
+        }
 
         if (loadedSource == SettingsSource.LIVE && unsentChanges.length() > 0) {
             val replay = unsentChanges
@@ -308,38 +362,39 @@ object Config {
         return name in GLOBAL_SETTINGS
     }
 
-    private fun migrateToMultiCloneFormat() = synchronized(lock) {
-        if (!localConfig.has("clones")) {
-            Logger.d("Migrating to multi-clone format", LogSource.MANAGER)
-            val cloneSettings = JSONObject()
-            val keysToMove = mutableListOf<String>()
+    /**
+     * Moves settings saved before clones were supported into `clones`, in place. Returns the same
+     * change as a [ConfigPatch] (empty when [settings] already has `clones`).
+     */
+    internal fun moveToCloneFormat(settings: JSONObject): JSONArray {
+        val change = JSONArray()
+        if (settings.has("clones")) return change
 
-            if (localConfig.has("hooks")) {
-                val defaultPackageConfig = JSONObject()
-                defaultPackageConfig.put("hooks", localConfig.get("hooks"))
-                cloneSettings.put(Constants.GRINDR_PACKAGE_NAME, defaultPackageConfig)
+        val cloneSettings = JSONObject()
+        val keysToMove = mutableListOf<String>()
 
-                val keys = localConfig.keys()
-                while (keys.hasNext()) {
-                    val key = keys.next()
-                    if (key != "hooks" && !isGlobalSetting(key)) {
-                        defaultPackageConfig.put(key, localConfig.get(key))
-                        keysToMove.add(key)
-                    }
+        if (settings.has("hooks")) {
+            val defaultPackageConfig = JSONObject()
+            defaultPackageConfig.put("hooks", settings.get("hooks"))
+            cloneSettings.put(Constants.GRINDR_PACKAGE_NAME, defaultPackageConfig)
+
+            val keys = settings.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (key != "hooks" && !isGlobalSetting(key)) {
+                    defaultPackageConfig.put(key, settings.get(key))
+                    keysToMove.add(key)
                 }
-                keysToMove.forEach { localConfig.remove(it) }
-            } else {
-                cloneSettings.put(Constants.GRINDR_PACKAGE_NAME, JSONObject().put("hooks", JSONObject()))
             }
-
-            localConfig.put("clones", cloneSettings)
-            record(ConfigPatch.set(listOf("clones"), cloneSettings, ifAbsent = true))
-            keysToMove.forEach { record(ConfigPatch.remove(listOf(it))) }
+            keysToMove.forEach { settings.remove(it) }
+        } else {
+            cloneSettings.put(Constants.GRINDR_PACKAGE_NAME, JSONObject().put("hooks", JSONObject()))
         }
 
-        if (isConfigLoaded) {
-            ensurePackageExists(currentPackageName)
-        }
+        settings.put("clones", cloneSettings)
+        change.put(ConfigPatch.set(listOf("clones"), cloneSettings, ifAbsent = true))
+        keysToMove.forEach { change.put(ConfigPatch.remove(listOf(it))) }
+        return change
     }
 
     fun setCurrentPackage(packageName: String) = synchronized(lock) {
@@ -370,10 +425,13 @@ object Config {
     fun getAvailablePackages(context: Context): List<String> {
         Logger.d("Getting available packages", LogSource.MANAGER)
         val installedClones = listOf(Constants.GRINDR_PACKAGE_NAME) + AppCloneUtils.getExistingClones(context)
-        val clones = localConfig.optJSONObject("clones") ?: return listOf(Constants.GRINDR_PACKAGE_NAME)
-
-        return installedClones.filter { pkg ->
-            clones.has(pkg)
+        return synchronized(lock) {
+            val clones = localConfig.optJSONObject("clones")
+            if (clones == null) {
+                listOf(Constants.GRINDR_PACKAGE_NAME)
+            } else {
+                installedClones.filter { pkg -> clones.has(pkg) }
+            }
         }
     }
 
@@ -390,27 +448,30 @@ object Config {
     /**
      * Replaces ALL stored settings with [json] (Reset / Import in the manager). Allowed even when
      * the settings in use aren't live, so a damaged settings file can be repaired. Ordinary
-     * changes go through [put] and friends, which only send what changed.
+     * changes go through [put] and friends, which only send what changed. Returns `false` when it
+     * couldn't be saved; the old settings then stay in use, here and in the file.
      */
-    fun writeRemoteConfig(json: JSONObject): Unit = synchronized(lock) {
-        unsentChanges = JSONArray()
-        localConfig = JSONObject(json.toString())
+    fun writeRemoteConfig(json: JSONObject): Boolean = synchronized(lock) {
         try {
             backend.replaceAll(json)
         } catch (e: Exception) {
             Logger.e("Failed to write config file: ${e.message}", LogSource.MANAGER)
             Logger.writeRaw(e.stackTraceToString())
+            return false
         }
+        unsentChanges = JSONArray()
+        localConfig = JSONObject(json.toString())
+        return true
     }
 
     /**
-     * Records one change: sent straight away when the settings are live, otherwise kept until
-     * they are (see [useSettings]).
+     * Records one change: sent straight away when the settings are live or the backend keeps it
+     * safe, otherwise kept here until they are live (see [useSettings]).
      */
     private fun record(change: JSONObject) {
         synchronized(lock) {
             val patch = JSONArray().put(change)
-            if (source == SettingsSource.LIVE) {
+            if (source == SettingsSource.LIVE || backend.keepsChanges) {
                 sendPatch(patch)
             } else {
                 Logger.d("Keeping a settings change until the settings are live (${source.name.lowercase()})", LogSource.MANAGER)
@@ -419,10 +480,33 @@ object Config {
         }
     }
 
+    /**
+     * Runs [block] and saves the changes made in it together. Every save in the manager waits for the
+     * phone's storage, and its first start adds dozens of entries, on the main thread.
+     */
+    fun inOneSave(block: () -> Unit): Unit = synchronized(lock) {
+        if (collected != null) return block()
+        collected = JSONArray()
+        try {
+            block()
+        } finally {
+            val changes = collected
+            collected = null
+            if (changes != null && changes.length() > 0) sendPatch(changes)
+        }
+    }
+
+    /** Lock held. */
     private fun sendPatch(patch: JSONArray) {
+        collected?.let {
+            collected = ConfigPatch.merge(it, patch)
+            return
+        }
         try {
             backend.savePatch(patch)
+            lastChangeSaved = true
         } catch (e: Exception) {
+            lastChangeSaved = false
             Logger.e("Failed to send settings change: ${e.message}", LogSource.MANAGER)
             Logger.writeRaw(e.stackTraceToString())
         }
@@ -445,7 +529,7 @@ object Config {
     fun put(name: String, value: Any) = putSetting(name, value, ifAbsent = false)
 
     private fun putSetting(name: String, value: Any, ifAbsent: Boolean) = synchronized(lock) {
-        Logger.d("Setting $name to $value", LogSource.MANAGER)
+        Logger.d("Setting $name changed", LogSource.MANAGER)
         if (isGlobalSetting(name)) {
             localConfig.put(name, value)
         } else {
@@ -456,6 +540,10 @@ object Config {
         record(ConfigPatch.set(settingPath(name), value, ifAbsent))
     }
 
+    /**
+     * The stored value, always in the same kind as [default] (yes/no, text or number), or [default]
+     * when nothing usable is stored. A hand-edited or old file can hold the wrong kind.
+     */
     fun get(name: String, default: Any, autoPut: Boolean = false): Any = synchronized(lock) {
         val rawValue = if (isGlobalSetting(name)) {
             localConfig.opt(name)
@@ -470,7 +558,34 @@ object Config {
             return default
         }
 
+        return inKindOf(default, rawValue)
+    }
+
+    /** Like [get], for another installed Grindr. Only reads: a package without settings gets no entry. */
+    fun getForPackage(packageName: String, name: String, default: Any): Any = synchronized(lock) {
+        val holder = if (isGlobalSetting(name)) {
+            localConfig
+        } else {
+            localConfig.optJSONObject("clones")?.optJSONObject(packageName)
+        }
+        return inKindOf(default, holder?.opt(name) ?: return default)
+    }
+
+    private fun inKindOf(default: Any, rawValue: Any): Any {
+        if (rawValue == JSONObject.NULL) return default
+
         return when (default) {
+            is Boolean -> when {
+                rawValue is Boolean -> rawValue
+                rawValue is String && rawValue.equals("true", ignoreCase = true) -> true
+                rawValue is String && rawValue.equals("false", ignoreCase = true) -> false
+                else -> default
+            }
+            is String -> when (rawValue) {
+                is String -> rawValue
+                is Number, is Boolean -> rawValue.toString()
+                else -> default
+            }
             is Number -> {
                 if (rawValue is String) {
                     try {
@@ -505,7 +620,7 @@ object Config {
         Logger.d("Checking if hook $hookName is enabled", LogSource.MANAGER)
         val packageConfig = getCurrentPackageConfig()
         val hooks = packageConfig.optJSONObject("hooks") ?: return false
-        return hooks.optJSONObject(hookName)?.getBoolean("enabled") == true
+        return hooks.optJSONObject(hookName)?.optBoolean("enabled", false) == true
     }
 
     fun setTaskEnabled(taskId: String, enabled: Boolean) = synchronized(lock) {
@@ -519,11 +634,14 @@ object Config {
         record(ConfigPatch.set(packagePath("tasks", taskId, "enabled"), enabled))
     }
 
-    fun isTaskEnabled(taskId: String): Boolean = synchronized(lock) {
+    fun isTaskEnabled(
+        taskId: String,
+        packageName: String = getCurrentPackage()
+    ): Boolean = synchronized(lock) {
         Logger.d("Checking if task $taskId is enabled", LogSource.MANAGER)
-        val packageConfig = getCurrentPackageConfig()
-        val tasks = packageConfig.optJSONObject("tasks") ?: return false
-        return tasks.optJSONObject(taskId)?.getBoolean("enabled") == true
+        val tasks = localConfig.optJSONObject("clones")?.optJSONObject(packageName)
+            ?.optJSONObject("tasks") ?: return false
+        return tasks.optJSONObject(taskId)?.optBoolean("enabled", false) == true
     }
 
     fun getTasksSettings(): Map<String, Pair<String, Boolean>> = synchronized(lock) {
@@ -535,8 +653,8 @@ object Config {
         val keys = tasks.keys()
         while (keys.hasNext()) {
             val key = keys.next()
-            val obj = tasks.getJSONObject(key)
-            map[key] = Pair(obj.getString("description"), obj.getBoolean("enabled"))
+            val obj = tasks.optJSONObject(key) ?: continue
+            map[key] = Pair(obj.optString("description", ""), obj.optBoolean("enabled", false))
         }
 
         return map
@@ -548,7 +666,10 @@ object Config {
         val tasks = packageConfig.optJSONObject("tasks")
             ?: JSONObject().also { packageConfig.put("tasks", it) }
 
-        if (tasks.optJSONObject(taskId) == null) {
+        val existing = tasks.optJSONObject(taskId)
+        if (existing != null) {
+            refreshEntry(existing, packagePath("tasks", taskId), description, state)
+        } else {
             val entry = JSONObject().apply {
                 put("description", description)
                 put("enabled", state)
@@ -558,13 +679,38 @@ object Config {
         }
     }
 
+    /**
+     * Brings an existing entry up to date: today's text, and an on/off value when it has none (a
+     * trimmed or hand-edited file, or a switch saved before its entry). A text is only saved when
+     * the settings are live: a change made on an old saved copy would wait to overwrite newer ones.
+     */
+    private fun refreshEntry(entry: JSONObject, path: List<String>, description: String, state: Boolean) {
+        if (!entry.has("description") || entry.optString("description") != description) {
+            entry.put("description", description)
+            if (isConfigLoaded) record(ConfigPatch.set(path + "description", description))
+        }
+        if (!entry.has("enabled")) {
+            entry.put("enabled", state)
+            record(ConfigPatch.set(path + "enabled", state, ifAbsent = true))
+        }
+    }
+
     fun initHookSettings(name: String, description: String, state: Boolean) = synchronized(lock) {
         Logger.d("Initializing hook settings for $name", LogSource.MANAGER)
         val packageConfig = getCurrentPackageConfig()
         val hooks = packageConfig.optJSONObject("hooks")
             ?: JSONObject().also { packageConfig.put("hooks", it) }
 
-        if (hooks.optJSONObject(name) == null) {
+        val existing = hooks.optJSONObject(name)
+        if (existing != null) {
+            if (existing.optString("description") == OUTDATED_HOOK_TEXTS[name]) {
+                existing.put("description", description)
+                existing.put("enabled", state)
+                if (isConfigLoaded) record(ConfigPatch.set(packagePath("hooks", name), existing))
+            } else {
+                refreshEntry(existing, packagePath("hooks", name), description, state)
+            }
+        } else {
             val entry = JSONObject().apply {
                 put("description", description)
                 put("enabled", state)
@@ -583,8 +729,8 @@ object Config {
         val keys = hooks.keys()
         while (keys.hasNext()) {
             val key = keys.next()
-            val obj = hooks.getJSONObject(key)
-            map[key] = Pair(obj.getString("description"), obj.getBoolean("enabled"))
+            val obj = hooks.optJSONObject(key) ?: continue
+            map[key] = Pair(obj.optString("description", ""), obj.optBoolean("enabled", false))
         }
 
         return map

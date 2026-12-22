@@ -35,6 +35,11 @@ class ServerSettings(private val prefs: SharedPreferences) {
             editor.apply()
         }
 
+    /** Back to [DEFAULT_ADDRESS]. Written to disk at once: the app is restarted right after. */
+    fun resetAddress() {
+        prefs.edit().remove(KEY_BASE_URL).commit()
+    }
+
     val isConfigured: Boolean
         get() = isHttpsAddress(baseUrl)
 

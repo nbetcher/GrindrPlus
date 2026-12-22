@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a release APK signed with your release keystore (Git Bash or WSL).
+# Builds a release APK signed with your release keystore (Git Bash).
 # Asks for the password with a hidden prompt and passes it to Gradle for this one build only,
 # through environment variables (the same names the Pebble apps use). The password is never
 # written to a file, put on a command line, or printed.
@@ -11,23 +11,17 @@ KEYSTORE="${1:-D:/Documents/Projects/Android Development/general-keystore.jks}"
 ALIAS="${2:-key0}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Under WSL, turn a Windows path into a /mnt path.
-if [[ "$KEYSTORE" =~ ^([A-Za-z]):[\\/](.*)$ ]] && [[ -d /mnt/c ]]; then
-  drive="$(echo "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
-  KEYSTORE="/mnt/$drive/${BASH_REMATCH[2]//\\//}"
-fi
-
 if [[ ! -f "$KEYSTORE" ]]; then
   echo "Keystore not found: $KEYSTORE"
   exit 1
 fi
 
-read -r -s -p "Keystore password: " STORE_PW; echo
+IFS= read -r -s -p "Keystore password: " STORE_PW; echo
 if [[ -z "$STORE_PW" ]]; then
   echo "No password entered. Nothing was built."
   exit 1
 fi
-read -r -s -p "Password for key '$ALIAS' (press Enter if it's the same): " KEY_PW; echo
+IFS= read -r -s -p "Password for key '$ALIAS' (press Enter if it's the same): " KEY_PW; echo
 [[ -z "$KEY_PW" ]] && KEY_PW="$STORE_PW"
 
 # Only lengths are shown, never the password itself.
@@ -41,11 +35,13 @@ if [[ -x "/c/Program Files/Android/Android Studio/jbr/bin/java.exe" ]]; then
 fi
 
 cd "$REPO" || exit 1
+# The process that held the password ends 10 seconds after the build (--no-daemon has hung on this PC).
+# Its odd memory size keeps Gradle from using a process left over from another build, which stays for hours.
 RELEASE_KEYSTORE_FILE="$KEYSTORE" \
 RELEASE_KEYSTORE_ALIAS="$ALIAS" \
 RELEASE_KEYSTORE_PASSWORD="$STORE_PW" \
 RELEASE_KEY_PASSWORD="$KEY_PW" \
-  ./gradlew --no-daemon "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" assembleRelease
+  ./gradlew "-Dorg.gradle.daemon.idletimeout=10000" "-Dorg.gradle.jvmargs=-Xmx4097m -Dfile.encoding=UTF-8" assembleRelease
 RC=$?
 unset STORE_PW KEY_PW
 

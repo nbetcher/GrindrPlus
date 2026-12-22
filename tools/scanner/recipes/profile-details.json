@@ -421,6 +421,28 @@
       ]
     },
     {
+      "key": "profile.contentBuilder",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.model.CreateProfileViewStateUseCase$invoke$1"
+        }
+      ]
+    },
+    {
+      "key": "profile.contentBuilder.step",
+      "kind": "field",
+      "owner": "profile.contentBuilder",
+      "where": [
+        {
+          "name": "label"
+        },
+        {
+          "type": "int"
+        }
+      ]
+    },
+    {
       "key": "profile.distanceUtils",
       "kind": "readable",
       "where": [
@@ -482,6 +504,39 @@
         },
         {
           "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "profile.fetchState.error",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.ui.profileV2.model.FetchProfileUseCase$FetchState$Error"
+        }
+      ]
+    },
+    {
+      "key": "profile.pageItem",
+      "kind": "class",
+      "where": [
+        {
+          "stringPrefix": "ProfileItem(profileId="
+        }
+      ]
+    },
+    {
+      "key": "profile.pageItem.profileId",
+      "kind": "field",
+      "owner": "profile.pageItem",
+      "where": [
+        {
+          "storedFromParam": {
+            "index": 0
+          }
+        },
+        {
+          "type": "java.lang.String"
         }
       ]
     },
@@ -610,11 +665,48 @@
       ]
     },
     {
+      "key": "profile.profileViewHolderBinder.bindPage",
+      "kind": "method",
+      "owner": "profile.profileViewHolderBinder",
+      "where": [
+        {
+          "returns": "void"
+        },
+        {
+          "params": [
+            {
+              "key": "profile.pageItem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewHolderBinder.filledProfileId",
+      "kind": "field",
+      "owner": "profile.profileViewHolderBinder",
+      "where": [
+        {
+          "type": "java.lang.String"
+        }
+      ]
+    },
+    {
       "key": "profile.profileViewState",
       "kind": "readable",
       "where": [
         {
           "name": "com.grindrapp.android.ui.profileV2.model.ProfileViewState"
+        }
+      ]
+    },
+    {
+      "key": "profile.profileViewState.getFetchState",
+      "kind": "method",
+      "owner": "profile.profileViewState",
+      "where": [
+        {
+          "name": "getFetchState"
         }
       ]
     },
@@ -645,6 +737,15 @@
           "not": {
             "name": "component27"
           }
+        }
+      ]
+    },
+    {
+      "key": "profile.unavailable",
+      "kind": "readable",
+      "where": [
+        {
+          "name": "com.grindrapp.android.api.exceptions.ProfileUnavailableException"
         }
       ]
     }

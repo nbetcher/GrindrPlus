@@ -26,6 +26,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -35,7 +37,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  *   the saved list of chat partners is compared with the current one. Partners who
  *   vanished get a background profile lookup; only a profile that is no longer
  *   visible produces an alert. This path never sends "unblocked".
- * The user's own deletes, blocks and unblocks (see [OwnActions]) never alert.
+ * The user's own deletes, blocks and unblocks (see [OwnActions]) never alert. Before a "blocked" alert the
+ * server's list of the user's own blocks is checked too.
  */
 object BlockAlerts {
     private const val DELETE_EVENT = "chat.v1.conversation.delete"
@@ -43,6 +46,8 @@ object BlockAlerts {
     private const val CHECK_INTERVAL_MS = 120_000L
     private const val MAX_LOOKUPS_PER_CHECK = 10
     private const val SNAPSHOT_FILE = "grindrplus_chat_partners.json"
+    /** Most delete events kept in memory while the own id isn't known yet. */
+    private const val MAX_EARLY_EVENTS = 50
     /** How long a partner the user removed is kept out of the saved list in memory. */
     private const val REMOVED_MEMORY_MS = 10 * 60_000L
 
@@ -51,6 +56,13 @@ object BlockAlerts {
     private val checkRunning = AtomicBoolean(false)
     private val storeLock = Mutex()
     private lateinit var store: SnapshotStore
+    /** Conversations from delete events that came before the own id was known. */
+    private val earlyEvents = LinkedHashSet<String>()
+    /**
+     * Partners after the first one in an event with several chats. Such an event is mostly the user clearing chats on
+     * another device, so for these only a block is worth an alert, never "unblocked".
+     */
+    private val onlyBlocks = ConcurrentHashMap.newKeySet<Long>()
     private val recentlyRemoved = RecentlyRemoved(REMOVED_MEMORY_MS) { SystemClock.elapsedRealtime() }
 
     /** Earliest time (elapsed realtime) an app resume may start a background check. Opens after the first check. */
@@ -80,7 +92,7 @@ object BlockAlerts {
                 nextResumeCheckAt = SystemClock.elapsedRealtime() + if (ran) CHECK_INTERVAL_MS else 0L
             }
             logd("Block alerts started")
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             loge("Failed to start block alerts: ${e.message}")
             Logger.writeRaw(e.stackTraceToString())
         }
@@ -96,7 +108,8 @@ object BlockAlerts {
                 handleLiveEvent(payload)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Errors too: Grindr's classes can differ from what is expected, and nothing catches them above.
                 loge("Error handling block/unblock event: ${e.message ?: "Unknown error"}")
                 Logger.writeRaw(e.stackTraceToString())
             }
@@ -110,22 +123,34 @@ object BlockAlerts {
             .mapNotNull { index -> array.optString(index).takeIf { it.isNotEmpty() } }
 
         val myId = myIdOrNull() ?: run {
-            logd("Own profile id not known yet, skipping delete event")
+            logd("Own profile id not known yet, keeping the delete event for the first check")
+            keepEarlyEvents(conversationIds)
             return
         }
 
-        val (conversationId, partner) = conversationIds.firstNotNullOfOrNull { id ->
-            ConversationSnapshot.partnerOf(id, myId)?.let { id to it }
-        } ?: run {
+        val partners = conversationIds
+            .mapNotNull { id -> ConversationSnapshot.partnerOf(id, myId)?.let { id to it } }
+            .distinctBy { (_, partner) -> partner }
+        if (partners.isEmpty()) {
             logd("Skipping delete event without a one-to-one chat partner")
             return
         }
+        onlyBlocks.remove(partners.first().second)
+        partners.drop(1).forEach { (_, partner) -> onlyBlocks.add(partner) }
+        partners.take(MAX_LOOKUPS_PER_CHECK).forEach { (conversationId, partner) ->
+            handleRemoved(conversationId, partner, myId)
+        }
+        partners.drop(MAX_LOOKUPS_PER_CHECK).forEach { (conversationId, partner) ->
+            if (!OwnActions.explains(partner, conversationId)) rememberForRetry(partner, myId)
+        }
+    }
 
+    private suspend fun handleRemoved(conversationId: String, partner: Long, myId: Long) {
         if (OwnActions.explains(partner, conversationId)) {
             logd("Chat with $partner was removed by the user, no alert")
             return
         }
-        if (isBlockedByMe(partner)) return
+        if (isBlockedByMe(partner) == true) return
 
         val client = clientOrNull() ?: run {
             logd("Server client not ready yet, checking $partner at the next background check")
@@ -134,19 +159,38 @@ object BlockAlerts {
         }
 
         val lookup = client.getProfile(partner.toString(), CallPriority.BACKGROUND)
+        if (myIdOrNull() != myId) return // another account now: the answer isn't about its chats
         if (lookup is ProfileLookup.Unknown) {
             // Never drop the event: the chat stays (Anti Block), so only a retry can catch it.
             logd("No answer for $partner, checking again at the next background check")
             rememberForRetry(partner, myId)
             return
         }
-        when (decide(lookup, fromLiveEvent = true, alreadyAlerted = isAlerted(partner))) {
-            BlockDecision.ALERT_BLOCKED ->
-                alertBlocked(partner, chatName(conversationId) ?: savedName(partner))
+        when (decide(lookup, fromLiveEvent = partner !in onlyBlocks, alreadyAlerted = isAlerted(partner))) {
+            BlockDecision.ALERT_BLOCKED -> {
+                // Someone the user blocked can't be seen either, and only the server knows every block.
+                val serverBlocks = client.blockedIdsOrNull(CallPriority.BACKGROUND)
+                val explained = OwnActions.explains(partner, conversationId)
+                when (ownDoing(explained, isBlockedByMe(partner), serverBlocks, partner)) {
+                    true -> logd("$partner was blocked by the user, no alert")
+                    null -> rememberForRetry(partner, myId)
+                    false -> if (myIdOrNull() == myId) alertBlocked(partner, chatName(conversationId) ?: savedName(partner))
+                }
+            }
             BlockDecision.ALERT_UNBLOCKED ->
                 alertUnblocked(partner, (lookup as? ProfileLookup.Visible)?.displayName)
             BlockDecision.NOTHING -> {}
         }
+    }
+
+    private fun keepEarlyEvents(conversationIds: List<String>) = synchronized(earlyEvents) {
+        // Judged now: what the user just did is forgotten after a minute.
+        conversationIds.filterNot { OwnActions.explainsDelete(it, null) }
+            .forEach { if (earlyEvents.size < MAX_EARLY_EVENTS) earlyEvents += it }
+    }
+
+    private fun takeEarlyEvents(): List<String> = synchronized(earlyEvents) {
+        earlyEvents.toList().also { earlyEvents.clear() }
     }
 
     // ---- Background path ----
@@ -201,6 +245,8 @@ object BlockAlerts {
                 if (name != null) currentNames[partner] = name
             }
 
+            takeEarlyEvents().mapNotNull { ConversationSnapshot.partnerOf(it, myId) }.distinct()
+                .forEach { rememberForRetry(it, myId) }
             val saved = storeLock.withLock { store.read() }
             // Only this account's saved state counts (U18): another account's partners, or a
             // file from before the owner was stored, start fresh instead of being compared.
@@ -212,16 +258,21 @@ object BlockAlerts {
 
             val removedByUser = recentlyRemoved.current()
             val liveRetry = previous.retry
-            val blockedByMe = if (compare || liveRetry.isNotEmpty()) readBlockedIds() else emptySet()
-            fun ownDoing(partner: Long) =
+            val blockedByMe = if (compare || liveRetry.isNotEmpty()) {
+                // Can't be read: nothing was saved yet, so the next check compares the same lists again.
+                readBlockedIds() ?: return false
+            } else {
+                emptySet()
+            }
+            fun knownOwnDoing(partner: Long) =
                 partner in removedByUser || partner in blockedByMe || OwnActions.explains(partner, null)
 
             val vanished = if (compare) {
-                ConversationSnapshot.vanished(previous.partners, current).filterNot(::ownDoing)
+                ConversationSnapshot.vanished(previous.partners, current).filterNot(::knownOwnDoing)
             } else {
                 emptyList()
             }
-            val retryNow = liveRetry.filterNot(::ownDoing)
+            val retryNow = liveRetry.filterNot(::knownOwnDoing)
             // Live events first (older); the rest waits for the next check.
             val queue = LinkedHashSet<Long>().apply { addAll(retryNow); addAll(vanished) }.toList()
             val notNow = queue.drop(MAX_LOOKUPS_PER_CHECK).toSet()
@@ -230,17 +281,34 @@ object BlockAlerts {
             if (vanished.isNotEmpty()) logd("${vanished.size} chat partners vanished, checking")
             if (retryNow.isNotEmpty()) logd("Checking ${retryNow.size} partners from earlier delete events again")
 
+            // Fetched once, and only when an alert is about to be sent.
+            var askedServer = false
+            var serverBlocks: Set<Long>? = null
+
             for (partner in queue.take(MAX_LOOKUPS_PER_CHECK)) {
                 val fromLiveEvent = partner in retryNow
                 val lookup = client.getProfile(partner.toString(), CallPriority.BACKGROUND)
+                if (myIdOrNull() != myId) return false // another account now: nothing here is about its chats
                 if (lookup is ProfileLookup.Unknown) {
                     if (fromLiveEvent) stillRetry += partner else vanishedLater += partner
                     continue
                 }
                 if (OwnActions.explains(partner, null)) continue
-                when (decide(lookup, fromLiveEvent = fromLiveEvent, alreadyAlerted = isAlerted(partner))) {
-                    BlockDecision.ALERT_BLOCKED ->
-                        alertBlocked(partner, currentNames[partner] ?: previous.names[partner])
+                val mayBeUnblock = fromLiveEvent && partner !in onlyBlocks
+                when (decide(lookup, fromLiveEvent = mayBeUnblock, alreadyAlerted = isAlerted(partner))) {
+                    BlockDecision.ALERT_BLOCKED -> {
+                        if (!askedServer) {
+                            askedServer = true
+                            serverBlocks = client.blockedIdsOrNull(CallPriority.BACKGROUND)
+                            if (myIdOrNull() != myId) return false
+                        }
+                        val explained = OwnActions.explains(partner, null)
+                        when (ownDoing(explained, isBlockedByMe(partner), serverBlocks, partner)) {
+                            true -> logd("$partner was blocked by the user, no alert")
+                            null -> if (fromLiveEvent) stillRetry += partner else vanishedLater += partner
+                            false -> alertBlocked(partner, currentNames[partner] ?: previous.names[partner])
+                        }
+                    }
                     BlockDecision.ALERT_UNBLOCKED ->
                         alertUnblocked(partner, (lookup as? ProfileLookup.Visible)?.displayName)
                     BlockDecision.NOTHING -> {}
@@ -268,7 +336,7 @@ object BlockAlerts {
             return true
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             loge("Background block check failed: ${e.message ?: "Unknown error"}")
             Logger.writeRaw(e.stackTraceToString())
             return false
@@ -352,10 +420,15 @@ object BlockAlerts {
 
     // ---- Saved state ----
 
-    /** This account's saved state, or null when the own id isn't known. */
+    /** This account's saved state, or null when the own id isn't known or the file can't be read. */
     private suspend fun ownSnapshot(): Snapshot? {
         val myId = myIdOrNull() ?: return null
-        return storeLock.withLock { ConversationSnapshot.forOwner(store.read(), myId) }
+        return try {
+            storeLock.withLock { ConversationSnapshot.forOwner(store.read(), myId) }
+        } catch (e: IOException) {
+            loge("Failed to read block alert state: ${e.message}")
+            null
+        }
     }
 
     private suspend fun isAlerted(profileId: Long): Boolean =
@@ -444,7 +517,8 @@ object BlockAlerts {
         }
     }
 
-    private fun isBlockedByMe(profileId: Long): Boolean {
+    /** Whether Grindr's own table has a block of [profileId]. Null when it can't be read. */
+    private fun isBlockedByMe(profileId: Long): Boolean? {
         return try {
             DatabaseHelper.query(
                 "SELECT 1 FROM blocks WHERE profileId = ? LIMIT 1",
@@ -452,17 +526,18 @@ object BlockAlerts {
             ).isNotEmpty()
         } catch (e: Exception) {
             loge("Error checking if user is blocked: ${e.message}")
-            false
+            null
         }
     }
 
-    private fun readBlockedIds(): Set<Long> {
+    /** Everyone in Grindr's own block table. Null when it can't be read. */
+    private fun readBlockedIds(): Set<Long>? {
         return try {
             DatabaseHelper.query("SELECT CAST(profileId AS TEXT) AS profileId FROM blocks")
                 .mapNotNullTo(HashSet()) { row -> row["profileId"]?.toString()?.toLongOrNull() }
         } catch (e: Exception) {
             loge("Error reading blocks: ${e.message}")
-            emptySet()
+            null
         }
     }
 

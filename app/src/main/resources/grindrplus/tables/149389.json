@@ -165,39 +165,6 @@
       "value": "albumId",
       "via": "manual"
     },
-    "albums.albumBrief.albumName": {
-      "kind": "field",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
-    "albums.albumBrief.content": {
-      "kind": "field",
-      "status": "resolved",
-      "value": "content",
-      "via": "manual"
-    },
-    "albums.albumBrief.createdAt": {
-      "kind": "field",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
-    "albums.albumBrief.profileId": {
-      "kind": "field",
-      "status": "resolved",
-      "value": "profileId",
-      "via": "manual"
-    },
-    "albums.albumBrief.updatedAt": {
-      "kind": "field",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
     "albums.albumClickEvent": {
       "kind": "readable",
       "status": "resolved",
@@ -256,18 +223,6 @@
       "kind": "field",
       "status": "resolved",
       "value": "url",
-      "via": "manual"
-    },
-    "albums.albumsList": {
-      "kind": "readable",
-      "status": "resolved",
-      "value": "com.grindrapp.android.model.AlbumsList",
-      "via": "manual"
-    },
-    "albums.albumsList.albums": {
-      "kind": "field",
-      "status": "resolved",
-      "value": "albums",
       "via": "manual"
     },
     "albums.dataAlbum": {
@@ -406,6 +361,24 @@
       "kind": "field",
       "status": "resolved",
       "value": "paywallUrls",
+      "via": "manual"
+    },
+    "albums.profileAlbumStatus": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.albums.ProfileAlbumStatus",
+      "via": "manual"
+    },
+    "albums.profileAlbumStatus.hasSharedWithMe": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "hasSharedWithMe",
+      "via": "manual"
+    },
+    "albums.profileAlbumStatus.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "profileId",
       "via": "manual"
     },
     "albums.service": {
@@ -570,12 +543,6 @@
       "value": "com.grindrapp.android.ui.drawer.DrawerProfileFragment$e",
       "via": "manual"
     },
-    "binding.homeActivity": {
-      "kind": "class",
-      "status": "resolved",
-      "value": "com.grindrapp.android.ui.home.HomeActivity$g",
-      "via": "manual"
-    },
     "binding.profileTagCascadeFragment": {
       "kind": "class",
       "status": "resolved",
@@ -621,7 +588,7 @@
     "block.blockedProfileViewHolder": {
       "kind": "class",
       "status": "resolved",
-      "value": "vb0.m0$c",
+      "value": "vb0.m0$b",
       "via": "manual"
     },
     "block.blockedProfileViewHolder.nameText": {
@@ -813,6 +780,30 @@
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.ui.browse.BrowseExploreMapActivity",
+      "via": "manual"
+    },
+    "browse.newGridFragment": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "qn.a",
+      "via": "manual"
+    },
+    "browse.newGridFragment.openProfile": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "F",
+      "via": "manual"
+    },
+    "browse.newGridFragment.openProfile.profileId": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "1",
+      "via": "manual"
+    },
+    "browse.newGridFragment.openProfile.profileIds": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "3",
       "via": "manual"
     },
     "browse.onProfileClickedLambda": {
@@ -1025,6 +1016,18 @@
       "kind": "class",
       "status": "resolved",
       "value": "dn.a",
+      "via": "manual"
+    },
+    "chat.acknowledgement": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "tn.i",
+      "via": "manual"
+    },
+    "chat.acknowledgement.refused": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "b",
       "via": "manual"
     },
     "chat.addSavedPhraseRequest.phrase": {
@@ -1566,6 +1569,12 @@
       "value": "1",
       "via": "manual"
     },
+    "ctor.explicitImages.settings.viewRightNowNsfw": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "4",
+      "via": "manual"
+    },
     "ctor.homeScreenBottomNavigationUiModel.routes": {
       "kind": "arg",
       "status": "resolved",
@@ -1666,6 +1675,48 @@
       "value": "h",
       "via": "manual"
     },
+    "explicitImages.load": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "rw.f",
+      "via": "manual"
+    },
+    "explicitImages.repository": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "rw.b",
+      "via": "manual"
+    },
+    "explicitImages.repository.known": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "h",
+      "via": "manual"
+    },
+    "explicitImages.settings": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.model.GrindrSettings",
+      "via": "manual"
+    },
+    "explicitImages.useCase": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.rightnow.domain.usecase.GetExplicitImagesSettingUseCase",
+      "via": "manual"
+    },
+    "explicitImages.useCase.flow": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "explicitImages.useCase.repository": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
     "featureFlags.flag.getKey": {
       "kind": "method",
       "status": "resolved",
@@ -1706,12 +1757,6 @@
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.ui.home.HomeActivity",
-      "via": "manual"
-    },
-    "home.tooltipLambda": {
-      "kind": "class",
-      "status": "resolved",
-      "value": "cd0.j2",
       "via": "manual"
     },
     "http.authHeaderInterceptor": {
@@ -1780,10 +1825,22 @@
       "value": "kotlinx.coroutines.flow.FlowKt",
       "via": "manual"
     },
+    "lib.kotlinx.flowKt.first": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "first",
+      "via": "manual"
+    },
     "lib.kotlinx.flowKt.mapLatest": {
       "kind": "method",
       "status": "resolved",
       "value": "mapLatest",
+      "via": "manual"
+    },
+    "lib.kotlinx.flowKt.onStart": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "onStart",
       "via": "manual"
     },
     "lib.okhttp.call": {
@@ -2056,6 +2113,12 @@
       "value": "create",
       "via": "manual"
     },
+    "location.exploreProvider": {
+      "kind": "text",
+      "status": "resolved",
+      "value": "explore",
+      "via": "manual"
+    },
     "location.grindrLocationProvider": {
       "kind": "class",
       "status": "resolved",
@@ -2066,6 +2129,24 @@
       "kind": "field",
       "status": "resolved",
       "value": "e",
+      "via": "manual"
+    },
+    "location.mapProvider": {
+      "kind": "text",
+      "status": "resolved",
+      "value": "mapLocation",
+      "via": "manual"
+    },
+    "network.httpError": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.http.HttpCallException",
+      "via": "manual"
+    },
+    "network.httpError.status": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
       "via": "manual"
     },
     "network.serverNotification": {
@@ -2116,64 +2197,28 @@
       "value": "typeValue",
       "via": "manual"
     },
+    "network.serverUnreachableFailure": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.http.HttpCallException$ServerConnectionHttpCallException",
+      "via": "manual"
+    },
+    "network.unavailableFailure": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.network.http.HttpCallException$NetworkUnavailableHttpCallException",
+      "via": "manual"
+    },
+    "network.webSocketAppObserver": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "j10.h",
+      "via": "manual"
+    },
     "network.webSocketClientImpl": {
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.network.websocket.WebSocketClientImpl",
-      "via": "manual"
-    },
-    "network.webSocketClientImpl.authToken": {
-      "kind": "field",
-      "status": "resolved",
-      "value": "c",
-      "via": "manual"
-    },
-    "network.webSocketClientImpl.close": {
-      "kind": "method",
-      "status": "resolved",
-      "value": "d",
-      "via": "manual"
-    },
-    "network.webSocketClientImpl.close.code": {
-      "kind": "arg",
-      "status": "resolved",
-      "value": "0",
-      "via": "manual"
-    },
-    "network.webSocketClientImpl.close.reason": {
-      "kind": "arg",
-      "status": "resolved",
-      "value": "1",
-      "via": "manual"
-    },
-    "network.webSocketClientImpl.connect": {
-      "kind": "method",
-      "status": "resolved",
-      "value": "b",
-      "via": "manual"
-    },
-    "network.webSocketClientImpl.disconnect": {
-      "kind": "method",
-      "status": "resolved",
-      "value": "disconnect",
-      "via": "manual"
-    },
-    "network.webSocketFactory": {
-      "kind": "class",
-      "status": "resolved",
-      "value": "j10.p",
-      "via": "manual"
-    },
-    "network.webSocketFactory.create": {
-      "kind": "method",
-      "status": "resolved",
-      "value": "a",
-      "via": "manual"
-    },
-    "network.webSocketFactory.create.url": {
-      "kind": "arg",
-      "status": "resolved",
-      "value": "0",
       "via": "manual"
     },
     "notifications.permissionPrefs": {
@@ -2315,6 +2360,24 @@
       "value": "",
       "via": "manual"
     },
+    "presence.onlineUntilSimple": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "a50.a",
+      "via": "manual"
+    },
+    "presence.onlineUntilSimple.isOnline": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "a",
+      "via": "manual"
+    },
+    "presence.onlineUntilSimple.isOnline.onlineUntil": {
+      "kind": "arg",
+      "status": "resolved",
+      "value": "0",
+      "via": "manual"
+    },
     "presence.profileUtilsV2": {
       "kind": "readable",
       "status": "resolved",
@@ -2442,6 +2505,18 @@
       "value": "profileId",
       "via": "manual"
     },
+    "profile.contentBuilder": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.model.CreateProfileViewStateUseCase$invoke$1",
+      "via": "manual"
+    },
+    "profile.contentBuilder.step": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "label",
+      "via": "manual"
+    },
     "profile.distanceUtils": {
       "kind": "readable",
       "status": "resolved",
@@ -2470,6 +2545,24 @@
       "kind": "arg",
       "status": "resolved",
       "value": "2",
+      "via": "manual"
+    },
+    "profile.fetchState.error": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.model.FetchProfileUseCase$FetchState$Error",
+      "via": "manual"
+    },
+    "profile.pageItem": {
+      "kind": "class",
+      "status": "resolved",
+      "value": "com.grindrapp.android.ui.profileV2.ProfilesViewModel$d",
+      "via": "manual"
+    },
+    "profile.pageItem.profileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "a",
       "via": "manual"
     },
     "profile.profile": {
@@ -2622,10 +2715,28 @@
       "value": "1",
       "via": "manual"
     },
+    "profile.profileViewHolderBinder.bindPage": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "f",
+      "via": "manual"
+    },
+    "profile.profileViewHolderBinder.filledProfileId": {
+      "kind": "field",
+      "status": "resolved",
+      "value": "o",
+      "via": "manual"
+    },
     "profile.profileViewState": {
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.ui.profileV2.model.ProfileViewState",
+      "via": "manual"
+    },
+    "profile.profileViewState.getFetchState": {
+      "kind": "method",
+      "status": "resolved",
+      "value": "getFetchState",
       "via": "manual"
     },
     "profile.profileViewState.getHeight": {
@@ -2692,6 +2803,12 @@
       "kind": "readable",
       "status": "resolved",
       "value": "com.grindrapp.android.api.ProfileRestService",
+      "via": "manual"
+    },
+    "profile.unavailable": {
+      "kind": "readable",
+      "status": "resolved",
+      "value": "com.grindrapp.android.api.exceptions.ProfileUnavailableException",
       "via": "manual"
     },
     "quickReply.chatMessage": {
@@ -2863,48 +2980,6 @@
       "value": "zza",
       "via": "manual"
     },
-    "thirdParty.safeDkBackgroundListener.onForeground": {
-      "kind": "method",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
-    "thirdParty.safeDkLifecycleManager": {
-      "kind": "class",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
-    "thirdParty.safeDkLifecycleManager.identifyBackground": {
-      "kind": "method",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
-    "thirdParty.safeDkLifecycleManager.isBackgroundFlag": {
-      "kind": "field",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
-    "thirdParty.safeDkLifecycleManager.setBackground": {
-      "kind": "method",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
-    "thirdParty.safeDkLifecycleManager.setBackground.isBackground": {
-      "kind": "arg",
-      "note": "Not in this Grindr version",
-      "status": "unresolved",
-      "value": "",
-      "via": "manual"
-    },
     "update.appUpgradeManager": {
       "kind": "class",
       "status": "resolved",
@@ -3073,7 +3148,6 @@
       "lib.okhttp.chain",
       "lib.okhttp.clientBuilder",
       "lib.okhttp.interceptor",
-      "lib.okhttp.request",
       "lib.okhttp.response",
       "lib.okhttp.responseBody"
     ],
@@ -3188,15 +3262,7 @@
       "session.refreshSessionUseCases.execute"
     ],
     "Keep Alive WebSocket": [
-      "network.webSocketClientImpl",
-      "network.webSocketClientImpl.close",
-      "network.webSocketClientImpl.close.code",
-      "network.webSocketClientImpl.close.reason",
-      "network.webSocketClientImpl.connect",
-      "network.webSocketClientImpl.disconnect",
-      "network.webSocketFactory",
-      "network.webSocketFactory.create",
-      "network.webSocketFactory.create.url"
+      "network.webSocketAppObserver"
     ],
     "Local saved phrases": [
       "chat.addSavedPhraseRequest.phrase",
@@ -3218,9 +3284,6 @@
     "Location command": [
       "location.grindrLocationProvider",
       "location.grindrLocationProvider.lastLocation"
-    ],
-    "Location spoofer": [
-      "chat.chatBottomToolbar"
     ],
     "Maps key prompt": [
       "browse.browseExploreMapActivity"
@@ -3307,14 +3370,6 @@
       "usersession.userSession.ownProfileId"
     ],
     "Sort grid by distance": [
-      "cascade.profileData",
-      "cascade.profileItem",
-      "cascade.profileItem.data",
-      "cascade.response",
-      "cascade.response.items",
-      "cascade.response.nextPage",
-      "cascade.response.shuffled",
-      "cascade.service",
       "lib.retrofit.get",
       "lib.retrofit.retrofit",
       "lib.retrofit.retrofit.create",
@@ -3335,8 +3390,6 @@
       "albums.albumBodyUiData.isViewable",
       "albums.albumBrief",
       "albums.albumBrief.albumId",
-      "albums.albumBrief.content",
-      "albums.albumBrief.profileId",
       "albums.albumClickEvent",
       "albums.albumClickEvent.isViewable",
       "albums.albumContentItem",
@@ -3346,8 +3399,6 @@
       "albums.albumContentItem.remainingViews",
       "albums.albumContentItem.thumbUrl",
       "albums.albumContentItem.url",
-      "albums.albumsList",
-      "albums.albumsList.albums",
       "albums.dataAlbum",
       "albums.dataAlbum.albumViewable",
       "albums.filteredSpankBankAlbumContent",
@@ -3422,7 +3473,7 @@
     "versionCode": 149389,
     "versionName": "26.0.1"
   },
-  "revision": 7,
+  "revision": 8,
   "scanner": "baseline",
-  "schema": 1
+  "schema": 2
 }

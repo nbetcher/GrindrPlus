@@ -106,6 +106,20 @@ class ChatNotificationTest {
     }
 
     @Test
+    fun sameShortTextTwiceStaysTwoMessages() {
+        val lines = listOf(ChatLine("?", 1_000, 5), ChatLine("?", 1_200, null), ChatLine("?", 2_500, null))
+        assertEquals(listOf(0, 2), ChatNotification.withoutRepeats(lines))
+    }
+
+    @Test
+    fun exactRepeatOfAPairedLineIsDropped() {
+        val inOlder = ChatLine("?", 1_200, null)
+        assertEquals(listOf(0), ChatNotification.withoutRepeats(listOf(ChatLine("?", 1_000, 5), inOlder, inOlder)))
+        val inNewer = ChatLine("?", 1_000, 5)
+        assertEquals(listOf(0), ChatNotification.withoutRepeats(listOf(ChatLine("?", 1_200, null), inNewer, inNewer)))
+    }
+
+    @Test
     fun oncePairedAnotherIdIsANewMessage() {
         // "hi" came without an id, was paired with 5, and now a second "hi" arrives.
         val history = listOf(ChatLine("hi", 1_000, 5))
@@ -228,5 +242,33 @@ class ReplyTrackerTest {
     fun strayConfirmationDoesNotHideALaterFailure() {
         t.confirm("a", "hi")
         assertFalse(t.finish(t.begin("a", "hi")))
+    }
+
+    @Test
+    fun anotherMessageSentMeanwhileDoesNotConfirmAReply() {
+        val reply = t.begin("a", "one")
+        t.confirm("a", "two", exact = true)
+        assertFalse(t.finish(reply))
+    }
+
+    @Test
+    fun exactConfirmationStillMatches() {
+        val same = t.begin("a", " one ")
+        t.confirm("a", "one", exact = true)
+        assertTrue(t.finish(same))
+        // The sent text couldn't be read.
+        val unread = t.begin("a", "one")
+        t.confirm("a", "", exact = true)
+        assertTrue(t.finish(unread))
+    }
+
+    @Test
+    fun aReplyRunsUntilItIsFinished() {
+        assertFalse(t.isRunning("a"))
+        val reply = t.begin("a", "hi")
+        assertTrue(t.isRunning("a"))
+        assertFalse(t.isRunning("b"))
+        t.finish(reply)
+        assertFalse(t.isRunning("a"))
     }
 }

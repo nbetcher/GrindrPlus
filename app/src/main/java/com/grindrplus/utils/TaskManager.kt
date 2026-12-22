@@ -9,19 +9,17 @@ import com.grindrplus.core.connections.CallPriority
 import com.grindrplus.core.connections.OutboxMessage
 import com.grindrplus.tasks.AlwaysOnline
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.runBlocking
 import kotlin.reflect.KClass
 
 class TaskManager(private val scheduler: TaskScheduler? = null) {
+    // Tasks are registered from Grindr's thread and reloaded from the manager link's worker.
+    private val lock = Any()
     private val tasks = mutableMapOf<KClass<out Task>, Task>()
 
     fun registerTasks(startTasks: Boolean = true) {
-        runBlocking(Dispatchers.IO) {
-            val taskList = listOf(
-                AlwaysOnline(),
-            )
+        synchronized(lock) {
+            val taskList = createTasks()
 
             taskList.forEach { task ->
                 task.register()
@@ -44,7 +42,7 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
     }
 
     fun reloadTasks() {
-        runBlocking(Dispatchers.IO) {
+        synchronized(lock) {
             tasks.values.forEach { task -> task.stop() }
             tasks.clear()
             registerTasks()
@@ -54,23 +52,25 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
 
     @Suppress("UNCHECKED_CAST")
     fun <T : Task> getTask(taskClass: KClass<T>): T? {
-        return tasks[taskClass] as? T
+        return synchronized(lock) { tasks[taskClass] } as? T
     }
 
     fun toggleTask(taskId: String, enabled: Boolean) {
-        val task = tasks.values.find { it.id == taskId } ?: return
+        synchronized(lock) {
+            val task = tasks.values.find { it.id == taskId } ?: return
 
-        Config.setTaskEnabled(taskId, enabled)
+            Config.setTaskEnabled(taskId, enabled)
 
-        if (enabled) {
-            task.start()
-        } else {
-            task.stop()
+            if (enabled) {
+                task.start()
+            } else {
+                task.stop()
+            }
         }
     }
 
     fun stopAllTasks() {
-        tasks.values.forEach { it.stop() }
+        synchronized(lock) { tasks.values.forEach { it.stop() } }
     }
 
     fun startPeriodicTask(
@@ -111,7 +111,12 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
     }
 
     fun triggerTask(taskId: String) {
-        val task = tasks.values.find { it.id == taskId } ?: return
+        val task = synchronized(lock) { tasks.values.find { it.id == taskId } } ?: run {
+            // Tasks are registered once Grindr has built its own parts.
+            Logger.w("Can't run task $taskId yet", LogSource.MODULE)
+            GrindrPlus.showToast(android.widget.Toast.LENGTH_LONG, "Still starting, try again in a moment")
+            return
+        }
         GrindrPlus.executeAsync {
             val startTime = System.currentTimeMillis()
             try {
@@ -157,5 +162,12 @@ class TaskManager(private val scheduler: TaskScheduler? = null) {
 
     fun cancelTask(taskId: String) {
         scheduler?.cancelTask(taskId)
+    }
+
+    companion object {
+        /** Every task this build has. */
+        fun createTasks(): List<Task> = listOf(
+            AlwaysOnline(),
+        )
     }
 }

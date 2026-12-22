@@ -1,27 +1,73 @@
 package com.grindrplus.commands
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.AlertDialog
-import android.graphics.Color
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.widget.AppCompatTextView
 import com.grindrplus.GrindrPlus
-import com.grindrplus.core.Constants.NEWLINE
+import com.grindrplus.core.ListImport
+import com.grindrplus.core.Logger
+import com.grindrplus.core.PeopleLists
 import com.grindrplus.core.Utils.openChat
 import com.grindrplus.core.Utils.openProfile
 import com.grindrplus.core.connections.HumanDelay
+import com.grindrplus.core.http.FavoriteList
+import com.grindrplus.core.http.isOtherAccount
+import com.grindrplus.ui.FilePicker
 import com.grindrplus.ui.Utils.copyToClipboard
 import com.grindrplus.ui.Utils.formatEpochSeconds
+import com.grindrplus.ui.Utils.scrollingText
+import java.io.IOException
+import java.time.LocalDate
+
+private val OPTION_WORDS = setOf("silent", "no-reflect")
+
+private fun isOption(word: String): Boolean = word.lowercase() in OPTION_WORDS
+
+private fun hasOption(args: List<String>, option: String): Boolean = args.any { it.equals(option, ignoreCase = true) }
+
+/**
+ * The profile ID a command is about: the first word that isn't an option, or [partner] (the open chat) when there is
+ * none. Null when that isn't a profile ID, so a typing mistake never hits someone else.
+ */
+internal fun pickTarget(args: List<String>, partner: String): String? =
+    (args.firstOrNull { !isOption(it) } ?: partner).takeIf { PeopleLists.isProfileId(it) }
 
 class Profile(
     recipient: String,
     sender: String
 ) : CommandModule("Profile", recipient, sender) {
+    /** The person a command is about, or null (after telling the user) when the given word isn't a profile ID. */
+    private fun target(args: List<String>): String? = pickTarget(args, sender) ?: run {
+        val word = args.firstOrNull { !isOption(it) } ?: sender
+        GrindrPlus.showToast(Toast.LENGTH_LONG, "\"$word\" isn't a profile ID")
+        null
+    }
+
+    /**
+     * Runs [block] in the background, unless its call to Grindr's server would have to wait for minutes: the
+     * waiting calls are lost when Grindr is closed, and nothing would show that.
+     */
+    private fun account(block: suspend () -> Unit) {
+        when {
+            !GrindrPlus.isServerLineReady -> GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                "Not done: Grindr isn't ready yet. Try again in a moment."
+            )
+            !GrindrPlus.serverLine.isAccepting -> GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                "Not done: Grindr's server asked for a pause. Try again in a few minutes."
+            )
+            else -> GrindrPlus.executeAsync(block)
+        }
+    }
+
     @Command("open", help = "Open a user's profile")
     fun open(args: List<String>) {
         if (args.isNotEmpty()) {
-            return openProfile(args[0])
+            openProfile(target(args) ?: return)
         } else {
             GrindrPlus.showToast(
                 Toast.LENGTH_LONG,
@@ -30,18 +76,16 @@ class Profile(
         }
     }
 
-    /** The profile ID given as first argument, unless that argument is an option word. */
-    private fun targetId(args: List<String>): String =
-        args.firstOrNull()?.takeIf { it !in OPTION_WORDS } ?: sender
-
     @Command("block", help = "Block a user")
     fun block(args: List<String>) {
-        val profileId = targetId(args)
-        val silent = args.contains("silent")
-        val reflectInDb = !args.contains("no-reflect")
-        GrindrPlus.executeAsync {
+        val profileId = target(args) ?: return
+        val silent = hasOption(args, "silent")
+        val reflectInDb = !hasOption(args, "no-reflect")
+        account {
+            // Blocked on purpose: an unfinished chat reset must not unblock them later.
+            LeftoverResets.forget(recipient, profileId)
             val success = GrindrPlus.httpClient.blockUser(profileId, reflectInDb = reflectInDb)
-            if (!silent) {
+            if (!silent || !success) {
                 GrindrPlus.showToast(
                     Toast.LENGTH_LONG,
                     if (success) "User blocked successfully" else "Failed to block user"
@@ -52,39 +96,67 @@ class Profile(
 
     @Command("clear", aliases = ["reset"], help = "Reset chat with a user")
     fun reset(args: List<String>) {
-        val profileId = if (args.isNotEmpty()) args[0] else sender
-        GrindrPlus.executeAsync {
+        val profileId = target(args) ?: return
+        account { resetChat(profileId) }
+    }
+
+    private suspend fun resetChat(profileId: String) {
+        // Kept on disk first: closing Grindr before the unblock would leave the person blocked.
+        val begun = try {
+            LeftoverResets.begin(recipient, profileId)
+        } catch (e: Exception) {
+            Logger.e("Couldn't note a chat reset: ${e.message}")
+            GrindrPlus.showToast(Toast.LENGTH_LONG, "Couldn't reset the chat")
+            return
+        }
+        if (!begun) {
+            GrindrPlus.showToast(Toast.LENGTH_LONG, "This chat is already being reset")
+            return
+        }
+        val loggedInAs = GrindrPlus.myProfileId
+        // With another account logged in, the unblock is made up for at the next start of this one.
+        fun mayUnblock() =
+            !isOtherAccount(loggedInAs, GrindrPlus.myProfileId) && LeftoverResets.isOpen(recipient, profileId)
+        var settled = false
+        try {
             if (!GrindrPlus.httpClient.blockUser(profileId, reflectInDb = false)) {
                 // Nothing changed on the server: don't unblock someone who wasn't blocked.
+                settled = true
                 GrindrPlus.showToast(Toast.LENGTH_LONG, "Couldn't reset the chat (block failed)")
-                return@executeAsync
+                return
             }
             HumanDelay.pause("cmd.clear.afterBlock", 200)
-            var unblocked = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
-            if (!unblocked) {
+            if (!mayUnblock()) return
+            settled = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
+            if (!settled) {
                 HumanDelay.pause("cmd.clear.unblockRetry", 3_000)
-                unblocked = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
+                if (!mayUnblock()) return
+                settled = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = false)
             }
-            if (!unblocked) {
-                GrindrPlus.showToast(
-                    Toast.LENGTH_LONG,
-                    "Chat reset failed: $profileId is still blocked. Unblock them with /unblock $profileId"
-                )
-                return@executeAsync
-            }
-            HumanDelay.pause("cmd.clear.afterUnblock", 200)
-            GrindrPlus.runOnMainThread { openChat("$recipient:$profileId") }
+        } finally {
+            LeftoverResets.end(recipient, profileId, settled)
         }
+        if (!settled) {
+            GrindrPlus.showToast(
+                Toast.LENGTH_LONG,
+                "Chat reset failed: $profileId is still blocked. It will be tried again at the next start, " +
+                    "or use /unblock $profileId"
+            )
+            return
+        }
+        HumanDelay.pause("cmd.clear.afterUnblock", 200)
+        GrindrPlus.runOnMainThread { openChat(recipient, profileId) }
     }
 
     @Command("unblock", help = "Unblock a user")
     fun unblock(args: List<String>) {
-        val profileId = targetId(args)
-        val silent = args.contains("silent")
-        val reflectInDb = !args.contains("no-reflect")
-        GrindrPlus.executeAsync {
+        val profileId = target(args) ?: return
+        val silent = hasOption(args, "silent")
+        val reflectInDb = !hasOption(args, "no-reflect")
+        account {
             val success = GrindrPlus.httpClient.unblockUser(profileId, reflectInDb = reflectInDb)
-            if (!silent) {
+            if (success) LeftoverResets.forget(recipient, profileId)
+            if (!silent || !success) {
                 GrindrPlus.showToast(
                     Toast.LENGTH_LONG,
                     if (success) "User unblocked successfully" else "Failed to unblock user"
@@ -96,7 +168,7 @@ class Profile(
     @Command("chat", help = "Open chat with a user")
     fun chat(args: List<String>) {
         if (args.isNotEmpty()) {
-            return openChat("$recipient:${args[0]}")
+            openChat(recipient, target(args) ?: return)
         } else {
             GrindrPlus.showToast(
                 Toast.LENGTH_LONG,
@@ -107,8 +179,8 @@ class Profile(
 
     @Command("favorite", aliases = ["fav", "favourite"], help = "Favorite a user")
     fun favorite(args: List<String>) {
-        val profileId = if (args.isNotEmpty()) args[0] else sender
-        GrindrPlus.executeAsync {
+        val profileId = target(args) ?: return
+        account {
             val success = GrindrPlus.httpClient.favorite(profileId)
             GrindrPlus.showToast(
                 Toast.LENGTH_LONG,
@@ -120,8 +192,11 @@ class Profile(
     @Command("unfavorite", aliases = ["unfav", "unfavourite"], help = "Unfavorite a user")
     fun unfavorite(args: List<String>) {
         if (args.isNotEmpty() && args[0] == "all") {
-            GrindrPlus.executeAsync {
-                val favorites = GrindrPlus.httpClient.getFavorites()
+            account {
+                val favorites = GrindrPlus.httpClient.getFavorites()?.people ?: run {
+                    showNotLoaded()
+                    return@account
+                }
                 var removed = 0
                 favorites.forEach {
                     HumanDelay.pause("cmd.unfavoriteAll", 1000)
@@ -134,8 +209,8 @@ class Profile(
             }
             return
         }
-        val profileId = if (args.isNotEmpty()) args[0] else sender
-        GrindrPlus.executeAsync {
+        val profileId = target(args) ?: return
+        account {
             val success = GrindrPlus.httpClient.unfavorite(profileId)
             GrindrPlus.showToast(
                 Toast.LENGTH_LONG,
@@ -144,52 +219,29 @@ class Profile(
         }
     }
 
-    @Command("blocks", help = "Get a list of blocked users")
+    private fun showNotLoaded() =
+        GrindrPlus.showToast(Toast.LENGTH_LONG, "Couldn't load the list. Try again later.")
+
+    @Command("blocks", help = "Get a list of blocked users. \"blocks import\" blocks everyone in a file")
     fun blocks(args: List<String>) {
-        GrindrPlus.executeAsync {
-            val blocks = GrindrPlus.httpClient.getBlocks()
-            val blockList = blocks.joinToString("\n") { "• $it" }
+        if (hasOption(args, "import")) return ListImport.choose(ListImport.Kind.BLOCKS)
+        account {
+            val blocks = GrindrPlus.httpClient.getBlocks() ?: run {
+                showNotLoaded()
+                return@account
+            }
             GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
-                val dialogView = LinearLayout(activity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(60, 40, 60, 40)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
-                }
-
-                val textView = AppCompatTextView(activity).apply {
-                    text = blockList
-                    textSize = 14f
-                    setTextColor(Color.WHITE)
-                    setPadding(20, 20, 20, 20)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        setMargins(0, 20, 0, 0)
-                    }
-                }
-
-                dialogView.addView(textView)
-
                 AlertDialog.Builder(activity)
                     .setTitle("Blocked users")
-                    .setView(dialogView)
+                    .setView(scrollingText(activity, blocks.joinToString("\n") { "• $it" }))
                     .setPositiveButton("Copy") { _, _ ->
-                        copyToClipboard("Blocked users", blocks.joinToString("\n") { it })
+                        copyToClipboard("Blocked users", blocks.joinToString("\n"))
                     }
                     .setNegativeButton("Close") { dialog, _ ->
                         dialog.dismiss()
                     }
                     .setNeutralButton("Export") { _, _ ->
-                        val file = GrindrPlus.context.getFileStreamPath("blocks.txt")
-                        file.writeText(blocks.joinToString("\n") { it })
-                        GrindrPlus.showToast(
-                            Toast.LENGTH_LONG,
-                            "Exported blocked users. Use Mod Settings to access the file!"
-                        )
+                        export(activity, "grindr-blocks", blocks.joinToString("\n"), "Saved ${blocks.size} blocked people")
                     }
                     .create()
                     .show()
@@ -197,71 +249,76 @@ class Profile(
         }
     }
 
-    @Command("favorites", aliases = ["favourites", "favs"], help = "Get a list of favorited users")
+    @Command(
+        "favorites", aliases = ["favourites", "favs"],
+        help = "Get a list of favorited users. \"favorites import\" adds everyone in a file"
+    )
     fun favorites(args: List<String>) {
-        GrindrPlus.executeAsync {
-            val favorites = GrindrPlus.httpClient.getFavorites()
-            val favoriteList = favorites.joinToString("\n") { "• ${it.first}" }
-
-            val favoriteListExport = favorites.joinToString("\n") {
-                val sanitizedNote = it.second.replace("\r\n", NEWLINE).replace("\r", NEWLINE).replace("\n", NEWLINE)
-                val sanitizedPhone = it.third.replace("\r\n", NEWLINE).replace("\r", NEWLINE).replace("\n", NEWLINE)
-                "${it.first}|||$sanitizedNote|||$sanitizedPhone"
+        if (hasOption(args, "import")) return ListImport.choose(ListImport.Kind.FAVORITES)
+        account {
+            val list = GrindrPlus.httpClient.getFavorites() ?: run {
+                showNotLoaded()
+                return@account
             }
+            GrindrPlus.runOnMainThreadWithCurrentActivity { activity -> showFavorites(activity, list) }
+        }
+    }
 
-            GrindrPlus.runOnMainThreadWithCurrentActivity { activity ->
-                val dialogView = LinearLayout(activity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(60, 40, 60, 40)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
+    private fun showFavorites(activity: Activity, list: FavoriteList) {
+        val favoriteList = list.people.joinToString("\n") { "• ${it.first}" }
+        AlertDialog.Builder(activity)
+            .setTitle("Favorited users")
+            .setView(scrollingText(activity, favoriteList))
+            .setPositiveButton("Copy") { _, _ ->
+                copyToClipboard("Favorited users", favoriteList)
+            }
+            .setNegativeButton("Close") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setNeutralButton("Export") { _, _ ->
+                if (list.notesRead) {
+                    exportFavorites(activity, list)
+                } else {
+                    AlertDialog.Builder(activity)
+                        .setTitle("Export")
+                        .setMessage("The notes couldn't be read, so they won't be in the file.")
+                        .setPositiveButton("Export anyway") { _, _ -> exportFavorites(activity, list) }
+                        .setNegativeButton("Cancel", null)
+                        .show()
                 }
+            }
+            .create()
+            .show()
+    }
 
-                val textView = AppCompatTextView(activity).apply {
-                    text = favoriteList
-                    textSize = 14f
-                    setTextColor(Color.WHITE)
-                    setPadding(20, 20, 20, 20)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        setMargins(0, 20, 0, 0)
-                    }
+    private fun exportFavorites(activity: Activity, list: FavoriteList) {
+        val text = list.people.joinToString("\n") { (id, note, phone) -> PeopleLists.formatFavorite(id, note, phone) }
+        export(activity, "grindr-favorites", text, "Saved ${list.people.size} favorites")
+    }
+
+    /** Lets the user choose where to save [text], and says [saved] only once it is written. */
+    private fun export(activity: Activity, name: String, text: String, saved: String) {
+        FilePicker.create(activity, "$name-${LocalDate.now()}.txt") { _, uri ->
+            GrindrPlus.executeAsync {
+                val message = try {
+                    val output = GrindrPlus.context.contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IOException("no file")
+                    output.use { it.write(text.toByteArray()) }
+                    saved
+                } catch (e: Exception) {
+                    Logger.e("Couldn't save a list: ${e.message}")
+                    "Couldn't save the file"
                 }
-
-                dialogView.addView(textView)
-
-                AlertDialog.Builder(activity)
-                    .setTitle("Favorited users")
-                    .setView(dialogView)
-                    .setPositiveButton("Copy") { _, _ ->
-                        copyToClipboard("Favorited users", favoriteList)
-                    }
-                    .setNegativeButton("Close") { dialog, _ ->
-                        dialog.dismiss()
-                    }
-                    .setNeutralButton("Export") { _, _ ->
-                        val file = GrindrPlus.context.getFileStreamPath("favorites.txt")
-                        file.writeText(favoriteListExport)
-                        GrindrPlus.showToast(
-                            Toast.LENGTH_LONG,
-                            "Exported favorited users. Use Mod Settings to access the file!"
-                        )
-                    }
-                    .create()
-                    .show()
+                GrindrPlus.showToast(Toast.LENGTH_LONG, message)
             }
         }
     }
 
     @Command("report", help = "Report a user")
     fun report(args: List<String>) {
-        val profileId = if (args.isNotEmpty()) args[0] else sender
-        val reason = if (args.size > 1) args[1] else "SPAM"
-        GrindrPlus.executeAsync {
+        val profileId = target(args) ?: return
+        val reason = args.filterNot { isOption(it) }.getOrNull(1) ?: "SPAM"
+        account {
             val success = GrindrPlus.httpClient.reportUser(profileId, reason)
             GrindrPlus.showToast(
                 Toast.LENGTH_LONG,
@@ -327,9 +384,5 @@ class Profile(
                     }
                 }
         }
-    }
-
-    private companion object {
-        val OPTION_WORDS = setOf("silent", "no-reflect")
     }
 }

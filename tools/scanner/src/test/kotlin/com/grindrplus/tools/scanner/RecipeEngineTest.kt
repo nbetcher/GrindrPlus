@@ -79,6 +79,40 @@ class RecipeEngineTest {
     }
 
     @Test
+    fun sharedMethodNameIsReported() {
+        val twoNamedB = """
+            .class public Lp/two;
+            .super Ljava/lang/Object;
+
+            .method public b(I)V
+                .registers 2
+                return-void
+            .end method
+
+            .method public b(J)V
+                .registers 3
+                return-void
+            .end method
+
+            .method public c(Z)V
+                .registers 2
+                return-void
+            .end method
+        """.trimIndent()
+        val result = EngineFixtures.run(
+            EngineFixtures.index(twoNamedB),
+            EngineFixtures.catalog("k.two" to "class", "k.two.b" to "method", "k.two.c" to "method"),
+            EngineFixtures.recipes(
+                """{"key": "k.two", "kind": "class", "where": [{"name": "p.two"}]}""",
+                """{"key": "k.two.b", "kind": "method", "owner": "k.two", "where": [{"params": ["int"]}]}""",
+                """{"key": "k.two.c", "kind": "method", "owner": "k.two", "where": [{"params": ["boolean"]}]}""",
+            ),
+        )
+        assertEquals(ResolvedEntry("method", "b", "resolved", "recipe"), result.entries["k.two.b"])
+        assertEquals(listOf("k.two.b: p.two has 2 methods named b; a hook by name attaches to all of them"), result.events)
+    }
+
+    @Test
     fun twoMatchesAreUnresolved() {
         val result = EngineFixtures.run(
             EngineFixtures.index(EngineFixtures.SHARED_X, EngineFixtures.SHARED_Y),

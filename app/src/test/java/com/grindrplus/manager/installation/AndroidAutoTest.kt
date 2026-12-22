@@ -2,8 +2,11 @@ package com.grindrplus.manager.installation
 
 import com.grindrplus.manager.installation.steps.AndroidAutoStep
 import com.grindrplus.tools.common.ApkFacts
+import com.grindrplus.tools.common.Grindr
 import com.grindrplus.tools.common.TestApks
 import com.reandroid.apk.ApkModule
+import com.reandroid.arsc.chunk.TableBlock
+import com.reandroid.arsc.chunk.xml.AndroidManifestBlock
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +46,35 @@ class AndroidAutoTest {
         assertEquals(listOf("base.apk"), folder.list()!!.sorted())
     }
 
+    /** A made-up Grindr with one text among its resources, so this also runs where the real one isn't at hand. */
+    @Test
+    fun aSmallAppGetsTheDeclarationOnce() {
+        val folder = tmp.newFolder("splitApks")
+        val base = File(folder, "base.apk")
+        val table = TableBlock()
+        table.newPackage(0x7f, Grindr.PACKAGE).getOrCreate("", "string", "app_name").setValueAsString("Grindr")
+        table.refresh()
+        val manifest = AndroidManifestBlock().apply {
+            setPackageName(Grindr.PACKAGE)
+            setVersionCode(149389)
+            setVersionName("26.0.1")
+            getOrCreateApplicationElement()
+            refreshFull()
+        }
+        ApkModule().use { apk ->
+            apk.setManifest(manifest)
+            apk.setTableBlock(table)
+            apk.writeApk(base)
+        }
+
+        checkDeclaredOnce(folder, base)
+
+        ApkModule.loadApkFile(base).use { module ->
+            val name = module.tableBlock.pickOne().getEntry("", "string", "app_name")
+            assertEquals("Grindr", name.resValue.valueAsString)
+        }
+    }
+
     /** The real Grindr 26.0.1, when this computer has it. */
     @Test
     fun realGrindr2601GetsTheDeclarationOnce() {
@@ -54,6 +86,12 @@ class AndroidAutoTest {
         ZipFile(bundle!!).use { zip ->
             zip.getInputStream(zip.getEntry("base.apk")).use { input -> base.outputStream().use { input.copyTo(it) } }
         }
+        checkDeclaredOnce(folder, base)
+        System.getenv("KEEP_PATCHED_APK")?.let { base.copyTo(File(it), overwrite = true) }
+    }
+
+    /** Declares it in [base], checks that nothing else changed, and that a second time changes nothing at all. */
+    private fun checkDeclaredOnce(folder: File, base: File) {
         val factsBefore = ApkFacts.of(base)
         val entriesBefore = ZipFile(base).use { zip -> zip.entries().asSequence().map { it.name }.toSet() }
         assertEquals(null, declaration(base))
@@ -76,6 +114,5 @@ class AndroidAutoTest {
         val once = base.readBytes()
         assertFalse(AndroidAutoStep.declare(folder))
         assertArrayEquals(once, base.readBytes())
-        System.getenv("KEEP_PATCHED_APK")?.let { base.copyTo(File(it), overwrite = true) }
     }
 }
